@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MELEC-PMTNE</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#1b2430;--panel:#243142;--line:#33445a;--text:#e8edf2;--muted:#93a1b1;--accent:#5fb3a8;--warn:#e0b25a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Manrope,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.5}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 40px}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding-bottom:20px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:.04em}
+h1 small{display:block;font-size:14px;font-weight:400;letter-spacing:0;color:var(--muted);margin-top:2px}
+.me{display:flex;gap:8px;align-items:center}
+.me label{color:var(--muted);font-size:14px}
+input{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:9px 12px;border-radius:8px;font:inherit;width:170px}
+input:focus,button:focus-visible,.game:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{display:grid;grid-template-columns:1fr 250px;gap:28px;margin-top:26px}
+@media(max-width:800px){main{grid-template-columns:1fr}}
+h2{font-size:16px;font-weight:600;margin:0 0 12px;color:var(--muted)}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.game{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;text-align:left;color:inherit;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;transition:border-color .15s,transform .15s}
+.game:hover{border-color:var(--accent);transform:translateY(-2px)}
+.game .ico{font-size:30px;line-height:1}
+.game b{font-size:18px}
+.game span{color:var(--muted);font-size:14px}
+.tag{margin-top:auto;font-size:13px;color:var(--warn)}
+.tag.ok{color:var(--accent)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;align-self:start}
+#count{font-size:34px;font-weight:800;line-height:1.1}
+#players{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:15px}
+#players li:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:8px}
+#status{margin-top:12px;font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>MELEC-PMTNE<small>Les jeux de la classe</small></h1>
+    <div class="me">
+      <label for="pseudo">Ton pseudo</label>
+      <input id="pseudo" maxlength="16" placeholder="Ex : Léa" autocomplete="off">
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>Choisis un jeu</h2>
+      <div class="games" id="games"></div>
+    </section>
+    <aside>
+      <h2>En ligne maintenant</h2>
+      <div id="count">–</div>
+      <ul id="players"></ul>
+      <div id="status">Connexion…</div>
+    </aside>
+  </main>
+</div>
+<div id="toast" role="status"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+/* ============ 1) CONFIG FIREBASE : à remplacer par la tienne ============ */
+var FIREBASE_CONFIG = {
+  apiKey: "COLLE_ICI",
+  authDomain: "COLLE_ICI",
+  databaseURL: "COLLE_ICI",
+  projectId: "COLLE_ICI",
+  appId: "COLLE_ICI"
+};
+
+/* ============ 2) LISTE DES JEUX : on en ajoute ici ============ */
+/* ready:false = pas encore créé. Passer à true quand le jeu existe. */
+var GAMES = [
+  {id:"morpion",  name:"Morpion",            ico:"✕○", desc:"2 joueurs, le classique.",          ready:false},
+  {id:"puissance4",name:"Puissance 4",       ico:"●●●●", desc:"2 joueurs, aligne 4 jetons.",     ready:false},
+  {id:"pfc",      name:"Pierre-feuille-ciseaux", ico:"✊✋✌", desc:"2 joueurs, manches rapides.",   ready:false},
+  {id:"quiz",     name:"Quiz de la classe",  ico:"?",  desc:"Toute la classe, en même temps.",   ready:false},
+  {id:"bataille", name:"Bataille navale",    ico:"⚓", desc:"2 joueurs, trouve la flotte.",       ready:false},
+  {id:"dessin",   name:"Dessine et devine",  ico:"✎",  desc:"Plusieurs joueurs, un dessinateur.", ready:false}
+];
+
+/* ============ Utilitaires ============ */
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var toastTimer;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2200)}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+
+/* ============ Menu ============ */
+function renderGames(){
+  $("games").innerHTML=GAMES.map(function(g){
+    return '<button class="game" data-id="'+g.id+'"><div class="ico">'+g.ico+'</div><b>'+esc(g.name)+'</b><span>'+esc(g.desc)+'</span><div class="tag'+(g.ready?' ok':'')+'">'+(g.ready?'Disponible':'Bientôt')+'</div></button>';
+  }).join("");
+}
+$("games").addEventListener("click",function(e){
+  var b=e.target.closest(".game");if(!b)return;
+  var g=GAMES.filter(function(x){return x.id===b.dataset.id})[0];
+  if(!g.ready){toast(g.name+" n’est pas encore créé.");return}
+  if(!pseudo()){toast("Choisis d’abord un pseudo.");$("pseudo").focus();return}
+  openGame(g);
+});
+function openGame(g){ /* sera rempli quand les jeux existeront */ toast("Lancement de "+g.name+"…") }
+
+/* ============ Pseudo ============ */
+function pseudo(){return $("pseudo").value.trim()}
+$("pseudo").value=store("melec_pseudo")||"";
+
+/* ============ Joueurs en ligne (Firebase) ============ */
+var myRef=null;
+function offline(msg){$("count").textContent="–";$("players").innerHTML="";$("status").textContent=msg}
+function startPresence(){
+  if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
+    offline("Mode hors ligne : Firebase n’est pas encore configuré.");return;
+  }
+  try{
+    firebase.initializeApp(FIREBASE_CONFIG);
+    var db=firebase.database();
+    var id="p"+Math.random().toString(36).slice(2,10);
+    myRef=db.ref("presence/"+id);
+    db.ref(".info/connected").on("value",function(s){
+      if(s.val()===true){
+        myRef.onDisconnect().remove();
+        myRef.set({name:pseudo()||"Invité",t:firebase.database.ServerValue.TIMESTAMP});
+        $("status").textContent="Connecté.";
+      }else{$("status").textContent="Connexion…"}
+    });
+    db.ref("presence").on("value",function(s){
+      var v=s.val()||{},names=Object.keys(v).map(function(k){return v[k].name});
+      $("count").textContent=names.length;
+      $("players").innerHTML=names.map(function(n){return "<li>"+esc(n)+"</li>"}).join("");
+    },function(){offline("Accès refusé : vérifie les règles de la base Firebase.")});
+  }catch(e){offline("Erreur Firebase : "+e.message)}
+}
+$("pseudo").addEventListener("input",function(){
+  store("melec_pseudo",pseudo());
+  if(myRef)myRef.update({name:pseudo()||"Invité"});
+});
+
+renderGames();
+startPresence();
+</script>
+</body>
+</html>
