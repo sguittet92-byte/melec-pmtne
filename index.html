@@ -64,13 +64,27 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
 #aErr{color:var(--err);font-size:14px;min-height:20px;margin:0 0 10px}
 .row{display:flex;gap:8px}
 .row .btn{flex:1}
+.nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#lbDlg{width:min(480px,94vw)}
+#lbDlg h2{color:var(--text);font-size:20px;font-weight:800;margin:0 0 4px}
+#lbList{list-style:none;margin:14px 0;padding:0;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+#lbList li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#lbList li.me{border-color:var(--accent);background:rgba(95,179,168,.12)}
+#lbList .rk{font-weight:800;color:var(--muted);text-align:center}
+#lbList li:nth-child(1) .rk{color:#e0b25a}#lbList li:nth-child(2) .rk{color:#c3ccd6}#lbList li:nth-child(3) .rk{color:#c58a5a}
+#lbList .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lbList .nm small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+#lbList .xp{font-weight:800;color:var(--accent);white-space:nowrap}
+#lbInfo{font-size:13px;color:var(--muted);margin:0 0 8px;min-height:20px}
+#pxp{margin-left:auto;font-size:14px;font-weight:600;color:var(--accent);opacity:0;transition:opacity .3s}
+#pxp.on{opacity:1}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <h1>MELEC-PMTNE<small>Les jeux de la classe</small></h1>
-    <div id="account"></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -103,7 +117,16 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
     <button class="btn primary" id="aGo">Se connecter</button>
   </div>
 </dialog>
-<div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
+<dialog id="lbDlg">
+  <h2>🏆 Classement</h2>
+  <p id="lbInfo"></p>
+  <ol id="lbList"></ol>
+  <div class="row">
+    <button class="btn" id="lbRefresh">Actualiser</button>
+    <button class="btn primary" id="lbClose">Fermer</button>
+  </div>
+</dialog>
+<div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
 <div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -131,7 +154,8 @@ var GAMES = [
 ];
 
 /* XP gagnés selon le résultat d’une partie, et XP par niveau */
-var XP_GAIN = {win:10, draw:4, loss:2, play:2};
+/* minute = XP gagnés chaque minute passée dans un jeu : plus tu joues, plus tu montes */
+var XP_GAIN = {win:10, draw:4, loss:2, play:2, minute:5};
 var XP_LEVEL = 100;
 
 /* ============ Utilitaires ============ */
@@ -162,8 +186,15 @@ function openGame(g){
   $("fr").srcdoc=dec(g.b64);
   $("play").classList.add("open");
   addResult(g.id,"play");
+  clearInterval(playTimer);
+  playTimer=setInterval(function(){
+    if(document.hidden)return;
+    addResult(g.id,"minute").then(function(){flashXp("+"+XP_GAIN.minute+" XP")});
+  },60000);
 }
-function closeGame(){$("fr").srcdoc="";$("play").classList.remove("open");renderGames()}
+var playTimer=null,xpTimer;
+function flashXp(t){var e=$("pxp");e.textContent=t;e.classList.add("on");clearTimeout(xpTimer);xpTimer=setTimeout(function(){e.classList.remove("on")},2500)}
+function closeGame(){clearInterval(playTimer);playTimer=null;$("fr").srcdoc="";$("play").classList.remove("open");renderGames()}
 $("back").onclick=closeGame;
 
 /* ============ Compte : état ============ */
@@ -239,22 +270,49 @@ function renderProgress(u){
   el.innerHTML='<h2>Ma progression</h2><div class="big">Niveau '+lvl+'</div>'
     +'<div class="bar"><i style="width:'+into+'%"></i></div><div class="muted">'+into+' / '+XP_LEVEL+' XP</div>'
     +'<ul class="stats">'+(ids.length?ids.map(function(id){var g=games[id];
-      return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>';
+      return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+(g.minutes?', '+g.minutes+' min':'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>';
 }
 /* À appeler depuis chaque jeu à la fin d’une partie : MELEC.addResult("morpion","win") */
 function addResult(gameId,result){
   if(!me||!db||!XP_GAIN[result])return Promise.resolve();
   return db.ref("users/"+me.uid).transaction(function(u){
-    u=u||{pseudo:me.pseudo};
+    u=u||{};
+    if(!u.pseudo)u.pseudo=me.pseudo;
     u.xp=(u.xp||0)+XP_GAIN[result];
     u.games=u.games||{};
     var g=u.games[gameId]=u.games[gameId]||{played:0,wins:0,draws:0,losses:0};
+    if(result==="minute"){g.minutes=(g.minutes||0)+1;return u}
     g.played++;
     if(result==="win")g.wins++;else if(result==="draw")g.draws++;else if(result==="loss")g.losses++;
     return u;
   });
 }
 window.MELEC={user:function(){return me},addResult:addResult};
+
+/* ============ Classement ============ */
+function loadLeaderboard(){
+  var list=$("lbList"),info=$("lbInfo");
+  if(!db){list.innerHTML="";info.textContent="Firebase n’est pas configuré.";return}
+  if(!me){list.innerHTML="";info.textContent="Connecte-toi pour voir le classement.";return}
+  info.textContent="Chargement…";
+  db.ref("users").orderByChild("xp").limitToLast(50).once("value").then(function(s){
+    var rows=[];s.forEach(function(c){var v=c.val()||{};rows.push({uid:c.key,pseudo:v.pseudo||"?",xp:v.xp||0})});
+    rows.sort(function(a,b){return b.xp-a.xp});
+    if(!rows.length){list.innerHTML="";info.textContent="Personne n’est encore classé.";return}
+    var pos=rows.findIndex(function(r){return r.uid===me.uid});
+    info.textContent=pos>=0?"Tu es "+(pos+1)+(pos===0?"er":"e")+" sur "+rows.length+" joueur"+(rows.length>1?"s":"")+" affichés.":"Tu n’es pas dans le top 50. Continue à jouer !";
+    list.innerHTML=rows.map(function(r,i){
+      return '<li'+(r.uid===me.uid?' class="me"':'')+'><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(r.pseudo)+'<small>Niveau '+(Math.floor(r.xp/XP_LEVEL)+1)+'</small></span><span class="xp">'+r.xp+' XP</span></li>'}).join("");
+  }).catch(function(){
+    list.innerHTML="";info.textContent="Accès refusé : autorise la lecture de « users » dans les règles Firebase.";
+  });
+}
+$("lbBtn").onclick=function(){
+  try{$("lbDlg").showModal()}catch(e){$("lbDlg").setAttribute("open","")}
+  loadLeaderboard();
+};
+$("lbRefresh").onclick=loadLeaderboard;
+$("lbClose").onclick=function(){$("lbDlg").close()};
 
 /* ============ Joueurs en ligne ============ */
 function stopLive(){
