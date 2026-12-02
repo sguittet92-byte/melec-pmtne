@@ -70,7 +70,7 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
 #lbDlg{width:min(480px,94vw)}
 #lbDlg h2{color:var(--text);font-size:20px;font-weight:800;margin:0 0 4px}
 #lbList{list-style:none;margin:14px 0;padding:0;max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
-#lbList li{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+#lbList li{display:grid;grid-template-columns:34px 38px 1fr auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
 #lbList li.me{border-color:var(--accent);background:rgba(95,179,168,.12)}
 #lbList .rk{font-weight:800;color:var(--muted);text-align:center}
 #lbList li:nth-child(1) .rk{color:#e0b25a}#lbList li:nth-child(2) .rk{color:#c3ccd6}#lbList li:nth-child(3) .rk{color:#c58a5a}
@@ -78,6 +78,17 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
 #lbList .nm small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
 #lbList .xp{font-weight:800;color:var(--accent);white-space:nowrap}
 #lbInfo{font-size:13px;color:var(--muted);margin:0 0 8px;min-height:20px}
+.av{border-radius:12px;display:block;flex:none}
+.who{display:flex;align-items:center;gap:8px}
+#shopDlg{width:min(580px,94vw)}
+#shopDlg h2{color:var(--text);font-size:20px;font-weight:800;margin:0 0 4px}
+#shopInfo{font-size:14px;margin:0 0 4px}
+#shopMsg{min-height:20px;margin:6px 0 0;font-size:13px;color:var(--accent)}
+#shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:12px 0;max-height:55vh;overflow-y:auto}
+.si{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.si.eq{border-color:var(--accent)}
+.si b{font-size:14px}.si .pr{font-size:13px;color:var(--warn)}
+.si .btn{width:100%;padding:6px 8px;font-size:13px}
 .lbTabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin-top:8px}
 .lbTabs button{flex:none;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;color:var(--muted)}
 .lbTabs button.on{border-color:var(--accent);color:var(--text);font-weight:600}
@@ -91,7 +102,7 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
 <div class="wrap">
   <header>
     <h1>MELEC-PMTNE<small>Les jeux de la classe</small></h1>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="shopBtn">🛍️ Boutique</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -134,6 +145,13 @@ dialog::backdrop{background:rgba(10,16,24,.65)}
     <button class="btn primary" id="lbClose">Fermer</button>
   </div>
 </dialog>
+<dialog id="shopDlg">
+  <h2>🛍️ Boutique d’icônes</h2>
+  <p id="shopInfo"></p>
+  <div id="shopGrid"></div>
+  <p id="shopMsg" role="status"></p>
+  <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
+</dialog>
 <div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
 <div id="toast" role="status"></div>
 
@@ -165,6 +183,25 @@ var GAMES = [
 /* minute = XP gagnés chaque minute passée dans un jeu : plus tu joues, plus tu montes */
 var XP_GAIN = {win:10, draw:4, loss:2, play:2, minute:5};
 var XP_LEVEL = 100;
+
+/* ============ Icônes de joueur (boutique) ============ */
+/* Chaque icône est un petit dessin SVG 64x64. price = coût en XP (0 = gratuite). */
+var AVATARS = [
+ {id:"gelee",name:"Gelée",price:0,bg:"#1368ce",art:'<ellipse cx="32" cy="40" rx="21" ry="17" fill="#6fe3d4"/><circle cx="24" cy="36" r="4.5" fill="#fff"/><circle cx="40" cy="36" r="4.5" fill="#fff"/><circle cx="25" cy="37" r="2.2" fill="#14213d"/><circle cx="41" cy="37" r="2.2" fill="#14213d"/><path d="M26 45q6 5 12 0" stroke="#14213d" stroke-width="2.5" fill="none" stroke-linecap="round"/>'},
+ {id:"chat",name:"Chat",price:50,bg:"#ff8a00",art:'<path d="M14 26 18 8 30 18Z M50 26 46 8 34 18Z" fill="#f7f2ea"/><path d="M18 14l2 7 5-3Z M46 14l-2 7-5-3Z" fill="#f4a6b5"/><circle cx="32" cy="36" r="19" fill="#f7f2ea"/><circle cx="25" cy="33" r="3.2" fill="#14213d"/><circle cx="39" cy="33" r="3.2" fill="#14213d"/><circle cx="26" cy="32" r="1" fill="#fff"/><circle cx="40" cy="32" r="1" fill="#fff"/><path d="M29 39h6l-3 3.5Z" fill="#f4a6b5"/><path d="M32 42.5v2M32 44.5q-3 3-6 1M32 44.5q3 3 6 1" stroke="#14213d" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M12 38l9 1M12 44l9-2M52 38l-9 1M52 44l-9-2" stroke="#9aa3b2" stroke-width="1.3" stroke-linecap="round"/>'},
+ {id:"chien",name:"Chien",price:100,bg:"#26890c",art:'<ellipse cx="14" cy="34" rx="8" ry="14" fill="#7a4a2a" transform="rotate(12 14 34)"/><ellipse cx="50" cy="34" rx="8" ry="14" fill="#7a4a2a" transform="rotate(-12 50 34)"/><circle cx="32" cy="35" r="18" fill="#c68b59"/><ellipse cx="32" cy="43" rx="10" ry="8" fill="#f1d9b8"/><circle cx="25" cy="31" r="3.2" fill="#14213d"/><circle cx="39" cy="31" r="3.2" fill="#14213d"/><circle cx="26" cy="30" r="1" fill="#fff"/><circle cx="40" cy="30" r="1" fill="#fff"/><ellipse cx="32" cy="39" rx="4" ry="3" fill="#14213d"/><path d="M32 42v3M28 46q4 3 8 0" stroke="#14213d" stroke-width="1.8" fill="none" stroke-linecap="round"/>'},
+ {id:"panda",name:"Panda",price:150,bg:"#e21b3c",art:'<circle cx="15" cy="20" r="8" fill="#14213d"/><circle cx="49" cy="20" r="8" fill="#14213d"/><circle cx="32" cy="36" r="20" fill="#fff"/><ellipse cx="23" cy="33" rx="6" ry="7.5" fill="#14213d" transform="rotate(20 23 33)"/><ellipse cx="41" cy="33" rx="6" ry="7.5" fill="#14213d" transform="rotate(-20 41 33)"/><circle cx="24" cy="33" r="2.6" fill="#fff"/><circle cx="40" cy="33" r="2.6" fill="#fff"/><circle cx="24.5" cy="33.5" r="1.2" fill="#14213d"/><circle cx="39.5" cy="33.5" r="1.2" fill="#14213d"/><ellipse cx="32" cy="42" rx="3.4" ry="2.4" fill="#14213d"/><path d="M28 46q4 3 8 0" stroke="#14213d" stroke-width="1.8" fill="none" stroke-linecap="round"/>'},
+ {id:"grenouille",name:"Grenouille",price:250,bg:"#864cbf",art:'<circle cx="21" cy="21" r="9" fill="#6fcf4a"/><circle cx="43" cy="21" r="9" fill="#6fcf4a"/><ellipse cx="32" cy="38" rx="22" ry="17" fill="#6fcf4a"/><circle cx="21" cy="21" r="5.5" fill="#fff"/><circle cx="43" cy="21" r="5.5" fill="#fff"/><circle cx="22" cy="22" r="2.6" fill="#14213d"/><circle cx="42" cy="22" r="2.6" fill="#14213d"/><path d="M18 40q14 12 28 0" stroke="#14213d" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="26" cy="33" r="1.2" fill="#3f9a28"/><circle cx="38" cy="33" r="1.2" fill="#3f9a28"/><circle cx="14" cy="38" r="3" fill="#f58aa8" opacity=".7"/><circle cx="50" cy="38" r="3" fill="#f58aa8" opacity=".7"/>'},
+ {id:"renard",name:"Renard",price:350,bg:"#0aa3a3",art:'<path d="M10 28 14 6 30 18Z M54 28 50 6 34 18Z" fill="#f2761d"/><path d="M15 14l1.5 6 5-3Z M49 14l-1.5 6-5-3Z" fill="#14213d"/><path d="M12 30q20-16 40 0 4 14-20 26-24-12-20-26Z" fill="#f2761d"/><path d="M12 36q10 4 20 20 10-16 20-20-6 10-20 10-14 0-20-10Z" fill="#fff"/><circle cx="24" cy="33" r="3" fill="#14213d"/><circle cx="40" cy="33" r="3" fill="#14213d"/><circle cx="25" cy="32" r=".9" fill="#fff"/><circle cx="41" cy="32" r=".9" fill="#fff"/><ellipse cx="32" cy="49" rx="3.2" ry="2.4" fill="#14213d"/>'},
+ {id:"hibou",name:"Hibou",price:500,bg:"#d89e00",art:'<path d="M12 30 14 10 28 20Z M52 30 50 10 36 20Z" fill="#7a4a2a"/><ellipse cx="32" cy="38" rx="20" ry="19" fill="#7a4a2a"/><ellipse cx="32" cy="46" rx="11" ry="10" fill="#e8c9a0"/><circle cx="23" cy="32" r="9" fill="#fff"/><circle cx="41" cy="32" r="9" fill="#fff"/><circle cx="23" cy="32" r="9" fill="none" stroke="#f2b01e" stroke-width="2.2"/><circle cx="41" cy="32" r="9" fill="none" stroke="#f2b01e" stroke-width="2.2"/><circle cx="24" cy="33" r="4" fill="#14213d"/><circle cx="40" cy="33" r="4" fill="#14213d"/><circle cx="25.2" cy="31.6" r="1.3" fill="#fff"/><circle cx="41.2" cy="31.6" r="1.3" fill="#fff"/><path d="M28 40h8l-4 7Z" fill="#ff8a00"/>'},
+ {id:"robot",name:"Robot",price:700,bg:"#e8559b",art:'<rect x="30" y="8" width="4" height="9" fill="#7b8794"/><circle cx="32" cy="8" r="3.5" fill="#e21b3c"/><rect x="11" y="17" width="42" height="36" rx="9" fill="#cfd8e3"/><rect x="5" y="30" width="6" height="10" rx="3" fill="#7b8794"/><rect x="53" y="30" width="6" height="10" rx="3" fill="#7b8794"/><rect x="17" y="25" width="30" height="14" rx="6" fill="#14213d"/><circle cx="25" cy="32" r="4" fill="#4de1ff"/><circle cx="39" cy="32" r="4" fill="#4de1ff"/><rect x="22" y="44" width="20" height="5" rx="2.5" fill="#14213d"/><path d="M28 44v5M32 44v5M36 44v5" stroke="#cfd8e3" stroke-width="1.2"/>'},
+ {id:"licorne",name:"Licorne",price:1000,bg:"#1d2d6b",art:'<path d="M32 3 27 21h10Z" fill="#f7c948"/><path d="M29 14l8-2M28.5 18l9-2" stroke="#e0a800" stroke-width="1.2"/><path d="M14 24q-8 8-4 22 6-2 8-10Z" fill="#ff6fb1"/><path d="M50 24q8 8 4 22-6-2-8-10Z" fill="#7c5cff"/><circle cx="32" cy="37" r="19" fill="#fff"/><path d="M17 26q15-14 30 0-8-4-15-1-8-3-15 1Z" fill="#ff6fb1"/><circle cx="25" cy="36" r="3.2" fill="#14213d"/><circle cx="39" cy="36" r="3.2" fill="#14213d"/><circle cx="26" cy="35" r="1" fill="#fff"/><circle cx="40" cy="35" r="1" fill="#fff"/><circle cx="20" cy="42" r="3" fill="#ffb3d1"/><circle cx="44" cy="42" r="3" fill="#ffb3d1"/><path d="M28 46q4 3 8 0" stroke="#14213d" stroke-width="1.8" fill="none" stroke-linecap="round"/>'},
+ {id:"dragon",name:"Dragon",price:1500,bg:"#14213d",art:'<path d="M14 26 10 8 26 18Z M50 26 54 8 38 18Z" fill="#f2b01e"/><circle cx="32" cy="37" r="19" fill="#4cc15a"/><ellipse cx="32" cy="46" rx="12" ry="8.5" fill="#8fe39a"/><ellipse cx="26" cy="33" rx="4.5" ry="5" fill="#fff6c9"/><ellipse cx="38" cy="33" rx="4.5" ry="5" fill="#fff6c9"/><ellipse cx="26" cy="33" rx="1.6" ry="4" fill="#14213d"/><ellipse cx="38" cy="33" rx="1.6" ry="4" fill="#14213d"/><circle cx="28" cy="46" r="1.5" fill="#2e8a3b"/><circle cx="36" cy="46" r="1.5" fill="#2e8a3b"/><path d="M26 50q6 4 12 0" stroke="#2e8a3b" stroke-width="1.8" fill="none" stroke-linecap="round"/>'}
+];
+function avatarById(id){return AVATARS.filter(function(a){return a.id===id})[0]||AVATARS[0]}
+function avatarSvg(id,size){var a=avatarById(id);return '<svg class="av" viewBox="0 0 64 64" width="'+size+'" height="'+size+'" aria-hidden="true"><rect width="64" height="64" rx="14" fill="'+a.bg+'"/>'+a.art+'</svg>'}
+/* XP disponibles = XP total - XP dépensés. Le classement utilise l’XP total : il ne baisse jamais. */
+function xpFree(u){u=u||{};return Math.max(0,(u.xp||0)-(u.spent||0))}
 
 /* ============ Utilitaires ============ */
 function $(id){return document.getElementById(id)}
@@ -208,11 +245,11 @@ function closeGame(){syncRecords();clearInterval(playTimer);playTimer=null;$("fr
 $("back").onclick=closeGame;
 
 /* ============ Compte : état ============ */
-var auth=null, db=null, me=null, userRef=null, connRef=null, presRef=null, listRef=null;
+var meData=null, auth=null, db=null, me=null, userRef=null, connRef=null, presRef=null, listRef=null;
 
 function renderAccount(){
   $("account").innerHTML = me
-    ? '<span>Connecté : <b>'+esc(me.pseudo)+'</b></span><button class="btn" data-a="out">Se déconnecter</button>'
+    ? '<span class="who">'+avatarSvg(meData&&meData.avatar,30)+'<span>Connecté : <b>'+esc(me.pseudo)+'</b></span></span><button class="btn" data-a="out">Se déconnecter</button>'
     : '<button class="btn primary" data-a="in">Se connecter</button>';
 }
 $("account").addEventListener("click",function(e){
@@ -278,7 +315,7 @@ function renderProgress(u){
   u=u||{};var xp=u.xp||0,lvl=Math.floor(xp/XP_LEVEL)+1,into=xp%XP_LEVEL,games=u.games||{};
   var ids=Object.keys(games);
   el.innerHTML='<h2>Ma progression</h2><div class="big">Niveau '+lvl+'</div>'
-    +'<div class="bar"><i style="width:'+into+'%"></i></div><div class="muted">'+into+' / '+XP_LEVEL+' XP</div>'
+    +'<div class="bar"><i style="width:'+into+'%"></i></div><div class="muted">'+into+' / '+XP_LEVEL+' XP · '+xpFree(u)+' XP à dépenser</div>'
     +'<ul class="stats">'+(ids.length?ids.map(function(id){var g=games[id];
       return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+(g.minutes?', '+g.minutes+' min':'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>';
 }
@@ -326,13 +363,13 @@ function loadLeaderboard(){
     if(tok!==lbTok)return;
     var rows=[];
     s.forEach(function(c){var v=c.val()||{};var val=sel==="xp"?(v.xp||0):((v.best&&v.best[sel])||0);
-      if(sel==="xp"||val>0)rows.push({uid:c.key,pseudo:v.pseudo||"?",xp:v.xp||0,val:val})});
+      if(sel==="xp"||val>0)rows.push({uid:c.key,pseudo:v.pseudo||"?",av:v.avatar,xp:v.xp||0,val:val})});
     rows.sort(function(a,b){return b.val-a.val});
     if(!rows.length){list.innerHTML="";info.textContent=sel==="xp"?"Personne n’est encore classé.":"Personne n’a encore de score ici. Sois le premier !";return}
     var pos=rows.findIndex(function(r){return r.uid===me.uid});
     info.textContent=pos>=0?"Tu es "+(pos+1)+(pos===0?"er":"e")+" sur "+rows.length+" joueur"+(rows.length>1?"s":"")+" classé"+(rows.length>1?"s":"")+".":(sel==="xp"?"Tu n’es pas dans le top 50. Continue à jouer !":"Tu n’as pas encore de score ici : joue une partie pour entrer au classement.");
     list.innerHTML=rows.map(function(r,i){
-      return '<li'+(r.uid===me.uid?' class="me"':'')+'><span class="rk">'+(i+1)+'</span><span class="nm">'+esc(r.pseudo)+'<small>Niveau '+(Math.floor(r.xp/XP_LEVEL)+1)+'</small></span><span class="xp">'+r.val+' '+unit+'</span></li>'}).join("");
+      return '<li'+(r.uid===me.uid?' class="me"':'')+'><span class="rk">'+(i+1)+'</span>'+avatarSvg(r.av,34)+'<span class="nm">'+esc(r.pseudo)+'<small>Niveau '+(Math.floor(r.xp/XP_LEVEL)+1)+'</small></span><span class="xp">'+r.val+' '+unit+'</span></li>'}).join("");
   }).catch(function(){
     if(tok!==lbTok)return;
     list.innerHTML="";info.textContent="Accès refusé : vérifie les règles de la base Firebase.";
@@ -353,6 +390,54 @@ $("lbTabs").addEventListener("click",function(e){
 $("lbRefresh").onclick=function(){syncRecords().then(loadLeaderboard)};
 $("lbClose").onclick=function(){$("lbDlg").close()};
 
+/* ============ Boutique d’icônes ============ */
+function renderShop(){
+  var u=meData||{},owned=u.owned||{},cur=u.avatar||AVATARS[0].id,free=xpFree(u);
+  $("shopInfo").innerHTML='<b>'+free+' XP</b> à dépenser. <span class="muted">Ton rang au classement utilise ton XP total : il ne baisse pas quand tu achètes.</span>';
+  $("shopGrid").innerHTML=AVATARS.map(function(a){
+    var has=a.price===0||owned[a.id],eq=cur===a.id;
+    var btn=eq?'<button class="btn" disabled>Équipée</button>'
+      :has?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
+      :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<a.price?' disabled':'')+'>Acheter</button>';
+    return '<div class="si'+(eq?' eq':'')+'">'+avatarSvg(a.id,72)+'<b>'+esc(a.name)+'</b><span class="pr">'+(a.price?a.price+' XP':'Gratuite')+'</span>'+btn+'</div>';
+  }).join("");
+}
+function refreshShop(){if($("shopDlg").open)renderShop()}
+function shopMsg(t){$("shopMsg").textContent=t}
+function buyAvatar(id){
+  var a=avatarById(id);
+  if(!me||!db||a.price===0)return;
+  var bought=false,lack=false;
+  db.ref("users/"+me.uid).transaction(function(u){
+    u=u||{};bought=false;lack=false;
+    u.owned=u.owned||{};
+    if(u.owned[a.id])return u;
+    if((u.xp||0)-(u.spent||0)<a.price){lack=true;return}
+    u.owned[a.id]=true;u.spent=(u.spent||0)+a.price;u.avatar=a.id;
+    if(!u.pseudo)u.pseudo=me.pseudo;
+    bought=true;return u;
+  }).then(function(){
+    shopMsg(bought?"Icône « "+a.name+" » achetée et équipée !":lack?"Pas assez d’XP pour cette icône.":"Tu possèdes déjà cette icône.");
+  }).catch(function(){shopMsg("Achat impossible : vérifie ta connexion.")});
+}
+function equipAvatar(id){
+  if(!me||!db)return;
+  var a=avatarById(id),u=meData||{};
+  if(a.price>0&&!(u.owned&&u.owned[a.id]))return;
+  db.ref("users/"+me.uid+"/avatar").set(a.id).then(function(){shopMsg("Icône « "+a.name+" » équipée.")})
+    .catch(function(){shopMsg("Impossible d’équiper l’icône.")});
+}
+$("shopBtn").onclick=function(){
+  if(!me){toast("Connecte-toi pour ouvrir la boutique.");openAuth("login");return}
+  shopMsg("");renderShop();
+  try{$("shopDlg").showModal()}catch(e){$("shopDlg").setAttribute("open","")}
+};
+$("shopGrid").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-act]");if(!b||b.disabled)return;
+  if(b.dataset.act==="buy")buyAvatar(b.dataset.id);else equipAvatar(b.dataset.id);
+});
+$("shopClose").onclick=function(){$("shopDlg").close()};
+
 /* ============ Joueurs en ligne ============ */
 function stopLive(){
   if(userRef){userRef.off();userRef=null}
@@ -363,7 +448,7 @@ function stopLive(){
 function onUser(user){
   stopLive();
   if(!user){
-    me=null;renderAccount();renderProgress(null);
+    me=null;meData=null;renderAccount();renderProgress(null);
     $("count").textContent="–";$("players").innerHTML="";
     $("status").textContent="Connecte-toi pour voir qui est en ligne.";
     return;
@@ -372,7 +457,7 @@ function onUser(user){
   renderAccount();
   userRef=db.ref("users/"+me.uid);
   syncRecords();
-  userRef.on("value",function(s){renderProgress(s.val())});
+  userRef.on("value",function(s){meData=s.val()||{};renderProgress(meData);renderAccount();refreshShop()});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
   connRef.on("value",function(s){
