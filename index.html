@@ -98,6 +98,8 @@ dialog::backdrop{background:var(--backdrop)}
 .field{margin-bottom:14px}
 .field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
 #aErr{color:var(--err);font-size:14px;min-height:20px;margin:0 0 10px}
+#pwErr,#delErr{color:var(--err);font-size:14px;min-height:20px;margin:0 0 10px}
+.who .acg{width:30px;height:30px;display:grid;place-items:center;font-size:15px;line-height:1;background:var(--tint);border:1px solid var(--line2);border-radius:10px;padding:0}
 .row{display:flex;gap:10px}
 .row .btn{flex:1}
 .nav{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -381,6 +383,28 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
   <div class="row">
     <button class="btn" id="aCancel">Annuler</button>
     <button class="btn primary" id="aGo">Se connecter</button>
+  </div>
+</dialog>
+<dialog id="pwDlg">
+  <h2>⚙️ Mon compte</h2>
+  <div class="field"><label for="pwOld">Mot de passe actuel</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="pwNew">Nouveau mot de passe (6 caractères minimum)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+  <div class="field"><label for="pwNew2">Confirmer le nouveau mot de passe</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+  <p id="pwErr" role="alert"></p>
+  <div class="row">
+    <button class="btn" id="pwCancel">Annuler</button>
+    <button class="btn primary" id="pwGo">Changer le mot de passe</button>
+  </div>
+  <button class="btn danger" id="pwDel" type="button" style="width:100%;margin-top:16px">🗑️ Supprimer le compte</button>
+</dialog>
+<dialog id="delDlg">
+  <h2>🗑️ Supprimer le compte</h2>
+  <p class="muted" style="margin:0 0 14px">Ton compte, ta progression, tes icônes et ton passage dans les classements seront effacés du serveur. C’est définitif, comme si le compte n’avait jamais existé.</p>
+  <div class="field"><label for="delPw">Mot de passe pour confirmer</label><input id="delPw" type="password" autocomplete="current-password"></div>
+  <p id="delErr" role="alert"></p>
+  <div class="row">
+    <button class="btn" id="delCancel">Annuler</button>
+    <button class="btn danger" id="delGo">Supprimer définitivement</button>
   </div>
 </dialog>
 <dialog id="lbDlg">
@@ -767,14 +791,87 @@ var presOn=false, meData=null, auth=null, db=null, me=null, userRef=null, connRe
 
 function renderAccount(){
   $("account").innerHTML = me
-    ? '<span class="who">'+avatarSvg(meData&&meData.avatar,30)+'<span>Connecté : <b>'+esc(me.pseudo)+'</b></span></span><button class="btn" data-a="out">Se déconnecter</button>'
+    ? '<span class="who">'+avatarSvg(meData&&meData.avatar,30)+'<span>Connecté : <b>'+esc(me.pseudo)+'</b></span><button class="acg" data-a="set" type="button" aria-label="Paramètres du compte" title="Paramètres du compte">⚙️</button></span><button class="btn" data-a="out">Se déconnecter</button>'
     : '<button class="btn primary" data-a="in">Se connecter</button>';
 }
 $("account").addEventListener("click",function(e){
   var a=e.target.getAttribute("data-a");
   if(a==="in")openAuth("login");
   if(a==="out"&&auth)auth.signOut();
+  if(a==="set")openPw();
 });
+
+/* ============ Compte : changer le mot de passe ============ */
+function openPw(){
+  if(!auth||!auth.currentUser)return;
+  $("pwOld").value=$("pwNew").value=$("pwNew2").value="";$("pwErr").textContent="";
+  try{$("pwDlg").showModal()}catch(e){$("pwDlg").setAttribute("open","")}
+  $("pwOld").focus();
+}
+function submitPw(){
+  var u=auth&&auth.currentUser,old=$("pwOld").value,n=$("pwNew").value,n2=$("pwNew2").value;
+  if(!u||!me)return;
+  if(!old){$("pwErr").textContent="Entre ton mot de passe actuel.";return}
+  if(n.length<6){$("pwErr").textContent="Mot de passe trop court (6 caractères minimum).";return}
+  if(n!==n2){$("pwErr").textContent="Les deux nouveaux mots de passe ne sont pas identiques.";return}
+  if(n===old){$("pwErr").textContent="Le nouveau mot de passe doit être différent de l’actuel.";return}
+  $("pwErr").textContent="";$("pwGo").disabled=true;
+  var cred=firebase.auth.EmailAuthProvider.credential(u.email||toEmail(me.pseudo),old);
+  u.reauthenticateWithCredential(cred)
+    .then(function(){return u.updatePassword(n)})
+    .then(function(){$("pwDlg").close();toast("Mot de passe modifié.")})
+    .catch(function(e){$("pwErr").textContent=ERRORS[e.code]||("Erreur : "+(e.code||e.message))})
+    .then(function(){$("pwGo").disabled=false});
+}
+/* ============ Compte : suppression complète ============ */
+function wipeWhere(path,uid){
+  return db.ref(path).orderByChild("uid").equalTo(uid).once("value").then(function(s){
+    var up={};s.forEach(function(c){up[c.key]=null});
+    return Object.keys(up).length?db.ref(path).update(up):null;
+  }).catch(function(){});
+}
+function submitDel(){
+  var u=auth&&auth.currentUser,pw=$("delPw").value;
+  if(!u||!me)return;
+  if(!pw){$("delErr").textContent="Entre ton mot de passe pour confirmer.";return}
+  if(!confirm("Supprimer définitivement le compte « "+me.pseudo+" » ?"))return;
+  $("delErr").textContent="";$("delGo").disabled=true;
+  var uid=u.uid,restore=false;
+  u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email||toEmail(me.pseudo),pw))
+    .then(function(){
+      stopLive();restore=true;
+      var quiet=function(){};
+      /* users/<uid> d’abord (les règles n’autorisent la suppression de wheel/<uid> qu’après) */
+      return db.ref("users/"+uid).remove().then(function(){
+        return Promise.all([
+          db.ref("presence/"+uid).remove().catch(quiet),
+          db.ref("wheel/"+uid).remove().catch(quiet),
+          db.ref("chatLast/"+uid).remove().catch(quiet),
+          db.ref("devices/"+uid).remove().catch(quiet),
+          wipeWhere("chat",uid),
+          wipeWhere("ideas",uid)
+        ]);
+      });
+    })
+    .then(function(){restore=false;return u.delete()})
+    .then(function(){$("delDlg").close();try{$("pwDlg").close()}catch(e){}toast("Compte supprimé.")})
+    .catch(function(e){
+      if(restore&&auth.currentUser)onUser(auth.currentUser);
+      $("delErr").textContent=ERRORS[e.code]||(e.code==="PERMISSION_DENIED"||/permission/i.test(e.message||"")?"Suppression refusée : vérifie les règles Firebase.":"Erreur : "+(e.code||e.message));
+    })
+    .then(function(){$("delGo").disabled=false});
+}
+$("pwDel").onclick=function(){
+  $("delPw").value="";$("delErr").textContent="";
+  try{$("delDlg").showModal()}catch(e){$("delDlg").setAttribute("open","")}
+  $("delPw").focus();
+};
+$("delCancel").onclick=function(){$("delDlg").close()};
+$("delGo").onclick=submitDel;
+$("delPw").addEventListener("keydown",function(e){if(e.key==="Enter")submitDel()});
+$("pwCancel").onclick=function(){$("pwDlg").close()};
+$("pwGo").onclick=submitPw;
+["pwOld","pwNew","pwNew2"].forEach(function(id){$(id).addEventListener("keydown",function(e){if(e.key==="Enter")submitPw()})});
 
 /* ============ Compte : fenêtre connexion / création ============ */
 var mode="login";
