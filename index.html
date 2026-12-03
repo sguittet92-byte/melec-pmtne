@@ -304,7 +304,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="https://cdn.corenexis.com/f/QLitx9lr.png" alt="" onerror="this.style.display='none'"><h1>MELEC<span>-PMTNE</span><small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -1562,6 +1562,61 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
     auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u)});
   }catch(e){$("status").textContent="Erreur Firebase : "+e.message}
 }
+</script>
+
+<style id="wheelcss">
+#wheelDlg{text-align:center;width:min(400px,94vw)}
+#wheelDlg .wbox{position:relative;width:min(300px,76vw);aspect-ratio:1;margin:14px auto 10px}
+#wheelDlg canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 0 18px rgb(var(--g-rgb)/.55))}
+#wheelDlg .ptr{position:absolute;left:50%;top:-8px;width:0;height:0;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #fff;filter:drop-shadow(0 0 6px var(--g1));z-index:2}
+#wheelDlg .hub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff,#999);border:3px solid var(--g1);display:grid;place-items:center;font:900 11px var(--disp,monospace);color:#000;letter-spacing:.04em}
+#wheelDlg .wres{min-height:44px;font-weight:700;margin:6px 0 12px}
+#wheelDlg .wres b{font-family:var(--disp,monospace);font-size:22px;color:var(--g1)}
+#wheelDlg .row{justify-content:center;gap:10px}
+</style>
+<dialog id="wheelDlg">
+  <h2>🎡 Roue de la Fortune</h2>
+  <p class="muted" id="wInfo"></p>
+  <div class="wbox"><div class="ptr"></div><canvas id="wCv" width="600" height="600"></canvas><div class="hub">MELEC</div></div>
+  <div class="wres" id="wRes" role="status"></div>
+  <div class="row"><button class="btn" id="wClose" type="button">Fermer</button><button class="btn primary" id="wSpin" type="button">Lancer la roue</button></div>
+</dialog>
+<script>
+(function(){
+var P=[{l:"3 XP",x:3,w:22},{l:"5 XP",x:5,w:20},{l:"JACKPOT",x:15,w:4,j:1},{l:"8 XP",x:8,w:16},{l:"2 XP",x:2,w:24},{l:"10 XP",x:10,w:10},{l:"Perdu",x:0,w:10,n:1},{l:"12 XP",x:12,w:6}];
+var N=P.length,A=Math.PI*2/N,rot=0,busy=false,cv=document.getElementById("wCv"),cx=cv.getContext("2d"),dlg=document.getElementById("wheelDlg");
+function col(){return(getComputedStyle(document.documentElement).getPropertyValue("--g-rgb")||"255 30 30").trim().split(/\s+/).join(",")}
+function draw(){var c=col(),R=300;cx.clearRect(0,0,600,600);cx.save();cx.translate(R,R);cx.rotate(rot);
+ for(var i=0;i<N;i++){var p=P[i];cx.beginPath();cx.moveTo(0,0);cx.arc(0,0,R-8,i*A-Math.PI/2-A/2,(i+1)*A-Math.PI/2-A/2);cx.closePath();
+  cx.fillStyle=p.j?"#fbbf24":p.n?"#15151a":"rgba("+c+","+(i%2?".28":".62")+")";cx.fill();cx.strokeStyle="rgba("+c+",.9)";cx.lineWidth=3;cx.stroke();
+  cx.save();cx.rotate(i*A);cx.textAlign="right";cx.fillStyle=p.j?"#000":"#fff";cx.font="900 "+(p.j?34:40)+"px Orbitron,monospace";
+  cx.translate(0,-R+40);cx.rotate(0);cx.restore();
+  cx.save();cx.rotate(i*A);cx.translate(0,-(R-62));cx.fillStyle=p.j?"#000":"#fff";cx.textAlign="center";cx.font="900 "+(p.j?30:38)+"px Orbitron,monospace";cx.fillText(p.l,0,10);cx.restore()}
+ cx.restore();cx.beginPath();cx.arc(R,R,R-6,0,7);cx.strokeStyle="rgba("+c+",1)";cx.lineWidth=6;cx.stroke();
+ for(var k=0;k<N;k++){var a=k*A-Math.PI/2+A/2+rot;cx.beginPath();cx.arc(R+Math.cos(a)*(R-6),R+Math.sin(a)*(R-6),7,0,7);cx.fillStyle="#fff";cx.fill()}}
+function key(){return typeof dKey==="function"?dKey():new Date().toDateString()}
+function st(){var o={};try{o=JSON.parse(localStorage.getItem("melec_wheel_"+(window.MELEC.user()||{}).uid))||{}}catch(e){}if(o.d!==key())o={d:key(),n:0};return o}
+function sv(o){try{localStorage.setItem("melec_wheel_"+window.MELEC.user().uid,JSON.stringify(o))}catch(e){}}
+function allowed(){var ok=1;try{if(typeof dStore==="function"&&dStore().days.indexOf(key())>-1)ok=2}catch(e){}return ok}
+function info(){var u=window.MELEC.user(),i=document.getElementById("wInfo"),b=document.getElementById("wSpin");
+ if(!u){i.textContent="Connecte-toi pour tenter ta chance.";b.disabled=true;return}
+ var left=allowed()-st().n;b.disabled=busy||left<=0;
+ i.textContent=left>0?"Tour disponible : "+left+" · Réussis le défi du jour pour gagner un 2e tour !":"Plus de tour aujourd’hui. "+(allowed()<2?"Relève le défi du jour pour un tour bonus, ":"")+"reviens demain !"}
+function pick(){var t=0,r;P.forEach(function(p){t+=p.w});r=Math.random()*t;for(var i=0;i<N;i++){r-=P[i].w;if(r<0)return i}return 0}
+function spin(){var u=window.MELEC.user();if(!u||busy)return;var o=st();if(o.n>=allowed())return info();
+ busy=true;o.n++;sv(o);var w=pick(),res=document.getElementById("wRes");res.textContent="";document.getElementById("wSpin").disabled=true;
+ var tgt=-(w*A)+(Math.random()-.5)*A*.7,base=Math.floor(rot/(Math.PI*2))*Math.PI*2,end=base+tgt+Math.PI*2*6,start=rot,t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?600:5200;
+ (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);rot=start+(end-start)*e;draw();if(k<1)requestAnimationFrame(f);else done(w)})(t0)}
+function done(w){busy=false;var p=P[w];
+ if(p.n){document.getElementById("wRes").innerHTML="😅 Pas de chance… rejoue demain !"}
+ else{document.getElementById("wRes").innerHTML="Tu gagnes <b>+"+p.x+" XP</b>"+(p.j?" 🎉 JACKPOT !":"");
+  window.MELEC.addXp(typeof GAMES!=="undefined"?GAMES[0].id:"wheel",p.x,false);
+  if(p.j&&typeof dailyConfetti==="function")dailyConfetti();else if(p.x>=10&&typeof dailyConfetti==="function")dailyConfetti()}
+ info()}
+document.getElementById("wheelBtn").onclick=function(){if(!window.MELEC.user()){if(typeof toast==="function")toast("Connecte-toi pour jouer.");if(typeof openAuth==="function")openAuth("login");return}draw();info();dlg.showModal()};
+document.getElementById("wSpin").onclick=spin;document.getElementById("wClose").onclick=function(){if(!busy)dlg.close()};
+draw();
+})();
 </script>
 </body>
 </html>
