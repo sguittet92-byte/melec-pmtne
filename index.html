@@ -244,6 +244,18 @@ label.admCk input{width:auto}
 #ideaBy{font-size:13px;color:var(--muted);margin:0 0 14px}
 #ideaErr{color:var(--err);font-size:14px;min-height:20px;margin:0 0 10px}
 .btn.danger{border-color:var(--err);color:var(--err)}
+.game{position:relative}
+.game.daily{border-color:rgb(var(--g-rgb)/.55);box-shadow:0 4px 16px rgba(0,0,0,.25),0 0 28px rgb(var(--g-rgb)/.22)}
+.ribbon{position:absolute;top:12px;left:12px;z-index:2;background:rgb(var(--g-rgb));color:#fff;font-size:11px;font-weight:800;letter-spacing:.06em;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+#daily .dgame{font-size:17px;font-weight:800;margin:0 0 2px}
+#daily .dstreak{display:flex;align-items:center;gap:8px;font-weight:700;margin:10px 0 2px}
+#daily .dstreak b{font-size:22px}
+#daily .dots{display:flex;gap:8px;margin-top:12px}
+.dd{width:16px;height:16px;border-radius:50%;background:var(--inset);border:1px solid var(--line2);display:block}
+.dd.on{background:rgb(var(--g-rgb));border-color:transparent;box-shadow:0 0 10px rgb(var(--g-rgb)/.6)}
+.dd.now{outline:2px solid var(--hb);outline-offset:2px}
+#daily .btn{width:100%;margin-top:14px}
+#daily .bar i.ok{background:linear-gradient(90deg,#3fbf7f,#9be8b8)}
 </style>
 <style id="cyber">
 :root{--bg:#000;--bg2:#050507;--panel:#0a0a0c;--panel2:#0e0e12;--line:rgba(255,30,30,.2);--line2:rgba(255,30,30,.42);--text:#f1f5f9;--muted:#94a3b8;--accent:var(--g1);--accent2:var(--g2);--warn:#fbbf24;--err:#ff5c5c;--shadow:0 0 24px rgb(var(--g-rgb)/.15);--tint:rgb(var(--g-rgb)/.07);--tint2:rgb(var(--g-rgb)/.15);--hb:rgb(var(--g-rgb)/.75);--inset:rgba(0,0,0,.75);--inset2:rgba(0,0,0,.55);--head:rgba(0,0,0,.96);--pop:#0a0a0c;--h1a:#fff;--h1b:#fff;--bar1:var(--g2);--bar2:var(--g1);--backdrop:rgba(0,0,0,.85);--glow:rgb(var(--g-rgb)/.2);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--disp:'Orbitron','Segoe UI',system-ui,sans-serif}
@@ -319,6 +331,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
       <div class="games" id="games"></div>
     </section>
     <div class="side">
+      <div class="box" id="daily"></div>
       <div class="box" id="progress"></div>
       <div class="box">
         <h2>En ligne maintenant</h2>
@@ -663,7 +676,7 @@ applyTheme(loadTheme(),false);
 function renderGames(){
   $("gcount").textContent=GAMES.length+" jeux";
   $("games").innerHTML=GAMES.map(function(g){
-    return '<div class="game"><div class="art">'+recolor(g.art,gColor)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
+    return '<div class="game'+(dailyIs(g)?' daily':'')+'">'+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+'<div class="art">'+recolor(g.art,gColor)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
       +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'">Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   }).join("");
@@ -677,7 +690,7 @@ $("games").addEventListener("click",function(e){
 });
 var curGame=null;
 function openGame(g){
-  curGame=g;
+  curGame=g;dailyStart(g);
   $("ptitle").textContent=gameName(g.id);
   $("fr").srcdoc=recolor(dec(g.b64),gColor);
   $("play").classList.add("open");
@@ -706,7 +719,7 @@ function readLive(){
 }
 function closeGame(){
   var g=curGame,before=g&&g.rec?recVal(g.rec):0,live=g?readLive():null;
-  curGame=null;
+  curGame=null;dailyStop();
   clearInterval(playTimer);playTimer=null;
   $("fr").srcdoc="";$("play").classList.remove("open");renderGames();
   if(!g)return;
@@ -792,6 +805,7 @@ function submitAuth(){
 
 /* ============ Progression ============ */
 function renderProgress(u){
+  dailyRender();
   var el=$("progress");
   if(!me){el.innerHTML='<h2>Ma progression</h2><div class="muted">Connecte-toi pour sauvegarder ta progression.</div>';return}
   u=u||{};var xp=u.xp||0,lvl=Math.floor(xp/XP_LEVEL)+1,into=xp%XP_LEVEL,games=u.games||{};
@@ -1473,8 +1487,72 @@ $("ideaSave").onclick=saveIdea;
 $("ideaDel").onclick=deleteIdea;
 $("ideaClose").onclick=function(){$("ideaDlg").close()};
 
+/* ============ Défi du jour + série ============
+   Chaque jour un jeu est mis en avant (le même pour tous). Joue-y 3 minutes pour valider le défi,
+   gagner de l’XP (10 + 1 par jour de série, max 15) et allonger ta série. Progression gardée dans ce navigateur. */
+var DAILY_SEC=180,dailyTimer=null;
+function dKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function dAgo(n){var d=new Date();d.setDate(d.getDate()-n);return dKey(d)}
+function dailyGame(){var k=dKey(),h=2166136261;for(var i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;return GAMES[h%GAMES.length]}
+function dailyIs(g){return !!g&&dailyGame().id===g.id}
+function dStore(){var o=null;try{if(me)o=JSON.parse(localStorage.getItem("melec_daily_"+me.uid))}catch(e){}o=o||{};if(!o.days)o.days=[];if(o.d!==dKey()){o.d=dKey();o.sec=0}return o}
+function dSave(o){try{if(me)localStorage.setItem("melec_daily_"+me.uid,JSON.stringify(o))}catch(e){}}
+function dStreak(days){var n=0,i=days.indexOf(dKey())>-1?0:1;while(days.indexOf(dAgo(i))>-1){n++;i++}return n}
+function dFmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+function dailyRender(){
+  var el=$("daily");if(!el)return;
+  if(!me){el.innerHTML='<h2>🔥 Défi du jour</h2><div class="muted">Connecte-toi pour relever le défi et lancer ta série.</div>';return}
+  var o=dStore(),g=dailyGame(),done=o.days.indexOf(dKey())>-1,st=dStreak(o.days),sec=done?DAILY_SEC:Math.min(o.sec||0,DAILY_SEC),dots="";
+  for(var i=6;i>=0;i--)dots+='<i class="dd'+(o.days.indexOf(dAgo(i))>-1?' on':'')+(i===0?' now':'')+'" title="'+dAgo(i)+'"></i>';
+  el.innerHTML='<h2>🔥 Défi du jour</h2><div class="dgame">'+g.name+'</div>'
+    +'<div class="muted">Joue '+dFmt(DAILY_SEC)+' min · récompense +'+Math.min(15,10+st+(done?0:1))+' XP</div>'
+    +'<div class="bar"><i'+(done?' class="ok"':'')+' style="width:'+Math.round(sec/DAILY_SEC*100)+'%"></i></div>'
+    +'<div class="muted">'+(done?'Défi réussi ✔':dFmt(sec)+' / '+dFmt(DAILY_SEC))+'</div>'
+    +'<div class="dstreak"><b>'+(st>=7?'🔥':st>0?'🔥':'💤')+'</b> '+st+' jour'+(st>1?'s':'')+' de série</div>'
+    +'<div class="dots" aria-label="7 derniers jours">'+dots+'</div>'
+    +'<button class="btn primary" id="dailyGo"'+(done?' disabled':'')+'>'+(done?'Reviens demain !':'Relever le défi')+'</button>';
+}
+$("daily").addEventListener("click",function(e){
+  if(!e.target.closest("#dailyGo"))return;
+  if(!me){toast("Connecte-toi pour jouer.");openAuth("login");return}
+  openGame(dailyGame());
+});
+function dailyStart(g){
+  clearInterval(dailyTimer);dailyTimer=null;
+  if(!me||!dailyIs(g)||dStore().days.indexOf(dKey())>-1)return;
+  dailyTimer=setInterval(function(){
+    if(document.hidden||!curGame)return;
+    var o=dStore();o.sec=(o.sec||0)+1;dSave(o);
+    if(o.sec>=DAILY_SEC){dailyStop();dailyWin(o)}else if(o.sec%5===0)dailyRender();
+  },1000);
+}
+function dailyStop(){clearInterval(dailyTimer);dailyTimer=null;dailyRender()}
+function dailyWin(o){
+  var g=dailyGame();
+  if(o.days.indexOf(dKey())<0)o.days.push(dKey());
+  o.days=o.days.slice(-60);dSave(o);
+  var st=dStreak(o.days),xp=Math.min(15,10+st);
+  addXp(g.id,xp,false);
+  toast("🔥 Défi réussi ! Série de "+st+" jour"+(st>1?"s":"")+" · +"+xp+" XP");
+  dailyConfetti();dailyRender();renderGames();
+}
+function dailyConfetti(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var c=document.createElement("canvas"),x=c.getContext("2d"),W=c.width=innerWidth,H=c.height=innerHeight,P=[],t=0;
+  c.style.cssText="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99999";
+  document.body.appendChild(c);
+  var rgb=getComputedStyle(document.documentElement).getPropertyValue("--g-rgb").trim().split(/\s+/);
+  var cols=[rgb.length>2?"rgb("+rgb.join(",")+")":"#ff1e1e","#ffd166","#ffffff","#7ee0ff"];
+  for(var i=0;i<130;i++)P.push({x:W/2,y:H*.62,vx:(Math.random()-.5)*15,vy:-Math.random()*17-4,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:cols[i%4]});
+  (function f(){
+    x.clearRect(0,0,W,H);t++;
+    P.forEach(function(p){p.vy+=.4;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});
+    if(t<120)requestAnimationFrame(f);else c.remove();
+  })();
+}
+
 /* ============ Démarrage ============ */
-setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);
+setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);dailyRender();
 if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
   $("status").textContent="Mode hors ligne : Firebase n’est pas encore configuré.";
 }else{
