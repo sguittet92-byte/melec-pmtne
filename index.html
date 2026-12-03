@@ -209,6 +209,32 @@ label.admCk input{width:auto}
 .admIcons{display:flex;flex-wrap:wrap;gap:6px}
 .admIcons .av{border-radius:8px}
 .admHint{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* --- Idées --- */
+.ideas{margin-bottom:28px;background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+.ideaTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+.ideaBig{display:flex;align-items:center;gap:14px;width:100%;padding:22px 24px;border-radius:16px;border:1px dashed var(--line2);background:var(--tint);font-size:clamp(20px,3.4vw,28px);font-weight:800;letter-spacing:.02em;text-align:left;transition:transform .15s,border-color .15s,background .15s}
+.ideaBig:hover{border-color:var(--hb);background:var(--tint2);transform:translateY(-2px)}
+.ideaBig span{font-size:1.3em;line-height:1}
+.ideaBig small{display:block;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:0;margin-top:2px}
+#ideasDlg{width:min(560px,94vw)}
+#ideasDlg h2{color:var(--text);font-size:22px;font-weight:800;letter-spacing:0;text-transform:none;margin:0 0 4px}
+#ideaList{max-height:50vh;overflow-y:auto;list-style:none;margin:14px 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+#ideaList li.empty{grid-column:1/-1;color:var(--muted);font-size:13px}
+.ideaCard{width:100%;height:100%;text-align:left;background:var(--inset2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;transition:transform .15s,border-color .15s}
+.ideaCard:hover{border-color:var(--hb);transform:translateY(-2px)}
+.ideaCard.mine{border-color:var(--accent);background:var(--tint2)}
+.ideaCard b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ideaCard small{color:var(--muted);font-size:12px}
+.ideaCard em{font-style:normal;font-size:11px;font-weight:800;color:var(--accent)}
+#ideaDlg{width:min(560px,94vw)}
+#ideaDlg h2{color:var(--text);font-size:22px;font-weight:800;letter-spacing:0;text-transform:none;margin:0 0 4px}
+#ideaDlg textarea{background:var(--inset);border:1px solid var(--line2);color:var(--text);padding:11px 14px;border-radius:12px;font:inherit;width:100%;min-height:200px;resize:vertical;transition:border-color .15s,box-shadow .15s}
+#ideaDlg textarea:focus{outline:none;border-color:var(--hb);box-shadow:0 0 0 3px var(--tint2)}
+#ideaDlg input[readonly],#ideaDlg textarea[readonly]{opacity:.9;cursor:default}
+#ideaBy{font-size:13px;color:var(--muted);margin:0 0 14px}
+#ideaErr{color:var(--err);font-size:14px;min-height:20px;margin:0 0 10px}
+.btn.danger{border-color:var(--err);color:var(--err)}
 </style>
 <script>try{if(localStorage.getItem("melec_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 </head>
@@ -216,7 +242,7 @@ label.admCk input{width:auto}
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="https://cdn.corenexis.com/f/QLitx9lr.png" alt="" onerror="this.style.display='none'"><h1>MELEC-PMTNE<small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -294,6 +320,27 @@ label.admCk input{width:auto}
   <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
 </dialog>
 <div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
+<dialog id="ideasDlg">
+  <h2>💡 Idées</h2>
+  <p class="muted">Clique sur une idée pour lire tout le texte. Seul son auteur peut la modifier.</p>
+  <ul id="ideaList"><li class="empty">Connecte-toi pour voir les idées.</li></ul>
+  <div class="row">
+    <button class="btn" id="ideasClose" type="button">Fermer</button>
+    <button class="btn primary" id="ideaNew" type="button">+ Marquer une idée</button>
+  </div>
+</dialog>
+<dialog id="ideaDlg">
+  <h2 id="ideaH">💡 Nouvelle idée</h2>
+  <p id="ideaBy"></p>
+  <div class="field"><label for="ideaTitle">Titre</label><input id="ideaTitle" maxlength="80" autocomplete="off"></div>
+  <div class="field"><label for="ideaText">Ton idée</label><textarea id="ideaText" maxlength="2000"></textarea></div>
+  <p id="ideaErr" role="alert"></p>
+  <div class="row">
+    <button class="btn" id="ideaClose" type="button">Fermer</button>
+    <button class="btn danger" id="ideaDel" type="button" hidden>Supprimer</button>
+    <button class="btn primary" id="ideaSave" type="button">Enregistrer</button>
+  </div>
+</dialog>
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
   <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button></div>
@@ -872,6 +919,7 @@ function stopLive(){
   if(connRef){connRef.off();connRef=null}
   if(listRef){listRef.off();listRef=null}
   if(chatRef){chatRef.off();chatRef=null}
+  if(ideasRef){ideasRef.off();ideasRef=null}
   if(chatLastRef){chatLastRef.off();chatLastRef=null}
   if(offRef){offRef.off();offRef=null}
   presOn=false;if(presRef){presRef.remove();presRef=null}
@@ -879,7 +927,7 @@ function stopLive(){
 function onUser(user){
   stopLive();
   if(!user){
-    me=null;meData=null;renderAccount();renderProgress(null);clearChat();
+    me=null;meData=null;renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
     $("count").textContent="–";$("players").innerHTML="";
     $("status").textContent="Connecte-toi pour voir qui est en ligne.";
     return;
@@ -889,6 +937,7 @@ function onUser(user){
   userRef=db.ref("users/"+me.uid);
   syncRecords();
   startChat();
+  startIdeas();
   userRef.on("value",function(s){meData=s.val()||{};renderProgress(meData);renderAccount();refreshShop();
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
@@ -1202,6 +1251,77 @@ $("admBDelete").onclick=function(){
   var up={};up["users/"+r.uid]=null;up["presence/"+r.uid]=null;
   db.ref().update(up).then(function(){admMsg("Données supprimées.");toast("Données de "+r.pseudo+" supprimées")}).catch(admFail);
 };
+
+/* ============ Idées ============ */
+/* Les idées sont dans ideas/<id> = {uid,pseudo,title,text,ts}. Tout le monde (connecté) lit ; seul l'auteur écrit (règles Firebase). */
+var IDEA_TITLE=80, IDEA_TEXT=2000;
+var ideasRef=null, ideasData={}, ideaCur=null;
+function ideaErr(m){$("ideaErr").textContent=m||""}
+function renderIdeas(snap){
+  var list=$("ideaList");
+  if(!me||!snap){ideasData={};list.innerHTML='<li class="empty">Connecte-toi pour voir les idées.</li>';return}
+  var rows=[];
+  snap.forEach(function(c){var v=c.val()||{};v.k=c.key;rows.push(v)});
+  rows.sort(function(a,b){return (b.ts||0)-(a.ts||0)});
+  ideasData={};rows.forEach(function(r){ideasData[r.k]=r});
+  list.innerHTML=rows.length?rows.map(function(r){
+    var d=r.ts?new Date(r.ts).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"";
+    var mine=r.uid===me.uid;
+    return '<li><button class="ideaCard'+(mine?' mine':'')+'" type="button" data-k="'+esc(r.k)+'"><b>'+esc(r.title||"Sans titre")+'</b><small>'+esc(r.pseudo||"?")+(d?' · '+d:'')+'</small>'+(mine?'<em>Ton idée</em>':'')+'</button></li>';
+  }).join(""):'<li class="empty">Aucune idée pour l’instant. Sois le premier !</li>';
+}
+function startIdeas(){
+  ideasRef=db.ref("ideas").limitToLast(100);
+  ideasRef.on("value",renderIdeas,function(){$("ideaList").innerHTML='<li class="empty">Idées indisponibles : vérifie les règles de la base Firebase.</li>'});
+}
+function openIdea(k){
+  if(!me||!db){toast("Connecte-toi pour proposer une idée");try{$("authDlg").showModal()}catch(e){$("authDlg").setAttribute("open","")}return}
+  var r=k?ideasData[k]:null;
+  if(k&&!r)return;
+  ideaCur=k||null;ideaErr("");
+  var mine=!r||r.uid===me.uid;
+  $("ideaH").textContent=r?"💡 "+(r.title||"Idée"):"💡 Nouvelle idée";
+  $("ideaBy").textContent=r?"Par "+(r.pseudo||"?")+(mine?" (toi)":"")+(mine?"":" · lecture seule"):"";
+  $("ideaTitle").value=r?(r.title||""):"";
+  $("ideaText").value=r?(r.text||""):"";
+  $("ideaTitle").readOnly=!mine;$("ideaText").readOnly=!mine;
+  $("ideaSave").hidden=!mine;
+  $("ideaDel").hidden=!(r&&(mine||adm.on));
+  try{$("ideasDlg").close()}catch(e){}
+  try{$("ideaDlg").showModal()}catch(e){$("ideaDlg").setAttribute("open","")}
+}
+function saveIdea(){
+  if(!me||!db)return;
+  var title=$("ideaTitle").value.replace(/\s+/g," ").trim().slice(0,IDEA_TITLE);
+  var text=$("ideaText").value.trim().slice(0,IDEA_TEXT);
+  if(!title){ideaErr("Mets un titre à ton idée.");return}
+  if(!text){ideaErr("Écris le texte de ton idée.");return}
+  $("ideaSave").disabled=true;
+  var p;
+  if(ideaCur){
+    p=db.ref("ideas/"+ideaCur).update({title:title,text:text,edited:firebase.database.ServerValue.TIMESTAMP});
+  }else{
+    p=db.ref("ideas").push({uid:me.uid,pseudo:me.pseudo,title:title,text:text,ts:firebase.database.ServerValue.TIMESTAMP});
+  }
+  p.then(function(){$("ideaDlg").close();toast(ideaCur?"Idée modifiée":"Idée publiée !")})
+   .catch(function(e){var d=e&&(e.code==="PERMISSION_DENIED"||/permission/i.test(e.message||""));ideaErr(d?"Refusé par Firebase : les règles « ideas » ne sont pas publiées.":"Échec : vérifie ta connexion.")})
+   .then(function(){$("ideaSave").disabled=false});
+}
+function deleteIdea(){
+  if(!ideaCur||!confirm("Supprimer cette idée définitivement ?"))return;
+  db.ref("ideas/"+ideaCur).remove().then(function(){$("ideaDlg").close();toast("Idée supprimée")}).catch(function(){ideaErr("Suppression refusée.")});
+}
+$("ideaNew").onclick=function(){openIdea(null)};
+$("ideaBtn").onclick=function(){
+  if(!me||!db){toast("Connecte-toi pour voir les idées");try{$("authDlg").showModal()}catch(e){$("authDlg").setAttribute("open","")}return}
+  try{$("ideasDlg").showModal()}catch(e){$("ideasDlg").setAttribute("open","")}
+};
+$("ideasClose").onclick=function(){$("ideasDlg").close()};
+$("ideaDlg").addEventListener("close",function(){if(me){try{$("ideasDlg").showModal()}catch(e){}}});
+$("ideaList").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(b)openIdea(b.getAttribute("data-k"))});
+$("ideaSave").onclick=saveIdea;
+$("ideaDel").onclick=deleteIdea;
+$("ideaClose").onclick=function(){$("ideaDlg").close()};
 
 /* ============ Démarrage ============ */
 setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);
