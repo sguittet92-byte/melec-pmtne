@@ -493,8 +493,8 @@ $("shopGrid").addEventListener("click",function(e){
 $("shopClose").onclick=function(){$("shopDlg").close()};
 
 /* ============ Chat général ============ */
-/* Un message par joueur et par minute. Les messages sont dans chat/<id>, la date du dernier envoi dans chatLast/<uid>. */
-var CHAT_DELAY=60000, CHAT_MAX=200, CHAT_KEEP=50;
+/* Un message par joueur toutes les 20 secondes. Les messages sont dans chat/<id>, la date du dernier envoi dans chatLast/<uid>. */
+var CHAT_DELAY=20000, CHAT_MAX=200, CHAT_KEEP=50;
 var chatRef=null,chatLastRef=null,offRef=null,chatOff=0,chatLastTs=0,chatBusy=false,chatErr="",chatErrT,chatStick=true;
 function chatLeft(){return Math.max(0,CHAT_DELAY-(Date.now()+chatOff-chatLastTs))}
 function chatTick(){
@@ -502,7 +502,7 @@ function chatTick(){
   $("chatIn").disabled=!on;
   $("chatSend").disabled=!on||left>0||chatBusy;
   $("chatSend").textContent=left>0?Math.ceil(left/1000)+" s":"Envoyer";
-  $("chatInfo").textContent=chatErr||(!on?"Connecte-toi pour discuter.":left>0?"Tu pourras écrire à nouveau dans "+Math.ceil(left/1000)+" s.":"Tu peux envoyer un message (1 par minute).");
+  $("chatInfo").textContent=chatErr||(!on?"Connecte-toi pour discuter.":left>0?"Tu pourras écrire à nouveau dans "+Math.ceil(left/1000)+" s.":"Tu peux envoyer un message (1 toutes les 20 s).");
 }
 function chatFail(m){chatErr=m;chatTick();clearTimeout(chatErrT);chatErrT=setTimeout(function(){chatErr="";chatTick()},6000)}
 function renderChat(snap){
@@ -540,7 +540,7 @@ function sendChat(){
     try{localStorage.setItem("chat_last_"+me.uid,String(chatLastTs))}catch(e){}
     $("chatIn").value="";
   }).catch(function(e){
-    chatFail(e&&/permission/i.test(e.message||"")?"Message refusé : attends 1 minute entre deux messages.":"Envoi impossible : vérifie ta connexion.");
+    chatFail(e&&/permission/i.test(e.message||"")?"Message refusé : attends 20 secondes entre deux messages.":"Envoi impossible : vérifie ta connexion.");
   }).then(function(){chatBusy=false;chatTick()});
 }
 $("chatForm").addEventListener("submit",function(e){e.preventDefault();sendChat()});
