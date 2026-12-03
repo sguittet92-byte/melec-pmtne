@@ -504,7 +504,7 @@ function chatTick(){
   $("chatSend").textContent=left>0?Math.ceil(left/1000)+" s":"Envoyer";
   $("chatInfo").textContent=chatErr||(!on?"Connecte-toi pour discuter.":left>0?"Tu pourras écrire à nouveau dans "+Math.ceil(left/1000)+" s.":"Tu peux envoyer un message (1 toutes les 20 s).");
 }
-function chatFail(m){chatErr=m;chatTick();clearTimeout(chatErrT);chatErrT=setTimeout(function(){chatErr="";chatTick()},6000)}
+function chatFail(m,ms){chatErr=m;chatTick();clearTimeout(chatErrT);chatErrT=setTimeout(function(){chatErr="";chatTick()},ms||6000)}
 function renderChat(snap){
   if(!me)return;
   var list=$("chatList"),atEnd=chatStick||list.scrollHeight-list.scrollTop-list.clientHeight<40,rows=[];
@@ -519,7 +519,8 @@ function startChat(){
   chatStick=true;chatLastTs=recVal("chat_last_"+me.uid);
   offRef=db.ref(".info/serverTimeOffset");offRef.on("value",function(s){chatOff=s.val()||0});
   chatLastRef=db.ref("chatLast/"+me.uid);
-  chatLastRef.on("value",function(s){var v=s.val();if(v>chatLastTs)chatLastTs=v;chatTick()},function(){});
+  /* pendant un envoi, Firebase renvoie d'abord la valeur écrite en local (avant la réponse du serveur) : on l'ignore */
+  chatLastRef.on("value",function(s){var v=s.val();if(!chatBusy&&v>chatLastTs)chatLastTs=v;chatTick()},function(){});
   chatRef=db.ref("chat").limitToLast(CHAT_KEEP);
   chatRef.on("value",renderChat,function(){$("chatList").innerHTML='<li class="empty">Chat indisponible : vérifie les règles de la base Firebase.</li>'});
   chatTick();
@@ -534,13 +535,17 @@ function sendChat(){
   var ts=firebase.database.ServerValue.TIMESTAMP,key=db.ref("chat").push().key,up={};
   up["chat/"+key]={uid:me.uid,pseudo:me.pseudo,avatar:(meData&&meData.avatar)||"gelee",text:txt,ts:ts};
   up["chatLast/"+me.uid]=ts;
+  var prev=chatLastTs;
   chatBusy=true;chatTick();
   db.ref().update(up).then(function(){
     chatLastTs=Date.now()+chatOff;chatStick=true;
     try{localStorage.setItem("chat_last_"+me.uid,String(chatLastTs))}catch(e){}
     $("chatIn").value="";
   }).catch(function(e){
-    chatFail(e&&/permission/i.test(e.message||"")?"Message refusé : attends 20 secondes entre deux messages.":"Envoi impossible : vérifie ta connexion.");
+    chatLastTs=prev;
+    var denied=e&&/permission/i.test(e.message||"");
+    console.error("Chat :",e);
+    chatFail(denied?"Refusé par Firebase : les règles du chat ne sont pas à jour (délai 20000 dans chatLast ?).":"Envoi impossible : vérifie ta connexion.",9000);
   }).then(function(){chatBusy=false;chatTick()});
 }
 $("chatForm").addEventListener("submit",function(e){e.preventDefault();sendChat()});
