@@ -159,6 +159,39 @@ dialog::backdrop{background:var(--backdrop)}
 :root[data-theme="light"] .logo{box-shadow:0 2px 8px rgba(16,24,40,.18)}
 :root[data-theme="light"] #lbList li:nth-child(2) .rk{color:#8b94a3}
 :root[data-theme="light"] #lbList li:nth-child(1) .rk{color:#b8860b}
+
+/* ============ Panneau admin (fenêtre) ============ */
+#admBtn[hidden]{display:none}
+#admDlg{width:min(900px,96vw);max-height:92vh;overflow:auto}
+#admDlg h2.admT{color:var(--text);font-size:22px;font-weight:800;letter-spacing:0;text-transform:none;margin:0 0 12px}
+.admBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.admBar input{flex:1;min-width:180px}
+.admTw{overflow:auto;max-height:55vh;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+#admDlg table{width:100%;border-collapse:collapse;min-width:560px}
+#admDlg th,#admDlg td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+#admDlg th{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;background:var(--panel)}
+#admDlg th.ns{cursor:default}
+#admDlg tr:last-child td{border-bottom:0}
+#admDlg tbody tr:hover{background:var(--tint)}
+#admDlg td.num{font-variant-numeric:tabular-nums}
+.admSt{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;border:1px solid var(--line2)}
+.admSt.on{color:var(--ok,#8fc9a0);border-color:rgba(143,201,160,.4)}
+.admSt.ban{color:var(--err);border-color:rgba(229,138,138,.45)}
+.admSt.off{color:var(--muted)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.danger{border-color:rgba(229,138,138,.45);color:var(--err)}
+.btn.danger:hover{background:rgba(229,138,138,.1);border-color:var(--err)}
+#admPDlg{width:min(460px,92vw)}
+#admPDlg h3{margin:0 0 2px;font-size:20px;font-weight:800}
+.admUid{font-size:11px;color:var(--muted);word-break:break-all}
+.admSec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.admSec h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.admRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.admRow input[type=number]{flex:1;min-width:110px;width:auto}
+label.admCk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:6px 0}
+label.admCk input{width:auto}
+.admMsg{min-height:20px;font-size:13px;margin-top:10px;color:var(--accent)}
+.admMsg.bad{color:var(--err)}
 </style>
 <script>try{if(localStorage.getItem("melec_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 </head>
@@ -166,7 +199,7 @@ dialog::backdrop{background:var(--backdrop)}
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="https://cdn.corenexis.com/f/QLitx9lr.png" alt="" onerror="this.style.display='none'"><h1>MELEC-PMTNE<small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="shopBtn">🛍️ Boutique</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -244,6 +277,51 @@ dialog::backdrop{background:var(--backdrop)}
   <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
 </dialog>
 <div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
+<dialog id="admDlg">
+  <h2 class="admT">🛡️ Panel admin</h2>
+  <div class="admBar">
+    <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
+    <span class="chip" id="admCTotal">–</span><span class="chip" id="admCOn">–</span><span class="chip" id="admCBan">–</span>
+  </div>
+  <div class="admTw"><table>
+    <thead><tr>
+      <th data-s="pseudo">Pseudo</th><th data-s="xp">XP</th><th data-s="spent">XP dépensés</th><th data-s="lvl">Niveau</th><th data-s="st">Statut</th><th class="ns"></th>
+    </tr></thead>
+    <tbody id="admTb"></tbody>
+  </table></div>
+  <p class="muted" id="admEmpty" hidden>Aucun joueur trouvé.</p>
+  <div class="admRow" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="admClose">Fermer</button></div>
+</dialog>
+<dialog id="admPDlg">
+  <h3 id="admName"></h3>
+  <div class="admUid" id="admUidT"></div>
+  <div class="muted" id="admInfo" style="margin-top:6px"></div>
+  <div class="admSec" id="admSXp">
+    <h4>XP</h4>
+    <div class="admRow">
+      <input id="admXAmt" type="number" min="1" step="1" placeholder="Quantité">
+      <button class="btn sm" id="admXAdd">+ Ajouter</button>
+      <button class="btn sm" id="admXSub">− Retirer</button>
+    </div>
+  </div>
+  <div class="admSec" id="admSReset">
+    <h4>Réinitialiser</h4>
+    <div class="muted">Remet l’XP à 0 et efface les stats et les records.</div>
+    <label class="admCk"><input type="checkbox" id="admRIcons"> Retirer aussi les icônes achetées</label>
+    <button class="btn sm danger" id="admRGo">Réinitialiser ce joueur</button>
+  </div>
+  <div class="admSec">
+    <h4>Bannissement</h4>
+    <label class="admCk" id="admBDelRow"><input type="checkbox" id="admBDel" checked> Supprimer aussi ses données (recommandé)</label>
+    <div class="admRow">
+      <button class="btn sm danger" id="admBBan">Bannir</button>
+      <button class="btn sm" id="admBUnban">Débannir</button>
+      <button class="btn sm danger" id="admBDelete">Supprimer ses données</button>
+    </div>
+  </div>
+  <div class="admMsg" id="admMsg"></div>
+  <div class="admRow" style="justify-content:flex-end;margin-top:8px"><button class="btn" id="admPClose">Fermer</button></div>
+</dialog>
 <div id="toast" role="status"></div>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -746,6 +824,151 @@ function onUser(user){
   },function(){$("status").textContent="Accès refusé : vérifie les règles de la base Firebase."});
 }
 
+
+/* ============ Admin : visible seulement si admin/<uid> === true ============ */
+/* Ce n'est qu'un confort d'affichage : la vraie sécurité, ce sont les règles Firebase. */
+var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},cur:null,sk:"xp",sd:-1};
+function admStopData(){adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.cur=null}
+function admStop(){
+  admStopData();
+  if(adm.banRef){adm.banRef.off();adm.banRef=null}
+  adm.on=false;adm.uid=null;$("admBtn").hidden=true;
+  try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
+}
+function admOnUser(user){
+  admStop();
+  if(!user)return;
+  var uid=user.uid;adm.uid=uid;
+  /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
+  adm.banRef=db.ref("banned/"+uid);
+  adm.banRef.on("value",function(s){if(s.exists()){toast("Ce compte a été banni.");auth.signOut()}},function(){});
+  db.ref("admin/"+uid).once("value").then(function(s){
+    if(adm.uid!==uid||s.val()!==true)return;
+    adm.on=true;$("admBtn").hidden=false;
+  }).catch(function(){});
+}
+function admListen(path){
+  var r=db.ref(path),k=path==="users"?"users":path==="banned"?"banned":"pres";
+  adm.refs.push(r);
+  r.on("value",function(s){adm[k]=s.val()||{};admRender()},function(){
+    $("admEmpty").hidden=false;$("admEmpty").textContent="Lecture refusée sur « "+path+" » : les règles Firebase ne sont pas (ou mal) publiées.";
+  });
+}
+function admRows(){
+  var out=[],seen={};
+  Object.keys(adm.users).forEach(function(uid){
+    var u=adm.users[uid]||{};seen[uid]=1;
+    out.push({uid:uid,pseudo:u.pseudo||"?",xp:u.xp||0,spent:u.spent>0?u.spent:0,hasSpent:u.spent>0,lvl:Math.floor((u.xp||0)/XP_LEVEL)+1,ban:!!adm.banned[uid],on:!!adm.pres[uid],exists:true});
+  });
+  Object.keys(adm.banned).forEach(function(uid){
+    if(seen[uid])return;var b=adm.banned[uid]||{};
+    out.push({uid:uid,pseudo:b.pseudo||"?",xp:0,spent:0,hasSpent:false,lvl:1,ban:true,on:false,exists:false});
+  });
+  return out;
+}
+function admRank(r){return r.ban?0:r.on?2:1}
+function admRender(){
+  if(!adm.on||!$("admDlg").open)return;
+  var all=admRows(),q=$("admQ").value.trim().toLowerCase();
+  $("admCTotal").textContent=all.length+" joueur"+(all.length>1?"s":"");
+  $("admCOn").textContent=all.filter(function(r){return r.on}).length+" en ligne";
+  $("admCBan").textContent=all.filter(function(r){return r.ban}).length+" banni(s)";
+  var l=all.filter(function(r){return !q||r.pseudo.toLowerCase().indexOf(q)>=0});
+  l.sort(function(a,b){
+    var x,y;if(adm.sk==="pseudo")return adm.sd*a.pseudo.localeCompare(b.pseudo);
+    if(adm.sk==="st"){x=admRank(a);y=admRank(b)}else{x=a[adm.sk];y=b[adm.sk]}
+    return adm.sd*(x-y)||a.pseudo.localeCompare(b.pseudo);
+  });
+  $("admEmpty").hidden=l.length>0;if(!l.length)$("admEmpty").textContent="Aucun joueur trouvé.";
+  $("admTb").innerHTML=l.map(function(r){
+    var st=r.ban?'<span class="admSt ban">Banni</span>':r.on?'<span class="admSt on">En ligne</span>':'<span class="admSt off">Hors ligne</span>';
+    return '<tr><td><b>'+esc(r.pseudo)+'</b></td><td class="num">'+r.xp+'</td><td class="num">'+(r.hasSpent?r.spent:"–")+'</td><td class="num">'+r.lvl+'</td><td>'+st+'</td><td><button class="btn sm" data-uid="'+esc(r.uid)+'">Gérer</button></td></tr>';
+  }).join("");
+  if(adm.cur&&$("admPDlg").open)admFill();
+}
+$("admBtn").onclick=function(){
+  if(!adm.on)return;
+  $("admQ").value="";
+  try{$("admDlg").showModal()}catch(e){$("admDlg").setAttribute("open","")}
+  admListen("users");admListen("banned");admListen("presence");admRender();
+};
+$("admClose").onclick=function(){$("admDlg").close()};
+$("admDlg").addEventListener("close",admStopData);
+$("admQ").addEventListener("input",admRender);
+document.querySelector("#admDlg thead").addEventListener("click",function(e){
+  var s=e.target.getAttribute("data-s");if(!s)return;
+  if(adm.sk===s)adm.sd*=-1;else{adm.sk=s;adm.sd=(s==="pseudo")?1:-1}
+  admRender();
+});
+$("admTb").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-uid]");if(!b)return;
+  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";admFill();
+  try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
+});
+$("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
+
+function admCurRow(){return admRows().filter(function(r){return r.uid===adm.cur})[0]}
+function admMsg(t,bad){$("admMsg").textContent=t;$("admMsg").className="admMsg"+(bad?" bad":"")}
+function admFill(){
+  var r=admCurRow();if(!r){$("admPDlg").close();adm.cur=null;return}
+  var self=r.uid===adm.uid;
+  $("admName").textContent=r.pseudo;$("admUidT").textContent="uid : "+r.uid;
+  $("admInfo").textContent=r.ban?"Banni"+(r.exists?" (données encore présentes)":" (données supprimées)"):r.xp+" XP · niveau "+r.lvl+(r.on?" · en ligne":"");
+  $("admSXp").hidden=!r.exists;$("admSReset").hidden=!r.exists;
+  $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDelRow").hidden=r.ban;
+  $("admBDelete").hidden=!r.exists;
+  ["admXAdd","admXSub","admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
+  if(self)admMsg("C’est ton propre compte : actions sensibles désactivées.");
+}
+function admFail(e){
+  var denied=e&&/permission/i.test(e.message||e.code||"");
+  admMsg(denied?"Refusé par les règles Firebase (compte non admin ou règles non publiées).":"Échec : "+(e&&e.message||e),true);
+}
+function admChangeXp(sign){
+  var r=admCurRow(),n=Math.floor(+$("admXAmt").value);
+  if(!r||!(n>0)){admMsg("Entre une quantité entière positive.",true);return}
+  var before=r.xp,after=0;
+  db.ref("users/"+r.uid).transaction(function(u){
+    if(!u)return u;
+    u.xp=Math.max(0,(u.xp||0)+sign*n);
+    if(u.spent>u.xp)u.spent=u.xp;
+    after=u.xp;return u;
+  }).then(function(res){
+    if(!res.committed){admMsg("Fiche introuvable.",true);return}
+    admMsg("XP : "+before+" → "+after);toast((sign>0?"+":"−")+n+" XP pour "+r.pseudo);$("admXAmt").value="";
+  }).catch(admFail);
+}
+$("admXAdd").onclick=function(){admChangeXp(1)};
+$("admXSub").onclick=function(){admChangeXp(-1)};
+$("admRGo").onclick=function(){
+  var r=admCurRow();if(!r)return;
+  if(!confirm("Réinitialiser "+r.pseudo+" ?\nXP à 0, stats et records effacés."+($("admRIcons").checked?"\nIcônes achetées retirées.":"")))return;
+  var up={xp:0,games:null,best:null,spent:null};
+  if($("admRIcons").checked){up.owned=null;up.avatar="gelee"}
+  db.ref("users/"+r.uid).update(up).then(function(){admMsg("Joueur réinitialisé.");toast(r.pseudo+" réinitialisé")}).catch(admFail);
+};
+$("admBBan").onclick=function(){
+  var r=admCurRow();if(!r)return;
+  var del=$("admBDel").checked;
+  if(!confirm("Bannir "+r.pseudo+(del?" et supprimer ses données":"")+" ?"))return;
+  var up={};
+  up["banned/"+r.uid]={pseudo:r.pseudo,at:firebase.database.ServerValue.TIMESTAMP};
+  up["presence/"+r.uid]=null;
+  if(del)up["users/"+r.uid]=null;
+  db.ref().update(up).then(function(){admMsg("Joueur banni.");toast(r.pseudo+" banni")}).catch(admFail);
+};
+$("admBUnban").onclick=function(){
+  var r=admCurRow();if(!r)return;
+  if(!confirm("Débannir "+r.pseudo+" ?"))return;
+  db.ref("banned/"+r.uid).remove().then(function(){admMsg("Joueur débanni.");toast(r.pseudo+" débanni")}).catch(admFail);
+};
+$("admBDelete").onclick=function(){
+  var r=admCurRow();if(!r)return;
+  if(!confirm("Supprimer les données de "+r.pseudo+" ?\nSans bannissement, le joueur recréera une fiche vide à sa prochaine action."))return;
+  var up={};up["users/"+r.uid]=null;up["presence/"+r.uid]=null;
+  db.ref().update(up).then(function(){admMsg("Données supprimées.");toast("Données de "+r.pseudo+" supprimées")}).catch(admFail);
+};
+
 /* ============ Démarrage ============ */
 setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);
 if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
@@ -754,7 +977,7 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
   try{
     firebase.initializeApp(FIREBASE_CONFIG);
     auth=firebase.auth();db=firebase.database();
-    auth.onAuthStateChanged(onUser);
+    auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u)});
   }catch(e){$("status").textContent="Erreur Firebase : "+e.message}
 }
 </script>
