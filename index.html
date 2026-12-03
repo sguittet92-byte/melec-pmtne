@@ -161,7 +161,16 @@ dialog::backdrop{background:var(--backdrop)}
 :root[data-theme="light"] #lbList li:nth-child(1) .rk{color:#b8860b}
 
 /* ============ Panneau admin (fenêtre) ============ */
-#admBtn[hidden]{display:none}
+#admBtn[hidden],#dmBtn[hidden]{display:none}
+#dmList{list-style:none;margin:0 0 12px;padding:0;height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:14px}
+#dmList li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
+#dmList li.empty{display:block;color:var(--muted);font-size:13px}
+#dmList .cm{min-width:0;overflow-wrap:anywhere}
+#dmList .cm b{font-weight:700}
+#dmList .cm small{color:var(--muted);font-size:11px;margin-left:6px}
+#dmList li.me .cm b{color:var(--accent)}
+#dmList .av{border-radius:8px}
+#dmDlg select,#dmDlg input{width:100%;margin-bottom:10px}
 #admDlg{width:min(900px,96vw);max-height:92vh;overflow:auto}
 #admDlg h2.admT{color:var(--text);font-size:22px;font-weight:800;letter-spacing:0;text-transform:none;margin:0 0 12px}
 .admBar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
@@ -283,7 +292,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" src="https://cdn.corenexis.com/f/QLitx9lr.png" alt="" onerror="this.style.display='none'"><h1>MELEC<span>-PMTNE</span><small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé</button><div id="account"></div></div>
   </header>
 
   <main>
@@ -381,6 +390,14 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
     <button class="btn danger" id="ideaDel" type="button" hidden>Supprimer</button>
     <button class="btn primary" id="ideaSave" type="button">Enregistrer</button>
   </div>
+</dialog>
+<dialog id="dmDlg">
+  <h2 class="admT">💬 Messages privés</h2>
+  <p class="muted">Réservé aux admins : seuls toi et l’admin choisi pouvez lire cette discussion.</p>
+  <select id="dmWho"></select>
+  <ul id="dmList"><li class="empty">Chargement…</li></ul>
+  <input id="dmIn" type="text" maxlength="500" placeholder="Écris un message privé…" autocomplete="off">
+  <div class="admRow" style="justify-content:flex-end;gap:8px"><button class="btn primary" id="dmSend" type="button">Envoyer</button><button class="btn" id="dmClose" type="button">Fermer</button></div>
 </dialog>
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
@@ -1034,7 +1051,7 @@ function admStop(){
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
   clearInterval(adm.purgeT);adm.purging=false;
-  adm.on=false;adm.uid=null;$("admBtn").hidden=true;
+  adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
 }
 function admOnUser(user){
@@ -1047,7 +1064,7 @@ function admOnUser(user){
   admRegDevice(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;$("admBtn").hidden=false;
+    adm.on=true;$("admBtn").hidden=false;$("dmBtn").hidden=false;
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -1170,6 +1187,50 @@ $("admTb").addEventListener("click",function(e){
 });
 $("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
 
+
+/* ---- Messages privés entre admins ---- */
+var dm={ref:null,peer:null};
+function dmId(a,b){return a<b?a+"_"+b:b+"_"+a}
+function dmStop(){if(dm.ref){dm.ref.off();dm.ref=null}dm.peer=null}
+function dmRender(snap){
+  var list=$("dmList"),rows=[];
+  snap.forEach(function(c){rows.push(c.val()||{})});
+  list.innerHTML=rows.length?rows.map(function(m){
+    var t=m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
+    return '<li'+(me&&m.uid===me.uid?' class="me"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b>'+esc(m.pseudo||"?")+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div></li>';
+  }).join(""):'<li class="empty">Aucun message. Écris le premier !</li>';
+  list.scrollTop=list.scrollHeight;
+}
+function dmOpen(peer){
+  dmStop();if(!peer||!me)return;
+  dm.peer=peer;
+  dm.ref=db.ref("privateChats/"+dmId(me.uid,peer)).limitToLast(100);
+  dm.ref.on("value",dmRender,function(){$("dmList").innerHTML='<li class="empty">Indisponible : vérifie les règles Firebase.</li>'});
+}
+$("dmBtn").onclick=function(){
+  if(!adm.on||!me)return;
+  try{$("dmDlg").showModal()}catch(e){$("dmDlg").setAttribute("open","")}
+  var sel=$("dmWho");sel.innerHTML="";$("dmList").innerHTML='<li class="empty">Chargement…</li>';
+  db.ref("admin").once("value").then(function(s){
+    var ids=[];s.forEach(function(c){if(c.val()===true&&c.key!==me.uid)ids.push(c.key)});
+    return Promise.all(ids.map(function(id){return db.ref("users/"+id+"/pseudo").once("value").then(function(p){return {id:id,name:p.val()||id}})}));
+  }).then(function(l){
+    if(!l.length){$("dmList").innerHTML='<li class="empty">Aucun autre admin trouvé.</li>';return}
+    sel.innerHTML=l.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join("");
+    dmOpen(sel.value);
+  }).catch(function(){$("dmList").innerHTML='<li class="empty">Indisponible : vérifie les règles Firebase.</li>'});
+};
+$("dmWho").onchange=function(){dmOpen(this.value)};
+function dmSend(){
+  var txt=$("dmIn").value.replace(/\s+/g," ").trim().slice(0,500);
+  if(!txt||!dm.peer||!me)return;
+  $("dmIn").value="";
+  db.ref("privateChats/"+dmId(me.uid,dm.peer)).push({uid:me.uid,pseudo:me.pseudo,avatar:(meData&&meData.avatar)||"gelee",text:txt,ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(){toast("Message non envoyé : vérifie les règles Firebase.")});
+}
+$("dmSend").onclick=dmSend;
+$("dmIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();dmSend()}});
+$("dmClose").onclick=function(){$("dmDlg").close()};
+$("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
