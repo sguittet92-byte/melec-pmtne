@@ -298,6 +298,24 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 #ptop{background:#000;border-bottom:1px solid var(--line2);box-shadow:0 4px 24px rgb(var(--g-rgb)/.15)}
 #ptitle{font-family:var(--disp);letter-spacing:.06em;color:#fff}
 </style>
+<style id="lockcss">
+.game.locked{pointer-events:none}
+.game.locked:hover{transform:none;box-shadow:0 4px 16px rgba(0,0,0,.25);border-color:var(--line)}
+.game.locked .art,.game.locked .gbody{filter:grayscale(1) brightness(.55);opacity:.7}
+.game .lkov{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16px;background:rgba(0,0,0,.35);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.game .lkov .lki{font-size:38px;line-height:1}
+.game .lkov .lkl{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.game .lkov .lkt{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.game .lkov .lkn{font-size:12px;opacity:.85}
+#admVG .lkrow{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+#admVG .lkrow:last-child{border-bottom:0}
+#admVG .lkrow b{font-size:15px}
+#admVG .lkrow .admRow{grid-column:1/-1}
+#admVG .lkrow .admRow input[type=number]{max-width:110px;min-width:80px;flex:0 0 auto}
+#admVG .lkrow .admRow .admSel{flex:0 1 150px;min-width:110px}
+#admVG .lkbox{border:1px solid var(--line);border-radius:16px;background:var(--panel);max-height:55vh;overflow:auto}
+#admDlg .tabs{max-width:520px}
+</style>
 <script>try{if(localStorage.getItem("melec_theme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}</script>
 </head>
 <body>
@@ -414,7 +432,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 </dialog>
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
-  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button></div>
+  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button></div>
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -427,6 +445,11 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
     <tbody id="admTb"></tbody>
   </table></div>
   <p class="muted" id="admEmpty" hidden>Aucun joueur trouvé.</p>
+  </div>
+  <div id="admVG" hidden>
+    <div class="admBar"><span class="muted">Bloque un jeu (bug, glitch…) le temps de le réparer. Les joueurs voient le jeu grisé avec le temps restant.</span></div>
+    <div class="lkbox" id="lkList"></div>
+    <div class="admMsg" id="lkMsg"></div>
   </div>
   <div id="admVC" hidden>
     <div class="admBar">
@@ -676,9 +699,10 @@ applyTheme(loadTheme(),false);
 function renderGames(){
   $("gcount").textContent=GAMES.length+" jeux";
   $("games").innerHTML=GAMES.map(function(g){
-    return '<div class="game'+(dailyIs(g)?' daily':'')+'">'+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+'<div class="art">'+recolor(g.art,gColor)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
+    var lk=lkActive(g.id);
+    return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+'<div class="art">'+recolor(g.art,gColor)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
-      +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'">Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
+      +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'"'+(lk?' disabled':'')+'>Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   }).join("");
 }
 $("games").addEventListener("click",function(e){
@@ -686,10 +710,12 @@ $("games").addEventListener("click",function(e){
   var b=e.target.closest(".playbtn");if(!b)return;
   var g=GAMES.filter(function(x){return x.id===b.dataset.id})[0];
   if(!me){toast("Connecte-toi pour jouer.");openAuth("login");return}
+  if(lkActive(g.id)){toast("Ce jeu est temporairement bloqué.");return}
   openGame(g);
 });
 var curGame=null;
 function openGame(g){
+  if(lkActive(g.id)){toast("Ce jeu est temporairement bloqué.");return}
   curGame=g;dailyStart(g);
   $("ptitle").textContent=gameName(g.id);
   $("fr").srcdoc=recolor(dec(g.b64),gColor);
@@ -1248,15 +1274,16 @@ $("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
-  var c=t==="c";
+  var c=t==="c",gm=t==="g";
   [].forEach.call($("admTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
-  $("admVP").hidden=c;$("admVC").hidden=!c;
+  $("admVP").hidden=c||gm;$("admVC").hidden=!c;$("admVG").hidden=!gm;
+  if(gm)lkAdmRender();
   if(adm.cref){adm.cref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.cref});adm.cref=null}
   if(c){
     $("admCMsg").textContent="";
     var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
     r.on("value",admChatRender,function(){$("admChatList").innerHTML='<li class="empty">Lecture du chat refusée : vérifie les règles Firebase.</li>'});
-  }else admRender();
+  }else if(!gm)admRender();
 }
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
@@ -1552,6 +1579,87 @@ function dailyConfetti(){
 }
 
 /* ============ Démarrage ============ */
+/* ============ Blocage de jeux (géré depuis le panel admin) ============ */
+/* Base : locks/<idJeu> = {until: horodatage serveur en ms (0 = jusqu'au déblocage), by, ts} */
+var LK={},lkRef=null,lkOff=0,lkOffRef=null,lkTick=null;
+function lkNow(){return Date.now()+lkOff}
+function lkActive(id){var l=LK[id];if(!l)return null;if(l.until&&l.until<=lkNow())return null;return l}
+function lkFmt(ms){
+  var t=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sc=t%60;
+  function z(n){return n<10?"0"+n:""+n}
+  return (d?d+"j ":"")+(d||h?z(h)+":":"")+z(m)+":"+z(sc);
+}
+function lkOverlay(l){
+  return '<div class="lkov"><div class="lki">🔒</div><div class="lkl">Jeu bloqué</div>'
+    +(l.until?'<div class="lkt" data-until="'+l.until+'">'+lkFmt(l.until-lkNow())+'</div><div class="lkn">Retour prévu à la fin du compte à rebours</div>'
+             :'<div class="lkn">En cours de réparation</div>')+'</div>';
+}
+function lkStart(u){
+  if(lkRef){lkRef.off();lkRef=null}
+  if(lkOffRef){lkOffRef.off();lkOffRef=null}
+  if(!db)return;
+  lkOffRef=db.ref(".info/serverTimeOffset");
+  lkOffRef.on("value",function(s){lkOff=s.val()||0});
+  lkRef=db.ref("locks");
+  lkRef.on("value",function(s){
+    LK=s.val()||{};
+    renderGames();lkAdmRender();lkCheckPlaying();
+  },function(){LK={};renderGames()});
+  if(!lkTick)lkTick=setInterval(lkTickFn,1000);
+}
+function lkCheckPlaying(){
+  if(curGame&&lkActive(curGame.id)){closeGame();toast("🔒 Ce jeu vient d’être bloqué par un admin.")}
+}
+function lkTickFn(){
+  var expired=false;
+  [].forEach.call(document.querySelectorAll("#games .lkt"),function(e){
+    var left=(+e.dataset.until)-lkNow();
+    if(left<=0)expired=true;else e.textContent=lkFmt(left);
+  });
+  [].forEach.call(document.querySelectorAll("#lkList .lkst"),function(e){
+    var id=e.dataset.id,l=lkActive(id);
+    if(l)e.textContent=l.until?"Bloqué · "+lkFmt(l.until-lkNow())+" restant":"Bloqué jusqu’au déblocage";
+  });
+  if(expired){
+    renderGames();lkAdmRender();
+    if(adm.on){ /* un admin connecté nettoie les blocages expirés */
+      Object.keys(LK).forEach(function(id){var l=LK[id];if(l&&l.until&&l.until<=lkNow())db.ref("locks/"+id).remove().catch(function(){})});
+    }
+  }
+}
+function lkMsg(t,bad){$("lkMsg").textContent=t;$("lkMsg").className="admMsg"+(bad?" bad":"")}
+function lkAdmRender(){
+  var box=$("lkList");if(!box||$("admVG").hidden||!adm.on)return;
+  box.innerHTML=GAMES.filter(function(g){return g.tag}).map(function(g){
+    var l=lkActive(g.id);
+    return '<div class="lkrow" data-id="'+g.id+'"><div><b>'+esc(gameName(g.id))+'</b><br><span class="admSt '+(l?'ban':'on')+' lkst" data-id="'+g.id+'">'
+      +(l?(l.until?"Bloqué · "+lkFmt(l.until-lkNow())+" restant":"Bloqué jusqu’au déblocage"):"Jouable")+'</span></div>'
+      +'<div>'+(l?'<button class="btn sm lkUn" type="button">🔓 Débloquer</button>':'')+'</div>'
+      +'<div class="admRow"><input type="number" class="lkN" min="1" value="30" aria-label="Durée">'
+      +'<select class="admSel lkU"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000">jours</option><option value="0">jusqu’au déblocage</option></select>'
+      +'<button class="btn sm danger lkGo" type="button">🔒 '+(l?'Modifier':'Bloquer')+'</button></div></div>';
+  }).join("");
+}
+$("lkList").addEventListener("click",function(e){
+  var row=e.target.closest(".lkrow");if(!row||!adm.on)return;
+  var id=row.dataset.id;
+  if(e.target.closest(".lkUn")){
+    db.ref("locks/"+id).remove().then(function(){lkMsg(gameName(id)+" débloqué.");toast("🔓 Jeu débloqué")}).catch(lkFail);
+  }else if(e.target.closest(".lkGo")){
+    var unit=+row.querySelector(".lkU").value,n=Math.floor(+row.querySelector(".lkN").value),until=0;
+    if(unit){
+      if(!(n>0)){lkMsg("Entre une durée valide.",true);return}
+      until=lkNow()+n*unit;
+    }
+    db.ref("locks/"+id).set({until:until,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP})
+      .then(function(){lkMsg(gameName(id)+" bloqué"+(until?" pour "+n+" "+row.querySelector(".lkU").selectedOptions[0].text:" jusqu’au déblocage")+".")}).catch(lkFail);
+  }
+});
+function lkFail(e){
+  var denied=e&&/permission/i.test(e.message||e.code||"");
+  lkMsg(denied?"Refusé par les règles Firebase : ajoute la règle « locks » (voir les explications).":"Échec : "+(e&&e.message||e),true);
+}
+
 setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);dailyRender();
 if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
   $("status").textContent="Mode hors ligne : Firebase n’est pas encore configuré.";
@@ -1559,7 +1667,7 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
   try{
     firebase.initializeApp(FIREBASE_CONFIG);
     auth=firebase.auth();db=firebase.database();
-    auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u)});
+    auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u);lkStart(u)});
   }catch(e){$("status").textContent="Erreur Firebase : "+e.message}
 }
 </script>
@@ -1570,12 +1678,17 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
 #wheelDlg canvas{width:100%;height:100%;display:block;filter:drop-shadow(0 0 18px rgb(var(--g-rgb)/.55))}
 #wheelDlg .ptr{position:absolute;left:50%;top:-8px;width:0;height:0;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:24px solid #fff;filter:drop-shadow(0 0 6px var(--g1));z-index:2}
 #wheelDlg .hub{position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#fff,#999);border:3px solid var(--g1);display:grid;place-items:center;font:900 11px var(--disp,monospace);color:#000;letter-spacing:.04em}
+#wheelDlg .wtimer{font:900 clamp(34px,11vw,52px) var(--disp,monospace);letter-spacing:.06em;font-variant-numeric:tabular-nums;color:#fff;text-shadow:0 0 22px rgb(var(--g-rgb)/.7);margin:8px 0 2px}
+#wheelDlg .wtimer.ok{color:var(--g1);animation:wpulse 1.4s ease-in-out infinite}
+@keyframes wpulse{50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){#wheelDlg .wtimer.ok{animation:none}}
 #wheelDlg .wres{min-height:44px;font-weight:700;margin:6px 0 12px}
 #wheelDlg .wres b{font-family:var(--disp,monospace);font-size:22px;color:var(--g1)}
 #wheelDlg .row{justify-content:center;gap:10px}
 </style>
 <dialog id="wheelDlg">
   <h2>🎡 Roue de la Fortune</h2>
+  <div class="wtimer" id="wTimer" role="timer" aria-live="off">--:--:--</div>
   <p class="muted" id="wInfo"></p>
   <div class="wbox"><div class="ptr"></div><canvas id="wCv" width="600" height="600"></canvas><div class="hub">MELEC</div></div>
   <div class="wres" id="wRes" role="status"></div>
@@ -1583,7 +1696,7 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
 </dialog>
 <script>
 (function(){
-var P=[{l:"3 XP",x:3,w:22},{l:"5 XP",x:5,w:20},{l:"JACKPOT",x:15,w:4,j:1},{l:"8 XP",x:8,w:16},{l:"2 XP",x:2,w:24},{l:"10 XP",x:10,w:10},{l:"Perdu",x:0,w:10,n:1},{l:"12 XP",x:12,w:6}];
+var P=[{l:"50 XP",x:50,w:22},{l:"125 XP",x:125,w:14},{l:"JACKPOT",x:300,w:3,j:1},{l:"75 XP",x:75,w:20},{l:"200 XP",x:200,w:5},{l:"100 XP",x:100,w:16},{l:"150 XP",x:150,w:12},{l:"175 XP",x:175,w:8}];
 var N=P.length,A=Math.PI*2/N,rot=0,busy=false,cv=document.getElementById("wCv"),cx=cv.getContext("2d"),dlg=document.getElementById("wheelDlg");
 function col(){return(getComputedStyle(document.documentElement).getPropertyValue("--g-rgb")||"255 30 30").trim().split(/\s+/).join(",")}
 function draw(){var c=col(),R=300;cx.clearRect(0,0,600,600);cx.save();cx.translate(R,R);cx.rotate(rot);
@@ -1591,29 +1704,50 @@ function draw(){var c=col(),R=300;cx.clearRect(0,0,600,600);cx.save();cx.transla
   cx.fillStyle=p.j?"#fbbf24":p.n?"#15151a":"rgba("+c+","+(i%2?".28":".62")+")";cx.fill();cx.strokeStyle="rgba("+c+",.9)";cx.lineWidth=3;cx.stroke();
   cx.save();cx.rotate(i*A);cx.textAlign="right";cx.fillStyle=p.j?"#000":"#fff";cx.font="900 "+(p.j?34:40)+"px Orbitron,monospace";
   cx.translate(0,-R+40);cx.rotate(0);cx.restore();
-  cx.save();cx.rotate(i*A);cx.translate(0,-(R-62));cx.fillStyle=p.j?"#000":"#fff";cx.textAlign="center";cx.font="900 "+(p.j?30:38)+"px Orbitron,monospace";cx.fillText(p.l,0,10);cx.restore()}
+  cx.save();cx.rotate(i*A);cx.translate(0,-(R-62));cx.fillStyle=p.j?"#000":"#fff";cx.textAlign="center";cx.font="900 "+(p.j||p.l.length>5?30:38)+"px Orbitron,monospace";cx.fillText(p.l,0,10);cx.restore()}
  cx.restore();cx.beginPath();cx.arc(R,R,R-6,0,7);cx.strokeStyle="rgba("+c+",1)";cx.lineWidth=6;cx.stroke();
  for(var k=0;k<N;k++){var a=k*A-Math.PI/2+A/2+rot;cx.beginPath();cx.arc(R+Math.cos(a)*(R-6),R+Math.sin(a)*(R-6),7,0,7);cx.fillStyle="#fff";cx.fill()}}
-function key(){return typeof dKey==="function"?dKey():new Date().toDateString()}
-function st(){var o={};try{o=JSON.parse(localStorage.getItem("melec_wheel_"+(window.MELEC.user()||{}).uid))||{}}catch(e){}if(o.d!==key())o={d:key(),n:0};return o}
-function sv(o){try{localStorage.setItem("melec_wheel_"+window.MELEC.user().uid,JSON.stringify(o))}catch(e){}}
-function allowed(){var ok=1;try{if(typeof dStore==="function"&&dStore().days.indexOf(key())>-1)ok=2}catch(e){}return ok}
-function info(){var u=window.MELEC.user(),i=document.getElementById("wInfo"),b=document.getElementById("wSpin");
- if(!u){i.textContent="Connecte-toi pour tenter ta chance.";b.disabled=true;return}
- var left=allowed()-st().n;b.disabled=busy||left<=0;
- i.textContent=left>0?"Tour disponible : "+left+" · Réussis le défi du jour pour gagner un 2e tour !":"Plus de tour aujourd’hui. "+(allowed()<2?"Relève le défi du jour pour un tour bonus, ":"")+"reviens demain !"}
+var DAY=86400000,wRef=null,wLast=0,wReady=false,wErr=false,wT=null,$w=function(i){return document.getElementById(i)};
+function wNow(){return Date.now()+(typeof lkOff==="number"?lkOff:0)}
+function wLeft(){return wLast?Math.max(0,wLast+DAY-wNow()):0}
+function wFmt(ms){var t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;function z(n){return n<10?"0"+n:""+n}return z(h)+":"+z(m)+":"+z(s)}
+/* Dernier tour enregistré sur le serveur : wheel/<uid> (même timer sur tous les appareils) */
+function wStart(){
+  wStop();var u=window.MELEC.user();if(!u||typeof db==="undefined"||!db)return;
+  wReady=false;wErr=false;wLast=0;
+  wRef=db.ref("wheel/"+u.uid);
+  wRef.on("value",function(s){wLast=+s.val()||0;wReady=true;wErr=false;info()},function(){wErr=true;info()});
+  wT=setInterval(info,1000);
+}
+function wStop(){if(wRef){wRef.off();wRef=null}clearInterval(wT);wT=null}
+function info(){var u=window.MELEC.user(),i=$w("wInfo"),b=$w("wSpin"),tm=$w("wTimer");
+ if(!u){i.textContent="Connecte-toi pour tenter ta chance.";tm.textContent="--:--:--";tm.className="wtimer";b.disabled=true;return}
+ if(wErr){i.textContent="Lecture de la roue refusée : publie les nouvelles règles Firebase.";tm.textContent="--:--:--";tm.className="wtimer";b.disabled=true;return}
+ if(!wReady){i.textContent="Chargement…";tm.textContent="--:--:--";tm.className="wtimer";b.disabled=true;return}
+ var l=wLeft();b.disabled=busy||l>0;
+ if(l>0){tm.textContent=wFmt(l);tm.className="wtimer";i.textContent="Prochain tour dans 24 h après le dernier. Gagne de 50 à 200 XP, jackpot à 300 XP !"}
+ else{tm.textContent="PRÊTE !";tm.className="wtimer ok";i.textContent="Ton tour est disponible : de 50 à 200 XP, jackpot à 300 XP !"}}
 function pick(){var t=0,r;P.forEach(function(p){t+=p.w});r=Math.random()*t;for(var i=0;i<N;i++){r-=P[i].w;if(r<0)return i}return 0}
-function spin(){var u=window.MELEC.user();if(!u||busy)return;var o=st();if(o.n>=allowed())return info();
- busy=true;o.n++;sv(o);var w=pick(),res=document.getElementById("wRes");res.textContent="";document.getElementById("wSpin").disabled=true;
+function spin(){var u=window.MELEC.user();if(!u||busy||!wReady||wLeft()>0)return;
+ var w=pick(),p=P[w],res=$w("wRes");busy=true;res.textContent="";$w("wSpin").disabled=true;
+ /* le gain et l'heure du tour sont enregistrés ensemble, avant l'animation : fermer la page ne permet pas de rejouer */
+ db.ref("users/"+u.uid+"/xp").once("value").then(function(s){
+  var up={};up["users/"+u.uid+"/xp"]=(s.val()||0)+p.x;up["wheel/"+u.uid]=firebase.database.ServerValue.TIMESTAMP;
+  return db.ref().update(up);
+ }).then(function(){anim(w)}).catch(function(e){
+  busy=false;var denied=e&&/permission/i.test(e.message||e.code||"");
+  res.textContent=denied?"Refusé : publie les nouvelles règles Firebase (roue).":"Échec, réessaie : "+(e&&e.message||e);info()});
+}
+function anim(w){
  var tgt=-(w*A)+(Math.random()-.5)*A*.7,base=Math.floor(rot/(Math.PI*2))*Math.PI*2,end=base+tgt+Math.PI*2*6,start=rot,t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?600:5200;
  (function f(t){var k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4);rot=start+(end-start)*e;draw();if(k<1)requestAnimationFrame(f);else done(w)})(t0)}
 function done(w){busy=false;var p=P[w];
- if(p.n){document.getElementById("wRes").innerHTML="😅 Pas de chance… rejoue demain !"}
- else{document.getElementById("wRes").innerHTML="Tu gagnes <b>+"+p.x+" XP</b>"+(p.j?" 🎉 JACKPOT !":"");
-  window.MELEC.addXp(typeof GAMES!=="undefined"?GAMES[0].id:"wheel",p.x,false);
-  if(p.j&&typeof dailyConfetti==="function")dailyConfetti();else if(p.x>=10&&typeof dailyConfetti==="function")dailyConfetti()}
+ $w("wRes").innerHTML="Tu gagnes <b>+"+p.x+" XP</b>"+(p.j?" 🎉 JACKPOT !":"");
+ try{window.MELEC.flash("+"+p.x+" XP")}catch(e){}
+ if(typeof dailyConfetti==="function"&&(p.j||p.x>=100))dailyConfetti();
  info()}
-document.getElementById("wheelBtn").onclick=function(){if(!window.MELEC.user()){if(typeof toast==="function")toast("Connecte-toi pour jouer.");if(typeof openAuth==="function")openAuth("login");return}draw();info();dlg.showModal()};
+document.getElementById("wheelBtn").onclick=function(){if(!window.MELEC.user()){if(typeof toast==="function")toast("Connecte-toi pour jouer.");if(typeof openAuth==="function")openAuth("login");return}draw();wStart();info();dlg.showModal()};
+dlg.addEventListener("close",wStop);
 document.getElementById("wSpin").onclick=spin;document.getElementById("wClose").onclick=function(){if(!busy)dlg.close()};
 draw();
 })();
