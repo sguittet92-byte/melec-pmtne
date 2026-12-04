@@ -1690,14 +1690,34 @@ $("ideaClose").onclick=function(){$("ideaDlg").close()};
 
 /* ============ Défi du jour + série ============
    Chaque jour un jeu est mis en avant (le même pour tous). Joue-y 3 minutes pour valider le défi,
-   gagner de l’XP (10 + 1 par jour de série, max 15) et allonger ta série. Progression gardée dans ce navigateur. */
+   gagner de l’XP (10 + 1 par jour de série, max 15) et allonger ta série. Progression gardée sur le serveur (users/<uid>/daily) + dans ce navigateur. */
 var DAILY_SEC=180,dailyTimer=null;
 function dKey(d){d=d||new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 function dAgo(n){var d=new Date();d.setDate(d.getDate()-n);return dKey(d)}
 function dailyGame(){var k=dKey(),h=2166136261;for(var i=0;i<k.length;i++)h=Math.imul(h^k.charCodeAt(i),16777619)>>>0;return GAMES[h%GAMES.length]}
 function dailyIs(g){return !!g&&dailyGame().id===g.id}
-function dStore(){var o=null;try{if(me)o=JSON.parse(localStorage.getItem("melec_daily_"+me.uid))}catch(e){}o=o||{};if(!o.days)o.days=[];if(o.d!==dKey()){o.d=dKey();o.sec=0}return o}
-function dSave(o){try{if(me)localStorage.setItem("melec_daily_"+me.uid,JSON.stringify(o))}catch(e){}}
+function dStore(){
+  var l=null,r=(meData&&meData.daily)||null,t=dKey(),days=[],sec=0,o;
+  try{if(me)l=JSON.parse(localStorage.getItem("melec_daily_"+me.uid))}catch(e){}
+  /* la progression est lue sur le serveur (users/<uid>/daily) ET dans ce navigateur : on garde le meilleur des deux */
+  [l,r].forEach(function(x){
+    if(!x)return;
+    var d=Array.isArray(x.days)?x.days:(typeof x.days==="string"&&x.days?x.days.split(","):[]);
+    d.forEach(function(k){if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&days.indexOf(k)<0)days.push(k)});
+    if(x.d===t)sec=Math.max(sec,+x.sec||0);
+  });
+  days.sort();o={days:days.slice(-60),d:t,sec:Math.min(DAILY_SEC,sec)};
+  return o}
+var dRemoteT=0;
+function dSave(o,now){
+  if(!me)return;
+  try{localStorage.setItem("melec_daily_"+me.uid,JSON.stringify(o))}catch(e){}
+  /* envoi au serveur : à la victoire / à la fermeture du jeu, sinon au plus toutes les 30 s */
+  if(db&&(now||Date.now()-dRemoteT>30000)){
+    dRemoteT=Date.now();
+    db.ref("users/"+me.uid+"/daily").set({d:o.d||dKey(),sec:Math.min(DAILY_SEC,Math.max(0,Math.round(o.sec||0))),days:(o.days||[]).join(",")}).catch(function(){});
+  }
+}
 function dStreak(days){var n=0,i=days.indexOf(dKey())>-1?0:1;while(days.indexOf(dAgo(i))>-1){n++;i++}return n}
 function dFmt(s){return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
 function dailyRender(){
@@ -1727,16 +1747,16 @@ function dailyStart(g){
     if(document.hidden||!curGame)return;
     var o=dLive;if(!o||o.d!==dKey())o=dLive=dStore();
     o.sec=(o.sec||0)+1;
-    if(o.sec>=DAILY_SEC){dLive=null;dSave(o);dailyStop();dailyWin(o)}else if(o.sec%5===0)dSave(o);
+    if(o.sec>=DAILY_SEC){dLive=null;dSave(o,true);dailyStop();dailyWin(o)}else if(o.sec%5===0)dSave(o);
   },1000);
 }
-function dailyStop(){if(dLive){dSave(dLive);dLive=null}clearInterval(dailyTimer);dailyTimer=null;dailyRender()}
+function dailyStop(){if(dLive){dSave(dLive,true);dLive=null}clearInterval(dailyTimer);dailyTimer=null;dailyRender()}
 window.addEventListener("pagehide",function(){if(dLive)dSave(dLive)});
 document.addEventListener("visibilitychange",function(){if(document.hidden&&dLive)dSave(dLive)});
 function dailyWin(o){
   var g=dailyGame();
   if(o.days.indexOf(dKey())<0)o.days.push(dKey());
-  o.days=o.days.slice(-60);dSave(o);
+  o.days=o.days.slice(-60);dSave(o,true);
   var st=dStreak(o.days),xp=Math.min(15,10+st);
   addXp(g.id,xp,false);
   toast("🔥 Défi réussi ! Série de "+st+" jour"+(st>1?"s":"")+" · +"+xp+" XP");
