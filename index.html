@@ -168,6 +168,10 @@ dialog::backdrop{background:var(--backdrop)}
 
 /* ============ Panneau admin (fenêtre) ============ */
 #admBtn[hidden],#dmBtn[hidden]{display:none}
+#dmBtn{position:relative;overflow:visible}
+.dmBadge{position:absolute;top:-7px;right:-7px;min-width:19px;height:19px;padding:0 5px;box-sizing:border-box;border-radius:999px;background:#e5252a;color:#fff;font-size:11px;font-weight:800;line-height:19px;text-align:center;pointer-events:none;box-shadow:0 0 0 2px var(--bg,#000);animation:dmPulse 1.6s ease-in-out infinite}
+.dmBadge[hidden]{display:none}
+@keyframes dmPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
 #dmList{list-style:none;margin:0 0 12px;padding:0;height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:14px}
 #dmList li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
 #dmList li.empty{display:block;color:var(--muted);font-size:13px}
@@ -341,7 +345,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" decoding="async" src="https://cdn.corenexis.com/f/QLitx9lr.png" alt="" onerror="this.style.display='none'"><h1>MELEC<span>-PMTNE</span><small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé</button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
   </header>
 
   <main>
@@ -1296,7 +1300,7 @@ function admStop(){
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
   clearInterval(adm.purgeT);adm.purging=false;
-  adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
+  dmWatchStop();adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
 }
 function admOnUser(user){
@@ -1309,7 +1313,7 @@ function admOnUser(user){
   admRegDevice(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();
+    adm.on=true;$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -1434,12 +1438,54 @@ $("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
 
 
 /* ---- Messages privés entre admins ---- */
-var dm={ref:null,peer:null};
+var dm={ref:null,peer:null,watch:[],cache:{},names:{},unread:{}};
+/* ---- Pastille rouge : messages privés non lus (dernier message lu mémorisé sur cet appareil) ---- */
+function dmReadKey(peer){return "dmRead_"+(adm.uid||"")+"_"+peer}
+function dmGetRead(peer){try{return +localStorage.getItem(dmReadKey(peer))||0}catch(e){return 0}}
+function dmSetRead(peer,ts){try{if(ts>dmGetRead(peer))localStorage.setItem(dmReadKey(peer),String(ts))}catch(e){}}
+function dmRecount(){
+  var total=0,uid=adm.uid;
+  dm.unread={};
+  Object.keys(dm.cache).forEach(function(peer){
+    var r=dmGetRead(peer),n=0;
+    dm.cache[peer].forEach(function(m){if(m.uid!==uid&&(m.ts||Date.now())>r)n++});
+    dm.unread[peer]=n;total+=n;
+  });
+  var b=$("dmBadge");
+  if(b){b.hidden=!total;b.textContent=total>9?"9+":String(total)}
+  var sel=$("dmWho");
+  if(sel)Array.prototype.forEach.call(sel.options,function(o){var n=dm.unread[o.value]||0;o.textContent=(dm.names[o.value]||o.value)+(n?" 🔴 "+n:"")});
+}
+function dmWatchStop(){
+  dm.watch.forEach(function(r){r.off()});dm.watch=[];dm.cache={};dm.unread={};
+  var b=$("dmBadge");if(b)b.hidden=true;
+}
+function dmWatchStart(uid){
+  dmWatchStop();
+  db.ref("admin").once("value").then(function(s){
+    if(adm.uid!==uid||!adm.on)return;
+    var ids=[];s.forEach(function(c){if(c.val()===true&&c.key!==uid)ids.push(c.key)});
+    ids.forEach(function(peer){
+      var r=db.ref("privateChats/"+dmId(uid,peer)).limitToLast(50);
+      dm.watch.push(r);
+      r.on("value",function(snap){
+        var rows=[];snap.forEach(function(c){var v=c.val()||{};rows.push({uid:v.uid,ts:v.ts||0})});
+        dm.cache[peer]=rows;
+        /* conversation ouverte à l'écran : tout est lu */
+        var dlg=$("dmDlg");
+        if(dm.peer===peer&&dlg&&dlg.open){rows.forEach(function(m){if(m.uid!==uid)dmSetRead(peer,m.ts)})}
+        dmRecount();
+      },function(){});
+      db.ref("users/"+peer+"/pseudo").once("value").then(function(p){dm.names[peer]=p.val()||peer}).catch(function(){});
+    });
+  }).catch(function(){});
+}
 function dmId(a,b){return a<b?a+"_"+b:b+"_"+a}
 function dmStop(){if(dm.ref){dm.ref.off();dm.ref=null}dm.peer=null}
 function dmRender(snap){
   var list=$("dmList"),rows=[];
   snap.forEach(function(c){rows.push(c.val()||{})});
+  if(dm.peer&&me){var mx=0;rows.forEach(function(m){if(m.uid!==me.uid&&(m.ts||0)>mx)mx=m.ts});if(mx){dmSetRead(dm.peer,mx);dmRecount()}}
   list.innerHTML=rows.length?rows.map(function(m){
     var t=m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
     return '<li'+(me&&m.uid===me.uid?' class="me"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b>'+esc(m.pseudo||"?")+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div></li>';
@@ -1461,8 +1507,11 @@ $("dmBtn").onclick=function(){
     return Promise.all(ids.map(function(id){return db.ref("users/"+id+"/pseudo").once("value").then(function(p){return {id:id,name:p.val()||id}})}));
   }).then(function(l){
     if(!l.length){$("dmList").innerHTML='<li class="empty">Aucun autre admin trouvé.</li>';return}
+    l.forEach(function(x){dm.names[x.id]=x.name});
     sel.innerHTML=l.map(function(x){return '<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>'}).join("");
-    dmOpen(sel.value);
+    /* ouvre en priorité la discussion qui a des messages non lus */
+    var first=l.filter(function(x){return dm.unread[x.id]>0})[0];if(first)sel.value=first.id;
+    dmOpen(sel.value);dmRecount();
   }).catch(function(){$("dmList").innerHTML='<li class="empty">Indisponible : vérifie les règles Firebase.</li>'});
 };
 $("dmWho").onchange=function(){dmOpen(this.value)};
