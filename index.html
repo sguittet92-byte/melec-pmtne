@@ -515,6 +515,15 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
     <h4>Détail du joueur</h4>
     <dl class="admDet" id="admDet"></dl>
   </div>
+  <div class="admSec" id="admSPoints">
+    <h4>Ajouter des points à un jeu</h4>
+    <div class="admRow">
+      <select id="admPSel" class="admSel" aria-label="Jeu"></select>
+      <input id="admPAmt" type="number" min="1" step="1" placeholder="Nombre de points">
+      <button class="btn sm" id="admPAdd" type="button">+ Ajouter</button>
+    </div>
+    <div class="admHint" id="admPHint">Les points sont ajoutés au record du joueur pour le jeu choisi.</div>
+  </div>
   <div class="admSec" id="admSXp">
     <h4>XP</h4>
     <div class="admRow">
@@ -1431,7 +1440,7 @@ document.querySelector("#admDlg thead").addEventListener("click",function(e){
 });
 $("admTb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-uid]");if(!b)return;
-  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";admGiftOpts();$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
+  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
   try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
 });
 $("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
@@ -1621,7 +1630,7 @@ function admFill(){
   var self=r.uid===adm.uid;
   $("admName").textContent=r.pseudo;$("admUidT").textContent="uid : "+r.uid;
   $("admInfo").textContent=r.ban?"Banni"+(r.exists?" (données encore présentes)":" (données supprimées)"):r.xp+" XP · niveau "+r.lvl+(r.on?" · en ligne":"");
-  $("admSXp").hidden=!r.exists;$("admSReset").hidden=!r.exists;
+  $("admSXp").hidden=!r.exists;$("admSPoints").hidden=!r.exists;$("admSReset").hidden=!r.exists;
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDelRow").hidden=r.ban;
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
@@ -1651,6 +1660,31 @@ function admChangeXp(sign){
 }
 $("admXAdd").onclick=function(){admChangeXp(1)};
 $("admXSub").onclick=function(){admChangeXp(-1)};
+
+/* ---- Ajouter des points au record d'un jeu pour le joueur sélectionné ---- */
+function admPointOpts(){
+  $("admPSel").innerHTML=GAMES.map(function(g){
+    return '<option value="'+esc(g.id)+'">'+g.name.replace(/<[^>]*>/g,"")+'</option>';
+  }).join("");
+}
+$("admPAdd").onclick=function(){
+  var r=admCurRow(),gid=$("admPSel").value,n=Math.floor(+$("admPAmt").value);
+  if(!r||!r.exists)return;
+  if(!GAMES.some(function(g){return g.id===gid})){admMsg("Choisis un jeu valide.",true);return}
+  if(!(n>0)||!Number.isSafeInteger(n)){admMsg("Entre un nombre entier positif.",true);return}
+  var ref=db.ref("users/"+r.uid+"/best/"+gid),before=0,after=0;
+  ref.transaction(function(current){
+    before=Number(current)||0;
+    after=before+n;
+    if(!Number.isSafeInteger(after)||after<0||after>9007199254740991)return;
+    return after;
+  }).then(function(res){
+    if(!res.committed){admMsg(after>9007199254740991?"Limite numérique atteinte (maximum : 9 007 199 254 740 991).":"Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
+    admMsg("+"+n+" points sur "+gameName(gid)+" : "+before+" → "+after+".");
+    toast("+"+n+" points pour "+r.pseudo+" · "+gameName(gid));
+    $("admPAmt").value="";
+  }).catch(admFail);
+};
 $("admRGo").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Réinitialiser "+r.pseudo+" ?\nXP à 0, stats et records effacés."+($("admRIcons").checked?"\nIcônes achetées retirées.":"")))return;
