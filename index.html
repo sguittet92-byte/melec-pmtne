@@ -1018,6 +1018,36 @@ function syncRecords(only){
   }).filter(Boolean);
   return Promise.all(jobs);
 }
+/* ---- Envoi fiable des records : mort en jeu, retour au salon, fermeture de l’onglet ---- */
+var idTok="",sentRec={};
+function refreshTok(){try{if(auth&&auth.currentUser)auth.currentUser.getIdToken().then(function(k){idTok=k}).catch(function(){})}catch(e){}}
+/* Envoi immédiat (utilisable pendant la fermeture de la page) des records locaux supérieurs à ceux en ligne.
+   Double envoi : SDK Firebase + requête REST « keepalive » qui continue même quand la page se ferme. */
+function flushRecords(){
+  if(!me||!db)return;
+  GAMES.forEach(function(g){
+    if(!g.rec)return;var v=recVal(g.rec);if(!(v>0))return;
+    var known=(meData&&meData.best&&+meData.best[g.id])||0;
+    if(v<=known||(sentRec[g.id]||0)>=v)return;
+    sentRec[g.id]=v;
+    try{db.ref("users/"+me.uid+"/best/"+g.id).set(v).catch(function(){sentRec[g.id]=0})}catch(e){sentRec[g.id]=0}
+    try{if(idTok&&FIREBASE_CONFIG.databaseURL)fetch(FIREBASE_CONFIG.databaseURL.replace(/\/$/,"")+"/users/"+me.uid+"/best/"+g.id+".json?auth="+encodeURIComponent(idTok),{method:"PUT",body:String(v),keepalive:true}).catch(function(){})}catch(e){}
+  });
+}
+/* Quand un jeu écrit son record dans le stockage du navigateur, le salon l’envoie tout de suite à Firebase */
+window.addEventListener("storage",function(e){
+  if(!e.key||!me||!db)return;
+  var g=GAMES.filter(function(x){return x.rec===e.key})[0];
+  if(g)syncRecords(g.id).then(function(){if(!curGame)loadLeaderboardSoon()})
+});
+function loadLeaderboardSoon(){try{if($("lbDlg")&&$("lbDlg").open)loadLeaderboard()}catch(e){}}
+/* Filet de sécurité : pendant une partie, le score en cours est enregistré et envoyé toutes les 15 s */
+setInterval(function(){if(curGame&&!document.hidden&&me&&db){readLive();syncRecords(curGame.id)}},15000);
+/* Fermeture de page, changement d’onglet / d’appli (mobile) : on enregistre le score en cours et on l’envoie */
+function saveAndFlush(){if(curGame)readLive();flushRecords()}
+window.addEventListener("pagehide",saveAndFlush);
+window.addEventListener("beforeunload",saveAndFlush);
+document.addEventListener("visibilitychange",function(){if(document.hidden)saveAndFlush()});
 var lbSel="xp",lbTok=0;
 function renderLbTabs(){
   var tabs=[{id:"xp",label:"Général"}].concat(GAMES.map(function(g){return {id:g.id,label:gameName(g.id)}}));
@@ -1876,6 +1906,7 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
     firebase.initializeApp(FIREBASE_CONFIG);
     auth=firebase.auth();db=firebase.database();
     auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u);lkStart(u)});
+    auth.onIdTokenChanged(function(){refreshTok()});
   }catch(e){$("status").textContent="Erreur Firebase : "+e.message}
 }
 }
