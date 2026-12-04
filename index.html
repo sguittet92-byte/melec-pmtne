@@ -307,7 +307,15 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 #ptop{background:#000;border-bottom:1px solid var(--line2);box-shadow:0 4px 24px rgb(var(--g-rgb)/.15)}
 #ptitle{font-family:var(--disp);letter-spacing:.06em;color:#fff}
 </style>
-<style id="perf">.box{contain:layout}</style>
+<style id="perf">
+.box{contain:layout}
+.game,.box,.ideas{will-change:transform;transform:translateZ(0);backface-visibility:hidden;contain:layout style}
+.art svg{filter:none}
+.game{box-shadow:0 0 12px rgb(var(--g-rgb)/.18)}
+.game:hover{box-shadow:0 0 22px rgb(var(--g-rgb)/.4)}
+.game.daily{box-shadow:0 0 18px rgb(var(--g-rgb)/.3)}
+.box,.ideas{box-shadow:0 0 12px rgb(var(--g-rgb)/.15)}
+</style>
 <style id="lockcss">
 .game.locked{pointer-events:none}
 .game.locked:hover{transform:none;box-shadow:0 4px 16px rgba(0,0,0,.25);border-color:var(--line)}
