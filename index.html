@@ -307,7 +307,12 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 #ptop{background:#000;border-bottom:1px solid var(--line2);box-shadow:0 4px 24px rgb(var(--g-rgb)/.15)}
 #ptitle{font-family:var(--disp);letter-spacing:.06em;color:#fff}
 </style>
-<style id="perf">.box{contain:layout}</style>
+<style id="perf">
+/* Optimisation discrète : isole le rendu des cartes sans changer leur apparence. */
+.box{contain:layout}
+.game{contain:layout}
+
+</style>
 <style id="lockcss">
 .game.locked{pointer-events:none}
 .game.locked:hover{transform:none;box-shadow:0 4px 16px rgba(0,0,0,.25);border-color:var(--line)}
@@ -734,13 +739,59 @@ function renderGamesSoon(){if(gRaf)return;gRaf=requestAnimationFrame(function(){
 /* Le menu est inutile à mettre à jour quand l'onglet est caché ou qu'un jeu est ouvert par-dessus : on attend le retour */
 var chatDirty=false,plDirty=false,plV=null;
 function menuBusy(){return document.hidden||!!curGame}
+var chatTickTimer=null;
+function stopChatTick(){
+  if(chatTickTimer){clearInterval(chatTickTimer);chatTickTimer=null}
+}
+function startChatTick(){
+  if(!chatTickTimer&&me&&!menuBusy())
+    chatTickTimer=/* Le minuteur du chat n'existe que lorsque le menu est réellement actif. */
+}
+function stopChatRealtime(){
+  stopChatTick();
+  if(chatRef){chatRef.off();chatRef=null}
+  if(chatLastRef){chatLastRef.off();chatLastRef=null}
+  if(offRef){offRef.off();offRef=null}
+}
+function stopIdeasRealtime(){
+  if(ideasRef){ideasRef.off();ideasRef=null}
+}
+function pauseMenuRealtime(){
+  stopChatRealtime();
+  stopIdeasRealtime();
+  if(userRef){userRef.off();userRef=null}
+  if(lkTick){clearInterval(lkTick);lkTick=null}
+  if(typeof adm!=="undefined"&&adm.purgeT){clearInterval(adm.purgeT);adm.purgeT=null}
+  if(listRef){listRef.off();listRef=null}
+}
+function attachPresenceList(){
+  if(!me||!db||listRef||menuBusy())return;
+  listRef=db.ref("presence");
+  listRef.on("value",function(s){
+    plV=s.val()||{};
+    if(menuBusy()){plDirty=true;return}
+    renderPlayers();
+  },function(){$("status").textContent="Accès refusé : vérifie les règles de la base Firebase."});
+}
 function menuResume(){
   if(menuBusy())return;
+  if(me&&db){
+    attachUserData();
+    startChat();
+    startChatTick();
+    attachPresenceList();
+    if($("ideasDlg").open)startIdeas();
+  }
+  if(db&&!lkTick)lkTick=setInterval(lkTickFn,1000);
+  if(typeof adm!=="undefined"&&adm.on&&!adm.purgeT)adm.purgeT=setInterval(admPurgeChat,60000);
   if(chatDirty){chatDirty=false;if(chatSnap&&me)renderChat(chatSnap)}
   if(plDirty){plDirty=false;if(me)renderPlayers()}
   chatTick();
 }
-document.addEventListener("visibilitychange",menuResume);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)pauseMenuRealtime();
+  else menuResume();
+});
 function renderGames(){
   var gc=GAMES.length+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
   var html=GAMES.map(function(g){
@@ -762,7 +813,9 @@ $("games").addEventListener("click",function(e){
 var curGame=null;
 function openGame(g){
   if(lkActive(g.id)){toast("Ce jeu est temporairement bloqué.");return}
-  curGame=g;dailyStart(g);document.documentElement.classList.add("playing");
+  curGame=g;
+  pauseMenuRealtime();
+  dailyStart(g);document.documentElement.classList.add("playing");
   $("ptitle").textContent=gameName(g.id);
   $("fr").srcdoc=recolor(gameSrc(g),gColor);
   $("play").classList.add("open");
@@ -1152,6 +1205,7 @@ function renderChat(snap){
   if(atEnd){list.scrollTop=list.scrollHeight;chatStick=false}
 }
 function startChat(){
+  if(!me||!db||menuBusy()||chatRef)return;
   chatStick=true;chatLastTs=recVal("chat_last_"+me.uid);
   offRef=db.ref(".info/serverTimeOffset");offRef.on("value",function(s){chatOff=s.val()||0;if(chatSnap)renderChat(chatSnap)});
   chatLastRef=db.ref("chatLast/"+me.uid);
@@ -1160,6 +1214,7 @@ function startChat(){
   chatRef=db.ref("chat").limitToLast(CHAT_KEEP);
   chatRef.on("value",renderChat,function(){chatRows=null;chatRowC={};$("chatList").innerHTML='<li class="empty">Chat indisponible : vérifie les règles de la base Firebase.</li>'});
   chatTick();
+  startChatTick();
 }
 function clearChat(){chatRows=null;chatRowC={};chatSnap=null;chatNext=Infinity;chatLastTs=0;chatErr="";$("chatList").innerHTML='<li class="empty">Connecte-toi pour voir les messages.</li>';$("chatIn").value="";chatTick()}
 function sendChat(){
@@ -1211,6 +1266,15 @@ function renderPlayers(){
   if(c.textContent!==String(ks.length))c.textContent=ks.length;
   if(html!==plHtml){plHtml=html;$("players").innerHTML=html}
 }
+function attachUserData(){
+  if(!me||!db||menuBusy()||userRef)return;
+  userRef=db.ref("users/"+me.uid);
+  userRef.on("value",function(s){
+    meData=s.val()||{};
+    renderProgress(meData);renderAccount();refreshShop();
+    if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){});
+  });
+}
 function onUser(user){
   stopLive();
   if(!user){
@@ -1221,24 +1285,15 @@ function onUser(user){
   }
   me={uid:user.uid,pseudo:(user.email||"").split("@")[0]};
   renderAccount();
-  userRef=db.ref("users/"+me.uid);
   syncRecords();
-  startChat();
-  startIdeas();
-  userRef.on("value",function(s){meData=s.val()||{};renderProgress(meData);renderAccount();refreshShop();
-    if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
+  if(!menuBusy()){attachUserData();startChat();startChatTick()}
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
   connRef.on("value",function(s){
     if(s.val()===true){presRef.onDisconnect().remove();presRef.set({name:me.pseudo,avatar:(meData&&meData.avatar)||AVATARS[0].id});presOn=true;$("status").textContent="Connecté."}
     else{presOn=false;$("status").textContent="Connexion…"}
   });
-  listRef=db.ref("presence");
-  listRef.on("value",function(s){
-    plV=s.val()||{};
-    if(menuBusy()){plDirty=true;return}
-    renderPlayers();
-  },function(){$("status").textContent="Accès refusé : vérifie les règles de la base Firebase."});
+  attachPresenceList();
 }
 
 
@@ -1625,6 +1680,7 @@ function renderIdeas(snap){
   }).join(""):'<li class="empty">Aucune idée pour l’instant. Sois le premier !</li>';
 }
 function startIdeas(){
+  if(!me||!db||menuBusy()||ideasRef)return;
   ideasRef=db.ref("ideas").limitToLast(100);
   ideasRef.on("value",renderIdeas,function(){$("ideaList").innerHTML='<li class="empty">Idées indisponibles : vérifie les règles de la base Firebase.</li>'});
 }
@@ -1668,10 +1724,11 @@ function deleteIdea(){
 $("ideaNew").onclick=function(){openIdea(null)};
 $("ideaBtn").onclick=function(){
   if(!me||!db){toast("Connecte-toi pour voir les idées");try{$("authDlg").showModal()}catch(e){$("authDlg").setAttribute("open","")}return}
+  startIdeas();
   ideasFlush();
   try{$("ideasDlg").showModal()}catch(e){$("ideasDlg").setAttribute("open","")}
 };
-$("ideasClose").onclick=function(){$("ideasDlg").close()};
+$("ideasClose").onclick=function(){$("ideasDlg").close();stopIdeasRealtime()};
 $("ideaDlg").addEventListener("close",function(){if(me){ideasFlush();try{$("ideasDlg").showModal()}catch(e){}}});
 $("ideaList").addEventListener("click",function(e){var b=e.target.closest("button[data-k]");if(b)openIdea(b.getAttribute("data-k"))});
 $("ideaSave").onclick=saveIdea;
