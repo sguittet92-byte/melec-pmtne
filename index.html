@@ -325,6 +325,7 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
 .game .lkov .lkl{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
 .game .lkov .lkt{font-size:32px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:.04em}
 .game .lkov .lkn{font-size:12px;opacity:.85}
+.game .lkadm{position:absolute;top:10px;left:10px;z-index:5;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.72);color:#fff;border:1px solid rgba(255,255,255,.25);pointer-events:none}
 #admVG .lkrow{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
 #admVG .lkrow:last-child{border-bottom:0}
 #admVG .lkrow b{font-size:15px}
@@ -754,8 +755,8 @@ document.addEventListener("visibilitychange",menuResume);
 function renderGames(){
   var gc=GAMES.length+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
   var html=GAMES.map(function(g){
-    var lk=lkActive(g.id);
-    return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+'<div class="art">'+gArt(g)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
+    var lk=lkBlocks(g.id),lkA=adm.on?lkActive(g.id):null;
+    return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(lkA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+'<div class="art">'+gArt(g)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
       +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'"'+(lk?' disabled':'')+'>Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   }).join("");
@@ -766,12 +767,12 @@ $("games").addEventListener("click",function(e){
   var b=e.target.closest(".playbtn");if(!b)return;
   var g=GAMES.filter(function(x){return x.id===b.dataset.id})[0];
   if(!me){toast("Connecte-toi pour jouer.");openAuth("login");return}
-  if(lkActive(g.id)){toast("Ce jeu est temporairement bloqué.");return}
+  if(lkBlocks(g.id)){toast("Ce jeu est temporairement bloqué.");return}
   openGame(g);
 });
 var curGame=null;
 function openGame(g){
-  if(lkActive(g.id)){toast("Ce jeu est temporairement bloqué.");return}
+  if(lkBlocks(g.id)){toast("Ce jeu est temporairement bloqué.");return}
   curGame=g;dailyStart(g);document.documentElement.classList.add("playing");
   $("ptitle").textContent=gameName(g.id);
   $("fr").srcdoc=recolor(gameSrc(g),gColor);
@@ -1257,10 +1258,11 @@ function onUser(user){
 var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1};
 function admStopData(){adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
 function admStop(){
+  var wasOn=adm.on;
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
   clearInterval(adm.purgeT);adm.purging=false;
-  adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;try{$("dmDlg").close()}catch(e){}
+  adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
 }
 function admOnUser(user){
@@ -1273,7 +1275,7 @@ function admOnUser(user){
   admRegDevice(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;$("admBtn").hidden=false;$("dmBtn").hidden=false;
+    adm.on=true;$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -1783,6 +1785,8 @@ function dailyConfetti(){
 var LK={},lkRef=null,lkOff=0,lkOffRef=null,lkTick=null;
 function lkNow(){return Date.now()+lkOff}
 function lkActive(id){var l=LK[id];if(!l)return null;if(l.until&&l.until<=lkNow())return null;return l}
+/* Blocage réellement appliqué au joueur : les admins peuvent toujours lancer un jeu bloqué */
+function lkBlocks(id){return adm.on?null:lkActive(id)}
 function lkFmt(ms){
   var t=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sc=t%60;
   function z(n){return n<10?"0"+n:""+n}
@@ -1807,7 +1811,7 @@ function lkStart(u){
   if(!lkTick)lkTick=setInterval(lkTickFn,1000);
 }
 function lkCheckPlaying(){
-  if(curGame&&lkActive(curGame.id)){closeGame();toast("🔒 Ce jeu vient d’être bloqué par un admin.")}
+  if(curGame&&lkBlocks(curGame.id)){closeGame();toast("🔒 Ce jeu vient d’être bloqué par un admin.")}
 }
 function lkTickFn(){
   if(menuBusy())return;
