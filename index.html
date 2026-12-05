@@ -1762,8 +1762,14 @@ function renderProgress(u){
       return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+(g.minutes?', '+g.minutes+' min':'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>');
 }
 /* À appeler depuis chaque jeu à la fin d’une partie : MELEC.addResult("morpion","win") */
+/* « parties jouées » : +1 à l'ouverture d'un jeu (ou à l'entrée dans un salon en ligne), puis +1 par manche
+   terminée après la première (la 1re victoire/défaite d'une session ne compte pas deux fois) */
+var PLAY_SESS={};
 function addResult(gameId,result,noXp){
   if(!me||!db||!XP_GAIN[result])return Promise.resolve();
+  var cnt=false;
+  if(result==="play"){PLAY_SESS[gameId]=true;cnt=true}
+  else if(result==="win"||result==="draw"||result==="loss"){cnt=!PLAY_SESS[gameId];PLAY_SESS[gameId]=false}
   return db.ref("users/"+me.uid).transaction(function(u){
     u=u||{};
     if(!u.pseudo)u.pseudo=me.pseudo;
@@ -1772,7 +1778,7 @@ function addResult(gameId,result,noXp){
     var g=u.games[gameId]=u.games[gameId]||{played:0,wins:0,draws:0,losses:0};
     if(result==="quit")return u;
     if(result==="minute"){g.minutes=(g.minutes||0)+1;return u}
-    g.played++;
+    if(cnt)g.played=(g.played||0)+1;
     if(result==="win")g.wins++;else if(result==="draw")g.draws++;else if(result==="loss")g.losses++;
     return u;
   });
@@ -3216,6 +3222,7 @@ window.SFX=SFXC;
     R={code:code,ref:ref,host:host,uid:c.u.uid,game:gid,pub:!!pub,offs:[],db:c.db,name:c.u.pseudo,st:{n:1,state:"lobby"}};
     try{(host?ref:ref.child("players/"+c.u.uid)).onDisconnect().remove()}catch(e){}
     if(host)hostWatch();
+    try{c.M.addResult&&c.M.addResult(gid,"play",true)}catch(e){}
     launch("online",gid);
   }
   /* ---- le chef publie / met à jour son salon dans la liste publique ---- */
