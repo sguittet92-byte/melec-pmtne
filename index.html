@@ -610,8 +610,9 @@ dialog h2,.cpop h3,#admPDlg h3{font-family:var(--disp);font-weight:900;letter-sp
       <select id="admPSel" class="admSel" aria-label="Jeu"></select>
       <input id="admPAmt" type="number" min="1" step="1" placeholder="Nombre de points">
       <button class="btn sm" id="admPAdd" type="button">+ Ajouter</button>
+      <button class="btn sm" id="admPSub" type="button">− Retirer</button>
     </div>
-    <div class="admHint" id="admPHint">Les points sont ajoutés au record du joueur pour le jeu choisi.</div>
+    <div class="admHint" id="admPHint">Les points sont ajoutés ou retirés du record du joueur pour le jeu choisi (minimum 0).</div>
   </div>
   <div class="admSec" id="admSXp">
     <h4>XP</h4>
@@ -1758,7 +1759,7 @@ function admPointOpts(){
     return '<option value="'+esc(g.id)+'">'+g.name.replace(/<[^>]*>/g,"")+'</option>';
   }).join("");
 }
-$("admPAdd").onclick=function(){
+function admChangePts(sign){
   var r=admCurRow(),gid=$("admPSel").value,n=Math.floor(+$("admPAmt").value);
   if(!r||!r.exists)return;
   if(!GAMES.some(function(g){return g.id===gid})){admMsg("Choisis un jeu valide.",true);return}
@@ -1766,16 +1767,18 @@ $("admPAdd").onclick=function(){
   var ref=db.ref("users/"+r.uid+"/best/"+gid),before=0,after=0;
   ref.transaction(function(current){
     before=Number(current)||0;
-    after=before+n;
-    if(!isFinite(after)||after<0)return;
+    after=Math.max(0,before+sign*n);
+    if(!isFinite(after))return;
     return after;
   }).then(function(res){
     if(!res.committed){admMsg("Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
-    admMsg("+"+n+" points sur "+gameName(gid)+" : "+before+" → "+after+".");
-    toast("+"+n+" points pour "+r.pseudo+" · "+gameName(gid));
+    admMsg((sign>0?"+":"−")+n+" points sur "+gameName(gid)+" : "+before+" → "+after+".");
+    toast((sign>0?"+":"−")+n+" points pour "+r.pseudo+" · "+gameName(gid));
     $("admPAmt").value="";
   }).catch(admFail);
-};
+}
+$("admPAdd").onclick=function(){admChangePts(1)};
+$("admPSub").onclick=function(){admChangePts(-1)};
 $("admRGo").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Réinitialiser "+r.pseudo+" ?\nXP à 0, stats et records effacés."+($("admRIcons").checked?"\nIcônes achetées retirées.":"")))return;
