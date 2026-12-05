@@ -3355,7 +3355,7 @@ function heroRender(u){
 }
 function floatXp(t){var r=G("hRing");if(!r||lite())return;var f=el("span","xpfloat",esc2(t));r.appendChild(f);setTimeout(function(){f.remove()},1700)}
 wrapG("renderProgress",function(r,u){heroRender(u);onData(u)});
-heroRender(window.meData);
+heroRender(window.meData);onData(window.meData);
 
 /* ==================== Apparitions au défilement ==================== */
 var io=null;try{io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.08})}catch(e){}
@@ -3470,7 +3470,7 @@ function showRankUp(d,next){
   var rows=d.rows,n=d.n,o=d.o,total=rows.length,top1=n===0;
   var a=top1?0:Math.max(0,n-1),S=Math.min(7,Math.max(o-a+1,Math.min(4,total-a)));
   var ms=Math.min(o-a,S-1),clamped=o-a>S-1,RH=innerWidth<520?54:62;
-  var oldLbl=o>=49&&!d.inOld?"50+":"#"+(o+1);
+  var oldLbl=d.entry?"Nouveau":!d.inOld?"50+":"#"+(o+1);
   var unit=d.unit;
   var html='<div class="rkp"><div class="rkk">Classement · '+esc2(d.label)+'</div><h3>'+(top1?"TU ES N°1 !":"TU GRIMPES !")+'</h3><div class="rkd">'+oldLbl+' → <b>#'+(n+1)+'</b></div><ol class="rkl" style="height:'+(S*RH)+'px;--rowh:'+RH+'px"></ol><button class="btn primary" type="button">'+(top1?"Je suis le boss 👑":"Trop fort !")+'</button></div>';
   var ov=overlay("",html),list=ov.querySelector(".rkl"),panel=ov.querySelector(".rkp"),meRow=null,items=[];
@@ -3515,9 +3515,14 @@ function boardInfo(b){if(b==="xp")return {label:"Général",unit:"XP",field:"xp"
   var g=(window.GAMES||[]).filter(function(x){return x.id===b})[0];
   return {label:b==="race"?"CYBER.RACE":(typeof gameName==="function"?gameName(b):b),unit:b==="race"?"victoires":(g&&g.unit)||"pts",field:"best/"+b}}
 function val(u,b){u=u||{};return b==="xp"?(u.xp||0):((u.best&&+u.best[b])||0)}
+function ls(k,v){try{if(v===undefined){var x=localStorage.getItem(k);return x==null?null:+x}localStorage.setItem(k,String(v))}catch(e){return null}}
+function kRk(b){return "melec_rk_"+me.uid+"_"+b}
+var initT=null;
 function onData(u){
   if(!window.me||!u){base=null;return}
-  if(!base||base.uid!==me.uid){base={uid:me.uid,xp:u.xp||0,best:JSON.parse(JSON.stringify(u.best||{}))};lvlBase=Math.floor((u.xp||0)/(XP_LEVEL||100))+1;heroRank();return}
+  /* on attend les vraies données du compte (pas un objet vide de démarrage) */
+  if(!u.pseudo&&!u.xp&&!u.best)return;
+  if(!base||base.uid!==me.uid){base={uid:me.uid,xp:u.xp||0,best:JSON.parse(JSON.stringify(u.best||{})),init:true};schedule(2500);return}
   if((u.xp||0)>base.xp)pend.xp=1;
   Object.keys(u.best||{}).forEach(function(k){if((+u.best[k]||0)>(+base.best[k]||0))pend[k]=1});
   schedule(1500);
@@ -3525,25 +3530,35 @@ function onData(u){
 function schedule(ms){clearTimeout(sT);sT=setTimeout(check,ms||1500)}
 function query(b){var f=boardInfo(b).field;return db.ref("users").orderByChild(f).limitToLast(50).once("value").then(function(s){var rows=[];
   s.forEach(function(c){var v=c.val()||{},x=val(v,b);if(b==="xp"||x>0)rows.push({uid:c.key,pseudo:v.pseudo||"?",av:v.avatar,val:x})});rows.sort(function(p,q){return q.val-p.val});return rows})}
-function heroRank(){if(!window.db||!window.me)return;query("xp").then(function(rows){var i=rows.findIndex(function(r){return r.uid===me.uid});G("hRank").textContent=i<0?"50+":"#"+(i+1);G("hRank").parentNode.parentNode.classList.toggle("gold",i>=0&&i<3)}).catch(function(){})}
+function setHeroRank(n){var e=G("hRank");if(!e)return;e.textContent=n<0?"50+":"#"+(n+1);e.parentNode.parentNode.classList.toggle("gold",n>=0&&n<3)}
 function check(){
   if(!window.me||!window.db||!base)return;
-  if(busy()){return}
+  if(busy())return; /* relancé au retour au salon */
   var u=window.meData||{},L=XP_LEVEL||100,lvl=Math.floor((u.xp||0)/L)+1;
-  if(lvl>lvlBase){var l=lvl;enqueue(function(nx){showLevel(l,nx)})}
-  lvlBase=Math.max(lvlBase,lvl);
-  var boards=Object.keys(pend);pend={};
+  /* niveau : animation seulement s'il a augmenté depuis la dernière fois qu'on l'a affiché (mémorisé sur l'appareil) */
+  var kl="melec_lv_"+me.uid,lv0=ls(kl);
+  if(lv0!=null&&lvl>lv0){var l=lvl;enqueue(function(nx){showLevel(l,nx)})}
+  if(lv0==null||lvl>lv0)ls(kl,lvl);
+  var boards,first=base.init;base.init=false;
+  if(first){boards=["xp"].concat(Object.keys(u.best||{}).filter(function(k){return +u.best[k]>0}))}
+  else boards=Object.keys(pend);
+  pend={};
+  var prevV={};boards.forEach(function(b){prevV[b]=b==="xp"?base.xp:(+base.best[b]||0)});
   boards.sort(function(x,y){return (x==="xp")-(y==="xp")});
   boards.reduce(function(p,b){return p.then(function(){
-    var prev=b==="xp"?base.xp:(+base.best[b]||0),now=val(u,b);
+    var now=val(u,b);
     return query(b).then(function(rows){
-      if(b==="xp")base.xp=now;else base.best[b]=now;
-      var n=rows.findIndex(function(r){return r.uid===me.uid});if(n<0)return;
-      if(b==="xp"){G("hRank").textContent="#"+(n+1);G("hRank").parentNode.parentNode.classList.toggle("gold",n<3)}
-      var others=rows.filter(function(r){return r.uid!==me.uid}),inOld=true,o;
-      if(prev<=0&&b!=="xp"){o=others.length;inOld=false}
-      else{o=others.filter(function(r){return r.val>=prev}).length;if(o>=others.length&&others.length>=49)inOld=false}
-      if(n<o){var bi=boardInfo(b),d={rows:rows,n:n,o:o,label:bi.label,unit:bi.unit,inOld:inOld};enqueue(function(nx){showRankUp(d,nx)})}
+      if(b==="xp")base.xp=Math.max(base.xp,now);else base.best[b]=Math.max(+base.best[b]||0,now);
+      var n=rows.findIndex(function(r){return r.uid===me.uid});
+      if(b==="xp")setHeroRank(n);
+      var k=kRk(b),old=ls(k);
+      ls(k,n<0?999:n);                       /* on retient la place actuelle */
+      if(n<0)return;
+      var o=null,inOld=true;
+      if(old!=null){if(n<old){o=Math.min(old,rows.length-1);inOld=old<rows.length}}  /* on a monté depuis la dernière fois */
+      else if(!first&&b!=="xp"&&prevV[b]<=0&&rows.length>1){o=rows.length-1;inOld=false;var entry=1} /* 1er score sur ce jeu : on entre au classement */
+      if(o==null||n>=o)return;
+      var bi=boardInfo(b),d={rows:rows,n:n,o:o,label:bi.label,unit:bi.unit,inOld:inOld,entry:!!entry};enqueue(function(nx){showRankUp(d,nx)});
     }).catch(function(){})})},Promise.resolve());
 }
 /* victoire pendant un jeu → bannière + confettis par-dessus le jeu */
