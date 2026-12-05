@@ -707,6 +707,8 @@ var GAMES = [
 /* XP gagnés selon le résultat d’une partie, et XP par niveau */
 /* minute = XP gagnés chaque minute passée dans un jeu : plus tu joues, plus tu montes */
 var XP_GAIN = {win:10, draw:4, loss:2, play:2, minute:5, quit:5};
+/* Anti-abus : l’XP « ouverture » et « sortie » d’un jeu ne peut être gagné qu’une fois toutes les 30 secondes */
+var SESSION_XP_COOLDOWN = 30000;
 var XP_LEVEL = 100;
 
 /* ============ Icônes de joueur (boutique) ============ */
@@ -886,7 +888,7 @@ function openGame(g){
   $("ptitle").textContent=gameName(g.id);
   $("fr").srcdoc=recolor(gameSrc(g),gColor);
   $("play").classList.add("open");
-  addResult(g.id,"play");
+  addResult(g.id,"play",!sessionXpOk());
   clearInterval(playTimer);
   playTimer=setInterval(function(){
     if(document.hidden)return;
@@ -895,6 +897,17 @@ function openGame(g){
   },60000);
 }
 var playTimer=null,xpTimer;
+/* Renvoie true (et lance le délai de 30 s) si l’XP d’ouverture/sortie peut être gagné maintenant.
+   Le dernier gain est aussi gardé dans le navigateur pour que recharger la page ne contourne pas le délai. */
+var lastSessionXp=0;
+function sessionXpOk(){
+  var now=Date.now(),k="melec_sxp_"+(me?me.uid:"");
+  try{lastSessionXp=Math.max(lastSessionXp,+localStorage.getItem(k)||0)}catch(e){}
+  if(now>=lastSessionXp&&now-lastSessionXp<SESSION_XP_COOLDOWN)return false;
+  lastSessionXp=now;
+  try{localStorage.setItem(k,String(now))}catch(e){}
+  return true;
+}
 function flashXp(t){var e=$("pxp");e.textContent=t;e.classList.add("on");clearTimeout(xpTimer);xpTimer=setTimeout(function(){e.classList.remove("on")},2500)}
 /* Demande au jeu en cours d’enregistrer son score actuel (fonction window.__quit définie par chaque jeu).
    Renvoie {score, played} ou null si le jeu ne fournit pas cette fonction. */
@@ -920,9 +933,13 @@ function closeGame(){
   /* 2) l’XP de la session est créditée */
   if(live&&live.played){
     var newRec=g.rec&&recVal(g.rec)>before;
-    addResult(g.id,"quit").then(function(){
-      toast((newRec?"🏆 Nouveau record ! ":"")+"+"+XP_GAIN.quit+" XP");
-    });
+    if(sessionXpOk()){
+      addResult(g.id,"quit").then(function(){
+        toast((newRec?"🏆 Nouveau record ! ":"")+"+"+XP_GAIN.quit+" XP");
+      });
+    }else if(newRec){
+      toast("🏆 Nouveau record !");
+    }
   }
 }
 $("back").onclick=closeGame;
@@ -1081,12 +1098,12 @@ function renderProgress(u){
       return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+(g.minutes?', '+g.minutes+' min':'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>');
 }
 /* À appeler depuis chaque jeu à la fin d’une partie : MELEC.addResult("morpion","win") */
-function addResult(gameId,result){
+function addResult(gameId,result,noXp){
   if(!me||!db||!XP_GAIN[result])return Promise.resolve();
   return db.ref("users/"+me.uid).transaction(function(u){
     u=u||{};
     if(!u.pseudo)u.pseudo=me.pseudo;
-    u.xp=(u.xp||0)+XP_GAIN[result];
+    u.xp=(u.xp||0)+(noXp?0:XP_GAIN[result]);
     u.games=u.games||{};
     var g=u.games[gameId]=u.games[gameId]||{played:0,wins:0,draws:0,losses:0};
     if(result==="quit")return u;
