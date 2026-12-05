@@ -1767,10 +1767,10 @@ $("admPAdd").onclick=function(){
   ref.transaction(function(current){
     before=Number(current)||0;
     after=before+n;
-    if(!Number.isSafeInteger(after)||after<0||after>9007199254740991)return;
+    if(!Number.isSafeInteger(after)||after<0||after>1000000000)return;
     return after;
   }).then(function(res){
-    if(!res.committed){admMsg(after>9007199254740991?"Limite numérique atteinte (maximum : 9 007 199 254 740 991).":"Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
+    if(!res.committed){admMsg(after>1000000000?"Limite atteinte : un record ne peut pas dépasser 1 000 000 000 (actuel : "+before+").":"Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
     admMsg("+"+n+" points sur "+gameName(gid)+" : "+before+" → "+after+".");
     toast("+"+n+" points pour "+r.pseudo+" · "+gameName(gid));
     $("admPAmt").value="";
