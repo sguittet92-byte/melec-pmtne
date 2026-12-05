@@ -1762,15 +1762,15 @@ $("admPAdd").onclick=function(){
   var r=admCurRow(),gid=$("admPSel").value,n=Math.floor(+$("admPAmt").value);
   if(!r||!r.exists)return;
   if(!GAMES.some(function(g){return g.id===gid})){admMsg("Choisis un jeu valide.",true);return}
-  if(!(n>0)||!Number.isSafeInteger(n)){admMsg("Entre un nombre entier positif.",true);return}
+  if(!(n>0)||!isFinite(n)){admMsg("Entre un nombre entier positif.",true);return}
   var ref=db.ref("users/"+r.uid+"/best/"+gid),before=0,after=0;
   ref.transaction(function(current){
     before=Number(current)||0;
     after=before+n;
-    if(!Number.isSafeInteger(after)||after<0||after>1000000000)return;
+    if(!isFinite(after)||after<0)return;
     return after;
   }).then(function(res){
-    if(!res.committed){admMsg(after>1000000000?"Limite atteinte : un record ne peut pas dépasser 1 000 000 000 (actuel : "+before+").":"Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
+    if(!res.committed){admMsg("Impossible de modifier le record : vérifie les règles Firebase et les droits admin.",true);return}
     admMsg("+"+n+" points sur "+gameName(gid)+" : "+before+" → "+after+".");
     toast("+"+n+" points pour "+r.pseudo+" · "+gameName(gid));
     $("admPAmt").value="";
