@@ -1291,6 +1291,12 @@ var XP_LEVEL = 100;
 
 /* ============ Icônes de joueur (boutique) ============ */
 /* Chaque icône est un petit dessin SVG 64x64. price = coût en XP (0 = gratuite). */
+/* ⚠️ RÈGLE OBLIGATOIRE POUR TOUTE IA (ou personne) QUI AJOUTE UN SKIN ⚠️
+   Un skin n'est « NOUVEAU » que pendant 3 JOURS, puis il perd l'étiquette et sort de la
+   catégorie « Nouvelles ». Il RESTE dans la boutique : ne jamais le supprimer.
+   Chaque nouveau skin DOIT avoir : isNew:1,newSince:"AAAA-MM-JJ" (date du jour de l'ajout).
+   Sans newSince, le retrait ne suit pas la date d'ajout.
+   Ne pas modifier ni contourner la fonction avNew. */
 var AVATARS = [
  {id:"gelee",name:"Gelée",price:0,bg:"#1368ce",cat:"anim",art:'<defs><radialGradient id="g__U__" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#b5fff4"/><stop offset="1" stop-color="#2cc5b4"/></radialGradient></defs><ellipse cx="32" cy="57" rx="19" ry="3" fill="#000" opacity="0.25"/><path d="M10 48q0-26 22-26t22 26q0 8-6 8q-3 0-4-3-2 5-6 3-3 3-6 3t-6-3q-4 2-6-3-1 3-4 3-6 0-6-8Z" fill="url(#g__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="21" cy="32" rx="6" ry="3.2" fill="#fff" opacity="0.45" transform="rotate(-30 21 32)"/><circle cx="44" cy="30" r="2" fill="#fff" opacity=".7"/><circle cx="25" cy="39" r="3.6" fill="#1d1433"/><circle cx="26.26" cy="37.56" r="1.2240000000000002" fill="#fff"/><circle cx="23.74" cy="40.44" r="0.54" fill="#fff"/><circle cx="39" cy="39" r="3.6" fill="#1d1433"/><circle cx="40.26" cy="37.56" r="1.2240000000000002" fill="#fff"/><circle cx="37.74" cy="40.44" r="0.54" fill="#fff"/><ellipse cx="19" cy="45" rx="3" ry="1.8599999999999999" fill="#ff6f9f" opacity="0.55"/><ellipse cx="45" cy="45" rx="3" ry="1.8599999999999999" fill="#ff6f9f" opacity="0.55"/><path d="M28.5 45q3.5 5.25 7.0 0Z" fill="#7a1f3d" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M30.25 47.625q1.75 -1.2249999999999999 3.5 0" fill="#ff7a9a"/>'},
  {id:"chat",name:"Chat",price:50,bg:"#ff8a00",cat:"anim",art:'<defs><radialGradient id="c__U__" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#fffaf2"/><stop offset="1" stop-color="#e9dccb"/></radialGradient></defs><ellipse cx="32" cy="58.5" rx="17" ry="3" fill="#000" opacity="0.25"/><path d="M13 30 15 8 29 19ZM51 30 49 8 35 19Z" fill="url(#c__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M17 14l1.5 9 6-4ZM47 14l-1.5 9-6-4Z" fill="#ffb0c4"/><ellipse cx="32" cy="37" rx="21" ry="18" fill="url(#c__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M24 21q8 6 16 0l-2 7h-12Z" fill="#ff9d3d" opacity=".9"/><ellipse cx="20" cy="28" rx="5" ry="2.6" fill="#fff" opacity="0.45" transform="rotate(-30 20 28)"/><circle cx="24" cy="35" r="3.8" fill="#2a8a3c"/><circle cx="25.33" cy="33.48" r="1.292" fill="#fff"/><circle cx="22.67" cy="36.52" r="0.57" fill="#fff"/><circle cx="40" cy="35" r="3.8" fill="#2a8a3c"/><circle cx="41.33" cy="33.48" r="1.292" fill="#fff"/><circle cx="38.67" cy="36.52" r="0.57" fill="#fff"/><circle cx="24" cy="35" r="1.6" fill="#10101a"/><circle cx="40" cy="35" r="1.6" fill="#10101a"/><path d="M29.5 41h5l-2.5 2.8Z" fill="#ff7aa0"/><path d="M32 44v1.4q-2.5 3-5 .5M32 45.4q2.5 3 5 .5" fill="none" stroke="#1d1433" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/><path d="M8 38l10 1.5M8 44l10-1.5M56 38l-10 1.5M56 44l-10-1.5" stroke="#fff" stroke-width="1.4" stroke-linecap="round" opacity=".9"/><ellipse cx="18" cy="43" rx="3" ry="1.8599999999999999" fill="#ff6f9f" opacity="0.55"/><ellipse cx="46" cy="43" rx="3" ry="1.8599999999999999" fill="#ff6f9f" opacity="0.55"/>'},
@@ -1917,12 +1923,22 @@ function avSyncListen(u){
   avSyncRef=db.ref("avatarPrices");
   avSyncRef.on("value",function(s){AV_SYNC=s.val()||{};refreshShop();avAdmRender()},function(){AV_SYNC=null;refreshShop()});
 }
+/* ⚠️ RÈGLE OBLIGATOIRE POUR TOUTE IA (ou personne) QUI AJOUTE UN SKIN ⚠️
+   Un skin n'est « NOUVEAU » que pendant 3 JOURS, puis il perd l'étiquette et sort de la
+   catégorie « Nouvelles ». Il RESTE dans la boutique : ne jamais le supprimer.
+   Chaque nouveau skin DOIT avoir : isNew:1,newSince:"AAAA-MM-JJ" (date du jour de l'ajout).
+   Sans newSince, le retrait ne suit pas la date d'ajout.
+   Ne pas modifier ni contourner la fonction avNew. */
+/* Un skin reste « nouveau » 3 jours. Pour un futur skin : isNew:1,newSince:"AAAA-MM-JJ" */
+var NEW_DAYS=3,NEW_SINCE="2026-12-05T21:54:00+01:00";
+function avNew(a){return !!a.isNew&&Date.now()<Date.parse(a.newSince||NEW_SINCE)+NEW_DAYS*864e5}
 function renderShop(){
   var AVS=AVATARS.filter(avIsSynced);
   var u=meData||{},owned=u.owned||{},cur=u.avatar||AVATARS[0].id,free=xpFree(u);
   function has(a){return a.price===0||!!owned[a.id]}
-  function ok(a,f){return f==="all"||(f==="new"?a.isNew:f==="own"?has(a):a.cat===f)}
+  function ok(a,f){return f==="all"||(f==="new"?avNew(a):f==="own"?has(a):a.cat===f)}
   $("shopInfo").innerHTML='<b>'+free+' XP</b> à dépenser · <b>'+AVS.filter(has).length+'/'+AVS.length+'</b> icônes. <span class="muted">Ton rang au classement utilise ton XP total : il ne baisse pas quand tu achètes.</span>';
+  if(SHOP_F==="new"&&!AVS.some(avNew))SHOP_F="all";
   var cb=$("shopCats");if(!cb){cb=document.createElement("div");cb.id="shopCats";$("shopGrid").parentNode.insertBefore(cb,$("shopGrid"))}
   cb.innerHTML=SHOP_CATS.map(function(c){var n=AVS.filter(function(a){return ok(a,c[0])}).length;return n?'<button type="button" data-f="'+c[0]+'"'+(c[0]===SHOP_F?' class="on"':'')+'>'+c[1]+' <small>'+n+'</small></button>':''}).join("");
   $("shopGrid").innerHTML=AVS.filter(function(a){return ok(a,SHOP_F)}).map(function(a){
@@ -1930,7 +1946,7 @@ function renderShop(){
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
       :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<a.price?' disabled':'')+'>Acheter</button>';
-    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+'"><span class="rar">'+r[1]+'</span>'+(a.isNew&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.price?a.price+' XP':'Gratuite')+'</span>'+btn+'</div>';
+    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+'"><span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.price?a.price+' XP':'Gratuite')+'</span>'+btn+'</div>';
   }).join("");
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#shopCats button");if(!b)return;SHOP_F=b.dataset.f;renderShop();$("shopGrid").scrollTop=0});
