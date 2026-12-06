@@ -1132,7 +1132,7 @@ html.lite .lvov .rays{animation:none}
 </dialog>
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
-  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button></div>
+  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button></div>
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -1152,6 +1152,12 @@ html.lite .lvov .rays{animation:none}
     <div class="admMsg" id="lkMsg"></div>
   </div>
   <div id="admVE" hidden></div>
+  <div id="admVI" hidden>
+    <div class="admBar"><span class="muted" id="admIInfo"></span></div>
+    <div class="admBar"><span class="muted">Quand tu ajoutes des icônes dans le code, ce bouton recopie leurs prix dans Firebase (avatarPrices) pour qu'elles soient achetables dans la boutique, sans toucher aux règles Firebase.</span></div>
+    <div class="admRow" style="margin-top:8px"><button class="btn primary" id="admISync" type="button">🔄 Synchroniser les icônes</button></div>
+    <div class="admMsg" id="admIMsg"></div>
+  </div>
   <div id="admVC" hidden>
     <div class="admBar">
       <span class="muted" id="admCInfo">100 derniers messages, du plus récent au plus ancien.</span>
@@ -1927,7 +1933,7 @@ function renderShop(){
   $("shopInfo").innerHTML='<b>'+free+' XP</b> à dépenser · <b>'+AVATARS.filter(has).length+'/'+AVATARS.length+'</b> icônes. <span class="muted">Ton rang au classement utilise ton XP total : il ne baisse pas quand tu achètes.</span>';
   var cb=$("shopCats");if(!cb){cb=document.createElement("div");cb.id="shopCats";$("shopGrid").parentNode.insertBefore(cb,$("shopGrid"))}
   cb.innerHTML=SHOP_CATS.map(function(c){var n=AVATARS.filter(function(a){return ok(a,c[0])}).length;return n?'<button type="button" data-f="'+c[0]+'"'+(c[0]===SHOP_F?' class="on"':'')+'>'+c[1]+' <small>'+n+'</small></button>':''}).join("");
-  $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).map(function(a){
+  $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){
     var h=has(a),eq=cur===a.id,r=avRar(a.price);
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
@@ -1944,6 +1950,23 @@ function syncAvatarPrices(){
     if(Object.keys(up).length)return db.ref("avatarPrices").update(up);
   }).catch(function(){});
 }
+function admIconsOpen(){
+  var n=AVATARS.filter(function(a){return a.price>0}).length;
+  $("admIInfo").textContent=AVATARS.length+" icônes dans le code dont "+n+" payantes.";
+  $("admIMsg").textContent="";$("admIMsg").className="admMsg";
+}
+function admIconsMsg(t,bad){$("admIMsg").textContent=t;$("admIMsg").className="admMsg"+(bad?" bad":"")}
+$("admISync").onclick=function(){
+  if(!db||!adm.on)return;
+  var b=$("admISync");b.disabled=true;admIconsMsg("Synchronisation…");
+  db.ref("avatarPrices").once("value").then(function(s){var cur=s.val()||{},up={};
+    AVATARS.forEach(function(a){if(a.price>0&&cur[a.id]!==a.price)up[a.id]=a.price});
+    var k=Object.keys(up).length;
+    if(!k){admIconsMsg("Déjà à jour : toutes les icônes sont synchronisées.");return}
+    return db.ref("avatarPrices").update(up).then(function(){admIconsMsg(k+" icône"+(k>1?"s":"")+" synchronisée"+(k>1?"s":"")+" : "+Object.keys(up).join(", ")+".")});
+  }).catch(function(){admIconsMsg("Synchronisation refusée : vérifie ta connexion et les règles Firebase.",true)})
+    .then(function(){b.disabled=false});
+};
 function refreshShop(){if($("shopDlg").open)renderShop()}
 function shopMsg(t){$("shopMsg").textContent=t}
 function buyAvatar(id){
@@ -2363,16 +2386,16 @@ $("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
-  var c=t==="c",gm=t==="g",ev=t==="e";
+  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i";
   [].forEach.call($("admTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
-  $("admVP").hidden=c||gm||ev;$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;
-  if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();
+  $("admVP").hidden=c||gm||ev||ic;$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;
+  if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();if(ic)admIconsOpen();
   if(adm.cref){adm.cref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.cref});adm.cref=null}
   if(c){
     $("admCMsg").textContent="";
     var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
     r.on("value",admChatRender,function(){$("admChatList").innerHTML='<li class="empty">Lecture du chat refusée : vérifie les règles Firebase.</li>'});
-  }else if(!gm&&!ev)admRender();
+  }else if(!gm&&!ev&&!ic)admRender();
 }
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
