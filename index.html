@@ -1168,7 +1168,8 @@ html.lite .lvov .rays{animation:none}
     </ul>
     <h3>2. Fair-play</h3>
     <ul>
-      <li><b>Pas d’AFK :</b> laisser un jeu ouvert sans jouer pour gagner de l’XP est interdit.</li>
+      <li><b>AFK autorisé, mais sans abus :</b> tu peux laisser un jeu tourner sans jouer jusqu’à <b>72 heures</b> d’affilée. Au-delà (plusieurs jours de suite, des semaines…), c’est de l’abus et c’est sanctionné.</li>
+      <li><b>Un seul appareil à la fois :</b> interdit d’être connecté (ou en AFK) sur plusieurs appareils, navigateurs ou onglets avec le même compte en même temps.</li>
       <li>Pas de parties perdues exprès en boucle, ni de toute autre technique pour « farmer » l’XP ou les points.</li>
       <li>Dans les jeux en ligne et le tournoi de la semaine : pas d’arrangement entre joueurs pour faire gagner quelqu’un, pas de gêne volontaire des autres.</li>
       <li>Un classement doit refléter le vrai niveau des joueurs.</li>
@@ -1176,6 +1177,7 @@ html.lite .lvov .rays{animation:none}
     <h3>3. Triche et failles</h3>
     <ul>
       <li>Interdit : modifier le code du site, utiliser la console ou les outils de développement, des scripts, auto-clickers, macros ou programmes de triche.</li>
+      <li>Interdit : créer ou utiliser une <b>extension</b>, un programme ou toute autre astuce pour contourner la connexion unique (garder un compte ouvert à plusieurs endroits en même temps) ou les autres protections du site.</li>
       <li>Interdit : exploiter un bug ou une faille pour gagner de l’XP, des points, des records ou des icônes.</li>
       <li><b>Si tu trouves une faille, tu dois la signaler</b> à un admin (Stephen ou Sacha), sans l’utiliser et sans l’expliquer aux autres.</li>
       <li><b>Garder une faille pour soi est sanctionné :</b> si on découvre que tu connaissais une faille et que tu ne l’as pas dite, tu risques un ban, comme si tu l’avais utilisée.</li>
@@ -1654,6 +1656,7 @@ $("games").addEventListener("click",function(e){
 var curGame=null;
 function openGame(g){
   if(lkBlocks(g.id)){toast("Ce jeu est temporairement bloqué.");return}
+  try{curGame=null;svApply(g.id)}catch(e){}
   curGame=g;dailyStart(g);try{tourPlayStart(g)}catch(e){}document.documentElement.classList.add("playing");
   $("ptitle").textContent=gameName(g.id);
   lastAct=Date.now();$("fr").onload=function(){try{trackAct($("fr").contentWindow)}catch(e){}};$("fr").srcdoc=recolor(gameSrc(g),gColor);
@@ -1699,6 +1702,7 @@ function closeGame(){
   $("fr").srcdoc="";$("play").classList.remove("open");renderGames();menuResume();
   if(!g)return;
   saveProgress(g,before,live);
+  setTimeout(function(){try{svPush()}catch(e){}},400);
   if(rlPending){rlPending=false;setTimeout(rlAsk,1500)}
 }
 /* Retour au salon : on enregistre la progression dans l’ordre (record puis XP) pour éviter
@@ -2272,7 +2276,7 @@ function renderPlayers(){
 function onUser(user){
   stopLive();
   if(!user){
-    me=null;meData=null;userCleaned="";try{sessStop()}catch(e){}try{rulesForce=false;$("rulesDlg").close()}catch(e){}renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
+    me=null;meData=null;userCleaned="";try{sessStop()}catch(e){}try{svStop()}catch(e){}try{rulesForce=false;$("rulesDlg").close()}catch(e){}renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
     $("count").textContent="–";$("players").innerHTML="";plV=null;plDirty=false;plHtml=null;plRowC={};
     $("status").textContent="Connecte-toi pour voir qui est en ligne.";
     return;
@@ -2281,10 +2285,11 @@ function onUser(user){
   renderAccount();
   userRef=db.ref("users/"+me.uid);
   try{sessStart(me.uid)}catch(e){}
+  try{svStart(me.uid)}catch(e){}
   syncRecords();
   startChat();
   startIdeas();
-  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}
+  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}try{svApply()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
@@ -2756,10 +2761,64 @@ $("admBDelete").onclick=function(){
   db.ref().update(up).then(function(){admMsg("Données supprimées.");toast("Données de "+r.pseudo+" supprimées")}).catch(admFail);
 };
 
+/* ============ Progression des jeux synchronisée entre appareils ============
+   Chaque jeu garde sa progression dans le navigateur (localStorage). On la copie aussi dans
+   users/<uid>/saves/prog pour la retrouver sur n'importe quel appareil.
+   Fusion sans perte : nombres = on garde le plus grand, listes = on réunit les deux. */
+var SV_KEYS={cyberstrike:{cyber_strike_best:"n",cyber_strike_index:"a"},breaker:{cb_best:"n"},defense:{cd_best:"n"},drift:{dr_wins:"n"},
+  snake:{cs_best:"n"},memory:{cm_best:"n",cm_bs:"n",cm_bt:"n"},runner:{cr_best:"n"},casino:{casino_best:"n"},asteroids:{ca_best:"n"},
+  puzzle:{cz_best:"n",cz_lv:"n"},flappy:{cf_best:"n"},tower:{ct_best:"n"},blast:{cbl_best:"n"},pcshop:{pcs_best:"n"}};
+var svRef=null,svCloud=undefined,svUid=null,svTimer=null;
+function svGetL(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function svSetL(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+function svOwner(){var o=svGetL("melec_sv_owner");return o==null?"":o}
+function svArr(v){if(Array.isArray(v))return v;try{var a=JSON.parse(v);return Array.isArray(a)?a:[]}catch(e){return []}}
+function svJoin(t,a,b){
+  if(t==="a"){var o=svArr(a).slice();svArr(b).forEach(function(x){if(o.indexOf(x)<0)o.push(x)});return o.length?o.slice(0,500):null}
+  var x=Math.max(+a||0,+b||0);return x>0?x:null}
+/* valeurs locales du compte connecté (ignore celles d'un autre compte sur le même appareil) */
+function svLocal(){
+  var own=svOwner(),mine=!own||own===svUid,o={};
+  if(!mine)return o;
+  for(var g in SV_KEYS){var ks=SV_KEYS[g],r={},n=0;for(var k in ks){var v=svGetL(k);if(v==null)continue;var j=svJoin(ks[k],v,null);if(j!=null){r[k]=j;n++}}if(n)o[g]=r}
+  return o}
+function svParse(s){try{var o=typeof s==="string"?JSON.parse(s):s;return o&&typeof o==="object"?o:{}}catch(e){return {}}}
+function svMergeAll(a,b){var o={},g,k;
+  for(g in SV_KEYS){var ks=SV_KEYS[g],r={},n=0;for(k in ks){var j=svJoin(ks[k],a[g]&&a[g][k],b[g]&&b[g][k]);if(j!=null){r[k]=j;n++}}if(n)o[g]=r}
+  return o}
+/* applique la progression (nuage + records du classement) dans le navigateur ; skipPlaying : ne touche pas au jeu en cours */
+function svApply(only){
+  if(!me||svUid!==me.uid||svCloud===undefined)return;
+  var mine=!svOwner()||svOwner()===svUid,loc=svLocal(),best=(meData&&meData.best)||{},cl=svParse(svCloud),bestO={};
+  GAMES.forEach(function(g){if(g.rec&&SV_KEYS[g.id]&&SV_KEYS[g.id][g.rec]&&best[g.id]>0){bestO[g.id]={};bestO[g.id][g.rec]=+best[g.id]}});
+  var m=svMergeAll(svMergeAll(loc,cl),bestO);
+  for(var g in SV_KEYS){
+    if(only&&g!==only)continue;if(curGame&&curGame.id===g)continue;
+    var ks=SV_KEYS[g];for(var k in ks){var v=m[g]&&m[g][k],sv=v==null?null:(ks[k]==="a"?JSON.stringify(v):String(v));
+      if(sv!=null||!mine)if(svGetL(k)!==sv)svSetL(k,sv)}
+  }
+  if(!only)svSetL("melec_sv_owner",svUid);
+  if(JSON.stringify(svMergeAll(m,cl))!==JSON.stringify(svMergeAll(cl,cl)))svPush();
+}
+/* envoie la progression locale dans le nuage (fusion dans une transaction : rien ne se perd) */
+function svPush(){
+  if(!me||!db||svUid!==me.uid||svCloud===undefined)return;
+  var own=svOwner();if(own&&own!==svUid)return;
+  var loc=svLocal();if(!Object.keys(loc).length)return;
+  db.ref("users/"+svUid+"/saves/prog").transaction(function(cur){
+    var c=svParse(cur),m=svMergeAll(c,loc),s=JSON.stringify(m);
+    if(s===JSON.stringify(svMergeAll(c,c))||s.length>39000)return;return s;
+  }).catch(function(){});
+}
+function svStart(uid){svStop();svUid=uid;svCloud=undefined;svRef=db.ref("users/"+uid+"/saves/prog");
+  svRef.on("value",function(s){svCloud=s.val()||"";svApply()},function(){svCloud="";svApply()});
+  svTimer=setInterval(function(){if(curGame)svPush()},30000)}
+function svStop(){if(svRef){svRef.off();svRef=null}clearInterval(svTimer);svTimer=null;svCloud=undefined;svUid=null}
+window.addEventListener("pagehide",function(){try{if(curGame)readLive();svPush()}catch(e){}});
 /* ============ Connexion unique : un seul appareil/onglet actif par compte ============ */
 var SESS_ID=null,sessRef=null,sessDead=false;
 function sessNewId(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
-function sessClaim(){if(!sessRef)return;SESS_ID=sessNewId();sessDead=false;$("sessBox").hidden=true;try{rulesCheck()}catch(e){}
+function sessClaim(){if(!sessRef)return;try{svApply()}catch(e){}SESS_ID=sessNewId();sessDead=false;$("sessBox").hidden=true;try{rulesCheck()}catch(e){}
   sessRef.set({id:SESS_ID,ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
 function sessOn(s){var v=s.val();if(!v||!v.id||v.id===SESS_ID||sessDead)return;sessKick()}
 function sessKick(){
@@ -2773,7 +2832,7 @@ function sessStop(){if(sessRef){sessRef.off("value",sessOn);sessRef=null}sessDea
 $("sessHere").onclick=sessClaim;
 $("sessOut").onclick=function(){sessStop();if(auth)auth.signOut()};
 /* ============ Règles du site ============ */
-var RULES_V=1,rulesForce=false;
+var RULES_V=2,rulesForce=false;
 function rulesLocal(){try{return +(localStorage.getItem("melec_rules_"+(me&&me.uid))||0)}catch(e){return 0}}
 function rulesShow(force){
   rulesForce=!!force;var d=$("rulesDlg");
