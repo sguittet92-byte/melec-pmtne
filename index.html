@@ -13,7 +13,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MELEC-PMTNE</title>
+<title>MELEC-MTNE</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -214,6 +214,11 @@ dialog::backdrop{background:var(--backdrop)}
 .admSec{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .admSec h4{margin:0 0 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 .admRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#rlBar{position:fixed;left:50%;bottom:22px;transform:translate(-50%,120px);z-index:99998;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#1e293b,#0f172a);color:#fff;font-size:14px;box-shadow:0 12px 34px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.14);transition:transform .35s;display:flex;gap:10px;align-items:center}
+#rlBar.on{transform:translate(-50%,0)}#rlBar button{border:0;border-radius:9px;padding:6px 10px;font-weight:800;cursor:pointer;background:#ef4444;color:#fff}
+#admRlRow{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25)}
+#admRlRow .admMsg{margin-top:0}
+
 .admRow input[type=number]{flex:1;min-width:110px;width:auto}
 label.admCk{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);margin:6px 0}
 label.admCk input{width:auto}
@@ -991,7 +996,7 @@ html.lite .lvov .rays{animation:none}
 <body>
 <div class="wrap">
   <header>
-    <div class="brand"><img class="logo" decoding="async" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=" alt="MELEC"><h1>MELEC<span>-PMTNE</span><small>By Stephen et Sacha</small></h1></div>
+    <div class="brand"><img class="logo" decoding="async" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=" alt="MELEC"><h1>MELEC<span>-MTNE</span><small>By Stephen et Sacha</small></h1></div>
     <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
   </header>
 
@@ -1161,6 +1166,7 @@ html.lite .lvov .rays{animation:none}
 </dialog>
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
+  <div class="admRow" id="admRlRow"><button class="btn" id="admRl" type="button">🔄 Recharger le site de tout le monde</button><span class="admMsg" id="admRlMsg">À utiliser juste après avoir mis en ligne une mise à jour.</span></div>
   <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button></div>
   <div id="admVP">
   <div class="admBar">
@@ -1575,13 +1581,13 @@ function openGame(g){
   if(lkBlocks(g.id)){toast("Ce jeu est temporairement bloqué.");return}
   curGame=g;dailyStart(g);try{tourPlayStart(g)}catch(e){}document.documentElement.classList.add("playing");
   $("ptitle").textContent=gameName(g.id);
-  $("fr").srcdoc=recolor(gameSrc(g),gColor);
+  lastAct=Date.now();$("fr").onload=function(){try{trackAct($("fr").contentWindow)}catch(e){}};$("fr").srcdoc=recolor(gameSrc(g),gColor);
   $("play").classList.add("open");
   addResult(g.id,"play",!sessionXpOk());
   clearInterval(playTimer);
   playTimer=setInterval(function(){
     if(document.hidden)return;
-    addResult(g.id,"minute").then(function(){flashXp("+"+XP_GAIN.minute+" XP")});
+    if(minuteOk())addResult(g.id,"minute").then(function(){flashXp("+"+XP_GAIN.minute+" XP")});
     syncRecords(g.id);
   },60000);
 }
@@ -1618,6 +1624,7 @@ function closeGame(){
   $("fr").srcdoc="";$("play").classList.remove("open");renderGames();menuResume();
   if(!g)return;
   saveProgress(g,before,live);
+  if(rlPending){rlPending=false;setTimeout(rlAsk,1500)}
 }
 /* Retour au salon : on enregistre la progression dans l’ordre (record puis XP) pour éviter
    que deux écritures Firebase simultanées s’annulent, et on affiche clairement le résultat. */
@@ -1813,8 +1820,42 @@ function addRound(){
   if(!curGame||!me||!db||curGame.id==="casino")return;var n=Date.now();if(n-roundLast<4000)return;roundLast=n;var gid=curGame.id;PLAY_SESS[gid]=true;
   db.ref("users/"+me.uid+"/games/"+gid+"/played").transaction(function(v){return (+v||0)+1}).catch(function(){});
 }
+/* ============ Recharger le site de tout le monde (admin) ============
+   L'admin écrit reload = {ts, by}. Chaque page ouverte écoute ce nœud : si la valeur change après l'ouverture de la page,
+   elle se recharge (en contournant le cache) pour prendre la nouvelle version. Si le joueur est en pleine partie,
+   on attend qu'il quitte le jeu (sa partie et son score sont sauvegardés normalement). */
+var rlBase=null,rlPending=false,rlTimer=null;
+function rlStart(){if(!db)return;try{db.ref("reload/ts").on("value",function(s){var v=+s.val()||0;if(rlBase===null){rlBase=v;return}if(v>rlBase){rlBase=v;rlAsk()}},function(){})}catch(e){}}
+function rlGo(){try{flushRecords()}catch(e){}var u=location.pathname+"?v="+Date.now()+location.hash;setTimeout(function(){location.replace(u)},400)}
+function rlAsk(){
+  if(curGame){rlPending=true;toast("🔄 Nouvelle mise à jour du site ! Elle s'installera quand tu quitteras le jeu.");return}
+  var n=5;clearInterval(rlTimer);var b=$("rlBar");if(!b){b=document.createElement("div");b.id="rlBar";document.body.appendChild(b)}
+  var draw=function(){b.innerHTML='🔄 <b>Mise à jour du site</b> : rechargement dans '+n+' s… <button type="button" id="rlNow">Maintenant</button>';b.className="on"};draw();
+  b.onclick=function(e){if(e.target.id==="rlNow"){clearInterval(rlTimer);rlGo()}};
+  rlTimer=setInterval(function(){n--;if(n<=0){clearInterval(rlTimer);rlGo()}else draw()},1000)}
+try{$("admRl").onclick=function(){rlSend()}}catch(e){}
+function rlSend(){if(!db||!adm.on)return;if(!confirm("Recharger le site de TOUS les joueurs connectés maintenant ?\n(Ceux qui sont en pleine partie seront rechargés quand ils quitteront leur jeu.)"))return;
+  var m=$("admRlMsg");db.ref("reload").set({ts:firebase.database.ServerValue.TIMESTAMP,by:me.uid})
+   .then(function(){if(m)m.textContent="✅ Ordre envoyé : les pages de tout le monde vont se recharger."})
+   .catch(function(){if(m)m.textContent="❌ Refusé : publie les nouvelles règles Firebase (section reload)."})}
+
+/* ============ Anti-farm d'XP ============
+   - une partie perdue / nulle ne rapporte de l'XP qu'une fois toutes les 20 s par jeu (victoire : 6 s)
+   - XP des parties + bonus des jeux : 240 XP max par heure glissante
+   - XP « minute de jeu » : seulement si le joueur a vraiment touché au jeu dans les 2 dernières minutes, et 240 min max par jour */
+var XPG_HOUR=240,XPG_DAYMIN=240,XPG_CD={loss:20000,draw:20000,win:6000,bonus:4000},lastAct=Date.now();
+function xpgLoad(){var o=null;try{o=JSON.parse(localStorage.getItem("melec_xpg_"+(me?me.uid:""))||"null")}catch(e){}o=o||{};o.h=o.h||[];o.c=o.c||{};if(o.d!==dKey()){o.d=dKey();o.m=0}return o}
+function xpgSave(o){try{localStorage.setItem("melec_xpg_"+(me?me.uid:""),JSON.stringify(o))}catch(e){}}
+function xpGuard(gid,kind,amount){var o=xpgLoad(),now=Date.now(),k=gid+":"+kind,cd=XPG_CD[kind]||0;
+  o.h=o.h.filter(function(x){return now-x[0]<3600000});var sum=o.h.reduce(function(s,x){return s+x[1]},0);
+  if(cd&&o.c[k]&&now-o.c[k]<cd)return false;if(sum+amount>XPG_HOUR)return false;
+  o.c[k]=now;o.h.push([now,amount]);xpgSave(o);return true}
+function minuteOk(){if(Date.now()-lastAct>120000)return false;var o=xpgLoad();if((o.m||0)>=XPG_DAYMIN)return false;o.m=(o.m||0)+1;xpgSave(o);return true}
+function trackAct(w){try{["pointerdown","keydown","touchstart","wheel","pointermove"].forEach(function(ev){w.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true})})}catch(e){}}
+trackAct(window);
 function addResult(gameId,result,noXp){
   if(!me||!db||!XP_GAIN[result])return Promise.resolve();
+  if(!noXp&&(result==="win"||result==="loss"||result==="draw")&&!xpGuard(gameId,result,XP_GAIN[result]))noXp=true;
   var cnt=false;
   if(result==="play"){PLAY_SESS[gameId]=true;cnt=true}
   else if(result==="win"||result==="draw"||result==="loss"){cnt=!PLAY_SESS[gameId];PLAY_SESS[gameId]=false}
@@ -1854,6 +1895,10 @@ function cleanUser(u){
 }
 /* Gain d’XP direct (utilisé par le CASINO à chaque palier réussi) : MELEC.addXp("casino",35,true) */
 function addXp(gameId,amount,asWin){
+  amount=Math.min(15,Math.floor(+amount||0));
+  if(amount>0&&!xpGuard(gameId,"bonus",amount)){if(asWin&&me&&db)userInc("games/"+gameId+"/wins",1);return Promise.resolve()}
+  return addXpRaw(gameId,amount,asWin)}
+function addXpRaw(gameId,amount,asWin){
   amount=Math.min(15,Math.floor(+amount||0));
   if(!me||!db||!(amount>0))return Promise.resolve();
   var ps=[userInc("xp",amount)];if(asWin)ps.push(userInc("games/"+gameId+"/wins",1));
@@ -2851,7 +2896,7 @@ function dailyWin(o){
   if(o.days.indexOf(dKey())<0)o.days.push(dKey());
   o.days=o.days.slice(-60);dSave(o,true);
   var st=dStreak(o.days),xp=Math.min(15,10+st);
-  addXp(g.id,xp,false);
+  addXpRaw(g.id,xp,false);
   toast("🔥 Défi réussi ! Série de "+st+" jour"+(st>1?"s":"")+" · +"+xp+" XP");
   dailyConfetti();dailyRender();renderGames();
 }
@@ -2963,7 +3008,7 @@ if(FIREBASE_CONFIG.apiKey==="COLLE_ICI"||typeof firebase==="undefined"){
 }else{
   try{
     firebase.initializeApp(FIREBASE_CONFIG);
-    auth=firebase.auth();db=firebase.database();
+    auth=firebase.auth();db=firebase.database();rlStart();
     auth.onAuthStateChanged(function(u){onUser(u);admOnUser(u);lkStart(u)});
     auth.onIdTokenChanged(function(){refreshTok()});
   }catch(e){$("status").textContent="Erreur Firebase : "+e.message}
@@ -3941,7 +3986,7 @@ navIcons();setTimeout(navIcons,500);
 var hero=el("section","");hero.id="hero";
 hero.innerHTML=
  '<div class="hcard hmain rv0"><div class="hdeco"><i></i><i></i><i></i></div>'
- +'<p class="hkick" id="hKick">MELEC-PMTNE · Salle de jeux</p>'
+ +'<p class="hkick" id="hKick">MELEC-MTNE · Salle de jeux</p>'
  +'<h2 class="htitle" id="hTitle">Bienvenue <span class="wave">👋</span></h2>'
  +'<p class="hsub" id="hSub">Connecte-toi pour gagner de l’XP, grimper au classement et jouer avec tes potes.</p>'
  +'<div class="hstats"><span class="hst gold"><i>🏆</i><span><b id="hRank">–</b><small>au général</small></span></span><span class="hst"><i>⚡</i><span><b id="hXp">0</b><small>XP total</small></span></span><span class="hst"><i>🎮</i><span><b id="hPlayed">0</b><small>parties jouées</small></span></span></div>'
@@ -3963,7 +4008,7 @@ var lastXpShown=null;
 function heroRender(u){
   var logged=!!(window.me);
   if(!logged){G("hTitle").innerHTML='Bienvenue <span class="wave">👋</span>';G("hSub").textContent="Connecte-toi pour gagner de l’XP, grimper au classement et jouer avec tes potes.";
-    G("hKick").textContent="MELEC-PMTNE · Salle de jeux";G("hRank").textContent="–";tween(G("hXp"),0);tween(G("hPlayed"),0);G("hLvl").textContent="?";G("hInto").textContent="Pas connecté";G("hNext").textContent="Connecte-toi pour monter de niveau";G("hRv").style.strokeDashoffset=452.4;lastXpShown=null;return}
+    G("hKick").textContent="MELEC-MTNE · Salle de jeux";G("hRank").textContent="–";tween(G("hXp"),0);tween(G("hPlayed"),0);G("hLvl").textContent="?";G("hInto").textContent="Pas connecté";G("hNext").textContent="Connecte-toi pour monter de niveau";G("hRv").style.strokeDashoffset=452.4;lastXpShown=null;return}
   u=u||{};var xp=u.xp||0,L=window.XP_LEVEL||100,lvl=Math.floor(xp/L)+1,into=xp%L,games=u.games||{},pl=0;
   Object.keys(games).forEach(function(k){pl+=(games[k]&&games[k].played)||0});
   var nm=me.pseudo||"joueur";
