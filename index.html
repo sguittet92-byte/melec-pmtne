@@ -104,6 +104,9 @@ input[type=color]{width:48px;height:36px;padding:2px;border-radius:10px;cursor:p
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:22px;padding:24px;width:min(380px,92vw);box-shadow:0 24px 64px rgba(0,0,0,.55)}
 dialog[open]{animation:pop .2s ease-out}
 dialog::backdrop{background:var(--backdrop)}
+#sessBox{position:fixed;inset:0;z-index:2147483000;background:rgba(5,5,10,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}#sessBox[hidden]{display:none!important}
+.sessCard{background:var(--panel,#15151c);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:22px;padding:26px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.6)}
+.sessIco{font-size:44px}.sessCard h2{margin:6px 0 10px}.sessCard p{line-height:1.5;margin:8px 0}.sessSmall{font-size:13px;opacity:.7}.sessBtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
 #rulesDlg{width:min(640px,94vw);max-height:90vh;display:none;flex-direction:column}#rulesDlg[open]{display:flex}
 #rulesDlg h2{margin:0 0 6px}.rlIntro{margin:0 0 10px;color:var(--muted,#aaa)}
 .rlBody{overflow:auto;flex:1;min-height:0;padding-right:6px;border-top:1px solid var(--line2,rgba(255,255,255,.12));border-bottom:1px solid var(--line2,rgba(255,255,255,.12))}
@@ -1145,6 +1148,13 @@ html.lite .lvov .rays{animation:none}
   <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
 </dialog>
 <div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
+<div id="sessBox" hidden><div class="sessCard">
+  <div class="sessIco">📵</div>
+  <h2>Compte ouvert ailleurs</h2>
+  <p>Ton compte vient d’être ouvert sur un autre appareil ou un autre onglet. Pour être équitable, un compte ne peut être utilisé qu’à <b>un seul endroit à la fois</b>.</p>
+  <p class="sessSmall">Ici, plus aucune XP ni aucun point n’est compté. Si ce n’est pas toi, change ton mot de passe.</p>
+  <div class="sessBtns"><button class="btn primary" id="sessHere" type="button">Jouer ici (l’autre sera déconnecté)</button><button class="btn" id="sessOut" type="button">Se déconnecter</button></div>
+</div></div>
 <dialog id="rulesDlg">
   <h2>📜 Règles de MELEC-MTNE</h2>
   <p class="rlIntro" id="rulesIntro">Pour que le site reste sympa pour tout le monde, ces règles s’appliquent à tous les joueurs.</p>
@@ -1877,7 +1887,7 @@ function renderProgress(u){
 var PLAY_SESS={},roundLast=0;
 /* appelé par le jeu quand on relance une partie (Rejouer…) : +1 partie jouée */
 function addRound(){
-  if(!curGame||!me||!db||curGame.id==="casino")return;var n=Date.now();if(n-roundLast<4000)return;roundLast=n;var gid=curGame.id;PLAY_SESS[gid]=true;
+  if(sessDead||!curGame||!me||!db||curGame.id==="casino")return;var n=Date.now();if(n-roundLast<4000)return;roundLast=n;var gid=curGame.id;PLAY_SESS[gid]=true;
   db.ref("users/"+me.uid+"/games/"+gid+"/played").transaction(function(v){return (+v||0)+1}).catch(function(){});
 }
 /* ============ Recharger le site de tout le monde (admin) ============
@@ -1914,7 +1924,7 @@ function minuteOk(){if(Date.now()-lastAct>120000)return false;var o=xpgLoad();if
 function trackAct(w){try{["pointerdown","keydown","touchstart","wheel","pointermove"].forEach(function(ev){w.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true})})}catch(e){}}
 trackAct(window);
 function addResult(gameId,result,noXp){
-  if(!me||!db||!XP_GAIN[result])return Promise.resolve();
+  if(sessDead||!me||!db||!XP_GAIN[result])return Promise.resolve();
   if(!noXp&&(result==="win"||result==="loss"||result==="draw")&&!xpGuard(gameId,result,XP_GAIN[result]))noXp=true;
   var cnt=false;
   if(result==="play"){PLAY_SESS[gameId]=true;cnt=true}
@@ -1931,7 +1941,7 @@ function addResult(gameId,result,noXp){
   return Promise.all(ps);
 }
 function userInc(path,n){
-  if(!me||!db)return Promise.resolve();
+  if(sessDead||!me||!db)return Promise.resolve();
   try{
     var base=db.ref("users/"+me.uid);
     var first=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():base.update({pseudo:me.pseudo,xp:(meData&&meData.xp)||0}).catch(function(){});
@@ -1960,7 +1970,7 @@ function addXp(gameId,amount,asWin){
   return addXpRaw(gameId,amount,asWin)}
 function addXpRaw(gameId,amount,asWin){
   amount=Math.min(15,Math.floor(+amount||0));
-  if(!me||!db||!(amount>0))return Promise.resolve();
+  if(sessDead||!me||!db||!(amount>0))return Promise.resolve();
   var ps=[userInc("xp",amount)];if(asWin)ps.push(userInc("games/"+gameId+"/wins",1));
   return Promise.all(ps).then(function(){flashXp("+"+amount+" XP")});
 }
@@ -2257,7 +2267,7 @@ function renderPlayers(){
 function onUser(user){
   stopLive();
   if(!user){
-    me=null;meData=null;userCleaned="";try{rulesForce=false;$("rulesDlg").close()}catch(e){}renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
+    me=null;meData=null;userCleaned="";try{sessStop()}catch(e){}try{rulesForce=false;$("rulesDlg").close()}catch(e){}renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
     $("count").textContent="–";$("players").innerHTML="";plV=null;plDirty=false;plHtml=null;plRowC={};
     $("status").textContent="Connecte-toi pour voir qui est en ligne.";
     return;
@@ -2265,6 +2275,7 @@ function onUser(user){
   me={uid:user.uid,pseudo:(user.email||"").split("@")[0]};
   renderAccount();
   userRef=db.ref("users/"+me.uid);
+  try{sessStart(me.uid)}catch(e){}
   syncRecords();
   startChat();
   startIdeas();
@@ -2724,6 +2735,22 @@ $("admBDelete").onclick=function(){
   db.ref().update(up).then(function(){admMsg("Données supprimées.");toast("Données de "+r.pseudo+" supprimées")}).catch(admFail);
 };
 
+/* ============ Connexion unique : un seul appareil/onglet actif par compte ============ */
+var SESS_ID=null,sessRef=null,sessDead=false;
+function sessNewId(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36)}
+function sessClaim(){if(!sessRef)return;SESS_ID=sessNewId();sessDead=false;$("sessBox").hidden=true;try{rulesCheck()}catch(e){}
+  sessRef.set({id:SESS_ID,ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(){})}
+function sessOn(s){var v=s.val();if(!v||!v.id||v.id===SESS_ID||sessDead)return;sessKick()}
+function sessKick(){
+  sessDead=true;try{if(curGame)closeGame()}catch(e){}
+  try{rulesForce=false;document.querySelectorAll("dialog[open]").forEach(function(d){d.close()})}catch(e){}
+  $("sessBox").hidden=false;
+}
+function sessStart(uid){sessStop();sessRef=db.ref("sessions/"+uid);SESS_ID=sessNewId();sessDead=false;
+  sessRef.set({id:SESS_ID,ts:firebase.database.ServerValue.TIMESTAMP}).catch(function(){}).then(function(){if(sessRef)sessRef.on("value",sessOn,function(){})})}
+function sessStop(){if(sessRef){sessRef.off("value",sessOn);sessRef=null}sessDead=false;SESS_ID=null;try{$("sessBox").hidden=true}catch(e){}}
+$("sessHere").onclick=sessClaim;
+$("sessOut").onclick=function(){sessStop();if(auth)auth.signOut()};
 /* ============ Règles du site ============ */
 var RULES_V=1,rulesForce=false;
 function rulesLocal(){try{return +(localStorage.getItem("melec_rules_"+(me&&me.uid))||0)}catch(e){return 0}}
@@ -2736,7 +2763,7 @@ function rulesShow(force){
   d.querySelector(".rlBody").scrollTop=0;
 }
 function rulesCheck(){
-  if(!me||!meData)return;
+  if(sessDead||!me||!meData)return;
   if((+meData.rulesOk||0)>=RULES_V||rulesLocal()>=RULES_V){if(rulesForce&&$("rulesDlg").open){rulesForce=false;$("rulesDlg").close()}return}
   if(!$("rulesDlg").open)rulesShow(true);
 }
@@ -2912,7 +2939,7 @@ $("tourney").addEventListener("click",function(e){
 var tLive={max:0,sent:0,wk:null,tm:null,ts:0};
 function tourPlayStart(g){tourPlayStop();if(!me||!db||!tourIs(g))return;var m=tourMine();tLive={max:m,sent:m,wk:wKey(),tm:null,ts:0};
   tLive.tm=setInterval(function(){if(!curGame||document.hidden)return;var r=readLive();if(r&&+r.score>tLive.max)tLive.max=Math.floor(+r.score);if(tLive.max>tLive.sent&&Date.now()-tLive.ts>4000)tourSend(false)},1500)}
-function tourSend(final){var v=tLive.max;if(!me||!db||!(v>tLive.sent))return;tLive.sent=v;tLive.ts=Date.now();var wk=tLive.wk||wKey();
+function tourSend(final){var v=tLive.max;if(sessDead||!me||!db||!(v>tLive.sent))return;tLive.sent=v;tLive.ts=Date.now();var wk=tLive.wk||wKey();
   db.ref("tourney/s/"+wk+"/"+me.uid).set({v:v,p:me.pseudo,a:(meData&&meData.avatar)||"gelee",t:firebase.database.ServerValue.TIMESTAMP})
     .then(function(){if(final)toast("🏆 Tournoi : ton meilleur score de la semaine est maintenant "+v.toLocaleString("fr-FR")+" !")}).catch(function(){})}
 function tourPlayStop(){if(tLive.tm){clearInterval(tLive.tm);tLive.tm=null}}
