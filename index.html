@@ -1289,12 +1289,17 @@ html.lite .lvov .rays{animation:none}
     <div class="admHint" id="admPHint">Les points sont ajoutés ou retirés du record du joueur pour le jeu choisi (minimum 0).</div>
   </div>
   <div class="admSec" id="admSXp">
-    <h4>XP</h4>
+    <h4>XP et niveau</h4>
     <div class="admRow">
       <input id="admXAmt" type="number" min="1" step="1" placeholder="Quantité">
       <button class="btn sm" id="admXAdd">+ Ajouter</button>
       <button class="btn sm" id="admXSub">− Retirer</button>
     </div>
+    <div class="admRow">
+      <input id="admLvl" type="number" min="1" step="1" placeholder="Niveau voulu">
+      <button class="btn sm" id="admLvlGo">Mettre à ce niveau</button>
+    </div>
+    <div class="admHint" id="admLvlHint"></div>
   </div>
   <div class="admSec" id="admSGift">
     <h4>Offrir une icône</h4>
@@ -2440,7 +2445,7 @@ document.querySelector("#admDlg thead").addEventListener("click",function(e){
 });
 $("admTb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-uid]");if(!b)return;
-  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
+  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
   try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
 });
 $("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
@@ -2634,7 +2639,7 @@ function admFill(){
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
-  $("admSGift").hidden=!r.exists;admGiftHint();
+  $("admSGift").hidden=!r.exists;admGiftHint();try{admLvlHint()}catch(e){}
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
@@ -2654,9 +2659,25 @@ function admChangeXp(sign){
     after=u.xp;return u;
   }).then(function(res){
     if(!res.committed){admMsg("Fiche introuvable.",true);return}
-    admMsg("XP : "+before+" → "+after);toast((sign>0?"+":"−")+n+" XP pour "+r.pseudo);$("admXAmt").value="";
+    try{JC[r.uid]=jetIdx(after);jetRefresh()}catch(e){}admMsg("XP : "+before+" → "+after+" · niveau "+(Math.floor(after/XP_LEVEL)+1)+" · jeton "+JETONS[jetIdx(after)][1]);toast((sign>0?"+":"−")+n+" XP pour "+r.pseudo);$("admXAmt").value="";
   }).catch(admFail);
 }
+function admLvlHint(){var r=admCurRow();if(!r||!$("admLvlHint"))return;var v=Math.floor(+$("admLvl").value),t="Actuellement : niveau "+r.lvl+" · "+r.xp.toLocaleString("fr-FR")+" XP · jeton "+JETONS[jetIdx(r.xp)][1]+".";
+  if(v>=1){var x=(v-1)*XP_LEVEL;t+=" Après : niveau "+v+" · "+x.toLocaleString("fr-FR")+" XP · jeton "+JETONS[jetIdx(x)][1]+"."}$("admLvlHint").textContent=t}
+$("admLvl").addEventListener("input",admLvlHint);
+$("admLvlGo").onclick=function(){
+  var r=admCurRow(),v=Math.floor(+$("admLvl").value);
+  if(!r||!(v>=1)||v>100000){admMsg("Entre un niveau entier (1 ou plus).",true);return}
+  var target=(v-1)*XP_LEVEL,before=r.xp;
+  if(!confirm("Mettre "+r.pseudo+" au niveau "+v+" ?\nXP : "+before.toLocaleString("fr-FR")+" → "+target.toLocaleString("fr-FR")))return;
+  db.ref("users/"+r.uid).transaction(function(u){
+    if(!u)return u;u.xp=target;if(u.spent>u.xp)u.spent=u.xp;return u;
+  }).then(function(res){
+    if(!res.committed){admMsg("Fiche introuvable.",true);return}
+    try{JC[r.uid]=jetIdx(target);jetRefresh()}catch(e){}
+    admMsg("Niveau "+v+" · XP : "+before.toLocaleString("fr-FR")+" → "+target.toLocaleString("fr-FR")+" · jeton "+JETONS[jetIdx(target)][1]);toast(r.pseudo+" → niveau "+v);$("admLvl").value="";
+  }).catch(admFail);
+};
 $("admXAdd").onclick=function(){admChangeXp(1)};
 $("admXSub").onclick=function(){admChangeXp(-1)};
 
@@ -2860,8 +2881,8 @@ $("ideaClose").onclick=function(){$("ideaDlg").close()};
    Le jeton s'affiche à côté du pseudo partout (en ligne, chat, classements, tournoi). */
 var JETONS=[[0,"Recrue","#8b95a5","#343a46","•"],[250,"Bronze","#f0b27a","#8a4b1f","I"],[800,"Argent","#f1f5f9","#7b8494","II"],[2000,"Or","#fde68a","#b7791f","III"],
  [4500,"Platine","#a5f3fc","#0e7490","★"],[9000,"Diamant","#ddd6fe","#6d28d9","◆"],[16000,"Maître","#fecdd3","#be123c","♛"],[30000,"Légende","#fff7ae","#f97316","✦"]];
-function actPts(u){if(!u)return 0;var pl=0,g=u.games||{},d=u.daily&&u.daily.days;for(var k in g)pl+=+(g[k]&&g[k].played)||0;
-  var nd=typeof d==="string"?(d?d.split(",").length:0):Array.isArray(d)?d.length:0;return Math.round((+u.xp||0)+pl*5+nd*30)}
+/* le jeton dépend uniquement de l'XP total : si un admin retire de l'XP, le jeton redescend aussi */
+function actPts(u){if(!u)return 0;return Math.max(0,Math.round(+u.xp||0))}
 function jetIdx(p){var i=0;JETONS.forEach(function(j,k){if(p>=j[0])i=k});return i}
 function jetSvg(i,s){var J=JETONS[i];return '<svg class="jet'+(i>=7?' jleg':i>=5?' jhi':'')+'" width="'+s+'" height="'+s+'" viewBox="0 0 40 40" role="img" aria-label="Jeton '+J[1]+'"><title>Jeton '+J[1]+'</title>'
  +'<defs><linearGradient id="jg'+i+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+J[2]+'"/><stop offset="1" stop-color="'+J[3]+'"/></linearGradient></defs>'
@@ -2877,10 +2898,10 @@ function jetFetch(uid){if(!db||!me||!uid||JQ[uid])return;JQ[uid]=1;var u={};
    .then(function(){JC[uid]=jetIdx(actPts(u));clearTimeout(jetT);jetT=setTimeout(jetRefresh,250)})}
 function jetRefresh(){try{plHtml=null;plRowC={};renderPlayers()}catch(e){}try{chatRowC={};if(chatSnap)renderChat(chatSnap)}catch(e){}try{tourRender()}catch(e){}}
 function jetHTML(u){var p=actPts(u),i=jetIdx(p),J=JETONS[i],N=JETONS[i+1],k=N?Math.round((p-J[0])/(N[0]-J[0])*100):100;
-  return '<div class="jbox"><div class="jbig">'+jetSvg(i,62)+'</div><div class="jinfo"><div class="jname">Jeton '+J[1]+'</div><div class="muted">'+p.toLocaleString("fr-FR")+' pts d’activité</div>'
-   +'<div class="jbar"><i style="width:'+k+'%"></i></div><div class="muted">'+(N?'Encore <b>'+(N[0]-p).toLocaleString("fr-FR")+' pts</b> pour '+N[1]:'Rang maximum atteint ! 🔥')+'</div></div></div>'
-   +'<div class="jrow">'+JETONS.map(function(j,n){return '<span class="'+(n<=i?'on':'')+'" title="'+j[1]+' · '+j[0].toLocaleString("fr-FR")+' pts">'+jetSvg(n,26)+'</span>'}).join("")+'</div>'
-   +'<div class="muted jhow">Gagne des points : <b>1 XP = 1 pt</b> · <b>+5</b> par partie · <b>+30</b> par défi du jour réussi</div>'}
+  return '<div class="jbox"><div class="jbig">'+jetSvg(i,62)+'</div><div class="jinfo"><div class="jname">Jeton '+J[1]+'</div><div class="muted">'+p.toLocaleString("fr-FR")+' XP au total</div>'
+   +'<div class="jbar"><i style="width:'+k+'%"></i></div><div class="muted">'+(N?'Encore <b>'+(N[0]-p).toLocaleString("fr-FR")+' XP</b> pour '+N[1]:'Rang maximum atteint ! 🔥')+'</div></div></div>'
+   +'<div class="jrow">'+JETONS.map(function(j,n){return '<span class="'+(n<=i?'on':'')+'" title="'+j[1]+' · '+j[0].toLocaleString("fr-FR")+' XP">'+jetSvg(n,26)+'</span>'}).join("")+'</div>'
+   +'<div class="muted jhow">Ton jeton dépend de ton <b>XP total</b> : gagne de l’XP pour monter de rang.</div>'}
 function jetCheckUp(u){if(!me)return;var i=jetIdx(actPts(u)),k="melec_jet_"+me.uid,o=null;try{o=localStorage.getItem(k)}catch(e){}
   if(o!==null&&i>+o){toast("🎉 Nouveau jeton : "+JETONS[i][1]+" ! Continue comme ça.");try{dailyConfetti()}catch(e){}}
   try{localStorage.setItem(k,String(i))}catch(e){}var a=$("accJet");if(a)a.innerHTML=jetSvg(i,22)}
