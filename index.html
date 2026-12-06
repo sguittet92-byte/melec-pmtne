@@ -104,6 +104,14 @@ input[type=color]{width:48px;height:36px;padding:2px;border-radius:10px;cursor:p
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line2);border-radius:22px;padding:24px;width:min(380px,92vw);box-shadow:0 24px 64px rgba(0,0,0,.55)}
 dialog[open]{animation:pop .2s ease-out}
 dialog::backdrop{background:var(--backdrop)}
+#rulesDlg{width:min(640px,94vw);max-height:90vh;display:none;flex-direction:column}#rulesDlg[open]{display:flex}
+#rulesDlg h2{margin:0 0 6px}.rlIntro{margin:0 0 10px;color:var(--muted,#aaa)}
+.rlBody{overflow:auto;flex:1;min-height:0;padding-right:6px;border-top:1px solid var(--line2,rgba(255,255,255,.12));border-bottom:1px solid var(--line2,rgba(255,255,255,.12))}
+.rlBody:focus,.rlBody:focus-visible{outline:none}.rlOk input{width:20px!important;height:20px;flex:none;margin:0;accent-color:#ff4d3d}.rlOk span{flex:1;text-align:left}#rulesDlg .rlOk{justify-content:flex-start;padding:8px 2px}
+.rlBody h3{font-size:15px;margin:14px 0 6px}.rlBody ul{margin:0;padding-left:20px}.rlBody li{margin:4px 0;line-height:1.45;font-size:14px}
+.rlOk{display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-weight:600;cursor:pointer}.rlOk[hidden],#rulesBtns[hidden],#rulesCloseRow[hidden]{display:none!important}
+#rulesDlg .row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+
 .tabs{display:flex;gap:4px;margin-bottom:18px;padding:4px;background:var(--inset);border-radius:14px}
 .tabs button{flex:1;background:none;border:0;border-radius:10px;padding:9px;color:var(--muted);font-weight:600;transition:background .15s,color .15s}
 .tabs button.on{background:var(--panel2);color:var(--text);font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.3)}
@@ -204,6 +212,7 @@ dialog::backdrop{background:var(--backdrop)}
 .admSt{font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;border:1px solid var(--line2)}
 .admSt.on{color:var(--ok,#8fc9a0);border-color:rgba(143,201,160,.4)}
 .admSt.ban{color:var(--err);border-color:rgba(229,138,138,.45)}
+#admBDelRow[hidden],#admBDevRow[hidden],#admBDurRow[hidden],#admBDurC[hidden]{display:none!important}#admBDurRow{align-items:center;gap:8px;flex-wrap:wrap}.admSel,.admNum{background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:5px 8px;font:inherit}.admSel option{background:#16161c}.admNum{width:64px}
 .admSt.off{color:var(--muted)}
 .btn.sm{padding:6px 12px;font-size:13px}
 .btn.danger{border-color:rgba(229,138,138,.45);color:var(--err)}
@@ -997,7 +1006,7 @@ html.lite .lvov .rays{animation:none}
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" decoding="async" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=" alt="MELEC"><h1>MELEC<span>-MTNE</span><small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="rulesBtn" type="button">📜 Règles</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
   </header>
 
   <div id="newsBar" aria-live="polite"></div>
@@ -1136,6 +1145,53 @@ html.lite .lvov .rays{animation:none}
   <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
 </dialog>
 <div id="play"><div id="ptop"><button class="btn" id="back">◄ Retour au menu</button><b id="ptitle"></b><span id="pxp"></span></div><iframe id="fr" allow="fullscreen" title="Jeu"></iframe></div>
+<dialog id="rulesDlg">
+  <h2>📜 Règles de MELEC-MTNE</h2>
+  <p class="rlIntro" id="rulesIntro">Pour que le site reste sympa pour tout le monde, ces règles s’appliquent à tous les joueurs.</p>
+  <div class="rlBody">
+    <h3>1. Respect</h3>
+    <ul>
+      <li>Pas d’insultes, de moqueries, de menaces ni de harcèlement, dans le chat comme dans les pseudos, les idées ou les messages.</li>
+      <li>Aucun propos raciste, sexiste, homophobe ou discriminant.</li>
+      <li>Pas de spam ni de flood dans le chat.</li>
+      <li>Ne partage jamais d’informations personnelles (adresse, numéro, mot de passe…), ni les tiennes ni celles des autres.</li>
+    </ul>
+    <h3>2. Fair-play</h3>
+    <ul>
+      <li><b>Pas d’AFK :</b> laisser un jeu ouvert sans jouer pour gagner de l’XP est interdit.</li>
+      <li>Pas de parties perdues exprès en boucle, ni de toute autre technique pour « farmer » l’XP ou les points.</li>
+      <li>Dans les jeux en ligne et le tournoi de la semaine : pas d’arrangement entre joueurs pour faire gagner quelqu’un, pas de gêne volontaire des autres.</li>
+      <li>Un classement doit refléter le vrai niveau des joueurs.</li>
+    </ul>
+    <h3>3. Triche et failles</h3>
+    <ul>
+      <li>Interdit : modifier le code du site, utiliser la console ou les outils de développement, des scripts, auto-clickers, macros ou programmes de triche.</li>
+      <li>Interdit : exploiter un bug ou une faille pour gagner de l’XP, des points, des records ou des icônes.</li>
+      <li><b>Si tu trouves une faille, tu dois la signaler</b> à un admin (Stephen ou Sacha), sans l’utiliser et sans l’expliquer aux autres.</li>
+      <li><b>Garder une faille pour soi est sanctionné :</b> si on découvre que tu connaissais une faille et que tu ne l’as pas dite, tu risques un ban, comme si tu l’avais utilisée.</li>
+    </ul>
+    <h3>4. Ton compte</h3>
+    <ul>
+      <li>Un seul compte par personne. Les doubles comptes sont interdits.</li>
+      <li>Ton compte est personnel : ne le prête pas et ne donne ton mot de passe à personne. Tu es responsable de ce qui est fait avec.</li>
+      <li>Pseudo et icône corrects obligatoires.</li>
+    </ul>
+    <h3>5. Sanctions</h3>
+    <ul>
+      <li>Selon la gravité : avertissement, retrait d’XP, de points ou de records, ban temporaire (quelques heures à plusieurs semaines) ou ban définitif avec blocage de l’appareil.</li>
+      <li>L’XP et les points gagnés en trichant sont retirés.</li>
+      <li>Les admins décident des sanctions. Tenter de contourner un ban (nouveau compte, autre appareil) mène au ban définitif.</li>
+    </ul>
+    <h3>6. Évolution des règles</h3>
+    <ul><li>Les règles peuvent changer. Si c’est le cas, elles te seront de nouveau présentées et il faudra les accepter.</li></ul>
+  </div>
+  <label class="rlOk" id="rulesCkRow"><input type="checkbox" id="rulesCk"><span>J’ai lu les règles et je m’engage à les respecter.</span></label>
+  <div class="row" id="rulesBtns">
+    <button class="btn" id="rulesNo" type="button">Refuser et me déconnecter</button>
+    <button class="btn primary" id="rulesYes" type="button" disabled>Accepter et continuer</button>
+  </div>
+  <div class="row" id="rulesCloseRow" hidden><button class="btn primary" id="rulesClose" type="button">Fermer</button></div>
+</dialog>
 <dialog id="ideasDlg">
   <div class="ideaHead"><h2>💡 Idées <small id="ideaCount"></small></h2><button class="btn primary" id="ideaNew" type="button">✏️ Proposer une idée</button></div>
   <p class="muted">Toutes les idées des joueurs. Clique sur une idée pour la lire en entier. Seul son auteur peut la modifier.</p>
@@ -1247,6 +1303,10 @@ html.lite .lvov .rays{animation:none}
   </div>
   <div class="admSec">
     <h4>Bannissement</h4>
+    <div class="admRow" id="admBDurRow"><label for="admBDur">Durée :</label>
+      <select id="admBDur" class="admSel"><option value="1">1 heure</option><option value="6">6 heures</option><option value="24" selected>1 jour</option><option value="72">3 jours</option><option value="168">1 semaine</option><option value="720">1 mois</option><option value="c">Personnalisé…</option><option value="0">Définitif</option></select>
+      <span id="admBDurC" hidden><input type="number" id="admBDurN" min="1" max="999" value="2" class="admNum"> <select id="admBDurU" class="admSel"><option value="1">heure(s)</option><option value="24" selected>jour(s)</option><option value="168">semaine(s)</option></select></span>
+    </div>
     <label class="admCk" id="admBDelRow"><input type="checkbox" id="admBDel" checked> Supprimer aussi ses données (recommandé)</label>
     <label class="admCk" id="admBDevRow"><input type="checkbox" id="admBDev" checked> Bloquer aussi son appareil (l’empêche de recréer un compte)</label>
     <div class="admRow">
@@ -1880,7 +1940,7 @@ function userInc(path,n){
 }
 /* Au login : supprime les vieilles données que les règles Firebase n'acceptent plus (anciens jeux retirés…),
    sinon elles font refuser les enregistrements du compte (achats, XP, parties jouées) */
-var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
+var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
 function cleanUser(u){
   if(!me||!db||!u||userCleaned===me.uid)return;userCleaned=me.uid;
   var del={},k,g;
@@ -2197,7 +2257,7 @@ function renderPlayers(){
 function onUser(user){
   stopLive();
   if(!user){
-    me=null;meData=null;userCleaned="";renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
+    me=null;meData=null;userCleaned="";try{rulesForce=false;$("rulesDlg").close()}catch(e){}renderAccount();renderProgress(null);clearChat();renderIdeas(null);try{$("ideaDlg").close()}catch(e){}try{$("ideasDlg").close()}catch(e){}
     $("count").textContent="–";$("players").innerHTML="";plV=null;plDirty=false;plHtml=null;plRowC={};
     $("status").textContent="Connecte-toi pour voir qui est en ligne.";
     return;
@@ -2208,7 +2268,7 @@ function onUser(user){
   syncRecords();
   startChat();
   startIdeas();
-  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();
+  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
@@ -2243,7 +2303,7 @@ function admOnUser(user){
   var uid=user.uid;adm.uid=uid;
   /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
   adm.banRef=db.ref("banned/"+uid);
-  adm.banRef.on("value",function(s){if(s.exists()){toast("Ce compte a été banni.");auth.signOut()}},function(){});
+  adm.banRef.on("value",function(s){if(!s.exists())return;var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}toast(b.until?"Tu es banni jusqu’au "+admDate(b.until)+".":"Ce compte a été banni.");auth.signOut()},function(){});
   admRegDevice(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
@@ -2316,14 +2376,18 @@ function admListen(path){
     $("admEmpty").hidden=false;$("admEmpty").textContent="Lecture refusée sur « "+path+" » : les règles Firebase ne sont pas (ou mal) publiées.";
   });
 }
+function banOver(b){return !!(b&&typeof b.until==="number"&&b.until<=Date.now())}
+function banLeft(t){var m=Math.max(1,Math.round((t-Date.now())/60000));if(m<60)return m+" min";var h=Math.round(m/60);if(h<48)return h+" h";return Math.round(h/24)+" j"}
+function admBanHours(){var v=$("admBDur").value;if(v==="c")return Math.max(1,Math.min(999,parseInt($("admBDurN").value,10)||1))*(+$("admBDurU").value);return +v}
+function admActiveBan(uid){var b=adm.banned[uid];return b&&!banOver(b)?b:null}
 function admRows(){
   var out=[],seen={};
   Object.keys(adm.users).forEach(function(uid){
     var u=adm.users[uid]||{};seen[uid]=1;
-    out.push({uid:uid,pseudo:u.pseudo||"?",xp:u.xp||0,spent:u.spent>0?u.spent:0,hasSpent:u.spent>0,lvl:Math.floor((u.xp||0)/XP_LEVEL)+1,ban:!!adm.banned[uid],on:!!adm.pres[uid],exists:true});
+    out.push({uid:uid,pseudo:u.pseudo||"?",xp:u.xp||0,spent:u.spent>0?u.spent:0,hasSpent:u.spent>0,lvl:Math.floor((u.xp||0)/XP_LEVEL)+1,ban:!!admActiveBan(uid),on:!!adm.pres[uid],exists:true});
   });
   Object.keys(adm.banned).forEach(function(uid){
-    if(seen[uid])return;var b=adm.banned[uid]||{};
+    if(seen[uid]||!admActiveBan(uid))return;var b=adm.banned[uid]||{};
     out.push({uid:uid,pseudo:b.pseudo||"?",xp:0,spent:0,hasSpent:false,lvl:1,ban:true,on:false,exists:false});
   });
   return out;
@@ -2343,7 +2407,7 @@ function admRender(){
   });
   $("admEmpty").hidden=l.length>0;if(!l.length)$("admEmpty").textContent="Aucun joueur trouvé.";
   $("admTb").innerHTML=l.map(function(r){
-    var st=r.ban?'<span class="admSt ban">Banni</span>':r.on?'<span class="admSt on">En ligne</span>':'<span class="admSt off">Hors ligne</span>';
+    var bb=r.ban&&adm.banned[r.uid],st=r.ban?'<span class="admSt ban">'+(bb&&bb.until?'Banni · '+banLeft(bb.until):'Banni')+'</span>':r.on?'<span class="admSt on">En ligne</span>':'<span class="admSt off">Hors ligne</span>';
     return '<tr><td><b>'+esc(r.pseudo)+'</b></td><td class="num">'+r.xp+'</td><td class="num">'+(r.hasSpent?r.spent:"–")+'</td><td class="num">'+r.lvl+'</td><td>'+st+'</td><td><button class="btn sm" data-uid="'+esc(r.uid)+'">Gérer</button></td></tr>';
   }).join("");
   if(adm.cur&&$("admPDlg").open)admFill();
@@ -2511,7 +2575,7 @@ function admDate(ts){return ts?new Date(ts).toLocaleString("fr-FR",{day:"2-digit
 function admDetail(r){
   var u=adm.users[r.uid]||{},b=adm.banned[r.uid]||null,rows=[];
   function add(k,v){rows.push('<dt>'+k+'</dt><dd>'+v+'</dd>')}
-  add("Statut",r.ban?"Banni"+(b&&b.at?" le "+admDate(b.at):""):r.on?"En ligne":"Hors ligne");
+  add("Statut",r.ban?"Banni"+(b&&b.at?" le "+admDate(b.at):"")+(b&&b.until?" · jusqu’au "+admDate(b.until)+" (encore "+banLeft(b.until)+")":" · définitif"):r.on?"En ligne":"Hors ligne");
   if(!r.exists){add("Données","supprimées");return rows.join("")}
   add("Compte créé",admDate(u.created));
   add("Niveau",r.lvl+" ("+(r.xp%XP_LEVEL)+" / "+XP_LEVEL+" XP)");
@@ -2556,11 +2620,10 @@ function admFill(){
   $("admName").textContent=r.pseudo;$("admUidT").textContent="uid : "+r.uid;
   $("admInfo").textContent=r.ban?"Banni"+(r.exists?" (données encore présentes)":" (données supprimées)"):r.xp+" XP · niveau "+r.lvl+(r.on?" · en ligne":"");
   $("admSXp").hidden=!r.exists;$("admSPoints").hidden=!r.exists;$("admSReset").hidden=!r.exists;
-  $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDelRow").hidden=r.ban;
+  $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
   $("admSGift").hidden=!r.exists;admGiftHint();
-  $("admBDevRow").hidden=r.ban;
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
@@ -2621,10 +2684,11 @@ $("admRGo").onclick=function(){
 };
 $("admBBan").onclick=function(){
   var r=admCurRow();if(!r)return;
-  var del=$("admBDel").checked,blk=$("admBDev").checked;
-  if(!confirm("Bannir "+r.pseudo+(del?" et supprimer ses données":"")+(blk?"\nSon appareil sera aussi bloqué (impossible de recréer un compte)":"")+" ?"))return;
+  var hrs=admBanHours(),tmp=hrs>0,until=tmp?Date.now()+hrs*3600000:0;
+  var del=!tmp&&$("admBDel").checked,blk=!tmp&&$("admBDev").checked;
+  if(!confirm("Bannir "+r.pseudo+(tmp?" jusqu’au "+admDate(until)+" ("+banLeft(until)+")":" définitivement")+(del?" et supprimer ses données":"")+(blk?"\nSon appareil sera aussi bloqué (impossible de recréer un compte)":"")+" ?"))return;
   var up={},warn="";
-  up["banned/"+r.uid]={pseudo:r.pseudo,at:firebase.database.ServerValue.TIMESTAMP};
+  up["banned/"+r.uid]=tmp?{pseudo:r.pseudo,at:firebase.database.ServerValue.TIMESTAMP,until:until}:{pseudo:r.pseudo,at:firebase.database.ServerValue.TIMESTAMP};
   up["presence/"+r.uid]=null;
   if(del)up["users/"+r.uid]=null;
   (blk?admDevList(r.uid).catch(function(){warn=" (appareil non bloqué : règles Firebase à publier)";return {list:[],all:[],own:false}}):Promise.resolve({list:[],all:[],own:false})).then(function(d){
@@ -2635,8 +2699,10 @@ $("admBBan").onclick=function(){
       else warn=" · "+d.list.length+" appareil"+(d.list.length>1?"s":"")+" bloqué"+(d.list.length>1?"s":"");
     }
     return db.ref().update(up);
-  }).then(function(){admMsg("Joueur banni."+warn);toast(r.pseudo+" banni")}).catch(admFail);
+  }).then(function(){admMsg(tmp?"Joueur banni jusqu’au "+admDate(until)+". Il pourra revenir tout seul ensuite.":"Joueur banni."+warn);toast(r.pseudo+" banni"+(tmp?" "+banLeft(until):""))}).catch(admFail);
 };
+function admBDurSync(){var c=$("admBDur").value,tmp=c!=="0",r=admCurRow(),ban=!!(r&&r.ban);$("admBDurC").hidden=c!=="c";$("admBDelRow").hidden=ban||tmp;$("admBDevRow").hidden=ban||tmp}
+$("admBDur").onchange=admBDurSync;
 $("admBDevGo").onclick=function(){
   var r=admCurRow();if(!r)return;
   admDevList(r.uid).then(function(d){
@@ -2658,6 +2724,33 @@ $("admBDelete").onclick=function(){
   db.ref().update(up).then(function(){admMsg("Données supprimées.");toast("Données de "+r.pseudo+" supprimées")}).catch(admFail);
 };
 
+/* ============ Règles du site ============ */
+var RULES_V=1,rulesForce=false;
+function rulesLocal(){try{return +(localStorage.getItem("melec_rules_"+(me&&me.uid))||0)}catch(e){return 0}}
+function rulesShow(force){
+  rulesForce=!!force;var d=$("rulesDlg");
+  $("rulesCkRow").hidden=!force;$("rulesBtns").hidden=!force;$("rulesCloseRow").hidden=force;
+  $("rulesIntro").textContent=force?"Avant de continuer, lis et accepte les règles du site. Elles s’appliquent à tous les joueurs.":"Pour que le site reste sympa pour tout le monde, ces règles s’appliquent à tous les joueurs.";
+  $("rulesCk").checked=false;$("rulesYes").disabled=true;
+  if(!d.open){try{d.showModal()}catch(e){d.setAttribute("open","")}}
+  d.querySelector(".rlBody").scrollTop=0;
+}
+function rulesCheck(){
+  if(!me||!meData)return;
+  if((+meData.rulesOk||0)>=RULES_V||rulesLocal()>=RULES_V){if(rulesForce&&$("rulesDlg").open){rulesForce=false;$("rulesDlg").close()}return}
+  if(!$("rulesDlg").open)rulesShow(true);
+}
+$("rulesDlg").addEventListener("cancel",function(e){if(rulesForce)e.preventDefault()});
+$("rulesCk").onchange=function(){$("rulesYes").disabled=!this.checked};
+$("rulesYes").onclick=function(){
+  if(!me)return;var uid=me.uid;
+  try{localStorage.setItem("melec_rules_"+uid,String(RULES_V))}catch(e){}
+  rulesForce=false;$("rulesDlg").close();toast("Merci ! Bon jeu 🎮");
+  db.ref("users/"+uid+"/rulesOk").set(RULES_V).catch(function(){});
+};
+$("rulesNo").onclick=function(){rulesForce=false;$("rulesDlg").close();if(auth)auth.signOut()};
+$("rulesClose").onclick=function(){$("rulesDlg").close()};
+$("rulesBtn").onclick=function(){rulesShow(false)};
 /* ============ Idées ============ */
 /* Les idées sont dans ideas/<id> = {uid,pseudo,title,text,ts}. Tout le monde (connecté) lit ; seul l'auteur écrit (règles Firebase). */
 var IDEA_TITLE=80, IDEA_TEXT=2000;
