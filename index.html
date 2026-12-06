@@ -2616,7 +2616,7 @@ function admDetail(r){
 
 /* ---- Offrir une icône ---- */
 function admGiftOpts(){
-  $("admGSel").innerHTML=AVATARS.filter(function(a){return a.price>0}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
+  $("admGSel").innerHTML=AVATARS.filter(function(a){return a.price>0}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
 }
 function admGiftHint(){
   var r=admCurRow(),id=$("admGSel").value,u=r&&adm.users[r.uid]||{},has=!!(u.owned&&u.owned[id]);
