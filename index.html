@@ -2978,7 +2978,7 @@ var JC={},JQ={},jetT=null;
 function jetOf(uid){if(me&&uid===me.uid)return jetIdx(actPts(meData));var c=JC[uid];if(c!=null)return c;jetFetch(uid);return -1}
 function jetTag(uid){var i=jetOf(uid);return i<0?'':' '+jetSvg(i,18)}
 function jetFetch(uid){if(!db||!me||!uid||JQ[uid])return;JQ[uid]=1;var u={};
-  Promise.all(["xp","games","daily"].map(function(k){return db.ref("users/"+uid+"/"+k).once("value").then(function(s){u[k]=s.val()}).catch(function(){})}))
+  Promise.all(["xp"].map(function(k){return db.ref("users/"+uid+"/"+k).once("value").then(function(s){u[k]=s.val()}).catch(function(){})}))
    .then(function(){JC[uid]=jetIdx(actPts(u));clearTimeout(jetT);jetT=setTimeout(jetRefresh,250)})}
 function jetRefresh(){try{plHtml=null;plRowC={};renderPlayers()}catch(e){}try{chatRowC={};if(chatSnap)renderChat(chatSnap)}catch(e){}try{tourRender()}catch(e){}}
 function jetHTML(u){var p=actPts(u),i=jetIdx(p),J=JETONS[i],N=JETONS[i+1],k=N?Math.round((p-J[0])/(N[0]-J[0])*100):100;
@@ -4423,7 +4423,22 @@ function onData(u){
 }
 function schedule(ms){clearTimeout(sT);sT=setTimeout(check,ms||1500)}
 function query(b){var f=boardInfo(b).field;return db.ref("users").orderByChild(f).limitToLast(50).once("value").then(function(s){var rows=[];
-  s.forEach(function(c){var v=c.val()||{},x=val(v,b);if(b==="xp"||x>0)rows.push({uid:c.key,pseudo:v.pseudo||"?",av:v.avatar,val:x})});rows.sort(function(p,q){return q.val-p.val});return rows})}
+  s.forEach(function(c){var v=c.val()||{},x=val(v,b);if(b==="xp"||x>0)rows.push({uid:c.key,pseudo:v.pseudo||"?",av:v.avatar,val:x})});rows.sort(function(p,q){return q.val-p.val});qcPut(b,rows);return rows})}
+/* Économie de débit : le dernier top 50 de chaque classement est gardé 10 min sur l'appareil.
+   Après un gain, on ne retélécharge que si le nouveau score dépasse celui du joueur juste devant (montée possible). */
+var QC_TTL=600000;
+function qcAll(){try{return JSON.parse(localStorage.getItem("melec_qc_"+me.uid)||"{}")||{}}catch(e){return {}}}
+function qcPut(b,rows){try{var a=qcAll();a[b]={t:Date.now(),rows:rows};localStorage.setItem("melec_qc_"+me.uid,JSON.stringify(a))}catch(e){}}
+function smartQuery(b,now,first){
+  var c=qcAll()[b];
+  if(c&&c.rows&&Date.now()-c.t<QC_TTL){
+    var rows=c.rows,i=rows.findIndex(function(r){return r.uid===me.uid});
+    if(first)return Promise.resolve(rows);
+    var thr=i>0?rows[i-1].val:i===0?Infinity:(rows.length>=50?rows[rows.length-1].val:-Infinity);
+    if(now<=thr){if(i>=0){rows[i].val=now;qcPut(b,rows)}return Promise.resolve(null)}
+  }
+  return query(b);
+}
 function setHeroRank(n){var e=G("hRank");if(!e)return;e.textContent=n<0?"50+":"#"+(n+1);e.parentNode.parentNode.classList.toggle("gold",n>=0&&n<3)}
 function check(){
   if(!window.me||!window.db||!base)return;
@@ -4441,7 +4456,9 @@ function check(){
   boards.sort(function(x,y){return (x==="xp")-(y==="xp")});
   boards.reduce(function(p,b){return p.then(function(){
     var now=val(u,b);
-    return query(b).then(function(rows){
+    return smartQuery(b,now,first).then(function(rows){
+      if(b==="xp")base.xp=Math.max(base.xp,now);else base.best[b]=Math.max(+base.best[b]||0,now);
+      if(!rows)return; /* place inchangée : rien à télécharger */
       if(b==="xp")base.xp=Math.max(base.xp,now);else base.best[b]=Math.max(+base.best[b]||0,now);
       var n=rows.findIndex(function(r){return r.uid===me.uid});
       if(b==="xp")setHeroRank(n);
