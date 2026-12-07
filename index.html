@@ -1966,7 +1966,7 @@ function userInc(path,n){
 }
 /* Au login : supprime les vieilles données que les règles Firebase n'acceptent plus (anciens jeux retirés…),
    sinon elles font refuser les enregistrements du compte (achats, XP, parties jouées) */
-var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
+var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
 function cleanUser(u){
   if(!me||!db||!u||userCleaned===me.uid)return;userCleaned=me.uid;
   var del={},k,g;
@@ -4531,7 +4531,7 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
     d=document.createElement("dialog");d.id="profDlg";document.body.appendChild(d);
     d.addEventListener("click",function(e){if(e.target===d)d.close()});return d}
   function fetchUser(uid){var c=PF[uid];if(c&&Date.now()-c.t<60000)return Promise.resolve(c.u);var u={};
-    return Promise.all(["pseudo","xp","avatar","created","best","games","race"].map(function(k){return db.ref("users/"+uid+"/"+k).once("value").then(function(s){u[k]=s.val()}).catch(function(){})}))
+    return Promise.all(["pseudo","xp","avatar","created","best","games","race","duel"].map(function(k){return db.ref("users/"+uid+"/"+k).once("value").then(function(s){u[k]=s.val()}).catch(function(){})}))
       .then(function(){PF[uid]={t:Date.now(),u:u};return u})}
   function fmtN(n){return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g," ")}
   function render(uid,u){var d=dlg(),xp=+u.xp||0,L=(typeof XP_LEVEL!=="undefined"?XP_LEVEL:100),lvl=Math.floor(xp/L)+1,inL=xp%L,ji=jetIdx(actPts(u)),J=JETONS[ji];
@@ -4547,15 +4547,169 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
       +'<div class="pfXp"><i style="width:'+Math.round(inL/L*100)+'%"></i></div><div class="pfXpT"><span>'+fmtN(xp)+' XP</span><span>niveau '+(lvl+1)+' dans '+fmtN(L-inL)+' XP</span></div>'
       +'<div class="pfStats"><div><b>'+fmtN(played)+'</b><small>parties jouées</small></div><div><b>'+fmtN(wins)+'</b><small>victoires</small></div><div><b>'+(mins>=60?Math.floor(mins/60)+" h "+(mins%60)+"":fmtN(mins)+" min")+'</b><small>de jeu</small></div></div>'
       +(fav&&favN>0?'<p class="pfSub" style="margin:-4px 0 10px">🎮 Jeu préféré : <b>'+esc(gameName(fav))+'</b> ('+fmtN(favN)+' parties)</p>':'')
+      +(window.duelProfileHtml?duelProfileHtml(uid,u):'')
       +'<h3>🏆 Records</h3><ul class="pfRec">'+(recs.length?recs.map(function(r){return '<li><span>'+esc(r.n)+'</span><b>'+fmtN(r.v)+' '+esc(r.u)+'</b></li>'}).join(""):'<li class="empty">Pas encore de record.</li>')+'</ul>'
       +'<div class="row"><button class="btn primary" id="profClose" type="button">Fermer</button></div>';
-    d.innerHTML=h;document.getElementById("profClose").onclick=function(){d.close()}}
+    d.innerHTML=h;document.getElementById("profClose").onclick=function(){d.close()};if(window.duelProfileBind)duelProfileBind(uid,u)}
   window.openProfile=function(uid){if(!uid||!window.db)return;if(!me){toast("Connecte-toi pour voir les profils.");return}
     var d=dlg();d.innerHTML='<p style="text-align:center;color:var(--muted);margin:18px 0">Chargement du profil…</p>';
     try{if(!d.open)d.showModal()}catch(e){d.setAttribute("open","")}
     fetchUser(uid).then(function(u){if(d.open)render(uid,u)}).catch(function(){d.innerHTML='<p>Impossible de charger ce profil.</p><div class="row"><button class="btn" onclick="this.closest(\'dialog\').close()">Fermer</button></div>'})};
   function hook(id,sel){var el=document.getElementById(id);if(!el)return;el.addEventListener("click",function(e){var t=e.target.closest(sel);if(t&&t.dataset.uid)openProfile(t.dataset.uid)})}
   hook("lbList","li[data-uid]");hook("players","li[data-uid]");hook("chatList","b[data-uid]");
+})();
+</script>
+<style>
+#duelDlg,#duelInvDlg,#duelResDlg{width:min(420px,94vw);padding:22px;text-align:center}
+#duelDlg h2,#duelInvDlg h2,#duelResDlg h2{margin:0 0 6px}
+.dlSub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.dlGames{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.dlGames button{background:var(--inset2);border:1px solid var(--line);border-radius:14px;padding:10px 4px;color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+.dlGames button:hover{border-color:var(--accent);background:var(--tint2)}
+.dlVs{display:flex;align-items:center;justify-content:center;gap:14px;margin:12px 0}
+.dlVs .p{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:92px}
+.dlVs .p b{font-size:15px}
+.dlVs .p .sc{font-family:var(--disp);font-size:30px;font-weight:900}
+.dlVs .x{font-family:var(--disp);font-weight:900;font-size:20px;color:var(--accent)}
+.dlVs .p.win .sc{color:#4ade80}
+.dlBig{font-family:var(--disp);font-weight:900;font-size:26px;margin:6px 0}
+.dlBar{height:6px;border-radius:99px;background:var(--inset2);overflow:hidden;margin:10px 0}
+.dlBar i{display:block;height:100%;background:linear-gradient(90deg,var(--g2),var(--g1));transition:width 1s linear}
+#duelHud{display:none;align-items:center;gap:10px;margin-left:auto;font-weight:900;font-size:14px;padding:4px 12px;border-radius:99px;background:rgb(var(--g-rgb)/.15);border:1px solid rgb(var(--g-rgb)/.45);white-space:nowrap}
+#duelHud.on{display:inline-flex}
+#duelHud .me{color:#4ade80}#duelHud .op{color:#fca5a5}#duelHud .t{font-variant-numeric:tabular-nums;color:var(--text);opacity:.85}
+#duelCd{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.82);color:#fff}
+#duelCd.on{display:flex}#duelCd .n{font-family:var(--disp);font-size:120px;font-weight:900;line-height:1}#duelCd .t{font-size:18px;opacity:.85;margin-top:10px}
+.pfDuel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:14px;background:var(--tint);border:1px solid var(--line);font-size:14px}
+</style>
+<div id="duelCd"><div class="n">3</div><div class="t"></div></div>
+<script>
+/* ===================================================================
+   DUELS EN DIRECT : défier un joueur en ligne sur un jeu solo, 2 min.
+   Données (très légères) : duels/<id> {a,b,an,bn,g,st,ts,dur,t0,s/<uid>,f/<uid>}  +  duelInv/<uid> {id,from,g,ts}
+   Seul le score de chacun est envoyé, au plus toutes les 2 s et seulement s'il a changé.
+   =================================================================== */
+(function(){
+  var DUEL_GAMES=["snake","breaker","flappy","runner","asteroids","tower","blast","puzzle","cyberstrike"];
+  var DUR=120,INV_TTL=30000,CD=5000;
+  var D=null,invRef=null,invCb=null,off=0,pollT=null,tickT=null,shownInv={};
+  function $(i){return document.getElementById(i)}
+  function now(){return Date.now()+off}
+  function name(id){try{return gameName(id)}catch(e){return id}}
+  function dlg(id){var d=$(id);if(d)return d;d=document.createElement("dialog");d.id=id;document.body.appendChild(d);return d}
+  function show(d){try{if(!d.open)d.showModal()}catch(e){d.setAttribute("open","")}}
+  function hide(id){var d=$(id);if(d&&d.open)try{d.close()}catch(e){}}
+  function hud(){var h=$("duelHud");if(!h){h=document.createElement("span");h.id="duelHud";var t=$("ptop");if(t)t.appendChild(h)}return h}
+  function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+":"+(s%60<10?"0":"")+(s%60)}
+  function deny(e){return e&&/permission/i.test(e.code||e.message||"")}
+  /* ---------- profil : bilan + bouton défier ---------- */
+  window.duelProfileHtml=function(uid,u){var d=u.duel||{},w=+d.w||0,l=+d.l||0,dr=+d.d||0,mine=me&&me.uid===uid,on=!!(window.plV&&plV[uid]);
+    return '<div class="pfDuel"><span>⚔️ Duels : <b>'+w+'</b> V · <b>'+l+'</b> D'+(dr?' · '+dr+' N':'')+'</span>'+(!mine?(on?'<button class="btn primary" id="pfDuelBtn" type="button">⚔️ Défier en duel</button>':'<small style="color:var(--muted)">hors ligne</small>'):'')+'</div>'};
+  window.duelProfileBind=function(uid,u){var b=$("pfDuelBtn");if(b)b.onclick=function(){hide("profDlg");pickGame(uid,u.pseudo||"?")}};
+  /* ---------- 1) choisir le jeu ---------- */
+  function pickGame(uid,pseudo){
+    if(D){toast("Tu as déjà un duel en cours.");return}
+    var d=dlg("duelDlg");
+    d.innerHTML='<h2>⚔️ Défier '+esc(pseudo)+'</h2><p class="dlSub">Choisis le jeu : vous jouez 2 minutes en même temps, la meilleure partie gagne.</p><div class="dlGames">'
+      +DUEL_GAMES.filter(function(g){return (window.GAMES||[]).some(function(x){return x.id===g})}).map(function(g){return '<button data-g="'+g+'" type="button">'+esc(name(g))+'</button>'}).join("")
+      +'</div><div class="row"><button class="btn" id="dlCancel" type="button">Annuler</button></div>';
+    show(d);$("dlCancel").onclick=function(){d.close()};
+    d.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){d.close();invite(uid,pseudo,b.dataset.g)}});
+  }
+  /* ---------- 2) inviter ---------- */
+  function invite(uid,pseudo,g){
+    if(!me||!db)return;var id=db.ref("duels").push().key,t=now();
+    var up={};up["duels/"+id]={a:me.uid,b:uid,an:String(me.pseudo).slice(0,16),bn:String(pseudo).slice(0,16),g:g,st:"invite",ts:t,dur:DUR};
+    up["duelInv/"+uid]={id:id,from:String(me.pseudo).slice(0,16),g:g,ts:t};
+    db.ref().update(up).then(function(){
+      follow(id,true);
+      var d=dlg("duelDlg");d.innerHTML='<h2>⚔️ Invitation envoyée</h2><p class="dlSub">'+esc(name(g))+' · 2 minutes</p><p>En attente de la réponse de <b>'+esc(pseudo)+'</b>…</p><div class="dlBar"><i id="dlWait" style="width:100%"></i></div><div class="row"><button class="btn" id="dlCancel" type="button">Annuler le défi</button></div>';
+      show(d);setTimeout(function(){var w=$("dlWait");if(w){w.style.transition="width "+(INV_TTL/1000)+"s linear";w.style.width="0%"}},50);
+      $("dlCancel").onclick=function(){d.close();endDuel("annulé")};
+      D.invT=setTimeout(function(){if(D&&D.id===id&&D.v&&D.v.st==="invite"){hide("duelDlg");toast("⏳ "+pseudo+" n'a pas répondu au défi.");endDuel("expiré")}},INV_TTL);
+    }).catch(function(e){toast(deny(e)?"Les duels ne sont pas encore activés (règles Firebase).":"Impossible d'envoyer le défi.")});
+  }
+  /* ---------- 3) suivre le duel ---------- */
+  function follow(id,asA){
+    if(D&&D.id===id)return;var ref=db.ref("duels/"+id);
+    D={id:id,ref:ref,a:asA,v:null,best:0,sent:-1,lastSend:0,done:false,started:false};
+    D.cb=ref.on("value",function(s){var v=s.val();if(!D||D.id!==id)return;
+      if(!v){if(!D.done){hide("duelDlg");hide("duelInvDlg");if(D.v&&D.v.st==="invite")toast("Le défi a été annulé.");stop()}return}
+      D.v=v;onState()},function(){if(D&&D.id===id&&!D.done){stop()}});
+  }
+  function onState(){var v=D.v;
+    if(v.st==="no"){hide("duelDlg");toast("❌ "+(D.a?v.bn:v.an)+" a refusé le défi.");endDuel("refusé");return}
+    if(v.st==="go"&&v.t0&&!D.started){D.started=true;clearTimeout(D.invT);hide("duelDlg");hide("duelInvDlg");countdown()}
+    if(D.started)paint();
+    if(D.ended&&v.f&&v.f[v.a]&&v.f[v.b])result();
+  }
+  /* ---------- 4) compte à rebours puis partie ---------- */
+  function countdown(){var v=D.v,c=$("duelCd");c.querySelector(".t").textContent="⚔️ Duel contre "+(D.a?v.bn:v.an)+" · "+name(v.g)+" · 2 min";c.classList.add("on");
+    var it=setInterval(function(){var left=v.t0-now();if(!D||!D.v){clearInterval(it);c.classList.remove("on");return}
+      c.querySelector(".n").textContent=left>0?Math.ceil(left/1000):"GO";
+      if(left<=-600){clearInterval(it);c.classList.remove("on");play()}},150)}
+  function play(){var v=D.v,g=(window.GAMES||[]).filter(function(x){return x.id===v.g})[0];if(!g){endDuel("jeu introuvable");return}
+    try{if(curGame)closeGame()}catch(e){}
+    try{openGame(g)}catch(e){}
+    hud().classList.add("on");paint();
+    pollT=setInterval(poll,2000);tickT=setInterval(function(){paint();if(now()>=D.v.t0+D.v.dur*1000)finish()},500)}
+  function liveScore(){try{var w=$("fr").contentWindow;if(curGame&&curGame.id===D.v.g&&w&&typeof w.__quit==="function"){var r=w.__quit();return +(r&&typeof r==="object"?r.score:r)||0}}catch(e){}return null}
+  function poll(){if(!D||D.ended)return;var s=liveScore();if(s!=null&&s>D.best)D.best=s;send(false)}
+  function send(force){if(!D)return;var t=Date.now();if(D.best===D.sent&&!force)return;if(!force&&t-D.lastSend<2000)return;
+    D.sent=D.best;D.lastSend=t;D.ref.child("s/"+me.uid).set(D.best).catch(function(){})}
+  function paint(){if(!D||!D.v)return;var v=D.v,s=v.s||{},mineS=Math.max(D.best,+s[me.uid]||0),op=D.a?v.b:v.a,opS=+s[op]||0,left=v.t0+v.dur*1000-now();
+    hud().innerHTML='⚔️ <span class="me">Toi '+mineS+'</span> – <span class="op">'+opS+' '+esc(D.a?v.bn:v.an)+'</span> <span class="t">⏱ '+fmt(left)+'</span>'}
+  /* ---------- 5) fin ---------- */
+  function finish(){if(!D||D.ended)return;D.ended=true;clearInterval(pollT);clearInterval(tickT);
+    var s=liveScore();if(s!=null&&s>D.best)D.best=s;
+    try{if(curGame&&curGame.id===D.v.g)closeGame()}catch(e){}
+    hud().classList.remove("on");
+    var d=dlg("duelResDlg");d.innerHTML='<h2>⏱ Temps écoulé !</h2><p class="dlSub">En attente du score final de ton adversaire…</p>';show(d);
+    D.grace=setTimeout(result,10000);
+    /* l'écriture peut déclencher le résultat tout de suite (si l'adversaire a déjà fini) : D peut devenir null après */
+    send(true);if(D)D.ref.child("f/"+me.uid).set(true).catch(function(){});
+    if(D)onState()}
+  function result(){if(!D||D.done)return;D.done=true;clearTimeout(D.grace);var v=D.v||{},s=v.s||{},mineS=Math.max(D.best,+s[me.uid]||0),op=D.a?v.b:v.a,opS=+s[op]||0,opN=D.a?v.bn:v.an;
+    var res=mineS>opS?"w":mineS<opS?"l":"d";
+    var d=dlg("duelResDlg");
+    d.innerHTML='<h2>'+(res==="w"?"🏆 Victoire !":res==="l"?"😤 Défaite…":"🤝 Égalité !")+'</h2><p class="dlSub">'+esc(name(v.g))+' · meilleure partie sur 2 minutes</p>'
+      +'<div class="dlVs"><div class="p'+(res==="w"?" win":"")+'"><b>Toi</b><span class="sc">'+mineS+'</span></div><span class="x">VS</span><div class="p'+(res==="l"?" win":"")+'"><b>'+esc(opN)+'</b><span class="sc">'+opS+'</span></div></div>'
+      +'<p>'+(res==="w"?"+25 XP pour toi 🔥":res==="d"?"+4 XP chacun":"+2 XP, tu auras ta revanche !")+'</p>'
+      +'<div class="row"><button class="btn" id="dlRev" type="button">⚔️ Revanche</button><button class="btn primary" id="dlOk" type="button">OK</button></div>';
+    show(d);$("dlOk").onclick=function(){d.close()};
+    var opUid=op,opPseudo=opN;$("dlRev").onclick=function(){d.close();if(window.plV&&plV[opUid])pickGame(opUid,opPseudo);else toast(opPseudo+" n'est plus en ligne.")};
+    /* XP + bilan (chaque joueur écrit seulement les siens) */
+    try{if(res==="w"){addResult(v.g,"win",false);addXpRaw(v.g,15)}else addResult(v.g,res==="l"?"loss":"draw",false)}catch(e){}
+    try{db.ref("users/"+me.uid+"/duel/"+res).transaction(function(x){return (+x||0)+1}).catch(function(){})}catch(e){}
+    try{if(res==="w"&&window.MELEC_FX&&MELEC_FX.confetti)MELEC_FX.confetti(2500)}catch(e){}
+    var ref=D.ref,isA=D.a;stop();
+    if(isA)setTimeout(function(){ref.remove().catch(function(){})},8000);
+  }
+  function stop(){if(!D)return;try{D.ref.off("value",D.cb)}catch(e){}clearInterval(pollT);clearInterval(tickT);clearTimeout(D.invT);clearTimeout(D.grace);var h=$("duelHud");if(h)h.classList.remove("on");$("duelCd").classList.remove("on");D=null}
+  function endDuel(why){if(!D)return;var ref=D.ref,v=D.v,isA=D.a;stop();
+    if(isA){var up={};up["duels/"+ref.key]=null;if(v&&v.b)up["duelInv/"+v.b]=null;db.ref().update(up).catch(function(){ref.remove().catch(function(){})})}}
+  /* ---------- invitations reçues (on n'écoute que la sienne) ---------- */
+  function invOn(){if(invRef||!me||!db)return;invRef=db.ref("duelInv/"+me.uid);
+    invCb=invRef.on("value",function(s){var v=s.val();if(!v||!v.id)return;
+      if(now()-(+v.ts||0)>INV_TTL||shownInv[v.id]){if(now()-(+v.ts||0)>INV_TTL)invRef.remove().catch(function(){});return}
+      shownInv[v.id]=1;received(v)},function(){})}
+  function invOff(){if(invRef){try{invRef.off("value",invCb)}catch(e){}invRef=null}}
+  function received(inv){
+    if(D){db.ref("duels/"+inv.id+"/st").set("no").catch(function(){});invRef.remove().catch(function(){});return}
+    var d=dlg("duelInvDlg");
+    d.innerHTML='<h2>⚔️ Défi reçu !</h2><p class="dlSub"><b>'+esc(inv.from)+'</b> te défie à <b>'+esc(name(inv.g))+'</b> · 2 minutes</p><p>La meilleure partie gagne <b>+25 XP</b>.</p><div class="dlBar"><i id="dlInvBar" style="width:100%"></i></div>'
+      +'<div class="row"><button class="btn" id="dlNo" type="button">Refuser</button><button class="btn primary" id="dlYes" type="button">⚔️ Accepter</button></div>';
+    show(d);try{window.SFX&&SFX.play&&SFX.play("start")}catch(e){}
+    var left=Math.max(1000,INV_TTL-(now()-inv.ts));setTimeout(function(){var b=$("dlInvBar");if(b){b.style.transition="width "+(left/1000)+"s linear";b.style.width="0%"}},50);
+    var exp=setTimeout(function(){if(d.open)d.close()},left);
+    $("dlNo").onclick=function(){clearTimeout(exp);d.close();db.ref("duels/"+inv.id+"/st").set("no").catch(function(){});invRef.remove().catch(function(){})};
+    $("dlYes").onclick=function(){clearTimeout(exp);d.close();
+      var up={};up["duels/"+inv.id+"/st"]="go";up["duels/"+inv.id+"/t0"]=now()+CD;up["duelInv/"+me.uid]=null;
+      follow(inv.id,false);db.ref().update(up).catch(function(e){toast(deny(e)?"Duels pas encore activés (règles Firebase).":"Le défi n'est plus disponible.");stop()})};
+  }
+  /* démarrage : quand le compte est prêt */
+  setInterval(function(){if(window.me&&window.db){if(!invRef){try{db.ref(".info/serverTimeOffset").once("value").then(function(s){off=+s.val()||0})}catch(e){}invOn()}}else if(invRef){invOff();if(D)stop()}},2000);
+  window.MELEC_DUEL={pickGame:pickGame,_state:function(){return D}};
 })();
 </script>
 </body>
