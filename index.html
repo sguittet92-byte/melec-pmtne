@@ -4713,5 +4713,138 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
   window.MELEC_DUEL={pickGame:pickGame,_state:function(){return D}};
 })();
 </script>
+<style>
+#acBtn{margin-left:8px}
+#acOv{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:100000;display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
+#acOv.on{display:flex}
+#acBox{background:#13151b;color:#e8eaf0;max-width:700px;width:100%;border:1px solid #2c3140;border-radius:14px;padding:16px 20px 20px;font:14px system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#acBox h3{margin:0;font-size:17px}
+#acClose{float:right;cursor:pointer;background:none;border:0;color:#9aa3b2;font-size:22px;line-height:1}
+#acSub{color:#9aa3b2;font-size:12px;margin:4px 0 12px}
+#acList .acItem{border:1px solid #2c3140;border-radius:10px;padding:9px 12px;margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.acItem .who{font-weight:600}
+.acItem .badge{background:#3a1f22;color:#ff9a9a;border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600}
+.acItem .meta{color:#9aa3b2;font-size:12px;flex:1 1 100%;margin-top:-2px}
+.acItem .sp{flex:1}
+.acItem button{font:12px system-ui;padding:5px 10px;border-radius:8px;border:1px solid #3a4150;background:#1c2029;color:#e8eaf0;cursor:pointer}
+.acItem button:hover{background:#262b36}
+.acItem button.danger{border-color:#7a3238;color:#ff9a9a}
+.acItem button.ok{border-color:#2f6b45;color:#9fe0b6}
+#acMsg{font-size:12px;margin-top:10px;min-height:16px}
+#acMsg.bad{color:#ff9a9a}#acMsg.good{color:#9fe0b6}
+.acEmpty{color:#9fe0b6;padding:14px 0}
+</style>
+<script>
+/* ===== Panneau Anti-triche (admin) — ajouté, ne modifie rien d'existant =====
+   Repère les scores très au-dessus des autres joueurs (triche flagrante) et
+   permet de les remettre à 0 / bannir / ignorer. La détection ne voit que les
+   écarts flagrants ; un score truqué "crédible" (juste au-dessus du 1er) n'est
+   pas détectable sans serveur. */
+(function(){
+  var RATIO=8, MINP=3, FLOOR=500;
+  function db(){try{return window.MELEC&&MELEC.db&&MELEC.db()}catch(e){return null}}
+  function TS(){return firebase.database.ServerValue.TIMESTAMP}
+  function ignGet(){try{return JSON.parse(localStorage.getItem("melec_ac_ignore")||"{}")}catch(e){return {}}}
+  function ignSet(o){try{localStorage.setItem("melec_ac_ignore",JSON.stringify(o))}catch(e){}}
+  function isIgn(k){return ignGet()[k]===true}
+  function addIgn(k){var o=ignGet();o[k]=true;ignSet(o)}
+  function fmt(n){return (+n).toLocaleString("fr-FR")}
+  function label(m){return m==="xp"?"XP (général)":(typeof gameName==="function"?gameName(m.replace(/^best\//,"")):m)}
+
+  function scan(){
+    var d=db(); if(!d) return Promise.reject(new Error("Firebase non prêt"));
+    return d.ref("users").once("value").then(function(s){
+      var M={};
+      s.forEach(function(c){
+        var u=c.val()||{}, uid=c.key, p=u.pseudo||"?";
+        if(typeof u.xp==="number"&&u.xp>0)(M.xp=M.xp||[]).push({uid:uid,p:p,v:u.xp});
+        var b=u.best||{};
+        for(var g in b){var v=+b[g]; if(v>0)(M["best/"+g]=M["best/"+g]||[]).push({uid:uid,p:p,v:v});}
+      });
+      var flags=[];
+      Object.keys(M).forEach(function(m){
+        var a=M[m].slice().sort(function(x,y){return y.v-x.v});
+        if(a.length<MINP) return;
+        var base=a[2].v||1;
+        for(var i=0;i<2;i++){
+          var e=a[i];
+          if(e.v>=RATIO*base && e.v>a[2].v && e.v>=FLOOR){
+            var g=m.replace(/^best\//,"");
+            var key=e.uid+"|"+(m==="xp"?"xp":g);
+            if(isIgn(key)) continue;
+            flags.push({uid:e.uid,p:e.p,metric:m,game:g,v:e.v,base:base,ratio:Math.round(e.v/base),key:key});
+          }
+        }
+      });
+      flags.sort(function(x,y){return y.ratio-x.ratio});
+      return flags;
+    });
+  }
+
+  function msg(t,cls){var el=document.getElementById("acMsg"); if(el){el.textContent=t||"";el.className=cls||"";}}
+
+  function resetScore(f){
+    var d=db(); if(!d) return;
+    if(!confirm("Remettre à 0 le score "+label(f.metric)+" de "+f.p+" ?\n("+fmt(f.v)+" → 0)")) return;
+    var ref=f.metric==="xp"?("users/"+f.uid+"/xp"):("users/"+f.uid+"/best/"+f.game);
+    d.ref(ref).set(0).then(function(){msg("Score de "+f.p+" remis à 0.","good");render();}).catch(function(e){msg("Échec : "+(e&&e.message||e),"bad");});
+  }
+  function banPlayer(f){
+    var d=db(); if(!d) return;
+    if(!confirm("Bannir définitivement "+f.p+" ?\n(Tu pourras le débannir dans Joueurs.)")) return;
+    var up={}; up["banned/"+f.uid]={pseudo:f.p,at:TS()}; up["presence/"+f.uid]=null;
+    d.ref().update(up).then(function(){msg(f.p+" banni.","good");}).catch(function(e){msg("Échec : "+(e&&e.message||e),"bad");});
+  }
+  function ignore(f){ addIgn(f.key); render(); }
+
+  function render(){
+    var box=document.getElementById("acList"); if(!box) return;
+    box.innerHTML='<p class="acEmpty">Analyse…</p>'; msg("");
+    scan().then(function(flags){
+      if(!flags.length){box.innerHTML='<p class="acEmpty">✅ Aucun score anormal détecté.</p>';return;}
+      box.innerHTML="";
+      flags.forEach(function(f){
+        var it=document.createElement("div"); it.className="acItem";
+        it.innerHTML='<span class="who">'+(typeof esc==="function"?esc(f.p):f.p)+'</span>'+
+          '<span class="badge">×'+f.ratio+' le 3e</span><span class="sp"></span>'+
+          '<button class="reset">Remettre à 0</button>'+
+          '<button class="ban danger">Bannir</button>'+
+          '<button class="ign">Ignorer</button>'+
+          '<span class="meta">'+label(f.metric)+' : <b>'+fmt(f.v)+'</b> · 3e place : '+fmt(f.base)+'</span>';
+        it.querySelector(".reset").onclick=function(){resetScore(f)};
+        it.querySelector(".ban").onclick=function(){banPlayer(f)};
+        it.querySelector(".ign").onclick=function(){ignore(f)};
+        box.appendChild(it);
+      });
+    }).catch(function(e){box.innerHTML='<p class="acEmpty" style="color:#ff9a9a">Erreur : '+(e&&e.message||e)+'</p>';});
+  }
+
+  function openOv(){ var ov=document.getElementById("acOv"); if(ov){ov.classList.add("on");render();} }
+  function closeOv(){ var ov=document.getElementById("acOv"); if(ov)ov.classList.remove("on"); }
+
+  function build(){
+    if(document.getElementById("acOv")) return;
+    var ov=document.createElement("div"); ov.id="acOv";
+    ov.innerHTML='<div id="acBox"><button id="acClose" title="Fermer">×</button>'+
+      '<h3>🔍 Anti-triche</h3>'+
+      '<p id="acSub">Scores très au-dessus des autres joueurs (≥ 8× la 3e place). À toi de juger : clique Ignorer si c\'est légitime (ex. cyberstrike AFK).</p>'+
+      '<div id="acList"></div><div id="acMsg"></div></div>';
+    document.body.appendChild(ov);
+    document.getElementById("acClose").onclick=closeOv;
+    ov.addEventListener("click",function(e){if(e.target===ov)closeOv();});
+    // bouton dans le panel admin
+    var row=document.getElementById("admRlRow");
+    if(row && !document.getElementById("acBtn")){
+      var b=document.createElement("button"); b.id="acBtn"; b.className="btn"; b.type="button";
+      b.textContent="🔍 Anti-triche"; b.onclick=openOv;
+      row.appendChild(b);
+    }
+  }
+  if(document.readyState!=="loading") build();
+  else document.addEventListener("DOMContentLoaded",build);
+  window.MELEC_ANTICHEAT={open:openOv,scan:scan};
+})();
+</script>
+
 </body>
 </html>
