@@ -1960,7 +1960,9 @@ function userInc(path,n){
   if(sessDead||!me||!db)return Promise.resolve();
   try{
     var base=db.ref("users/"+me.uid);
-    var first=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():base.update({pseudo:me.pseudo,xp:(meData&&meData.xp)||0}).catch(function(){});
+    /* NE JAMAIS écraser l'XP à 0 quand meData n'est pas encore chargé : on lit l'état RÉEL du compte,
+       et on ne crée pseudo+xp que si le compte est vraiment neuf (sinon l'XP existante est préservée). */
+    var first=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():base.once("value").then(function(s){var d=s.val()||{};if(d.pseudo&&d.xp!=null)return;return base.update({pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0});}).catch(function(){});
     return first.then(function(){return base.child(path).transaction(function(v){return (+v||0)+n})}).catch(function(e){try{console.warn("MELEC: écriture refusée",path,e&&e.message)}catch(x){}});
   }catch(e){return Promise.resolve()}
 }
