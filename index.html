@@ -1990,8 +1990,24 @@ window.MELEC={user:function(){return me},db:function(){return db},addResult:addR
 /* ============ Classement ============ */
 /* Les records sont lus dans le stockage du navigateur (là où chaque jeu les enregistre)
    puis envoyés à Firebase dans users/<uid>/best/<jeu> s’ils battent le record en ligne. */
+function recOwner(){try{return localStorage.getItem("melec_rec_owner")||""}catch(e){return ""}}
+/* Les records des jeux sont stockés dans le navigateur sous des clés globales (non liées au compte).
+   Quand un AUTRE compte se connecte sur le même appareil, on remet ces records locaux au niveau
+   des scores EN LIGNE de ce compte, pour ne pas renvoyer les records d'un autre compte. */
+function recClaim(){
+  if(!me||!meData)return;
+  if(recOwner()===me.uid)return;
+  GAMES.forEach(function(g){
+    if(!g.rec)return;
+    var online=(meData.best&&+meData.best[g.id])||0;
+    try{localStorage.setItem(g.rec,String(online))}catch(e){}
+    sentRec[g.id]=online;
+  });
+  try{localStorage.setItem("melec_rec_owner",me.uid)}catch(e){}
+  try{renderGames()}catch(e){}
+}
 function syncRecords(only){
-  if(!me||!db)return Promise.resolve();
+  if(!me||!db||(recOwner()&&recOwner()!==me.uid))return Promise.resolve();
   var jobs=GAMES.filter(function(g){return g.rec&&(!only||g.id===only)}).map(function(g){
     var v=recVal(g.rec);if(!(v>0))return null;
     return db.ref("users/"+me.uid+"/best/"+g.id).transaction(function(c){return v>(c||0)?v:undefined}).catch(function(){});
@@ -2004,7 +2020,7 @@ function refreshTok(){try{if(auth&&auth.currentUser)auth.currentUser.getIdToken(
 /* Envoi immédiat (utilisable pendant la fermeture de la page) des records locaux supérieurs à ceux en ligne.
    Double envoi : SDK Firebase + requête REST « keepalive » qui continue même quand la page se ferme. */
 function flushRecords(){
-  if(!me||!db)return;
+  if(!me||!db||(recOwner()&&recOwner()!==me.uid))return;
   GAMES.forEach(function(g){
     if(!g.rec)return;var v=recVal(g.rec);if(!(v>0))return;
     var known=(meData&&meData.best&&+meData.best[g.id])||0;
@@ -2289,7 +2305,7 @@ function onUser(user){
   syncRecords();
   startChat();
   startIdeas();
-  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}try{svApply()}catch(e){}
+  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
