@@ -4499,6 +4499,7 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
 
 </script>
 <style>
+@media(max-width:760px){html.v3 .nav{overflow-x:auto;scrollbar-width:none}html.v3 .nav::-webkit-scrollbar{display:none}html.v3 .nav .btn{min-width:44px}}
 #lbList li[data-uid],#players li[data-uid],#chatList b[data-uid]{cursor:pointer}
 #lbList li[data-uid]:hover,#players li[data-uid]:hover{background:var(--tint2)}
 #chatList b[data-uid]:hover{text-decoration:underline}
@@ -4580,7 +4581,7 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
 #duelHud .me{color:#4ade80}#duelHud .op{color:#fca5a5}#duelHud .t{font-variant-numeric:tabular-nums;color:var(--text);opacity:.85}
 #duelCd{position:fixed;inset:0;z-index:99990;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.82);color:#fff}
 #duelCd.on{display:flex}#duelCd .n{font-family:var(--disp);font-size:120px;font-weight:900;line-height:1}#duelCd .t{font-size:18px;opacity:.85;margin-top:10px}
-.pfDuel{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 12px;padding:9px 12px;border-radius:14px;background:var(--tint);border:1px solid var(--line);font-size:14px}
+.pfDuel{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 10px;margin:0 0 12px;padding:9px 12px;border-radius:14px;background:var(--tint);border:1px solid var(--line);font-size:14px}
 </style>
 <div id="duelCd"><div class="n">3</div><div class="t"></div></div>
 <script>
@@ -4604,7 +4605,7 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
   function deny(e){return e&&/permission/i.test(e.code||e.message||"")}
   /* ---------- profil : bilan + bouton défier ---------- */
   window.duelProfileHtml=function(uid,u){var d=u.duel||{},w=+d.w||0,l=+d.l||0,dr=+d.d||0,mine=me&&me.uid===uid,on=!!(window.plV&&plV[uid]);
-    return '<div class="pfDuel"><span>⚔️ Duels : <b>'+w+'</b> V · <b>'+l+'</b> D'+(dr?' · '+dr+' N':'')+'</span>'+(!mine?(on?'<button class="btn primary" id="pfDuelBtn" type="button">⚔️ Défier en duel</button>':'<small style="color:var(--muted)">hors ligne</small>'):'')+'</div>'};
+    return '<div class="pfDuel"><span style="white-space:nowrap">⚔️ Duels : <b>'+w+'</b> V · <b>'+l+'</b> D'+(dr?' · '+dr+' N':'')+'</span>'+(!mine?(on?'<button class="btn primary" id="pfDuelBtn" type="button">⚔️ Défier en duel</button>':'<small style="color:var(--muted)">hors ligne</small>'):'')+'</div>'};
   window.duelProfileBind=function(uid,u){var b=$("pfDuelBtn");if(b)b.onclick=function(){hide("profDlg");pickGame(uid,u.pseudo||"?")}};
   /* ---------- 1) choisir le jeu ---------- */
   function pickGame(uid,pseudo){
