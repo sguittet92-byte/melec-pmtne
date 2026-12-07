@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "MELEC-MTNE",
+  "short_name": "MELEC",
+  "description": "Le site de mini-jeux de Stephen et Sacha : jeux solo, jeux en ligne entre potes, classement et boutique d'icônes.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone"],
+  "orientation": "any",
+  "background_color": "#06060c",
+  "theme_color": "#06060c",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

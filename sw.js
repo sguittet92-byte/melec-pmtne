@@ -1,0 +1,33 @@
+/* MELEC-MTNE — service worker : rend le site installable et l'ouvre même sans connexion.
+   Le site est toujours chargé en ligne en priorité (les mises à jour arrivent tout de suite) ;
+   la copie en cache ne sert que si Internet est coupé. Firebase n'est jamais mis en cache.
+   v2 : une seule copie de la page est gardée (avant, chaque « ?v=… » du rechargement admin
+   ajoutait une copie complète du site, ~3 Mo à chaque fois). L'ancien cache melec-v1 est supprimé. */
+const CACHE = "melec-v2";
+const PAGE = "./index.html";
+const CORE = [PAGE, "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting()));
+});
+self.addEventListener("activate", e => {
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+});
+self.addEventListener("fetch", e => {
+  const r = e.request;
+  if (r.method !== "GET") return;
+  const u = new URL(r.url);
+  if (u.origin !== location.origin) return;            /* Firebase, polices… : jamais touchés */
+  const nav = r.mode === "navigate";
+  /* la page, quelle que soit l'adresse (?v=…, ?d=…), est rangée sous une seule clé ;
+     les autres fichiers (icônes, manifeste) sous leur adresse sans « ?… » */
+  const key = nav ? PAGE : u.origin + u.pathname;
+  if (nav) caches.keys().then(k => k.filter(n => n !== CACHE).forEach(n => caches.delete(n)));  /* vieux caches (melec-v1…) */
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res && res.ok && (nav || CORE.some(c => u.pathname.endsWith(c.slice(1))))) {
+        const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy));
+      }
+      return res;
+    }).catch(() => caches.match(key).then(m => m || (nav ? caches.match(PAGE) : Response.error())))
+  );
+});
