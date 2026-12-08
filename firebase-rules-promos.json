@@ -47,8 +47,7 @@
         "best/tower",
         "best/blast",
         "best/race",
-        "best/pcshop",
-        "best/market"
+        "best/pcshop"
       ],
       "$uid": {
         ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)))",
@@ -75,7 +74,7 @@
         },
         "games": {
           "$gid": {
-            ".validate": "$gid.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market)$/)",
+            ".validate": "$gid.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/)",
             "played": {
               ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || newData.val() <= (data.exists() ? data.val() : 0) + 1)"
             },
@@ -98,7 +97,7 @@
         },
         "best": {
           "$g": {
-            ".validate": "$g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market)$/) && newData.isNumber() && newData.val() >= 0"
+            ".validate": "$g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop)$/) && newData.isNumber() && newData.val() >= 0"
           }
         },
         "daily": {
@@ -142,7 +141,7 @@
         },
         "saves": {
           "$g": {
-            ".validate": "$g.matches(/^(pcshop|market|prog)$/) && newData.isString() && newData.val().length <= 40000"
+            ".validate": "$g.matches(/^(pcshop|prog)$/) && newData.isString() && newData.val().length <= 40000"
           }
         },
         "duel": {
@@ -172,7 +171,7 @@
         ".read": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true)",
         ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)))",
         "$g": {
-          ".validate": "$g.matches(/^(pcshop|market|prog)$/) && newData.isString() && newData.val().length <= 40000"
+          ".validate": "$g.matches(/^(pcshop|prog)$/) && newData.isString() && newData.val().length <= 40000"
         }
       }
     },
@@ -398,7 +397,7 @@
       ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
       "$gid": {
         ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
-        ".validate": "$gid.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market)$/) && newData.hasChildren(['until','by','ts'])",
+        ".validate": "$gid.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop)$/) && newData.hasChildren(['until','by','ts'])",
         "until": {
           ".validate": "newData.isNumber() && newData.val() >= 0"
         },
