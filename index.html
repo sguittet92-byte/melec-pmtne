@@ -561,24 +561,124 @@ try{var _p=localStorage.getItem("melec_perf"),_n=navigator;if(_p==="on"||(_p!=="
 @keyframes mythT{to{background-position:200% 0}}
 html.lite .si.r-myth .rar{animation:none}
 .si.eq{border-color:var(--g1);box-shadow:0 0 0 2px var(--g1)}
-/* Promos : bannière, code promo, prix barrés, pastille sur le bouton boutique, onglet admin */
-#saleBar{margin:10px 0 0;padding:10px 14px;border-radius:14px;border:1.5px solid #ff2a6d;background:linear-gradient(120deg,rgba(255,42,109,.22),rgba(255,178,31,.16));display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:14px}
-#saleBar[hidden],#promoCur[hidden]{display:none}
-#saleBar .st{margin-left:auto;font-family:var(--mono,monospace);font-weight:800;font-variant-numeric:tabular-nums}
-#promoRow{display:flex;gap:8px;margin:10px 0 0}
-#promoRow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
-#promoCur{margin:8px 0 0;font-size:13px;color:var(--accent)}
-#promoCur .btn{margin-left:6px}
-.si .pr s{opacity:.55;font-weight:600;margin-right:4px}
-.si .pr em{font-style:normal}
-.si .pr small.sd{display:inline-block;background:#ff2a6d;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;margin-left:4px}
+/* Promos : bannière, popup, bandeau d'accueil, code promo, prix barrés, pastille sur le bouton boutique, onglet admin */
+.saleX{--s1:#ff2a6d;--s2:#ff7a18;--s3:#ffc83d;position:relative;overflow:hidden;isolation:isolate;color:#fff;border-radius:18px;border:1px solid rgba(255,140,90,.6);background:radial-gradient(120% 240% at 0% 0%,rgba(255,42,109,.55),transparent 62%),linear-gradient(115deg,#3b0b1f,#611334 50%,#7d2c12);box-shadow:0 10px 30px rgba(255,42,109,.28),0 0 28px rgba(255,178,31,.16),inset 0 1px 0 rgba(255,255,255,.16)}
+.saleX:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);background-size:260% 100%;animation:saSheen 5s ease-in-out infinite}
+@keyframes saSheen{0%,55%{background-position:130% 0}100%{background-position:-130% 0}}
+@keyframes saFlame{0%,100%{transform:scale(1) rotate(-4deg)}50%{transform:scale(1.12) rotate(5deg)}}
+@keyframes saPulse{0%{box-shadow:0 4px 12px rgba(255,42,109,.55),0 0 0 0 rgba(255,42,109,.6)}70%,100%{box-shadow:0 4px 12px rgba(255,42,109,.55),0 0 0 10px rgba(255,42,109,0)}}
+@keyframes prPop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes prShake{20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@keyframes prOk{40%{transform:scale(1.015)}}
+#saleBar[hidden],#saleHome[hidden],#promoCur[hidden]{display:none}
+#saleBar{margin:12px 0 0}
+.sbRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px 17px}
+.sbIco{flex:0 0 auto;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-size:26px;background:linear-gradient(145deg,var(--s3),var(--s1));box-shadow:0 6px 18px rgba(255,42,109,.5),inset 0 2px 0 rgba(255,255,255,.4);animation:saFlame 1.6s ease-in-out infinite}
+.sbPct{flex:0 0 auto;display:flex;align-items:baseline;font-family:var(--disp,inherit);font-weight:900;line-height:1;background:linear-gradient(180deg,#fff,var(--s3) 70%,var(--s2));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 10px rgba(255,120,40,.5))}
+.sbPct b{font-size:38px;letter-spacing:-.02em}.sbPct i{font-style:normal;font-size:20px;margin-left:2px}
+.sbTx{flex:1 1 110px;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.sbTx b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbTx small{font-size:12px;opacity:.8}
+.sbCd{flex:0 0 auto;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.sbCd small{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.sCd{font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);font-weight:800;font-variant-numeric:tabular-nums}
+.sbCd .st{font-size:22px;letter-spacing:.02em;text-shadow:0 0 14px rgba(255,200,61,.55)}
+.saleX.soon .sCd{color:var(--s3)}
+.sPg{position:absolute;left:0;right:0;bottom:0;height:5px;background:rgba(255,255,255,.14)}
+.sPg i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--s3),var(--s2),var(--s1));box-shadow:0 0 12px var(--s1);transition:width 1s linear}
+@media(max-width:480px){.sbCd{flex:1 1 100%;flex-direction:row;align-items:baseline;justify-content:space-between}}
+/* bandeau discret sur l'accueil */
+#saleHome{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0 0;padding:9px 12px 13px;border-radius:16px}
+#saleHome .shI{flex:0 0 auto;font-size:22px;animation:saFlame 1.6s ease-in-out infinite}
+#saleHome .shT{flex:1 1 150px;min-width:0;font-size:14px;line-height:1.3}
+#saleHome .shT b{font-weight:900}
+#saleHome .shT small{display:block;opacity:.8;font-size:12px}
+#saleHome .sCd{flex:0 0 auto;font-size:15px}
+#saleHome .btn{flex:0 0 auto;padding:7px 12px;font-size:13px;border:0;color:#fff;font-weight:800;background:linear-gradient(135deg,var(--s1),var(--s2));box-shadow:0 6px 16px rgba(255,42,109,.4)}
+/* popup d'annonce */
+#saleDlg{width:min(460px,94vw);padding:0!important;overflow:hidden;text-align:center;color:#fff;border:1px solid rgba(255,120,90,.6)!important;background:linear-gradient(180deg,#2c0b1b,#1a0b16)!important;box-shadow:0 40px 120px rgba(0,0,0,.65),0 0 70px rgba(255,42,109,.3)!important}
+#saleDlg .sdHero{position:relative;overflow:hidden;padding:34px 22px 12px;background:radial-gradient(circle at 50% 0%,rgba(255,42,109,.55),transparent 70%)}
+#saleDlg .sdHero:before{content:"";position:absolute;left:50%;top:80px;width:560px;height:560px;margin:-280px 0 0 -280px;background:repeating-conic-gradient(rgba(255,178,31,.2) 0 9deg,transparent 9deg 24deg);-webkit-mask:radial-gradient(circle,#000 10%,transparent 55%);mask:radial-gradient(circle,#000 10%,transparent 55%);animation:flSpin 24s linear infinite;pointer-events:none}
+#saleDlg .sdIco{position:relative;display:grid;place-items:center;width:84px;height:84px;margin:0 auto 10px;border-radius:26px;font-size:46px;background:linear-gradient(145deg,#ffc83d,#ff2a6d);box-shadow:0 18px 40px rgba(255,42,109,.5),inset 0 3px 0 rgba(255,255,255,.4);animation:flPop .7s cubic-bezier(.34,1.56,.64,1) both,saFlame 1.8s ease-in-out .8s infinite}
+#saleDlg .sdChip{position:relative;display:inline-flex;padding:5px 12px;border-radius:999px;background:rgba(255,42,109,.2);border:1px solid rgba(255,120,120,.5);color:#ffd2dd;font-size:11px;font-weight:900;letter-spacing:.16em}
+#saleDlg .sdPct{position:relative;margin:8px 0 0;font-family:var(--disp,inherit);font-weight:900;line-height:1;background:linear-gradient(180deg,#fff,#ffc83d 65%,#ff7a18);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,120,40,.55))}
+#saleDlg .sdPct b{font-size:clamp(64px,19vw,92px);letter-spacing:-.03em}
+#saleDlg .sdPct i{font-style:normal;font-size:clamp(30px,8vw,44px);margin-left:4px}
+#saleDlg h2{color:#fff!important;-webkit-text-fill-color:currentColor!important;background:none!important;text-transform:none;position:relative;margin:6px 0 0;font-family:var(--disp,inherit);font-weight:900;font-size:clamp(18px,4.6vw,24px);line-height:1.2}
+#saleDlg .sdSub{position:relative;margin:4px 0 0;color:rgba(255,255,255,.75);font-size:14px}
+#saleDlg .sdBody{padding:6px 24px 24px}
+#saleDlg .sdCd{margin:12px auto 12px;display:inline-flex;flex-direction:column;align-items:center;gap:2px;padding:8px 22px;border-radius:16px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.12)}
+#saleDlg .sdCd small{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.7}
+#saleDlg .sdCd .sCd{font-size:28px;text-shadow:0 0 16px rgba(255,200,61,.5)}
+#saleDlg .sdBody .sPg{position:relative;height:6px;border-radius:999px;overflow:hidden;margin:0 0 18px}
+#saleDlg .row{justify-content:center;gap:10px;flex-wrap:wrap}
+#saleDlg .btn{color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}
+#saleDlg .btn.primary{flex:1 1 220px;border:0;font-weight:900;padding:13px 22px;border-radius:14px;background:linear-gradient(135deg,#ff2a6d,#ff7a18);box-shadow:0 10px 26px rgba(255,42,109,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+/* zone code promo */
+#promoRow{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:6px 6px 6px 12px;border-radius:16px;border:1.5px dashed var(--line2);background:var(--inset2);transition:border-color .2s,box-shadow .2s}
+#promoRow:before{content:"🎟️";flex:0 0 auto;font-size:20px}
+#promoRow:focus-within{border-color:var(--g1);box-shadow:0 0 0 3px var(--tint2)}
+#promoRow input{flex:1;min-width:0;border:0;background:transparent;box-shadow:none;text-transform:uppercase;letter-spacing:.14em;font-weight:800;padding:9px 4px}
+#promoRow input::placeholder{text-transform:none;letter-spacing:.02em;font-weight:500}
+#promoRow .btn{flex:0 0 auto}
+#promoRow.ok{border-style:solid;border-color:#3ee08f;box-shadow:0 0 0 3px rgba(62,224,143,.18);animation:prOk .6s ease}
+#promoRow.bad{border-style:solid;border-color:#e55c5c;box-shadow:0 0 0 3px rgba(229,92,92,.16);animation:prShake .45s ease}
+#promoCur{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:8px 0 0;padding:10px 12px;border-radius:14px;font-size:13px;color:var(--text);background:linear-gradient(120deg,rgba(62,224,143,.16),rgba(47,200,255,.1));border:1px solid rgba(62,224,143,.5);animation:prPop .4s cubic-bezier(.34,1.56,.64,1) both}
+#promoCur .pcT{flex:1 1 200px;min-width:0;line-height:1.5}
+#promoCur b{padding:1px 8px;border-radius:8px;background:rgba(62,224,143,.2);font-family:var(--mono,ui-monospace,monospace);letter-spacing:.08em}
+#promoCur .btn{margin-left:auto}
+#shopMsg.ok,#shopMsg.bad{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;color:var(--text);animation:prPop .3s ease both}
+#shopMsg.ok{background:rgba(62,224,143,.13);border:1px solid rgba(62,224,143,.4)}
+#shopMsg.ok:before{content:"✅"}
+#shopMsg.bad{background:rgba(229,92,92,.12);border:1px solid rgba(229,92,92,.4)}
+#shopMsg.bad:before{content:"⚠️"}
+/* cartes en promo : bandeau en haut de carte, prix barré, nouveau prix */
+.si.sl{overflow:hidden}
+.si .sRib{position:relative;overflow:hidden;align-self:stretch;margin:-12px -12px 2px;padding:3px 0;font-size:11px;font-weight:900;letter-spacing:.06em;color:#fff;background:linear-gradient(90deg,#ff2a6d,#ff7a18)}
+.si .sRib:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:250% 100%;animation:saSheen 3.4s ease-in-out infinite}
+.si .sRib.code{background:linear-gradient(90deg,#7c5cff,#2fc8ff)}
+.si.sl .nw2{top:30px}
+.si.sl:not(.r-leg):not(.r-myth){box-shadow:0 8px 22px rgba(255,42,109,.2)}
+.si .pr{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 6px}
+.si.sl .pr s{opacity:.55;font-size:12px;font-weight:600;text-decoration-thickness:2px;text-decoration-color:#ff2a6d}
+.si.sl .pr em{font-style:normal;font-size:16px;font-weight:900;color:#ff3d7f;text-shadow:0 0 12px rgba(255,42,109,.35)}
+[data-theme="light"] .si.sl .pr em{color:#d4144f;text-shadow:none}
+/* pastille sur le bouton Boutique */
 #shopBtn{position:relative}
-#shopBtn.sale::after{content:attr(data-sale);position:absolute;top:-7px;right:-7px;background:#ff2a6d;color:#fff;font-size:10px;font-weight:900;line-height:1.3;padding:2px 6px;border-radius:999px;box-shadow:0 4px 12px rgba(255,42,109,.5);pointer-events:none}
+#shopBtn.sale{border-color:#ff2a6d;box-shadow:0 0 0 1px rgba(255,42,109,.4),0 0 18px rgba(255,42,109,.35)}
+#shopBtn.sale::after{content:"🔥 " attr(data-sale);position:absolute;top:-9px;right:-9px;background:linear-gradient(135deg,#ff2a6d,#ff7a18);color:#fff;font-size:11px;font-weight:900;line-height:1.35;padding:2px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 4px 12px rgba(255,42,109,.55);pointer-events:none;animation:saPulse 1.8s ease-out infinite}
+@media(max-width:760px){#shopBtn.sale::after{content:attr(data-sale);top:-6px;right:-4px;font-size:10px;padding:1px 6px}}
+/* animations coupées en mode léger et si l'utilisateur préfère moins de mouvement */
+html.lite .saleX:before,html.lite .sbIco,html.lite #saleHome .shI,html.lite #saleDlg .sdHero:before,html.lite #saleDlg .sdIco,html.lite .si .sRib:after,html.lite #shopBtn.sale::after,html.lite #promoRow.ok,html.lite #promoRow.bad,html.lite #promoCur,html.lite #shopMsg{animation:none}
+html.lite .sPg i{transition:none}
+@media(prefers-reduced-motion:reduce){.saleX:before,.sbIco,#saleHome .shI,#saleDlg .sdHero:before,#saleDlg .sdIco,.si .sRib:after,#shopBtn.sale::after,#promoRow.ok,#promoRow.bad,#promoCur,#shopMsg{animation:none!important}.sPg i{transition:none}}
+/* onglet admin Promos */
 #admDlg .tabs{max-width:640px}
-#admVR .prh{margin:16px 0 6px;font-weight:800}
-#admVR .prh:first-child{margin-top:0}
+#admVR .prSec{background:var(--inset2);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+#admVR .prh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px;font-weight:800;font-size:15px}
+#admVR .prHelp{margin:0 0 12px;font-size:13px;line-height:1.45}
+#admVR .prGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+#admVR .prF{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:12px;font-weight:700;color:var(--muted)}
+#admVR .prF.wide{grid-column:1/-1}
+#admVR .prIn{display:flex;gap:6px;align-items:center;color:var(--text);font-size:14px}
+#admVR .prIn input,#admVR .prIn .admSel,#admVR .prF>input,#admVR .prF>.admSel{flex:1;min-width:0;width:100%}
+#admVR .prIn .admNum{width:auto;min-width:0}
+#admVR .prPrev{margin:0 0 12px;display:flex;flex-direction:column;gap:6px}
+#admVR .prPrev small{font-size:12px;line-height:1.4}
+#admVR .prPrev .sbRow{margin:0}
+#admVR .prTicket{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;border:1.5px dashed var(--line2);background:var(--tint);font-size:14px}
+#admVR .prTicket small{display:block;margin-top:2px;color:var(--muted)}
+#admVR .prTk{font-size:22px}
 #admVR .admRow{margin-bottom:8px}
-#admVR .admNum{width:84px}
+.admSt.prLive{color:#3ee08f;border-color:rgba(62,224,143,.5);background:rgba(62,224,143,.1)}
+.prChip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;border:1px solid var(--line2)}
+.prChip.ok{color:#3ee08f;border-color:rgba(62,224,143,.5);background:rgba(62,224,143,.1)}
+.prChip.exp{color:var(--muted)}
+.prChip.out{color:#ffb21f;border-color:rgba(255,178,31,.5);background:rgba(255,178,31,.1)}
+#admVR td code{font-family:var(--mono,ui-monospace,monospace);font-weight:800;letter-spacing:.06em}
+#admVR .prUse{display:block;width:70px;height:4px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:3px}
+#admVR .prUse i{display:block;height:100%;background:linear-gradient(90deg,#3ee08f,#2fc8ff)}
+@media(max-width:480px){#admVR .prGrid{grid-template-columns:1fr}}
 </style>
 <style id="ideasv2">
 .ideaHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1031,6 +1131,7 @@ html.lite .lvov .rays{animation:none}
   </header>
 
   <div id="newsBar" aria-live="polite"></div>
+  <div id="saleHome" class="saleX" hidden></div>
   <button class="friendsBtn" id="friendsBtn" type="button">👥 Jouer avec tes potes <small id="friendsOnline">En ligne</small></button>
 
   <main>
@@ -1112,6 +1213,7 @@ html.lite .lvov .rays{animation:none}
   <div class="row"><button class="btn" id="friendsClose" type="button">Fermer</button></div>
 </dialog>
 <dialog id="newsDlg"></dialog>
+<dialog id="saleDlg" aria-label="Promotion en cours"></dialog>
 <div id="friendsFrame"><div class="bar"><b id="friendsTitle"></b><button class="btn" id="friendsPub" type="button" hidden></button><button class="btn" id="friendsBack" type="button">← Retour au menu</button></div><iframe id="friendsIf" title="Jeu en ligne" allow="fullscreen"></iframe></div>
 <dialog id="authDlg">
   <div class="tabs">
@@ -1161,7 +1263,7 @@ html.lite .lvov .rays{animation:none}
 <dialog id="shopDlg">
   <h2>🛍️ Boutique d’icônes</h2>
   <p id="shopInfo"></p>
-  <div id="saleBar" hidden></div>
+  <div id="saleBar" class="saleX sbRow" hidden></div>
   <div id="promoRow"><input id="promoIn" type="text" maxlength="20" placeholder="Code promo" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code promo"><button class="btn" id="promoGo" type="button">Appliquer</button></div>
   <p id="promoCur" hidden></p>
   <div id="shopGrid"></div>
@@ -1283,20 +1385,35 @@ html.lite .lvov .rays{animation:none}
     <div class="admMsg" id="admIMsg"></div>
   </div>
   <div id="admVR" hidden>
-    <div class="prh">🔥 Promo globale</div>
-    <div class="admBar"><span class="muted">Réduction sur toutes les icônes, visible en direct par tous les joueurs. Elle s’arrête toute seule à la fin du compte à rebours.</span></div>
-    <div class="admBar"><span class="admSt on" id="saleSt">Aucune promo active</span></div>
-    <div class="admRow"><input class="admNum" id="saleP" type="number" min="1" max="99" value="50" aria-label="Réduction en %"><span>%</span><input class="admNum" id="saleN" type="number" min="1" value="1" aria-label="Durée"><select class="admSel" id="saleU" style="flex:0 1 130px;min-width:110px"><option value="60000">minutes</option><option value="3600000" selected>heures</option></select><input id="saleT" type="text" maxlength="60" placeholder="Titre (optionnel)" style="flex:1;min-width:140px"></div>
-    <div class="admRow"><button class="btn primary" id="saleGo" type="button">🚀 Lancer la promo</button><button class="btn danger" id="saleStop" type="button">⏹️ Arrêter</button></div>
-    <div class="prh">🎟️ Codes promo</div>
-    <div class="admRow"><input id="prC" type="text" maxlength="20" placeholder="CODE (4 à 20 lettres/chiffres)" autocomplete="off" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn sm" id="prRnd" type="button" title="Générer un code au hasard">🎲</button><select class="admSel" id="prT"><option value="icon">Icône gratuite</option><option value="pct">Réduction en %</option></select></div>
-    <div class="admRow"><select class="admSel" id="prI"></select><input class="admNum" id="prP" type="number" min="1" max="99" value="30" aria-label="Réduction en %"><span id="prPl">%</span></div>
-    <div class="admRow"><span class="muted">Utilisations max</span><input class="admNum" id="prM" type="number" min="0" value="0" aria-label="Utilisations max (0 = illimité)"><span class="muted">(0 = illimité) · expire dans</span><input class="admNum" id="prE" type="number" min="0" value="0" aria-label="Expire dans (0 = jamais)"><select class="admSel" id="prEU" style="flex:0 1 130px;min-width:110px"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000" selected>jours</option></select><button class="btn primary" id="prGo" type="button">➕ Créer le code</button></div>
-    <div class="admTw"><table>
-      <thead><tr><th class="ns">Code</th><th class="ns">Type</th><th class="ns">Icône / %</th><th class="ns">Utilisations</th><th class="ns">Expiration</th><th class="ns"></th></tr></thead>
-      <tbody id="prTb"></tbody>
-    </table></div>
-    <div class="admMsg" id="prMsg"></div>
+    <section class="prSec">
+      <div class="prh">🔥 Promo globale <span class="admSt off" id="saleSt">Aucune promo active</span></div>
+      <p class="muted prHelp">Réduction sur toutes les icônes, en direct pour tous les joueurs connectés : ils sont prévenus tout de suite (popup + bandeau d’accueil + pastille sur la boutique). Elle s’arrête toute seule à la fin du compte à rebours.</p>
+      <div class="prGrid">
+        <label class="prF"><span>Réduction</span><span class="prIn"><input class="admNum" id="saleP" type="number" min="1" max="99" value="50" aria-label="Réduction en %"><b>%</b></span></label>
+        <label class="prF"><span>Durée</span><span class="prIn"><input class="admNum" id="saleN" type="number" min="1" value="1" aria-label="Durée"><select class="admSel" id="saleU"><option value="60000">minutes</option><option value="3600000" selected>heures</option></select></span></label>
+        <label class="prF wide"><span>Titre (optionnel)</span><input id="saleT" type="text" maxlength="60" placeholder="Ex. Soldes d’hiver"></label>
+      </div>
+      <div class="prPrev" id="salePrev" aria-live="polite"></div>
+      <div class="admRow"><button class="btn primary" id="saleGo" type="button">🚀 Lancer la promo</button><button class="btn danger" id="saleStop" type="button">⏹️ Arrêter</button></div>
+    </section>
+    <section class="prSec">
+      <div class="prh">🎟️ Codes promo</div>
+      <div class="prGrid">
+        <label class="prF wide"><span>Code (4 à 20 lettres/chiffres)</span><span class="prIn"><input id="prC" type="text" maxlength="20" placeholder="CODE" autocomplete="off" style="text-transform:uppercase"><button class="btn sm" id="prRnd" type="button" title="Générer un code au hasard">🎲</button></span></label>
+        <label class="prF"><span>Type</span><select class="admSel" id="prT"><option value="icon">Icône gratuite</option><option value="pct">Réduction en %</option></select></label>
+        <label class="prF"><span>Icône</span><select class="admSel" id="prI"></select></label>
+        <label class="prF" id="prPw"><span>Réduction</span><span class="prIn"><input class="admNum" id="prP" type="number" min="1" max="99" value="30" aria-label="Réduction en %"><b id="prPl">%</b></span></label>
+        <label class="prF"><span>Utilisations max (0 = illimité)</span><input class="admNum" id="prM" type="number" min="0" value="0" aria-label="Utilisations max (0 = illimité)"></label>
+        <label class="prF wide"><span>Expire dans (0 = jamais)</span><span class="prIn"><input class="admNum" id="prE" type="number" min="0" value="0" aria-label="Expire dans (0 = jamais)"><select class="admSel" id="prEU"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000" selected>jours</option></select></span></label>
+      </div>
+      <div class="prPrev" id="codePrev" aria-live="polite"></div>
+      <div class="admRow"><button class="btn primary" id="prGo" type="button">➕ Créer le code</button></div>
+      <div class="admTw"><table>
+        <thead><tr><th class="ns">Code</th><th class="ns">Statut</th><th class="ns">Type</th><th class="ns">Icône / %</th><th class="ns">Utilisations</th><th class="ns">Expiration</th><th class="ns"></th></tr></thead>
+        <tbody id="prTb"></tbody>
+      </table></div>
+      <div class="admMsg" id="prMsg"></div>
+    </section>
   </div>
   <div id="admVC" hidden>
     <div class="admBar">
@@ -2151,11 +2268,11 @@ function renderShop(){
   var cb=$("shopCats");if(!cb){cb=document.createElement("div");cb.id="shopCats";$("shopGrid").parentNode.insertBefore(cb,$("shopGrid"))}
   cb.innerHTML=SHOP_CATS.map(function(c){var n=AVATARS.filter(function(a){return ok(a,c[0])}).length;return n?'<button type="button" data-f="'+c[0]+'"'+(c[0]===SHOP_F?' class="on"':'')+'>'+c[1]+' <small>'+n+'</small></button>':''}).join("");
   $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){
-    var h=has(a),eq=cur===a.id,r=avRar(a.price),pf=priceFor(a);
+    var h=has(a),eq=cur===a.id,r=avRar(a.price),pf=priceFor(a),sl=!h&&pf.src!=="none";
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
       :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<pf.price?' disabled':'')+'>Acheter</button>';
-    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+'"><span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(!a.price?'Gratuite':(!h&&pf.src!=="none")?'<s>'+a.price+'</s><em>'+pf.price+' XP</em><small class="sd">−'+pf.pct+' %</small>':a.price+' XP')+'</span>'+btn+'</div>';
+    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+(sl?' sl':'')+'">'+(sl?'<span class="sRib'+(pf.src==="code"?' code':'')+'">'+(pf.src==="code"?'🎟️':'🔥')+' −'+pf.pct+' %</span>':'')+'<span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(!a.price?'Gratuite':sl?'<s>'+a.price+'</s><em>'+pf.price+' XP</em>':a.price+' XP')+'</span>'+btn+'</div>';
   }).join("");
   saleUi();promoUi();
 }
@@ -2186,7 +2303,7 @@ $("admISync").onclick=function(){
     .then(function(){b.disabled=false});
 };
 function refreshShop(){if($("shopDlg").open)renderShop()}
-function shopMsg(t){$("shopMsg").textContent=t}
+function shopMsg(t,k){var m=$("shopMsg");m.textContent=t;m.className=t&&k?(k===2?"ok":"bad"):""} /* k : 2 = succès, 1 = erreur */
 function buyAvatar(id){
   var a=avatarById(id);
   if(!me||!db||a.price===0)return;
@@ -2202,8 +2319,8 @@ function buyAvatar(id){
     if(!u.pseudo)u.pseudo=me.pseudo;
     bought=true;return u;
   }).then(function(){
-    shopMsg(bought?"Icône « "+a.name+" » achetée et équipée !"+(pf.src==="sale"?" (promo −"+pf.pct+" %)":""):lack?"Pas assez d’XP pour cette icône.":"Tu possèdes déjà cette icône.");
-  }).catch(function(){shopMsg(pf.src==="sale"?"Achat refusé : la promo vient peut-être de se terminer. Réessaie.":"Achat impossible : vérifie ta connexion.")});
+    shopMsg(bought?"Icône « "+a.name+" » achetée et équipée !"+(pf.src==="sale"?" (promo −"+pf.pct+" %)":""):lack?"Pas assez d’XP pour cette icône.":"Tu possèdes déjà cette icône.",bought?2:1);
+  }).catch(function(){shopMsg(pf.src==="sale"?"Achat refusé : la promo vient peut-être de se terminer. Réessaie.":"Achat impossible : vérifie ta connexion.",1)});
 }
 function equipAvatar(id){
   if(!me||!db)return;
@@ -2255,31 +2372,37 @@ function promoWhy(code,fallback){
     return promoCheck(r[0].val(),r[1].exists())||fallback||"Refusé par le serveur : vérifie ta connexion et réessaie.";
   }).catch(function(){return "Vérifie ta connexion et réessaie."});
 }
+/* message du code promo + petit effet sur la zone de saisie (k : 2 = succès, 1 = erreur) */
+function promoMsg(t,k){
+  shopMsg(t,k);var r=$("promoRow");if(!r||!k)return;
+  r.classList.remove("ok");r.classList.remove("bad");void r.offsetWidth;r.classList.add(k===2?"ok":"bad");
+  clearTimeout(promoMsg.t);promoMsg.t=setTimeout(function(){r.classList.remove("ok");r.classList.remove("bad")},1400);
+}
 function promoApply(){
   if(!me||!db)return;
   var code=String($("promoIn").value||"").toUpperCase().replace(/\s+/g,""),uid=me.uid;
-  if(!/^[A-Z0-9]{4,20}$/.test(code)){shopMsg("Code invalide : 4 à 20 lettres ou chiffres.");return}
+  if(!/^[A-Z0-9]{4,20}$/.test(code)){promoMsg("Code invalide : 4 à 20 lettres ou chiffres.",1);return}
   var b=$("promoGo");b.disabled=true;shopMsg("Vérification du code…");
   Promise.all([db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
     var p=r[0].val(),why=promoCheck(p,r[1].exists());
-    if(why){shopMsg(why);return}
+    if(why){promoMsg(why,1);return}
     if(p.type==="icon"){
       var a=AVATARS.filter(function(x){return x.id===p.iconId})[0];
-      if(!a||!(a.price>0)){shopMsg("Ce code est invalide (icône introuvable).");return}
-      if(meData&&meData.owned&&meData.owned[a.id]){shopMsg("Tu possèdes déjà l’icône « "+a.name+" » : le code n’est pas utilisé.");return}
+      if(!a||!(a.price>0)){promoMsg("Ce code est invalide (icône introuvable).",1);return}
+      if(meData&&meData.owned&&meData.owned[a.id]){promoMsg("Tu possèdes déjà l’icône « "+a.name+" » : le code n’est pas utilisé.",1);return}
       var T=firebase.database.ServerValue.TIMESTAMP,up={};
       up["users/"+uid+"/owned/"+a.id]=true;
       up["promoUsed/"+uid+"/"+code]=T;
       up["promoClaim/"+uid]={c:code,id:a.id,t:T};
       up["promos/"+code+"/uses"]=(p.uses||0)+1;
-      return db.ref().update(up).then(function(){$("promoIn").value="";shopMsg("Code "+code+" : l’icône « "+a.name+" » est à toi ! Tu peux l’équiper.")});
+      return db.ref().update(up).then(function(){$("promoIn").value="";promoMsg("Code "+code+" : l’icône « "+a.name+" » est à toi ! Tu peux l’équiper.",2)});
     }
     if(p.type==="pct"&&p.pct>=1&&p.pct<=99){
       PROMO={c:code,type:"pct",pct:p.pct,iconId:p.iconId||""};$("promoIn").value="";renderShop();
-      shopMsg("Code "+code+" appliqué : −"+p.pct+" % sur ton prochain achat.");return;
+      promoMsg("Code "+code+" appliqué : −"+p.pct+" % sur ton prochain achat.",2);return;
     }
-    shopMsg("Ce code est invalide.");
-  }).catch(function(){return promoWhy(code).then(function(m){shopMsg(m)})}).then(function(){b.disabled=false});
+    promoMsg("Ce code est invalide.",1);
+  }).catch(function(){return promoWhy(code).then(function(m){promoMsg(m,1)})}).then(function(){b.disabled=false});
 }
 /* Achat avec un code % : relit l'état frais, puis une seule écriture atomique (achat + consommation du code) */
 function buyWithCode(a,code){
@@ -2287,12 +2410,12 @@ function buyWithCode(a,code){
   shopMsg("Achat en cours…");
   Promise.all([db.ref("users/"+uid).once("value"),db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
     var u=r[0].val()||{},p=r[1].val(),why=promoCheck(p,r[2].exists());
-    if(why||p.type!=="pct"||!(p.pct>=1&&p.pct<=99)||(p.iconId&&p.iconId!==a.id)){PROMO=null;renderShop();shopMsg(why||"Ce code ne s’applique pas à cette icône.");return}
+    if(why||p.type!=="pct"||!(p.pct>=1&&p.pct<=99)||(p.iconId&&p.iconId!==a.id)){PROMO=null;renderShop();promoMsg(why||"Ce code ne s’applique pas à cette icône.",1);return}
     PROMO={c:code,type:"pct",pct:p.pct,iconId:p.iconId||""};
     var pf=priceFor(a);
     if(pf.src!=="code"){renderShop();buyAvatar(a.id);return} /* la promo globale est au moins aussi bonne : le code n'est PAS consommé */
-    if(u.owned&&u.owned[a.id]){shopMsg("Tu possèdes déjà cette icône.");return}
-    if((u.xp||0)-(u.spent||0)<pf.price){shopMsg("Pas assez d’XP pour cette icône.");return}
+    if(u.owned&&u.owned[a.id]){promoMsg("Tu possèdes déjà cette icône.",1);return}
+    if((u.xp||0)-(u.spent||0)<pf.price){promoMsg("Pas assez d’XP pour cette icône.",1);return}
     var up={};
     up["users/"+uid+"/owned/"+a.id]=true;
     up["users/"+uid+"/spent"]=(u.spent||0)+pf.price;
@@ -2300,87 +2423,170 @@ function buyWithCode(a,code){
     up["promoUsed/"+uid+"/"+code]=T;
     up["promoClaim/"+uid]={c:code,id:a.id,t:T};
     up["promos/"+code+"/uses"]=(p.uses||0)+1;
-    return db.ref().update(up).then(function(){PROMO=null;renderShop();shopMsg("Icône « "+a.name+" » achetée et équipée avec le code "+code+" (−"+pf.pct+" %) !")});
-  }).catch(function(){return promoWhy(code,"Achat refusé par le serveur : réessaie (tes XP ont peut-être changé).").then(function(m){shopMsg(m)})});
+    return db.ref().update(up).then(function(){PROMO=null;renderShop();promoMsg("Icône « "+a.name+" » achetée et équipée avec le code "+code+" (−"+pf.pct+" %) !",2)});
+  }).catch(function(){return promoWhy(code,"Achat refusé par le serveur : réessaie (tes XP ont peut-être changé).").then(function(m){promoMsg(m,1)})});
 }
 function promoUi(){
   var c=$("promoCur");if(!c)return;
   if(!PROMO){c.hidden=true;c.innerHTML="";return}
   c.hidden=false;
-  c.innerHTML='🎟️ Code <b>'+esc(PROMO.c)+'</b> : −'+PROMO.pct+' %'+(PROMO.iconId?' sur « '+esc(avatarById(PROMO.iconId).name)+' »':' sur ton prochain achat')
+  c.innerHTML='<span class="pcT">🎟️ Code <b>'+esc(PROMO.c)+'</b> : −'+PROMO.pct+' %'+(PROMO.iconId?' sur « '+esc(avatarById(PROMO.iconId).name)+' »':' sur ton prochain achat')
     +(saleActive()&&SALE.pct>=PROMO.pct?' <span class="muted">(la promo globale est meilleure : ton code est gardé)</span>':'')
-    +'<button class="btn sm" id="promoOff" type="button">Retirer</button>';
+    +'</span><button class="btn sm" id="promoOff" type="button">Retirer</button>';
 }
 $("promoCur").addEventListener("click",function(e){if(e.target.closest("#promoOff")){PROMO=null;renderShop();shopMsg("Code retiré.")}});
 $("promoGo").onclick=promoApply;
 $("promoIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();promoApply()}});
 /* ---- promo globale : listener en direct, expiration avec l'heure serveur ---- */
-function saleClock(){var e=document.querySelector("#saleBar .st");if(e&&SALE)e.textContent=lkFmt(SALE.until-srvNow())}
-function saleUi(){
-  var on=saleActive(),b=$("shopBtn"),bar=$("saleBar");saleWas=on;
-  if(b){b.classList.toggle("sale",on);if(on)b.setAttribute("data-sale","−"+SALE.pct+" %");else b.removeAttribute("data-sale")}
-  if(bar){bar.hidden=!on;if(on)bar.innerHTML='🔥 <b>'+esc(SALE.title||"Promo flash")+'</b> · −'+SALE.pct+' % sur toutes les icônes <span class="st">'+lkFmt(SALE.until-srvNow())+'</span>'}
+/* Notification d'une nouvelle promo : popup (une fois par promo et par joueur), toast, bandeau d'accueil.
+   Une promo est identifiée par until+pct : ts, lui, change entre la valeur locale en attente de l'admin (ServerValue.TIMESTAMP) et la vraie valeur serveur. */
+var saleDefer="",saleShown="",saleToasted="";
+function saleKey(){return SALE?SALE.until+":"+SALE.pct:""}
+function saleSeenGet(){try{return localStorage.getItem("melec_sale_"+me.uid)||""}catch(e){return ""}}
+function saleSeenSet(k){try{localStorage.setItem("melec_sale_"+me.uid,k)}catch(e){}}
+function saleBarHtml(pct,title){
+  return '<span class="sbIco">🔥</span><span class="sbPct"><b>−'+pct+'</b><i>%</i></span>'
+    +'<span class="sbTx"><b>'+esc(title||"Promo flash")+'</b><small>sur toutes les icônes</small></span>'
+    +'<span class="sbCd"><small>Fin dans</small><span class="st sCd"></span></span><span class="sPg"><i></i></span>';
 }
+function saleDlgFill(){
+  var d=$("saleDlg"),h='<div class="sdHero"><span class="sdIco">🔥</span><div><span class="sdChip">PROMO FLASH</span></div><div class="sdPct"><b>−'+SALE.pct+'</b><i>%</i></div><h2>'+esc(SALE.title||"Profites-en vite !")+'</h2><p class="sdSub">sur toutes les icônes de la boutique</p></div>'
+    +'<div class="sdBody"><div class="sdCd"><small>Se termine dans</small><span class="sCd"></span></div><div class="sPg"><i></i></div><div class="row"><button class="btn primary" data-sale-go="1" type="button">🛍️ Voir la boutique</button><button class="btn" data-sale-later="1" type="button">Plus tard</button></div></div>';
+  if(d.__h!==h){d.__h=h;d.innerHTML=h}
+  saleClock();
+}
+function saleClock(){
+  if(!SALE)return;
+  var left=SALE.until-srvNow(),t=lkFmt(left),i,
+      els=document.querySelectorAll("#saleBar .sCd,#saleHome .sCd,#saleDlg .sCd"),
+      ps=document.querySelectorAll("#saleBar .sPg i,#saleHome .sPg i,#saleDlg .sPg i"),
+      xs=document.querySelectorAll("#saleBar,#saleHome,#saleDlg"),
+      tot=(SALE.ts>0&&SALE.ts<SALE.until)?SALE.until-SALE.ts:0,
+      w=tot>0?Math.max(0,Math.min(1,left/tot))*100:100;
+  for(i=0;i<els.length;i++)if(els[i].textContent!==t)els[i].textContent=t;
+  for(i=0;i<ps.length;i++)ps[i].style.width=w.toFixed(1)+"%";
+  for(i=0;i<xs.length;i++)xs[i].classList.toggle("soon",left<600000);
+}
+function saleUi(){
+  var on=saleActive(),b=$("shopBtn"),bar=$("saleBar"),hm=$("saleHome"),d=$("saleDlg"),h;saleWas=on;
+  if(b){b.classList.toggle("sale",on);if(on)b.setAttribute("data-sale","−"+SALE.pct+" %");else b.removeAttribute("data-sale")}
+  if(bar){bar.hidden=!on;h=on?saleBarHtml(SALE.pct,SALE.title):"";if(bar.__h!==h){bar.__h=h;bar.innerHTML=h}}
+  if(hm){hm.hidden=!on;h=on?'<span class="shI">🔥</span><span class="shT"><b>−'+SALE.pct+' % sur toutes les icônes</b>'+(SALE.title?'<small>'+esc(SALE.title)+'</small>':'')+'</span><span class="sCd"></span><button class="btn" data-sale-go="1" type="button">Voir la boutique</button><span class="sPg"><i></i></span>':"";if(hm.__h!==h){hm.__h=h;hm.innerHTML=h}}
+  if(d){
+    if(!on){if(d.open){try{d.close()}catch(e){d.removeAttribute("open")}}}
+    else if(d.open)saleDlgFill(); /* promo remplacée pendant que le popup est ouvert : on met son contenu à jour */
+  }
+  if(on)saleClock();
+}
+/* Appelé à chaque changement du nœud sale. prev = ancienne valeur. */
+function saleNotify(prev){
+  if(!me)return;
+  if(!SALE){ /* promo arrêtée par un admin (ou supprimée) : le bandeau a déjà disparu via saleUi */
+    saleDefer="";
+    if(prev&&prev.pct&&prev.until>srvNow()&&prev.by!==me.uid)toast("⏹️ La promo a été arrêtée.");
+    return;
+  }
+  if(!saleActive())return; /* déjà expirée : on ne notifie pas */
+  var k=saleKey();
+  if(saleShown===k||saleSeenGet()===k)return; /* déjà prévenu pour cette promo */
+  if(SALE.by===me.uid){saleShown=k;saleSeenSet(k);return} /* l'admin qui la lance n'a pas besoin du popup */
+  saleDefer=k;saleNotifyTry(true);
+}
+/* Affiche le popup dès que le joueur est au menu (pas en jeu, onglet visible, aucune autre fenêtre ouverte). Réessayé chaque seconde par saleTickFn. */
+function saleNotifyTry(fresh){
+  if(!saleDefer||!me)return;
+  if(!saleActive()){saleDefer="";return}
+  var k=saleKey(),d=$("saleDlg");
+  saleDefer=k;
+  if(saleShown===k||saleSeenGet()===k){saleDefer="";return}
+  if(d.open){saleShown=k;saleSeenSet(k);saleDefer="";return}
+  if($("shopDlg").open){ /* il est déjà dans la boutique : les nouveaux prix s'y affichent, un toast suffit */
+    saleShown=k;saleSeenSet(k);saleDefer="";
+    if(saleToasted!==k){saleToasted=k;toast("🔥 Promo −"+SALE.pct+" % : les nouveaux prix sont affichés !")}
+    return;
+  }
+  if(menuBusy()||document.querySelector("dialog[open]")){ /* en jeu ou occupé : toast discret maintenant, popup au retour au menu */
+    if(fresh&&saleToasted!==k&&!document.hidden){saleToasted=k;toast("🔥 Promo −"+SALE.pct+" % dans la boutique !")}
+    return;
+  }
+  saleShown=k;saleDefer="";saleSeenSet(k);
+  saleDlgFill();
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+  if(saleToasted!==k){saleToasted=k;toast("🔥 Promo −"+SALE.pct+" % sur toutes les icônes !")}
+  try{window.SFX&&SFX.play&&(SFX.play("msg"),setTimeout(function(){SFX.play("sparkle")},180))}catch(e){}
+}
+document.addEventListener("click",function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  var d=$("saleDlg");
+  if(t.closest("[data-sale-later]")){try{d.close()}catch(x){d.removeAttribute("open")}return}
+  if(t.closest("[data-sale-go]")){if(d.open){try{d.close()}catch(x){d.removeAttribute("open")}}$("shopBtn").click()}
+});
 function saleTickFn(){
   var on=saleActive();
-  if(on!==saleWas){saleUi();refreshShop()}else if(on)saleClock();
+  if(on!==saleWas){saleUi();refreshShop();if(!on&&SALE)toast("⏱️ La promo est terminée.");if(on)saleNotify(null)}
+  else if(on){saleClock();saleNotifyTry(false)}
   if(adm.on&&$("admVR")&&!$("admVR").hidden)prSaleRender();
 }
 function saleStart(){
   saleStop();if(!db)return;
   saleRef=db.ref("sale");
-  saleRef.on("value",function(s){SALE=s.val()||null;saleUi();refreshShop();prSaleRender()},function(){SALE=null;saleUi()});
+  saleRef.on("value",function(s){var prev=SALE;SALE=s.val()||null;saleUi();refreshShop();prSaleRender();saleNotify(prev)},function(){SALE=null;saleUi()});
   saleTimer=setInterval(saleTickFn,1000);
 }
 function saleStop(){
   if(saleRef){saleRef.off();saleRef=null}
   if(saleTimer){clearInterval(saleTimer);saleTimer=null}
-  SALE=null;PROMO=null;saleUi();
+  SALE=null;PROMO=null;saleDefer="";saleShown="";saleToasted="";saleUi();
 }
 /* ---- Admin : onglet « Promos » ---- */
 var PR={};
-function prMsg(t,bad){$("prMsg").textContent=t;$("prMsg").className="admMsg"+(bad?" bad":"")}
+function prMsg(t,bad){ /* le message se place dans la section où l'admin vient de cliquer */
+  var m=$("prMsg"),a=document.activeElement,sc=a&&a.closest?a.closest(".prSec"):null;
+  if(sc&&m.parentNode!==sc)sc.appendChild(m);
+  m.textContent=t;m.className="admMsg"+(bad?" bad":"");
+}
 function prFail(e){
   var denied=e&&/permission/i.test(e.message||e.code||"");
   prMsg(denied?"Refusé par les règles Firebase : publie les nouvelles règles (promos, promoUsed, promoClaim, sale).":"Échec : "+(e&&e.message||e),true);
 }
 function prTypeUi(){
   var ic=$("prT").value==="icon";
-  $("prP").style.display=ic?"none":"";$("prPl").style.display=ic?"none":"";
+  $("prPw").style.display=ic?"none":"";
   $("prI").options[0].text=ic?"— choisir l’icône offerte —":"Toutes les icônes";
 }
 function prSaleRender(){
   var e=$("saleSt");if(!e||!adm.on)return;
-  if(saleActive()){e.className="admSt ban";e.textContent="Active · −"+SALE.pct+" %"+(SALE.title?" « "+SALE.title+" »":"")+" · "+lkFmt(SALE.until-srvNow())+" restant"}
-  else{e.className="admSt on";e.textContent="Aucune promo active"}
+  if(saleActive()){e.className="admSt prLive";e.textContent="Active · −"+SALE.pct+" %"+(SALE.title?" « "+SALE.title+" »":"")+" · "+lkFmt(SALE.until-srvNow())+" restant"}
+  else{e.className="admSt off";e.textContent="Aucune promo active"}
   $("saleStop").disabled=!saleActive();
 }
 function prRender(){
   var ks=Object.keys(PR).sort(),now=srvNow();
   $("prTb").innerHTML=ks.length?ks.map(function(k){
     var p=PR[k]||{},ic=p.iconId?avatarById(p.iconId):null,icn=ic?ic.name:(p.iconId||"?");
-    var dead=(p.until&&p.until<=now)||(p.maxUses>0&&(p.uses||0)>=p.maxUses);
-    return '<tr><td><b>'+esc(k)+'</b>'+(dead?' <small class="muted">(inactif)</small>':'')+'</td>'
+    var exp=!!(p.until&&p.until<=now),out=p.maxUses>0&&(p.uses||0)>=p.maxUses,pc=p.maxUses>0?Math.min(100,Math.round((p.uses||0)/p.maxUses*100)):0;
+    return '<tr><td><code>'+esc(k)+'</code></td>'
+      +'<td>'+(exp?'<span class="prChip exp">Expiré</span>':out?'<span class="prChip out">Épuisé</span>':'<span class="prChip ok">Actif</span>')+'</td>'
       +'<td>'+(p.type==="icon"?"🎁 Icône gratuite":"🏷️ Réduction")+'</td>'
       +'<td>'+(p.type==="icon"?esc(icn):"−"+(+p.pct||0)+" %"+(p.iconId?" sur "+esc(icn):" (toutes)"))+'</td>'
-      +'<td class="num">'+(p.uses||0)+" / "+(p.maxUses>0?p.maxUses:"∞")+'</td>'
+      +'<td class="num">'+(p.uses||0)+" / "+(p.maxUses>0?p.maxUses:"∞")+(p.maxUses>0?'<span class="prUse"><i style="width:'+pc+'%"></i></span>':'')+'</td>'
       +'<td>'+(!p.until?"jamais":p.until<=now?"expiré":admDate(p.until))+'</td>'
       +'<td><button class="btn sm danger" data-k="'+esc(k)+'" type="button">Supprimer</button></td></tr>';
-  }).join(""):'<tr><td colspan="6" class="muted">Aucun code pour l’instant.</td></tr>';
+  }).join(""):'<tr><td colspan="7" class="muted">Aucun code pour l’instant.</td></tr>';
 }
 function prOpen(){
   prMsg("");
   $("prI").innerHTML='<option value=""></option>'+AVATARS.filter(function(a){return a.price>0}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
-  prTypeUi();prSaleRender();
+  prTypeUi();prSaleRender();prSalePv();prCodePv();
   var r=db.ref("promos");adm.pref=r;adm.refs.push(r);
-  r.on("value",function(s){PR=s.val()||{};prRender()},function(){$("prTb").innerHTML='<tr><td colspan="6">Lecture refusée : vérifie les règles Firebase.</td></tr>'});
+  r.on("value",function(s){PR=s.val()||{};prRender()},function(){$("prTb").innerHTML='<tr><td colspan="7">Lecture refusée : vérifie les règles Firebase.</td></tr>'});
 }
 $("prT").onchange=prTypeUi;
 $("prRnd").onclick=function(){
   var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="",i,v=new Uint32Array(8);
   try{crypto.getRandomValues(v)}catch(e){for(i=0;i<8;i++)v[i]=Math.floor(Math.random()*4294967296)}
   for(i=0;i<8;i++)o+=A.charAt(v[i]%A.length);
-  $("prC").value=o;
+  $("prC").value=o;prCodePv();
 };
 $("prGo").onclick=function(){
   if(!adm.on||!db)return;
@@ -2396,7 +2602,7 @@ $("prGo").onclick=function(){
   var b=$("prGo");b.disabled=true;
   db.ref("promos/"+code).once("value").then(function(s){
     if(s.exists()){prMsg("Le code « "+code+" » existe déjà.",true);return}
-    return db.ref("promos/"+code).set(p).then(function(){prMsg("Code « "+code+" » créé.");$("prC").value="";toast("Code "+code+" créé")});
+    return db.ref("promos/"+code).set(p).then(function(){prMsg("Code « "+code+" » créé.");$("prC").value="";prCodePv();toast("Code "+code+" créé")});
   }).catch(prFail).then(function(){b.disabled=false});
 };
 $("prTb").addEventListener("click",function(e){
@@ -2420,6 +2626,26 @@ $("saleStop").onclick=function(){
   if(!confirm("Arrêter la promo en cours maintenant ?"))return;
   db.ref("sale").remove().then(function(){prMsg("Promo arrêtée.");toast("Promo arrêtée")}).catch(prFail);
 };
+/* aperçus avant validation (promo globale et code) */
+function prSalePv(){
+  var e=$("salePrev");if(!e)return;
+  var pct=Math.floor(+$("saleP").value),n=+$("saleN").value,u=+$("saleU").value,t=String($("saleT").value||"").trim().slice(0,60),c;
+  if(!(pct>=1&&pct<=99)||!(n>0)||n*u>30*864e5){e.innerHTML='<small class="muted">Renseigne une réduction (1 à 99 %) et une durée (de 1 minute à 30 jours) pour voir l’aperçu.</small>';return}
+  e.innerHTML='<div class="saleX sbRow">'+saleBarHtml(pct,t)+'</div><small class="muted">Aperçu de la bannière vue par les joueurs. Fin le '+admDate(Math.round(srvNow()+n*u))+' · une icône à 500 XP passerait à '+promoPrice(500,pct)+' XP.</small>';
+  c=e.querySelector(".sCd");if(c)c.textContent=lkFmt(n*u);
+}
+function prCodePv(){
+  var e=$("codePrev");if(!e)return;
+  var code=String($("prC").value||"").toUpperCase().replace(/\s+/g,""),type=$("prT").value,icon=$("prI").value,pct=Math.floor(+$("prP").value),
+      mx=Math.floor(+$("prM").value)||0,en=Math.floor(+$("prE").value)||0,eu=+$("prEU").value,
+      a=icon?AVATARS.filter(function(x){return x.id===icon})[0]:null,w;
+  w=type==="icon"?(a?'offre l’icône « '+esc(a.name)+' »':'offre une icône (à choisir)')
+    :'−'+(pct>=1&&pct<=99?pct:"?")+' % sur '+(a?'« '+esc(a.name)+' »':'toutes les icônes')+(a&&pct>=1&&pct<=99?' ('+a.price+' → '+promoPrice(a.price,pct)+' XP)':'');
+  e.innerHTML='<div class="prTicket"><span class="prTk">🎟️</span><span><b>'+(code?esc(code):"CODE")+'</b> · '+w
+    +'<small>'+(mx>0?'max '+mx+' utilisation'+(mx>1?'s':''):'utilisations illimitées')+' · une seule fois par joueur · '+(en>0?'expire le '+admDate(Math.round(srvNow()+en*eu)):'n’expire jamais')+'</small></span></div>';
+}
+["saleP","saleN","saleU","saleT"].forEach(function(id){$(id).addEventListener("input",prSalePv);$(id).addEventListener("change",prSalePv)});
+["prC","prT","prI","prP","prM","prE","prEU"].forEach(function(id){$(id).addEventListener("input",prCodePv);$(id).addEventListener("change",prCodePv)});
 
 
 /* ============ Chat général ============ */
