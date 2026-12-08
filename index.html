@@ -561,6 +561,24 @@ try{var _p=localStorage.getItem("melec_perf"),_n=navigator;if(_p==="on"||(_p!=="
 @keyframes mythT{to{background-position:200% 0}}
 html.lite .si.r-myth .rar{animation:none}
 .si.eq{border-color:var(--g1);box-shadow:0 0 0 2px var(--g1)}
+/* Promos : bannière, code promo, prix barrés, pastille sur le bouton boutique, onglet admin */
+#saleBar{margin:10px 0 0;padding:10px 14px;border-radius:14px;border:1.5px solid #ff2a6d;background:linear-gradient(120deg,rgba(255,42,109,.22),rgba(255,178,31,.16));display:flex;gap:6px 10px;align-items:center;flex-wrap:wrap;font-size:14px}
+#saleBar[hidden],#promoCur[hidden]{display:none}
+#saleBar .st{margin-left:auto;font-family:var(--mono,monospace);font-weight:800;font-variant-numeric:tabular-nums}
+#promoRow{display:flex;gap:8px;margin:10px 0 0}
+#promoRow input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.08em}
+#promoCur{margin:8px 0 0;font-size:13px;color:var(--accent)}
+#promoCur .btn{margin-left:6px}
+.si .pr s{opacity:.55;font-weight:600;margin-right:4px}
+.si .pr em{font-style:normal}
+.si .pr small.sd{display:inline-block;background:#ff2a6d;color:#fff;font-size:10px;font-weight:900;padding:1px 6px;border-radius:999px;margin-left:4px}
+#shopBtn{position:relative}
+#shopBtn.sale::after{content:attr(data-sale);position:absolute;top:-7px;right:-7px;background:#ff2a6d;color:#fff;font-size:10px;font-weight:900;line-height:1.3;padding:2px 6px;border-radius:999px;box-shadow:0 4px 12px rgba(255,42,109,.5);pointer-events:none}
+#admDlg .tabs{max-width:640px}
+#admVR .prh{margin:16px 0 6px;font-weight:800}
+#admVR .prh:first-child{margin-top:0}
+#admVR .admRow{margin-bottom:8px}
+#admVR .admNum{width:84px}
 </style>
 <style id="ideasv2">
 .ideaHead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -1143,6 +1161,9 @@ html.lite .lvov .rays{animation:none}
 <dialog id="shopDlg">
   <h2>🛍️ Boutique d’icônes</h2>
   <p id="shopInfo"></p>
+  <div id="saleBar" hidden></div>
+  <div id="promoRow"><input id="promoIn" type="text" maxlength="20" placeholder="Code promo" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code promo"><button class="btn" id="promoGo" type="button">Appliquer</button></div>
+  <p id="promoCur" hidden></p>
   <div id="shopGrid"></div>
   <p id="shopMsg" role="status"></p>
   <div class="row"><button class="btn primary" id="shopClose">Fermer</button></div>
@@ -1235,7 +1256,7 @@ html.lite .lvov .rays{animation:none}
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
   <div class="admRow" id="admRlRow"><button class="btn" id="admRl" type="button">🔄 Recharger le site de tout le monde</button><span class="admMsg" id="admRlMsg">À utiliser juste après avoir mis en ligne une mise à jour.</span></div>
-  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button></div>
+  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button><button data-t="r" type="button">🏷️ Promos</button></div>
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -1260,6 +1281,22 @@ html.lite .lvov .rays{animation:none}
     <div class="admBar"><span class="muted">Quand tu ajoutes des icônes dans le code, ce bouton recopie leurs prix dans Firebase (avatarPrices) pour qu'elles soient achetables dans la boutique, sans toucher aux règles Firebase.</span></div>
     <div class="admRow" style="margin-top:8px"><button class="btn primary" id="admISync" type="button">🔄 Synchroniser les icônes</button></div>
     <div class="admMsg" id="admIMsg"></div>
+  </div>
+  <div id="admVR" hidden>
+    <div class="prh">🔥 Promo globale</div>
+    <div class="admBar"><span class="muted">Réduction sur toutes les icônes, visible en direct par tous les joueurs. Elle s’arrête toute seule à la fin du compte à rebours.</span></div>
+    <div class="admBar"><span class="admSt on" id="saleSt">Aucune promo active</span></div>
+    <div class="admRow"><input class="admNum" id="saleP" type="number" min="1" max="99" value="50" aria-label="Réduction en %"><span>%</span><input class="admNum" id="saleN" type="number" min="1" value="1" aria-label="Durée"><select class="admSel" id="saleU" style="flex:0 1 130px;min-width:110px"><option value="60000">minutes</option><option value="3600000" selected>heures</option></select><input id="saleT" type="text" maxlength="60" placeholder="Titre (optionnel)" style="flex:1;min-width:140px"></div>
+    <div class="admRow"><button class="btn primary" id="saleGo" type="button">🚀 Lancer la promo</button><button class="btn danger" id="saleStop" type="button">⏹️ Arrêter</button></div>
+    <div class="prh">🎟️ Codes promo</div>
+    <div class="admRow"><input id="prC" type="text" maxlength="20" placeholder="CODE (4 à 20 lettres/chiffres)" autocomplete="off" style="flex:1;min-width:160px;text-transform:uppercase"><button class="btn sm" id="prRnd" type="button" title="Générer un code au hasard">🎲</button><select class="admSel" id="prT"><option value="icon">Icône gratuite</option><option value="pct">Réduction en %</option></select></div>
+    <div class="admRow"><select class="admSel" id="prI"></select><input class="admNum" id="prP" type="number" min="1" max="99" value="30" aria-label="Réduction en %"><span id="prPl">%</span></div>
+    <div class="admRow"><span class="muted">Utilisations max</span><input class="admNum" id="prM" type="number" min="0" value="0" aria-label="Utilisations max (0 = illimité)"><span class="muted">(0 = illimité) · expire dans</span><input class="admNum" id="prE" type="number" min="0" value="0" aria-label="Expire dans (0 = jamais)"><select class="admSel" id="prEU" style="flex:0 1 130px;min-width:110px"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000" selected>jours</option></select><button class="btn primary" id="prGo" type="button">➕ Créer le code</button></div>
+    <div class="admTw"><table>
+      <thead><tr><th class="ns">Code</th><th class="ns">Type</th><th class="ns">Icône / %</th><th class="ns">Utilisations</th><th class="ns">Expiration</th><th class="ns"></th></tr></thead>
+      <tbody id="prTb"></tbody>
+    </table></div>
+    <div class="admMsg" id="prMsg"></div>
   </div>
   <div id="admVC" hidden>
     <div class="admBar">
@@ -2114,12 +2151,13 @@ function renderShop(){
   var cb=$("shopCats");if(!cb){cb=document.createElement("div");cb.id="shopCats";$("shopGrid").parentNode.insertBefore(cb,$("shopGrid"))}
   cb.innerHTML=SHOP_CATS.map(function(c){var n=AVATARS.filter(function(a){return ok(a,c[0])}).length;return n?'<button type="button" data-f="'+c[0]+'"'+(c[0]===SHOP_F?' class="on"':'')+'>'+c[1]+' <small>'+n+'</small></button>':''}).join("");
   $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){
-    var h=has(a),eq=cur===a.id,r=avRar(a.price);
+    var h=has(a),eq=cur===a.id,r=avRar(a.price),pf=priceFor(a);
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
-      :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<a.price?' disabled':'')+'>Acheter</button>';
-    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+'"><span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.price?a.price+' XP':'Gratuite')+'</span>'+btn+'</div>';
+      :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<pf.price?' disabled':'')+'>Acheter</button>';
+    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+'"><span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(!a.price?'Gratuite':(!h&&pf.src!=="none")?'<s>'+a.price+'</s><em>'+pf.price+' XP</em><small class="sd">−'+pf.pct+' %</small>':a.price+' XP')+'</span>'+btn+'</div>';
   }).join("");
+  saleUi();promoUi();
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#shopCats button");if(!b)return;SHOP_F=b.dataset.f;renderShop();$("shopGrid").scrollTop=0});
 /* Admin : les prix des icônes sont recopiés dans Firebase (avatarPrices) pour que les règles autorisent l'achat des nouvelles icônes */
@@ -2152,18 +2190,20 @@ function shopMsg(t){$("shopMsg").textContent=t}
 function buyAvatar(id){
   var a=avatarById(id);
   if(!me||!db||a.price===0)return;
+  var pf=priceFor(a);
+  if(pf.src==="code"){buyWithCode(a,pf.code);return}
   var bought=false,lack=false;
   db.ref("users/"+me.uid).transaction(function(u){
     u=u||{};bought=false;lack=false;
     u.owned=u.owned||{};
     if(u.owned[a.id])return u;
-    if((u.xp||0)-(u.spent||0)<a.price){lack=true;return}
-    u.owned[a.id]=true;u.spent=(u.spent||0)+a.price;u.avatar=a.id;
+    if((u.xp||0)-(u.spent||0)<pf.price){lack=true;return}
+    u.owned[a.id]=true;u.spent=(u.spent||0)+pf.price;u.avatar=a.id;
     if(!u.pseudo)u.pseudo=me.pseudo;
     bought=true;return u;
   }).then(function(){
-    shopMsg(bought?"Icône « "+a.name+" » achetée et équipée !":lack?"Pas assez d’XP pour cette icône.":"Tu possèdes déjà cette icône.");
-  }).catch(function(){shopMsg("Achat impossible : vérifie ta connexion.")});
+    shopMsg(bought?"Icône « "+a.name+" » achetée et équipée !"+(pf.src==="sale"?" (promo −"+pf.pct+" %)":""):lack?"Pas assez d’XP pour cette icône.":"Tu possèdes déjà cette icône.");
+  }).catch(function(){shopMsg(pf.src==="sale"?"Achat refusé : la promo vient peut-être de se terminer. Réessaie.":"Achat impossible : vérifie ta connexion.")});
 }
 function equipAvatar(id){
   if(!me||!db)return;
@@ -2182,6 +2222,205 @@ $("shopGrid").addEventListener("click",function(e){
   if(b.dataset.act==="buy")buyAvatar(b.dataset.id);else equipAvatar(b.dataset.id);
 });
 $("shopClose").onclick=function(){$("shopDlg").close()};
+
+/* ============ Promos : codes + promo globale ============
+   Nœuds Firebase : promos/<CODE>, promoUsed/<uid>/<CODE>, promoClaim/<uid>, sale (voir les règles).
+   Un achat avec code (ou une icône gratuite) = UNE écriture multi-chemins atomique : si une règle refuse, rien n'est écrit et le code n'est pas consommé. */
+var SALE=null,saleRef=null,saleTimer=null,saleWas=false,PROMO=null;
+function srvNow(){return Date.now()+(chatOff||0)} /* heure serveur : même décalage que le chat */
+function saleActive(){return !!(SALE&&SALE.pct>=1&&SALE.pct<=99&&SALE.until>srvNow())}
+/* arrondi : le client arrondit le prix AU SUPÉRIEUR ; les règles comparent à l'exact (prix × (100 − %) / 100) */
+function promoPrice(base,pct){return Math.ceil(base*(100-pct)/100)}
+/* Prix final d'une icône : {price, src:"none"|"sale"|"code", pct, code}. Pas de cumul : la meilleure réduction gagne ; à égalité, la promo globale (le code n'est pas consommé). */
+function priceFor(a){
+  var r={price:(a&&a.price)||0,src:"none",pct:0,code:""};
+  if(!a||!(a.price>0))return r;
+  if(saleActive())r={price:promoPrice(a.price,SALE.pct),src:"sale",pct:SALE.pct,code:""};
+  if(PROMO&&PROMO.type==="pct"&&(!PROMO.iconId||PROMO.iconId===a.id)){
+    var p=promoPrice(a.price,PROMO.pct);
+    if(p<r.price)r={price:p,src:"code",pct:PROMO.pct,code:PROMO.c};
+  }
+  return r;
+}
+function promoCheck(p,used){
+  if(!p||typeof p!=="object"||!p.type)return "Code inconnu.";
+  if(used)return "Tu as déjà utilisé ce code.";
+  if(p.until&&p.until<=srvNow())return "Ce code a expiré.";
+  if(p.maxUses>0&&(p.uses||0)>=p.maxUses)return "Ce code est épuisé.";
+  return "";
+}
+function promoWhy(code,fallback){
+  var uid=me&&me.uid;
+  return Promise.all([db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
+    return promoCheck(r[0].val(),r[1].exists())||fallback||"Refusé par le serveur : vérifie ta connexion et réessaie.";
+  }).catch(function(){return "Vérifie ta connexion et réessaie."});
+}
+function promoApply(){
+  if(!me||!db)return;
+  var code=String($("promoIn").value||"").toUpperCase().replace(/\s+/g,""),uid=me.uid;
+  if(!/^[A-Z0-9]{4,20}$/.test(code)){shopMsg("Code invalide : 4 à 20 lettres ou chiffres.");return}
+  var b=$("promoGo");b.disabled=true;shopMsg("Vérification du code…");
+  Promise.all([db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
+    var p=r[0].val(),why=promoCheck(p,r[1].exists());
+    if(why){shopMsg(why);return}
+    if(p.type==="icon"){
+      var a=AVATARS.filter(function(x){return x.id===p.iconId})[0];
+      if(!a||!(a.price>0)){shopMsg("Ce code est invalide (icône introuvable).");return}
+      if(meData&&meData.owned&&meData.owned[a.id]){shopMsg("Tu possèdes déjà l’icône « "+a.name+" » : le code n’est pas utilisé.");return}
+      var T=firebase.database.ServerValue.TIMESTAMP,up={};
+      up["users/"+uid+"/owned/"+a.id]=true;
+      up["promoUsed/"+uid+"/"+code]=T;
+      up["promoClaim/"+uid]={c:code,id:a.id,t:T};
+      up["promos/"+code+"/uses"]=(p.uses||0)+1;
+      return db.ref().update(up).then(function(){$("promoIn").value="";shopMsg("Code "+code+" : l’icône « "+a.name+" » est à toi ! Tu peux l’équiper.")});
+    }
+    if(p.type==="pct"&&p.pct>=1&&p.pct<=99){
+      PROMO={c:code,type:"pct",pct:p.pct,iconId:p.iconId||""};$("promoIn").value="";renderShop();
+      shopMsg("Code "+code+" appliqué : −"+p.pct+" % sur ton prochain achat.");return;
+    }
+    shopMsg("Ce code est invalide.");
+  }).catch(function(){return promoWhy(code).then(function(m){shopMsg(m)})}).then(function(){b.disabled=false});
+}
+/* Achat avec un code % : relit l'état frais, puis une seule écriture atomique (achat + consommation du code) */
+function buyWithCode(a,code){
+  var uid=me.uid,T=firebase.database.ServerValue.TIMESTAMP;
+  shopMsg("Achat en cours…");
+  Promise.all([db.ref("users/"+uid).once("value"),db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
+    var u=r[0].val()||{},p=r[1].val(),why=promoCheck(p,r[2].exists());
+    if(why||p.type!=="pct"||!(p.pct>=1&&p.pct<=99)||(p.iconId&&p.iconId!==a.id)){PROMO=null;renderShop();shopMsg(why||"Ce code ne s’applique pas à cette icône.");return}
+    PROMO={c:code,type:"pct",pct:p.pct,iconId:p.iconId||""};
+    var pf=priceFor(a);
+    if(pf.src!=="code"){renderShop();buyAvatar(a.id);return} /* la promo globale est au moins aussi bonne : le code n'est PAS consommé */
+    if(u.owned&&u.owned[a.id]){shopMsg("Tu possèdes déjà cette icône.");return}
+    if((u.xp||0)-(u.spent||0)<pf.price){shopMsg("Pas assez d’XP pour cette icône.");return}
+    var up={};
+    up["users/"+uid+"/owned/"+a.id]=true;
+    up["users/"+uid+"/spent"]=(u.spent||0)+pf.price;
+    up["users/"+uid+"/avatar"]=a.id;
+    up["promoUsed/"+uid+"/"+code]=T;
+    up["promoClaim/"+uid]={c:code,id:a.id,t:T};
+    up["promos/"+code+"/uses"]=(p.uses||0)+1;
+    return db.ref().update(up).then(function(){PROMO=null;renderShop();shopMsg("Icône « "+a.name+" » achetée et équipée avec le code "+code+" (−"+pf.pct+" %) !")});
+  }).catch(function(){return promoWhy(code,"Achat refusé par le serveur : réessaie (tes XP ont peut-être changé).").then(function(m){shopMsg(m)})});
+}
+function promoUi(){
+  var c=$("promoCur");if(!c)return;
+  if(!PROMO){c.hidden=true;c.innerHTML="";return}
+  c.hidden=false;
+  c.innerHTML='🎟️ Code <b>'+esc(PROMO.c)+'</b> : −'+PROMO.pct+' %'+(PROMO.iconId?' sur « '+esc(avatarById(PROMO.iconId).name)+' »':' sur ton prochain achat')
+    +(saleActive()&&SALE.pct>=PROMO.pct?' <span class="muted">(la promo globale est meilleure : ton code est gardé)</span>':'')
+    +'<button class="btn sm" id="promoOff" type="button">Retirer</button>';
+}
+$("promoCur").addEventListener("click",function(e){if(e.target.closest("#promoOff")){PROMO=null;renderShop();shopMsg("Code retiré.")}});
+$("promoGo").onclick=promoApply;
+$("promoIn").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();promoApply()}});
+/* ---- promo globale : listener en direct, expiration avec l'heure serveur ---- */
+function saleClock(){var e=document.querySelector("#saleBar .st");if(e&&SALE)e.textContent=lkFmt(SALE.until-srvNow())}
+function saleUi(){
+  var on=saleActive(),b=$("shopBtn"),bar=$("saleBar");saleWas=on;
+  if(b){b.classList.toggle("sale",on);if(on)b.setAttribute("data-sale","−"+SALE.pct+" %");else b.removeAttribute("data-sale")}
+  if(bar){bar.hidden=!on;if(on)bar.innerHTML='🔥 <b>'+esc(SALE.title||"Promo flash")+'</b> · −'+SALE.pct+' % sur toutes les icônes <span class="st">'+lkFmt(SALE.until-srvNow())+'</span>'}
+}
+function saleTickFn(){
+  var on=saleActive();
+  if(on!==saleWas){saleUi();refreshShop()}else if(on)saleClock();
+  if(adm.on&&$("admVR")&&!$("admVR").hidden)prSaleRender();
+}
+function saleStart(){
+  saleStop();if(!db)return;
+  saleRef=db.ref("sale");
+  saleRef.on("value",function(s){SALE=s.val()||null;saleUi();refreshShop();prSaleRender()},function(){SALE=null;saleUi()});
+  saleTimer=setInterval(saleTickFn,1000);
+}
+function saleStop(){
+  if(saleRef){saleRef.off();saleRef=null}
+  if(saleTimer){clearInterval(saleTimer);saleTimer=null}
+  SALE=null;PROMO=null;saleUi();
+}
+/* ---- Admin : onglet « Promos » ---- */
+var PR={};
+function prMsg(t,bad){$("prMsg").textContent=t;$("prMsg").className="admMsg"+(bad?" bad":"")}
+function prFail(e){
+  var denied=e&&/permission/i.test(e.message||e.code||"");
+  prMsg(denied?"Refusé par les règles Firebase : publie les nouvelles règles (promos, promoUsed, promoClaim, sale).":"Échec : "+(e&&e.message||e),true);
+}
+function prTypeUi(){
+  var ic=$("prT").value==="icon";
+  $("prP").style.display=ic?"none":"";$("prPl").style.display=ic?"none":"";
+  $("prI").options[0].text=ic?"— choisir l’icône offerte —":"Toutes les icônes";
+}
+function prSaleRender(){
+  var e=$("saleSt");if(!e||!adm.on)return;
+  if(saleActive()){e.className="admSt ban";e.textContent="Active · −"+SALE.pct+" %"+(SALE.title?" « "+SALE.title+" »":"")+" · "+lkFmt(SALE.until-srvNow())+" restant"}
+  else{e.className="admSt on";e.textContent="Aucune promo active"}
+  $("saleStop").disabled=!saleActive();
+}
+function prRender(){
+  var ks=Object.keys(PR).sort(),now=srvNow();
+  $("prTb").innerHTML=ks.length?ks.map(function(k){
+    var p=PR[k]||{},ic=p.iconId?avatarById(p.iconId):null,icn=ic?ic.name:(p.iconId||"?");
+    var dead=(p.until&&p.until<=now)||(p.maxUses>0&&(p.uses||0)>=p.maxUses);
+    return '<tr><td><b>'+esc(k)+'</b>'+(dead?' <small class="muted">(inactif)</small>':'')+'</td>'
+      +'<td>'+(p.type==="icon"?"🎁 Icône gratuite":"🏷️ Réduction")+'</td>'
+      +'<td>'+(p.type==="icon"?esc(icn):"−"+(+p.pct||0)+" %"+(p.iconId?" sur "+esc(icn):" (toutes)"))+'</td>'
+      +'<td class="num">'+(p.uses||0)+" / "+(p.maxUses>0?p.maxUses:"∞")+'</td>'
+      +'<td>'+(!p.until?"jamais":p.until<=now?"expiré":admDate(p.until))+'</td>'
+      +'<td><button class="btn sm danger" data-k="'+esc(k)+'" type="button">Supprimer</button></td></tr>';
+  }).join(""):'<tr><td colspan="6" class="muted">Aucun code pour l’instant.</td></tr>';
+}
+function prOpen(){
+  prMsg("");
+  $("prI").innerHTML='<option value=""></option>'+AVATARS.filter(function(a){return a.price>0}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
+  prTypeUi();prSaleRender();
+  var r=db.ref("promos");adm.pref=r;adm.refs.push(r);
+  r.on("value",function(s){PR=s.val()||{};prRender()},function(){$("prTb").innerHTML='<tr><td colspan="6">Lecture refusée : vérifie les règles Firebase.</td></tr>'});
+}
+$("prT").onchange=prTypeUi;
+$("prRnd").onclick=function(){
+  var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="",i,v=new Uint32Array(8);
+  try{crypto.getRandomValues(v)}catch(e){for(i=0;i<8;i++)v[i]=Math.floor(Math.random()*4294967296)}
+  for(i=0;i<8;i++)o+=A.charAt(v[i]%A.length);
+  $("prC").value=o;
+};
+$("prGo").onclick=function(){
+  if(!adm.on||!db)return;
+  var code=String($("prC").value||"").toUpperCase().replace(/\s+/g,""),type=$("prT").value,icon=$("prI").value,
+      pct=Math.floor(+$("prP").value),mx=Math.floor(+$("prM").value),en=Math.floor(+$("prE").value),eu=+$("prEU").value;
+  if(!/^[A-Z0-9]{4,20}$/.test(code)){prMsg("Code : 4 à 20 lettres ou chiffres (A–Z, 0–9).",true);return}
+  if(type==="icon"&&!icon){prMsg("Choisis l’icône offerte.",true);return}
+  if(type==="pct"&&!(pct>=1&&pct<=99)){prMsg("Réduction : un entier de 1 à 99 %.",true);return}
+  if(!(mx>=0)){prMsg("Utilisations max : 0 (illimité) ou plus.",true);return}
+  if(!(en>=0)){prMsg("Expiration : 0 (jamais) ou une durée positive.",true);return}
+  var p={type:type,maxUses:mx,uses:0,until:en>0?Math.round(srvNow()+en*eu):0,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP};
+  if(type==="icon")p.iconId=icon;else{p.pct=pct;if(icon)p.iconId=icon}
+  var b=$("prGo");b.disabled=true;
+  db.ref("promos/"+code).once("value").then(function(s){
+    if(s.exists()){prMsg("Le code « "+code+" » existe déjà.",true);return}
+    return db.ref("promos/"+code).set(p).then(function(){prMsg("Code « "+code+" » créé.");$("prC").value="";toast("Code "+code+" créé")});
+  }).catch(prFail).then(function(){b.disabled=false});
+};
+$("prTb").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-k]");if(!b||!adm.on)return;
+  var k=b.getAttribute("data-k");
+  if(!confirm("Supprimer le code « "+k+" » ?\nIl ne sera plus utilisable (les joueurs qui l'ont déjà utilisé ne pourront pas le réutiliser si tu le recrées)."))return;
+  db.ref("promos/"+k).remove().then(function(){prMsg("Code « "+k+" » supprimé.")}).catch(prFail);
+});
+$("saleGo").onclick=function(){
+  if(!adm.on||!db)return;
+  var pct=Math.floor(+$("saleP").value),n=+$("saleN").value,u=+$("saleU").value,t=String($("saleT").value||"").trim().slice(0,60);
+  if(!(pct>=1&&pct<=99)){prMsg("Réduction : un entier de 1 à 99 %.",true);return}
+  if(!(n>0)||n*u>30*864e5){prMsg("Durée : de 1 minute à 30 jours.",true);return}
+  if(saleActive()&&!confirm("Une promo est déjà active (−"+SALE.pct+" %). La remplacer ?"))return;
+  var sv={pct:pct,until:Math.round(srvNow()+n*u),by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP};
+  if(t)sv.title=t;
+  db.ref("sale").set(sv).then(function(){prMsg("Promo −"+pct+" % lancée pour "+n+" "+$("saleU").selectedOptions[0].text+".");toast("🔥 Promo −"+pct+" % lancée")}).catch(prFail);
+};
+$("saleStop").onclick=function(){
+  if(!adm.on||!db||!saleActive())return;
+  if(!confirm("Arrêter la promo en cours maintenant ?"))return;
+  db.ref("sale").remove().then(function(){prMsg("Promo arrêtée.");toast("Promo arrêtée")}).catch(prFail);
+};
+
 
 /* ============ Chat général ============ */
 /* Un message par joueur toutes les 20 secondes. Les messages sont dans chat/<id>, la date du dernier envoi dans chatLast/<uid>. */
@@ -2283,6 +2522,7 @@ function stopLive(){
   if(ideasRef){ideasRef.off();ideasRef=null}
   if(chatLastRef){chatLastRef.off();chatLastRef=null}
   if(offRef){offRef.off();offRef=null}
+  saleStop();
   presOn=false;if(presRef){presRef.remove();presRef=null}
   tourStop();tour.champ=null;
 }
@@ -2315,6 +2555,7 @@ function onUser(user){
   syncRecords();
   startChat();
   startIdeas();
+  saleStart();
   userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
@@ -2573,16 +2814,18 @@ $("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
-  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i";
+  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i",pr=t==="r";
   [].forEach.call($("admTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
-  $("admVP").hidden=c||gm||ev||ic;$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;
+  $("admVP").hidden=c||gm||ev||ic||pr;$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;
   if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();if(ic)admIconsOpen();
+  if(adm.pref){adm.pref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.pref});adm.pref=null}
+  if(pr)prOpen();
   if(adm.cref){adm.cref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.cref});adm.cref=null}
   if(c){
     $("admCMsg").textContent="";
     var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
     r.on("value",admChatRender,function(){$("admChatList").innerHTML='<li class="empty">Lecture du chat refusée : vérifie les règles Firebase.</li>'});
-  }else if(!gm&&!ev&&!ic)admRender();
+  }else if(!gm&&!ev&&!ic&&!pr)admRender();
 }
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
@@ -2686,7 +2929,7 @@ function admChangeXp(sign){
   db.ref("users/"+r.uid).transaction(function(u){
     if(!u)return u;
     u.xp=Math.max(0,(u.xp||0)+sign*n);
-    if(u.spent>u.xp)u.spent=u.xp;
+    /* on ne touche plus à « spent » : l'XP retiré est bien retiré de l'XP à dépenser (xpFree = xp − spent, jamais < 0) */
     after=u.xp;return u;
   }).then(function(res){
     if(!res.committed){admMsg("Fiche introuvable.",true);return}
@@ -2702,7 +2945,7 @@ $("admLvlGo").onclick=function(){
   var target=(v-1)*XP_LEVEL,before=r.xp;
   if(!confirm("Mettre "+r.pseudo+" au niveau "+v+" ?\nXP : "+before.toLocaleString("fr-FR")+" → "+target.toLocaleString("fr-FR")))return;
   db.ref("users/"+r.uid).transaction(function(u){
-    if(!u)return u;u.xp=target;if(u.spent>u.xp)u.spent=u.xp;return u;
+    if(!u)return u;u.xp=target;return u;
   }).then(function(res){
     if(!res.committed){admMsg("Fiche introuvable.",true);return}
     try{JC[r.uid]=jetIdx(target);jetRefresh()}catch(e){}
