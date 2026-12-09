@@ -5716,6 +5716,82 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
 })();
 </script>
 
+<!--PERFUI--><style id="perfuiCss">#gearBtn.gearBig{width:auto;height:42px;padding:0 12px 0 10px;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;color:inherit;border:1.5px solid rgb(var(--g-rgb,255 30 30)/.55);box-shadow:0 0 0 0 rgb(var(--g-rgb,255 30 30)/.5);animation:gearGlow 2.8s ease-in-out infinite;cursor:pointer}
+#gearBtn.gearBig span{font-size:19px;transition:transform .5s}#gearBtn.gearBig:hover span{transform:rotate(90deg)}
+#gearBtn.gearBig i{font-style:normal;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line2,rgba(255,255,255,.15));white-space:nowrap}
+#gearBtn.gearBig i.pm-on{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.5);color:#86efac}#gearBtn.gearBig i.pm-off{background:rgba(250,204,21,.15);border-color:rgba(250,204,21,.5);color:#fde68a}
+@keyframes gearGlow{0%,100%{box-shadow:0 0 0 0 rgb(var(--g-rgb,255 30 30)/.0)}50%{box-shadow:0 0 0 5px rgb(var(--g-rgb,255 30 30)/.18)}}
+@media (max-width:520px){#gearBtn.gearBig b{display:none}#gearBtn.gearBig{padding:0 9px;gap:6px}}
+.perfSec{background:rgb(var(--g-rgb,255 30 30)/.08);border:1px solid rgb(var(--g-rgb,255 30 30)/.35);border-radius:14px;padding:10px 12px}.perfSec h4 small{font-weight:600;opacity:.7;text-transform:none;letter-spacing:0}
+.perfTip{position:absolute;right:0;top:calc(100% + 12px);z-index:30;display:flex;flex-direction:column;gap:2px;padding:10px 34px 10px 14px;border-radius:14px;background:#facc15;color:#1c1917;font-size:13px;box-shadow:0 10px 28px rgba(0,0,0,.45);white-space:nowrap;animation:tipIn .4s ease-out,tipBob 2s ease-in-out .4s infinite}
+.perfTip::before{content:"";position:absolute;right:22px;top:-7px;border:8px solid transparent;border-top:0;border-bottom-color:#facc15}
+.perfTip b{font-size:14px}.perfTip button{position:absolute;right:6px;top:6px;border:0;background:rgba(0,0,0,.12);border-radius:8px;width:22px;height:22px;cursor:pointer;font-size:11px;color:#1c1917}
+@keyframes tipIn{from{opacity:0;transform:translateY(-8px)}}@keyframes tipBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+.perfBarBtn{white-space:nowrap;font-size:13px}.perfBarBtn b{color:#facc15}
+.ppPop{position:fixed;z-index:1200;width:250px;padding:12px;border-radius:16px;background:var(--solid,#111827);border:1px solid var(--line2,rgba(255,255,255,.15));box-shadow:0 18px 50px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:6px;color:inherit}
+.ppT{font-weight:900;font-size:14px;margin-bottom:2px}.ppOpt{display:grid;grid-template-columns:30px 1fr;grid-template-rows:auto auto;align-items:center;column-gap:8px;text-align:left;padding:9px 10px;border-radius:12px;border:1px solid var(--line2,rgba(255,255,255,.15));background:var(--tint,rgba(255,255,255,.04));color:inherit;cursor:pointer;font-family:inherit}
+.ppOpt span{grid-row:1/3;font-size:22px}.ppOpt b{font-size:14px}.ppOpt small{font-size:11px;opacity:.7}.ppOpt.on{border-color:#22c55e;background:rgba(34,197,94,.14)}.ppH{margin:4px 0 0;font-size:11px;opacity:.7}
+.lagChip{display:inline-flex;align-items:center;gap:6px;margin-left:auto;padding:7px 10px 7px 12px;border-radius:999px;border:0;background:linear-gradient(135deg,#facc15,#f97316);color:#1c1917;font-weight:800;font-size:13px;cursor:pointer;animation:lagP 1.4s ease-in-out infinite;font-family:inherit}
+.lagChip small{font-weight:600;opacity:.75}.lagChip b{text-decoration:underline}.lagChip i{font-style:normal;margin-left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,.15);display:inline-grid;place-items:center;font-size:10px}
+@keyframes lagP{0%,100%{box-shadow:0 0 0 0 rgba(250,204,21,.6)}50%{box-shadow:0 0 0 7px rgba(250,204,21,0)}}
+@media (max-width:640px){.perfBarBtn{font-size:12px;padding:6px 9px}.lagChip small{display:none}}
+</style><script id="perfuiJs">/* =====================================================================
+   GRAPHISMES BIEN VISIBLES : bouton « Graphismes » avec le mode affiché,
+   bulle d'aide, bouton dans la barre du jeu, et alerte automatique
+   « Ça rame ? » quand les images par seconde chutent.
+   ===================================================================== */
+(function(){
+  var PM={auto:{i:"⚡",n:"Auto",d:"S'adapte tout seul"},on:{i:"🐢",n:"PC faible",d:"Fluide sur les vieux PC"},off:{i:"✨",n:"Qualité max",d:"Tout est activé"}};
+  function cur(){try{return loadPerf()}catch(e){return"auto"}}
+  /* 1) le bouton ⚙️ devient « ⚙️ Graphismes · ⚡ Auto » */
+  var gb=document.getElementById("gearBtn");
+  if(gb){gb.classList.add("gearBig");gb.innerHTML='<span>⚙️</span><b>Graphismes</b><i id="gearMode"></i>';gb.title="Graphismes et paramètres"}
+  /* les performances en premier dans le menu des paramètres */
+  var ps=document.getElementById("perfSeg"),pop=document.getElementById("cpop");
+  if(ps&&pop){var sec=ps.closest(".sec"),first=pop.querySelector(".sec");if(sec&&first&&sec!==first)pop.insertBefore(sec,first);sec.classList.add("perfSec");
+    var h=sec.querySelector("h4");if(h)h.innerHTML="🎮 Graphismes <small>— si un jeu rame, choisis 🐢 PC faible</small>"}
+  function sync(){var p=cur(),m=PM[p];var gm=document.getElementById("gearMode");if(gm){gm.textContent=m.i+" "+m.n;gm.className="pm-"+p}
+    ["pPerf","fPerf"].forEach(function(id){var b=document.getElementById(id);if(b)b.innerHTML='⚙️ Graphismes : <b>'+m.i+" "+m.n+'</b> ▾'});
+    document.querySelectorAll(".ppOpt").forEach(function(o){o.classList.toggle("on",o.dataset.p===p)})}
+  var _ap=applyPerf;applyPerf=function(p,save){_ap(p,save);sync()};sync();
+  /* 2) bulle d'aide les premières fois */
+  var TK="melec_perfTip",seen=0;try{seen=+localStorage.getItem(TK)||0}catch(e){}
+  var chose=false;try{chose=!!localStorage.getItem("melec_perf")}catch(e){}
+  if(gb&&!chose&&seen<3){try{localStorage.setItem(TK,String(seen+1))}catch(e){}
+    var par=gb.parentElement;if(getComputedStyle(par).position==="static")par.style.position="relative";
+    var tip=document.createElement("div");tip.className="perfTip";tip.innerHTML='<b>🐢 Un jeu rame ?</b><span>Choisis <u>PC faible</u> ici !</span><button type="button" aria-label="Fermer">✕</button>';par.appendChild(tip);
+    var kill=function(){tip.remove()};tip.querySelector("button").onclick=function(e){e.stopPropagation();kill();try{localStorage.setItem(TK,"9")}catch(_){}};
+    gb.addEventListener("click",function(){kill();try{localStorage.setItem(TK,"9")}catch(_){}});setTimeout(kill,15000)}
+  /* 3) bouton dans la barre du jeu + petit menu */
+  var popEl=null;
+  function openPop(btn,relaunch){closePop();var r=btn.getBoundingClientRect(),p=cur();popEl=document.createElement("div");popEl.className="ppPop";
+    popEl.innerHTML='<div class="ppT">🎮 Graphismes</div>'+["on","auto","off"].map(function(k){var m=PM[k];return'<button type="button" class="ppOpt'+(k===p?" on":"")+'" data-p="'+k+'"><span>'+m.i+'</span><b>'+m.n+'</b><small>'+m.d+'</small></button>'}).join("")
+      +'<p class="ppH">'+(relaunch?"Le jeu redémarre pour appliquer (ta progression est gardée).":"S’appliquera à ta prochaine partie.")+'</p>';
+    document.body.appendChild(popEl);popEl.style.top=Math.round(r.bottom+8)+"px";popEl.style.left=Math.round(Math.max(8,Math.min(innerWidth-popEl.offsetWidth-8,r.left)))+"px";
+    popEl.addEventListener("click",function(e){e.stopPropagation();var o=e.target.closest(".ppOpt");if(!o)return;var np=o.dataset.p,was=cur();applyPerf(np,true);closePop();hideLag();
+      if(np!==was){if(relaunch)relaunchGame();else if(window.toast)toast(PM[np].i+" Graphismes : "+PM[np].n+" (prochaine partie)")}})}
+  function closePop(){if(popEl){popEl.remove();popEl=null}}
+  document.addEventListener("click",closePop);
+  function relaunchGame(){try{if(!window.curGame)return;var fr=document.getElementById("fr"),fw=fr.contentWindow;try{if(fw&&typeof fw.__flushSave==="function")fw.__flushSave()}catch(e){}
+    fr.srcdoc=recolor(gameSrc(curGame),gColor);if(window.toast)toast(PM[cur()].i+" Graphismes : "+PM[cur()].n+" — jeu relancé !")}catch(e){}}
+  function addBarBtn(barSel,id,relaunch,after){var bar=document.querySelector(barSel);if(!bar||document.getElementById(id))return;var b=document.createElement("button");b.className="btn perfBarBtn";b.id=id;b.type="button";
+    b.addEventListener("click",function(e){e.stopPropagation();popEl?closePop():openPop(b,relaunch)});var a=after&&document.getElementById(after);if(a&&a.parentElement===bar)a.after(b);else bar.appendChild(b)}
+  addBarBtn("#ptop","pPerf",true,"back");addBarBtn("#friendsFrame .bar","fPerf",false,"friendsTitle");sync();
+  /* 4) alerte automatique « Ça rame ? » pendant une partie */
+  var lag=null,mon={w:null,n:0,t0:0,slow:0,raf:0,shown:{}};
+  function hideLag(){if(lag){lag.remove();lag=null}}
+  function showLag(fps,relaunch,barSel){if(lag||cur()==="on")return;var bar=document.querySelector(barSel);if(!bar)return;lag=document.createElement("button");lag.type="button";lag.className="lagChip";
+    lag.innerHTML='🐢 Ça rame ? <small>('+fps+' images/s)</small> <b>Passer en PC faible</b><i aria-label="Fermer">✕</i>';bar.appendChild(lag);
+    lag.addEventListener("click",function(e){e.stopPropagation();if(e.target.tagName==="I"){mon.shown[barSel]=1;hideLag();return}applyPerf("on",true);hideLag();if(relaunch)relaunchGame();else if(window.toast)toast("🐢 Mode PC faible activé : il s’appliquera à ta prochaine partie.")})}
+  function watch(){var play=document.querySelector("#play.open"),fr=document.querySelector("#friendsFrame.open"),ifr=play?document.getElementById("fr"):fr?document.getElementById("friendsIf"):null,barSel=play?"#ptop":"#friendsFrame .bar";
+    var w=null;try{w=ifr&&ifr.contentWindow}catch(e){}
+    if(!w||document.hidden){if(!ifr)hideLag();mon.w=null;return}
+    if(mon.w!==w){mon.w=w;mon.n=0;mon.t0=performance.now();mon.slow=0;var tick=function(){if(mon.w!==w)return;mon.n++;try{w.requestAnimationFrame(tick)}catch(e){}};try{w.requestAnimationFrame(tick)}catch(e){};return}
+    var dt=(performance.now()-mon.t0)/1000;if(dt<4)return;var fps=Math.round(mon.n/dt);mon.n=0;mon.t0=performance.now();
+    if(fps>0&&fps<32){if(++mon.slow>=2&&!mon.shown[barSel])showLag(fps,!!play,barSel)}else mon.slow=0}
+  setInterval(watch,1000);
+})();
+</script><!--/PERFUI-->
 <!--XMAS--><style id="xmasCss">#xmasCv{position:fixed;inset:0;z-index:50;pointer-events:none}
 html.xmasOff #xmasCv{display:none}
 .xmasLights{position:absolute;left:18px;right:18px;top:-2px;height:16px;pointer-events:none;z-index:2}
