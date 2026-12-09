@@ -1466,6 +1466,15 @@ html.lite .lvov .rays{animation:none}
     <label class="admCk"><input type="checkbox" id="admGEq"> L’équiper tout de suite</label>
     <div class="admHint" id="admGHint"></div>
   </div>
+  <div class="admSec" id="admSEquip">
+    <h4>Équiper / retirer une icône</h4>
+    <div class="admRow">
+      <select id="admESel" class="admSel" aria-label="Icône du joueur"></select>
+      <button class="btn sm" id="admEEq" type="button">Équiper</button>
+      <button class="btn sm danger" id="admERm" type="button">Retirer</button>
+    </div>
+    <div class="admHint" id="admEHint"></div>
+  </div>
   <div class="admSec" id="admSReset">
     <h4>Réinitialiser</h4>
     <div class="muted">Remet l’XP à 0 et efface les stats et les records.</div>
@@ -2956,7 +2965,7 @@ document.querySelector("#admDlg thead").addEventListener("click",function(e){
 });
 $("admTb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-uid]");if(!b)return;
-  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
+  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();admEKey="";$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
   try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
 });
 $("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
@@ -3141,6 +3150,66 @@ $("admGGo").onclick=function(){
   }).catch(admFail);
 };
 
+/* ---- Équiper / retirer une icône à la place d'un joueur ----
+   Retirer = supprimer owned/<id> UNIQUEMENT : « spent » et « xp » ne sont jamais modifiés (aucun remboursement).
+   Si l'icône retirée était équipée, le joueur repasse sur l'icône gratuite par défaut dans la même écriture atomique. */
+var admEKey="";
+function admOwnList(u){return AVATARS.filter(function(a){return a.price===0||(u.owned&&u.owned[a.id]===true)})}
+function admEquipFill(){
+  var r=admCurRow(),sel=$("admESel");if(!r||!sel)return;
+  var u=adm.users[r.uid]||{},cur=u.avatar||AVATARS[0].id,list=admOwnList(u),prev=sel.value;
+  var key=r.uid+"|"+cur+"|"+list.map(function(a){return a.id}).join(",");
+  if(key!==admEKey){
+    admEKey=key;
+    sel.innerHTML=list.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+(a.id===cur?' · équipée':'')+(a.price===0?' · gratuite':'')+'</option>'}).join("");
+    if(prev&&list.some(function(a){return a.id===prev}))sel.value=prev;else sel.value=cur;
+  }
+  admEquipHint();
+}
+function admEquipHint(){
+  var r=admCurRow(),sel=$("admESel"),h=$("admEHint");if(!r||!sel||!h)return;
+  var u=adm.users[r.uid]||{},cur=u.avatar||AVATARS[0].id,id=sel.value,a=AVATARS.filter(function(x){return x.id===id})[0];
+  var ok=!!(r.exists&&a);
+  $("admEEq").disabled=!ok||id===cur;
+  $("admERm").disabled=!ok||a.price===0;
+  h.textContent=!ok?"":(a.price===0?"Icône gratuite : elle ne peut pas être retirée.":id===cur?"Déjà équipée. Si tu la retires, le joueur repasse sur « "+AVATARS[0].name+" ».":"Retirer ne rembourse aucun XP : l’XP dépensé reste dépensé.");
+}
+$("admESel").addEventListener("change",admEquipHint);
+function admEquipDo(mode){
+  var r=admCurRow(),id=$("admESel").value,a=AVATARS.filter(function(x){return x.id===id})[0];
+  if(!r||!r.exists||!a)return;
+  if(mode==="rm"){
+    if(a.price===0){admMsg("Une icône gratuite ne peut pas être retirée.",true);return}
+    if(!confirm("Retirer l’icône « "+a.name+" » à "+r.pseudo+" ?\nSes XP dépensés ne seront PAS remboursés."))return;
+  }
+  var def=AVATARS[0].id,res={ok:false,msg:""};
+  $("admEEq").disabled=true;$("admERm").disabled=true;
+  db.ref("users/"+r.uid).transaction(function(u){
+    if(!u)return u;                       /* cache vide : Firebase relance avec la vraie valeur */
+    u.owned=u.owned||{};
+    var has=a.price===0||u.owned[a.id]===true;
+    if(mode==="eq"){
+      if(!has){res.msg="Le joueur ne possède plus cette icône.";return}   /* abandon : rien n'est écrit */
+      u.avatar=a.id;res.msg="Icône « "+a.name+" » équipée pour "+r.pseudo+".";
+    }else{
+      if(!u.owned[a.id]){res.msg="Le joueur ne possède pas cette icône.";return}
+      delete u.owned[a.id];
+      if(!Object.keys(u.owned).length)delete u.owned;
+      var wasEq=(u.avatar||def)===a.id;
+      if(wasEq)u.avatar=def;
+      res.msg="Icône « "+a.name+" » retirée à "+r.pseudo+(wasEq?" (elle était équipée : retour à « "+AVATARS[0].name+" »)":"")+". XP dépensé inchangé.";
+    }
+    /* xp et spent ne sont jamais touchés ici */
+    return u;
+  }).then(function(t){
+    admEKey="";
+    if(!t.committed){admMsg(res.msg||"Aucun changement (fiche introuvable).",true);admEquipHint();return}
+    admMsg(res.msg);toast(res.msg);admEquipFill();
+  }).catch(function(e){admEKey="";admFail(e);admEquipHint()});
+}
+$("admEEq").onclick=function(){admEquipDo("eq")};
+$("admERm").onclick=function(){admEquipDo("rm")};
+
 function admCurRow(){return admRows().filter(function(r){return r.uid===adm.cur})[0]}
 function admMsg(t,bad){$("admMsg").textContent=t;$("admMsg").className="admMsg"+(bad?" bad":"")}
 function admFill(){
@@ -3152,7 +3221,7 @@ function admFill(){
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
-  $("admSGift").hidden=!r.exists;admGiftHint();try{admLvlHint()}catch(e){}
+  $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{admLvlHint()}catch(e){}
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
