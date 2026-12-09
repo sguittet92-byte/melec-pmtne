@@ -1438,7 +1438,7 @@ html.lite .lvov .rays{animation:none}
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
   <div class="admRow" id="admRlRow"><button class="btn" id="admRl" type="button">🔄 Recharger le site de tout le monde</button><span class="admMsg" id="admRlMsg">À utiliser juste après avoir mis en ligne une mise à jour.</span></div>
-  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button><button data-t="r" type="button">🏷️ Promos</button><button data-t="x" type="button">ADMIN ABUSE</button></div>
+  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button><button data-t="r" type="button">🏷️ Promos</button><button data-t="t" type="button">🎄 Thème</button><button data-t="x" type="button">ADMIN ABUSE</button></div>
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -1493,6 +1493,14 @@ html.lite .lvov .rays{animation:none}
         <tbody id="prTb"></tbody>
       </table></div>
       <div class="admMsg" id="prMsg"></div>
+    </section>
+  </div>
+  <div id="admVT" hidden>
+    <section class="prSec">
+      <div class="prh">🎄 Thème de Noël <span class="admSt off" id="thSt">…</span></div>
+      <p class="muted prHelp">Neige qui tombe, neige posée sur les boutons (avec la petite physique au clic), guirlande et bonnet sur le logo. Le changement s’applique en direct chez tous les joueurs connectés.</p>
+      <div class="thSeg" id="thSeg"><button type="button" data-v="auto">🗓️ Automatique<small>du 1er déc. au 7 janv.</small></button><button type="button" data-v="on">✅ Activé<small>tout le temps</small></button><button type="button" data-v="off">⛔ Désactivé<small>jamais</small></button></div>
+      <div class="admMsg" id="thMsg"></div>
     </section>
   </div>
   <div id="admVX" hidden>
@@ -3358,9 +3366,9 @@ $("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
-  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i",pr=t==="r",xb=t==="x";
+  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i",pr=t==="r",xb=t==="x",th=t==="t";
   [].forEach.call($("admTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
-  $("admVP").hidden=c||gm||ev||ic||pr||xb;$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;$("admVX").hidden=!xb;
+  $("admVP").hidden=c||gm||ev||ic||pr||xb||th;$("admVT").hidden=!th;if(th)thAdmOpen();$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;$("admVX").hidden=!xb;
   if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();if(ic)admIconsOpen();
   if(adm.pref){adm.pref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.pref});adm.pref=null}
   if(pr)prOpen();
@@ -3370,9 +3378,17 @@ function admTab(t){
     $("admCMsg").textContent="";
     var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
     r.on("value",admChatRender,function(){$("admChatList").innerHTML='<li class="empty">Lecture du chat refusée : vérifie les règles Firebase.</li>'});
-  }else if(!gm&&!ev&&!ic&&!pr&&!xb)admRender();
+  }else if(!gm&&!ev&&!ic&&!pr&&!xb&&!th)admRender();
 }
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
+/* ---- Onglet Thème (Noël) ---- */
+function thAdmRender(){var m=window.XMAS?XMAS.mode:"auto",act=window.XMAS&&XMAS.active;
+  [].forEach.call($("thSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
+  var st=$("thSt");st.textContent=act?"Visible en ce moment":"Caché en ce moment";st.className="admSt"+(act?" prLive":" off")}
+function thAdmOpen(){thAdmRender()}
+$("thSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v");$("thMsg").textContent="Enregistrement…";$("thMsg").className="admMsg";
+  db.ref("theme").set({xmas:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.XMAS)XMAS.setMode(v);thAdmRender();$("thMsg").textContent=v==="auto"?"Thème en automatique (1er déc. → 7 janv.).":v==="on"?"Thème de Noël activé pour tout le monde 🎄":"Thème de Noël désactivé pour tout le monde."})
+  .catch(function(err){$("thMsg").textContent="Refusé par Firebase : il faut ajouter la règle « theme » ("+(err&&err.code||err)+").";$("thMsg").className="admMsg bad"})});
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
 function admChatRender(s){
   var rows=[];s.forEach(function(c){var v=c.val()||{};v._k=c.key;rows.push(v)});
@@ -5717,7 +5733,7 @@ html.xmasOff #xmasCv{display:none}
 #xmasBtn{position:fixed;left:14px;bottom:16px;z-index:55;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(15,23,42,.75);color:#fff;font-size:20px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .2s}
 #xmasBtn:hover{transform:scale(1.1) rotate(20deg)}
 @media (max-width:760px){#xmasBtn{bottom:auto;top:96px;left:auto;right:10px;width:36px;height:36px;font-size:17px}}
-</style><script id="xmasJs">/* =====================================================================
+.thSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.thSeg button{display:flex;flex-direction:column;gap:3px;align-items:center;padding:12px 8px;border-radius:14px;border:1px solid var(--line2);background:var(--tint);color:inherit;font-weight:800;cursor:pointer;font-family:inherit}.thSeg button small{font-weight:600;opacity:.7;font-size:11px}.thSeg button.on{border-color:#22c55e;background:rgba(34,197,94,.14);box-shadow:0 0 0 2px rgba(34,197,94,.3)}@media(max-width:560px){.thSeg{grid-template-columns:1fr}}</style><script id="xmasJs">/* =====================================================================
    🎄 THÈME DE NOËL (du 1er décembre au 7 janvier)
    - neige qui tombe en douceur
    - neige posée sur chaque bouton / carte / icône, avec une vraie petite
@@ -5727,8 +5743,18 @@ html.xmasOff #xmasCv{display:none}
    - bouton ❄️ pour couper la neige (mémorisé)
    ===================================================================== */
 (function(){
-  var now=new Date(),M=now.getMonth(),D=now.getDate();
-  if(!(M===11||(M===0&&D<=7)))return;
+  var now=new Date(),M=now.getMonth(),D=now.getDate(),SEASON=M===11||(M===0&&D<=7);
+  /* réglage de l'admin (Firebase theme/xmas) : "auto" (1er déc → 7 janv), "on" ou "off" ; gardé en cache pour éviter un flash */
+  var MODE="auto";try{MODE=localStorage.getItem("melec_xmasMode")||"auto"}catch(e){}
+  var active=false,inited=false;
+  function want(){return MODE==="on"||(MODE==="auto"&&SEASON)}
+  function hideAll(){document.documentElement.classList.remove("xmas","xmasOff");var c=document.getElementById("xmasCv");if(c)c.style.display="none";
+    document.querySelectorAll(".xmasLights,.xmasHat,.xmasKick,#xmasBtn").forEach(function(e){e.remove()})}
+  function apply(){var w=want();if(w===active)return;active=w;if(w){if(!inited){inited=true;init()}else{document.documentElement.classList.add("xmas");if(window.__xmasDeco)window.__xmasDeco()}}else hideAll()}
+  window.XMAS={setMode:function(m){m=m==="on"||m==="off"?m:"auto";MODE=m;try{localStorage.setItem("melec_xmasMode",m)}catch(e){}apply()},get mode(){return MODE},get active(){return active},season:SEASON};
+  var sub=false;setInterval(function(){if(sub||!window.db)return;sub=true;try{db.ref("theme/xmas").on("value",function(s){XMAS.setMode(s.val())},function(){})}catch(e){sub=false}},1200);
+  apply();
+  function init(){
   var KEY="melec_xmas",on=true;try{on=localStorage.getItem(KEY)!=="0"}catch(e){}
   var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   var MOB=(window.matchMedia&&matchMedia("(max-width:760px)").matches)||("ontouchstart" in window);
@@ -5780,16 +5806,16 @@ html.xmasOff #xmasCv{display:none}
       for(var k=0;k<nb&&count<maxP&&parts.length<500;k++){count++;var x=r.left+(i+.5)/n*r.width,y=r.top+c.dr[i]-c.h[i]-Math.random()*take,dx=x-px;
         parts.push({x:x,y:y,vx:dx*(strong?1.6:.6)+(Math.random()-.5)*90,vy:-(strong?90+Math.random()*230:30+Math.random()*70)-Math.max(0,60-Math.abs(dx))*(strong?2:0),s:1.1+Math.random()*1.7,from:c,t:0})}}}
   function hostOf(t){var best=null;while(t&&t!==document.body){if(t.matches&&t.matches(SEL)&&caps.has(t)&&caps.get(t).vis>.5){best=t;break}t=t.parentElement}return best}
-  document.addEventListener("pointerdown",function(e){if(!on||paused)return;var el=hostOf(e.target);if(el){var c=caps.get(el);c.r=el.getBoundingClientRect();burst(c,e.clientX,true);
+  document.addEventListener("pointerdown",function(e){if(!active||!on||paused)return;var el=hostOf(e.target);if(el){var c=caps.get(el);c.r=el.getBoundingClientRect();burst(c,e.clientX,true);
       /* le bouton parent tremble un peu aussi */
       var p=el.parentElement;while(p&&p!==document.body){if(caps.has(p)){burst(caps.get(p),e.clientX,false);break}p=p.parentElement}}},{capture:true,passive:true});
-  var hovEl=null;document.addEventListener("pointerover",function(e){if(!on||paused||e.pointerType==="touch")return;var el=hostOf(e.target);if(el&&el!==hovEl){hovEl=el;var c=caps.get(el);c.r=el.getBoundingClientRect();burst(c,e.clientX,false)}},{passive:true});
+  var hovEl=null;document.addEventListener("pointerover",function(e){if(!active||!on||paused||e.pointerType==="touch")return;var el=hostOf(e.target);if(el&&el!==hovEl){hovEl=el;var c=caps.get(el);c.r=el.getBoundingClientRect();burst(c,e.clientX,false)}},{passive:true});
 
   /* ---------- boucle ---------- */
   var last=performance.now(),paused=false,T=0;
   function isPaused(){return document.hidden||!!document.querySelector("#play.open,#friendsFrame.open")}
   function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
-    paused=isPaused();cx.clearRect(0,0,W,H);if(!on||paused){cv.style.display=paused?"none":"";return}cv.style.display="";
+    paused=isPaused();cx.clearRect(0,0,W,H);if(!active){cv.style.display="none";return}if(!on||paused){cv.style.display=paused?"none":"";return}cv.style.display="";
     if(scanAsk||now-lastScan>1500){scanAsk=false;lastScan=now;scan()}
     if(now-lastVis>(MOB?450:300)){lastVis=now;visCheck()}
     windT-=dt;if(windT<=0){windT=4+Math.random()*6;wind=(Math.random()-.45)*26}
@@ -5832,7 +5858,7 @@ html.xmasOff #xmasCv{display:none}
   new MutationObserver(scanSoon).observe(document.body,{childList:true,subtree:true});
 
   /* ---------- décorations ---------- */
-  function deco(){
+  function deco(){if(!active)return;
     var hd=document.querySelector("header");
     if(hd&&!hd.querySelector(".xmasLights")){var g=document.createElement("div");g.className="xmasLights";var cols=["#ef4444","#22c55e","#facc15","#3b82f6","#f472b6"],n=Math.max(10,Math.round(hd.clientWidth/46)),h="";
       for(var i=0;i<n;i++){var x=(i+.5)/n*100;h+='<i style="left:'+x+'%;--c:'+cols[i%cols.length]+';animation-delay:'+(-(i*.37)%2.4).toFixed(2)+'s;top:'+(6+3*Math.sin(i/n*Math.PI*6)).toFixed(1)+'px"></i>'}
@@ -5843,7 +5869,8 @@ html.xmasOff #xmasCv{display:none}
     if(!document.getElementById("xmasBtn")){var b=document.createElement("button");b.id="xmasBtn";b.type="button";b.title="Neige de Noël : on / off";
       var lab=function(){b.textContent=on?"❄️":"🚫";b.setAttribute("aria-pressed",on?"true":"false")};lab();b.addEventListener("click",function(){on=!on;try{localStorage.setItem(KEY,on?"1":"0")}catch(e){}lab();document.documentElement.classList.toggle("xmasOff",!on);if(on){caps.forEach(function(c){for(var i=0;i<c.n;i++)c.h[i]=0})}});document.body.appendChild(b)}
     document.documentElement.classList.toggle("xmasOff",!on)}
-  deco();setInterval(deco,2000);
+  window.__xmasDeco=deco;deco();setInterval(deco,2000);
+  }
 })();
 </script><!--/XMAS-->
 </body>
