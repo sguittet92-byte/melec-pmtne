@@ -121,6 +121,18 @@ dialog::backdrop{background:var(--backdrop)}
 .banDate{font-size:13px;color:#b99aa0}
 #banNew{margin-top:8px;padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:15px}#banNew:hover{background:rgba(255,255,255,.18)}#banNew[hidden],#banBlk[hidden]{display:none!important}
 #banBlk{margin:6px 0 0;font-size:13px;color:#ff8f9c;font-weight:700}
+#aiDlg{width:100vw;height:100vh;max-width:none;max-height:none;margin:0;padding:16px;border:0!important;border-radius:0!important;background:rgba(4,4,9,.92)!important;box-shadow:none!important;color:#fff;overflow:hidden;display:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#aiDlg[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}#aiDlg::backdrop{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#aiImg{max-width:96vw;max-height:calc(100vh - 92px);object-fit:contain;border-radius:14px;box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.12)}#aiImg[hidden]{display:none}
+#aiErr{color:#ffb4bc;font-weight:700;text-align:center}#aiErr[hidden],#aiX[hidden]{display:none}
+.aiWho{display:flex;gap:16px;flex-wrap:wrap;margin:4px 0 8px}.aiWho label{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;cursor:pointer}
+.aiWho label,.aiList label{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important;gap:8px}.aiWho label{width:auto!important}.aiList label{width:100%!important;min-width:0}.aiWho input,.aiList input{width:18px!important;height:18px!important;min-width:0!important;flex:none!important;margin:0!important;padding:0!important;accent-color:var(--g1)}.aiList label em{white-space:nowrap}
+.aiPick{margin:0 0 10px}.aiPick[hidden]{display:none}
+.aiTools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.aiTools input[type=text]{flex:1;min-width:140px;padding:9px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--inset2,var(--panel));color:var(--text);font:inherit}
+.aiList{max-height:210px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px;padding:8px;border-radius:14px;border:1px solid var(--line2);background:var(--tint)}.aiList.off{opacity:.45;pointer-events:none}
+.aiList label{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent}.aiList label:hover{background:var(--tint2)}.aiList label.on{border-color:var(--g1);background:rgb(var(--g-rgb)/.14)}
+.aiList .dot{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}.aiList .dot.on{background:#22c55e;box-shadow:0 0 6px #22c55e}.aiList em{font-style:normal;color:var(--muted);font-weight:600;font-size:11px;margin-left:auto}
+.aiPrev{display:flex;justify-content:center;align-items:center;min-height:90px;margin:8px 0;padding:10px;border-radius:14px;border:1px dashed var(--line2);background:var(--tint);color:var(--muted);font-size:13px;text-align:center}.aiPrev img{max-width:100%;max-height:220px;border-radius:10px;object-fit:contain}
 #rulesDlg{width:min(640px,94vw);max-height:90vh;display:none;flex-direction:column}#rulesDlg[open]{display:flex}
 #rulesDlg h2{margin:0 0 6px}.rlIntro{margin:0 0 10px;color:var(--muted,#aaa)}
 .rlBody{overflow:auto;flex:1;min-height:0;padding-right:6px;border-top:1px solid var(--line2,rgba(255,255,255,.12));border-bottom:1px solid var(--line2,rgba(255,255,255,.12))}
@@ -1386,6 +1398,7 @@ html.lite .lvov .rays{animation:none}
   <button id="banNew" type="button" hidden>Créer un nouveau compte</button>
   <p id="banBlk" hidden>Cet appareil est bloqué : impossible de créer un nouveau compte.</p>
 </div></div>
+<dialog id="aiDlg" aria-label="Image de l’administrateur"><img id="aiImg" alt="" hidden><div id="aiErr" hidden>Image introuvable.</div><button class="btn" id="aiX" type="button" hidden>✕ Fermer</button></dialog>
 <dialog id="rulesDlg">
   <h2>📜 Règles de MELEC-MTNE</h2>
   <p class="rlIntro" id="rulesIntro">Pour que le site reste sympa pour tout le monde, ces règles s’appliquent à tous les joueurs.</p>
@@ -1556,6 +1569,22 @@ html.lite .lvov .rays{animation:none}
       <div class="prPrev" id="xbPrev" aria-live="polite"></div>
       <div class="admRow"><button class="btn primary" id="xbGo" type="button">🚀 Lancer le boost</button><button class="btn danger" id="xbStop" type="button">⏹️ Arrêter</button></div>
       <div class="admMsg" id="xbMsg"></div>
+    </section>
+    <section class="prSec">
+      <div class="prh">🖼️ Image plein écran <span class="admSt off" id="aiSt">Aucune image active</span></div>
+      <p class="muted prHelp">Colle le lien direct d’une image (en https), choisis qui la voit, puis clique sur Activer : elle apparaît tout de suite en grand sur l’écran des joueurs concernés, même s’ils sont en pleine partie. Elle reste affichée jusqu’à ce que tu cliques sur Retirer (ou que le joueur la ferme, si tu l’autorises).</p>
+      <label class="prF wide"><span>Lien de l’image</span><input id="aiUrl" type="url" inputmode="url" maxlength="500" placeholder="https://exemple.com/image.png" autocomplete="off" spellcheck="false"></label>
+      <div class="aiPrev" id="aiPrev">L’aperçu apparaît ici.</div>
+      <div class="prF wide"><span>Qui voit l’image ?</span>
+        <div class="aiWho"><label><input type="radio" name="aiWho" value="all" checked> Tous les joueurs</label><label><input type="radio" name="aiWho" value="sel"> Joueurs choisis</label></div>
+      </div>
+      <div class="aiPick" id="aiPick" hidden>
+        <div class="aiTools"><input type="text" id="aiQ" placeholder="Rechercher un pseudo…" autocomplete="off"><button class="btn sm" id="aiOn" type="button">En ligne</button><button class="btn sm" id="aiNone" type="button">Aucun</button><span class="chip" id="aiCnt">0 choisi</span></div>
+        <div class="aiList" id="aiList"></div>
+      </div>
+      <label class="xbCk"><input type="checkbox" id="aiCl" checked> Le joueur peut fermer l’image lui-même</label>
+      <div class="admRow" style="margin-top:10px"><button class="btn primary" id="aiGo" type="button">🖼️ Activer</button><button class="btn danger" id="aiOff" type="button">⏹️ Retirer</button></div>
+      <div class="admMsg" id="aiMsg"></div>
     </section>
   </div>
   <div id="admVC" hidden>
@@ -3057,7 +3086,7 @@ function xpbAdmRender(){
   else{e.className="admSt off";e.textContent="Aucun boost actif"}
   $("xbStop").disabled=!xpBoostActive();
 }
-function xpbAdmOpen(){xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
+function xpbAdmOpen(){try{aiAdmOpen()}catch(e){}xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
 $("xbAll").addEventListener("change",function(){xbAllUi();xbPv()});
 $("xbG").addEventListener("change",xbPv);
 ["xbM","xbN","xbU","xbT"].forEach(function(id){$(id).addEventListener("input",xbPv);$(id).addEventListener("change",xbPv)});
@@ -3080,6 +3109,111 @@ $("xbStop").onclick=function(){
 };
 ["prC","prT","prI","prP","prM","prE","prEU"].forEach(function(id){$(id).addEventListener("input",prCodePv);$(id).addEventListener("change",prCodePv)});
 
+
+/* ============ Image de l'admin (onglet ADMIN ABUSE) ============
+   Nœud adminImage : all = visible par tous, users/<uid> = visible seulement par ce joueur. Chaque joueur écoute les deux. */
+var ai={refs:[],all:null,usr:null,cur:null,dis:{}};
+try{ai.dis=JSON.parse(sessionStorage.getItem("aiDis")||"{}")||{}}catch(e){ai.dis={}}
+function aiOk(u){return /^https:\/\/[^\s"'<>]{3,490}$/.test(u||"")}
+function aiStop(){ai.refs.forEach(function(r){try{r.off()}catch(e){}});ai.refs=[];ai.all=ai.usr=null;aiHide()}
+function aiStart(uid){
+  aiStop();if(!db)return;
+  var a=db.ref("adminImage/all"),u=db.ref("adminImage/users/"+uid);ai.refs.push(a,u);
+  a.on("value",function(s){ai.all=s.val();aiApply()},function(){});
+  u.on("value",function(s){ai.usr=s.val();aiApply()},function(){});
+}
+function aiApply(){
+  var d=ai.usr||ai.all;
+  if(!d||!aiOk(d.url)||(typeof banUI!=="undefined"&&banUI.on)||ai.dis[d.ts]){aiHide();return}
+  aiShow(d);
+}
+function aiHide(){
+  ai.cur=null;var d=$("aiDlg");if(d&&d.open){try{d.close()}catch(e){}}
+}
+function aiShow(d){
+  var dlg=$("aiDlg"),img=$("aiImg"),same=ai.cur&&ai.cur.ts===d.ts&&ai.cur.url===d.url;
+  ai.cur=d;
+  var cl=d.cl!==false||adm.on;$("aiX").hidden=!cl;
+  if(!same||!dlg.open){
+    $("aiErr").hidden=true;img.hidden=false;
+    img.onerror=function(){img.hidden=true;$("aiErr").hidden=false};
+    img.referrerPolicy="no-referrer";img.src=d.url;
+  }
+  if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+}
+function aiClose(){var d=ai.cur;if(d){ai.dis[d.ts]=true;try{sessionStorage.setItem("aiDis",JSON.stringify(ai.dis))}catch(e){}}aiHide()}
+$("aiX").onclick=aiClose;
+$("aiDlg").addEventListener("cancel",function(e){var d=ai.cur;if(!d||(d.cl===false&&!adm.on))e.preventDefault();else{e.preventDefault();aiClose()}});
+/* image non fermable : si le dialogue est fermé quand même (Échap…), on le rouvre */
+$("aiDlg").addEventListener("close",function(){var d=ai.cur;if(d&&d.cl===false&&!adm.on&&!(typeof banUI!=="undefined"&&banUI.on))setTimeout(function(){if(ai.cur===d)aiApply()},50)});
+
+/* ---- côté admin ---- */
+var aiA=null,aiSel={},aiWho="all";
+function aiMsg(t,bad){var m=$("aiMsg");m.textContent=t;m.className="admMsg"+(bad?" bad":"")}
+function aiFail(e){var denied=e&&/permission/i.test(e.message||e.code||"");aiMsg(denied?"Refusé par les règles Firebase : publie les règles du nœud adminImage.":"Échec : "+(e&&e.message||e),true)}
+function aiAdmOpen(){
+  if(!adm.on||!db)return;
+  if(!adm.aiRef){
+    adm.aiRef=db.ref("adminImage");adm.refs.push(adm.aiRef);
+    adm.aiRef.on("value",function(s){aiA=s.val();aiAdmSt()},function(){aiMsg("Lecture refusée : publie les règles Firebase (nœud adminImage).",true)});
+  }
+  aiMsg("");aiAdmList();aiPv();aiAdmSt();
+}
+function aiAdmSt(){
+  var e=$("aiSt");if(!e)return;
+  var n=aiA&&aiA.users?Object.keys(aiA.users):[];
+  if(aiA&&aiA.all){e.className="admSt prLive";e.textContent="Active · tous les joueurs"}
+  else if(n.length){e.className="admSt prLive";e.textContent="Active · "+n.length+" joueur"+(n.length>1?"s":"")}
+  else{e.className="admSt off";e.textContent="Aucune image active"}
+  $("aiOff").disabled=!(aiA&&(aiA.all||n.length));
+}
+function aiPv(){
+  var u=$("aiUrl").value.trim(),e=$("aiPrev");
+  if(!u){e.textContent="L’aperçu apparaît ici.";return}
+  if(!aiOk(u)){e.textContent="Le lien doit commencer par https:// et pointer directement vers une image.";return}
+  var im=new Image();im.referrerPolicy="no-referrer";
+  im.onerror=function(){if($("aiUrl").value.trim()===u)e.textContent="Impossible de charger cette image : vérifie que c’est un lien direct vers l’image."};
+  im.onload=function(){if($("aiUrl").value.trim()===u){e.innerHTML="";e.appendChild(im)}};
+  e.textContent="Chargement…";im.src=u;
+}
+function aiAdmList(){
+  var box=$("aiList");if(!box||$("admVX").hidden)return;
+  var all=admRows().filter(function(r){return !r.ban&&r.exists});
+  all.sort(function(a,b){return (b.on-a.on)||a.pseudo.localeCompare(b.pseudo)});
+  var q=$("aiQ").value.trim().toLowerCase(),top=box.scrollTop;
+  var list=all.filter(function(r){return !q||r.pseudo.toLowerCase().indexOf(q)>=0});
+  box.innerHTML=list.map(function(r){return '<label class="'+(aiSel[r.uid]?'on':'')+'"><input type="checkbox" data-u="'+esc(r.uid)+'"'+(aiSel[r.uid]?' checked':'')+'><span class="dot'+(r.on?' on':'')+'"></span>'+esc(r.pseudo)+'<em>'+(r.on?'en ligne':'')+'</em></label>'}).join("")||'<span class="muted">Aucun joueur.</span>';
+  box.scrollTop=top;
+  var n=Object.keys(aiSel).length;$("aiCnt").textContent=n+" choisi"+(n>1?"s":"");
+  box.classList.toggle("off",aiWho==="all");$("aiPick").hidden=aiWho==="all";
+}
+$("aiUrl").addEventListener("input",aiPv);
+$("aiQ").addEventListener("input",aiAdmList);
+[].forEach.call(document.querySelectorAll('input[name="aiWho"]'),function(r){r.addEventListener("change",function(){aiWho=r.value;aiAdmList()})});
+$("aiList").addEventListener("change",function(e){var u=e.target.getAttribute("data-u");if(!u)return;if(e.target.checked)aiSel[u]=true;else delete aiSel[u];aiAdmList()});
+$("aiNone").onclick=function(){aiSel={};aiAdmList()};
+$("aiOn").onclick=function(){admRows().forEach(function(r){if(r.on&&!r.ban&&r.exists)aiSel[r.uid]=true});aiAdmList()};
+$("aiGo").onclick=function(){
+  if(!adm.on||!db)return;
+  var url=$("aiUrl").value.trim();
+  if(!aiOk(url)){aiMsg("Colle un lien d’image valide commençant par https://",true);return}
+  var ids=Object.keys(aiSel);
+  if(aiWho==="sel"&&!ids.length){aiMsg("Choisis au moins un joueur, ou « Tous les joueurs ».",true);return}
+  if(aiWho==="sel"&&ids.length>200){aiMsg("200 joueurs au maximum.",true);return}
+  var busy=aiA&&(aiA.all||(aiA.users&&Object.keys(aiA.users).length));
+  if(busy&&!confirm("Une image est déjà affichée. La remplacer ?"))return;
+  var TS=firebase.database.ServerValue.TIMESTAMP,cl=$("aiCl").checked;
+  var mk=function(){return {url:url,cl:cl,by:adm.uid,ts:TS}};
+  var data={};
+  if(aiWho==="all")data.all=mk();else{data.users={};ids.forEach(function(u){data.users[u]=mk()})}
+  db.ref("adminImage").set(data).then(function(){
+    aiMsg(aiWho==="all"?"Image affichée chez tous les joueurs.":"Image affichée chez "+ids.length+" joueur"+(ids.length>1?"s":"")+".");toast("🖼️ Image activée");
+  }).catch(aiFail);
+};
+$("aiOff").onclick=function(){
+  if(!adm.on||!db)return;
+  db.ref("adminImage").remove().then(function(){aiMsg("Image retirée de l’écran des joueurs.");toast("Image retirée")}).catch(aiFail);
+};
 
 /* ============ Chat général ============ */
 /* Un message par joueur toutes les 20 secondes. Les messages sont dans chat/<id>, la date du dernier envoi dans chatLast/<uid>. */
@@ -3235,12 +3369,12 @@ function onUser(user){
 /* ============ Admin : visible seulement si admin/<uid> === true ============ */
 /* Ce n'est qu'un confort d'affichage : la vraie sécurité, ce sont les règles Firebase. */
 var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1};
-function admStopData(){adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
+function admStopData(){adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.aiRef=null;adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
 function admStop(){
   var wasOn=adm.on;
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
-  banHide(false);
+  banHide(false);aiStop();
   clearInterval(adm.purgeT);adm.purging=false;
   dmWatchStop();adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
@@ -3252,10 +3386,10 @@ function admOnUser(user){
   /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
   adm.banRef=db.ref("banned/"+uid);
   adm.banRef.on("value",function(s){if(!s.exists()){banHide(true);return}var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}banShow(b,uid)},function(){});
-  admRegDevice(uid);
+  admRegDevice(uid);aiStart(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;syncAvatarPrices();$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
+    adm.on=true;try{aiApply()}catch(e){}syncAvatarPrices();$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -3320,7 +3454,7 @@ function admListenX(path,key){
 function admListen(path){
   var r=db.ref(path),k=path==="users"?"users":path==="banned"?"banned":"pres";
   adm.refs.push(r);
-  r.on("value",function(s){adm[k]=s.val()||{};admRender()},function(){
+  r.on("value",function(s){adm[k]=s.val()||{};admRender();try{aiAdmList()}catch(e){}},function(){
     $("admEmpty").hidden=false;$("admEmpty").textContent="Lecture refusée sur « "+path+" » : les règles Firebase ne sont pas (ou mal) publiées.";
   });
 }
