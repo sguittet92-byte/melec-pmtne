@@ -1262,6 +1262,7 @@ html.lite .lvov .rays{animation:none}
       </div>
     </div>
   </main>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.0</span><span class="sfHid" id="sfHid">Tu as de bons yeux… ce qui se cache ici se laisse trouver par ceux qui s’arrêtent dessus.</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -5953,5 +5954,141 @@ html.xmasOff .xcap{display:none!important}
   }
 })();
 </script><!--/XMAS-->
+<style id="scCss">
+/* pied de page + codes cachés */
+#siteFoot{margin:38px auto 14px;padding:0 12px;text-align:center;font-size:12px;line-height:1.6;color:var(--muted);-webkit-user-select:none;user-select:none}
+#siteFoot .sfD{margin:0 8px;opacity:.5}
+#siteFoot .sfHid{display:block;margin:8px auto 0;max-width:520px;font-size:12px;color:var(--text);opacity:.055;transition:opacity .3s;-webkit-user-select:text;user-select:text}
+#siteFoot .sfHid:hover{opacity:.9}
+@media(max-width:760px){#siteFoot{margin-bottom:90px}}
+html body .xmasHat{pointer-events:auto;cursor:pointer}
+.scB{position:fixed;inset:auto;margin:0;z-index:2147483000;width:min(300px,calc(100vw - 16px));box-sizing:border-box;padding:18px 16px 14px;border:2px solid var(--gold,#ffd23f);border-radius:22px;overflow:visible;background:linear-gradient(160deg,#2a1156,#14102b);color:#fff;text-align:center;font-family:inherit;box-shadow:0 18px 50px rgba(0,0,0,.6),0 0 34px rgba(168,85,247,.5),0 0 22px rgba(255,210,63,.3);animation:scPop .45s cubic-bezier(.34,1.56,.64,1) both}
+.scB:before{content:"";position:absolute;left:var(--ax,50%);top:-10px;width:16px;height:16px;margin-left:-8px;transform:rotate(45deg);background:#2a1156;border-left:2px solid var(--gold,#ffd23f);border-top:2px solid var(--gold,#ffd23f);border-radius:3px 0 0 0}
+.scB.up:before{top:auto;bottom:-10px;transform:rotate(225deg);background:#14102b}
+.scB.scN:before{display:none}
+.scB .scX{position:absolute;top:6px;right:10px;border:0;background:none;color:#fff;font-size:24px;line-height:1;opacity:.7;cursor:pointer}
+.scB .scX:hover{opacity:1}
+.scB .scE{font-size:36px;line-height:1.1;animation:scBob 1.6s ease-in-out infinite}
+.scB .scT{margin-top:4px;font-weight:900;font-size:19px}
+.scB .scS{display:block;margin-top:2px;color:#ffe9a0;font-size:13px;font-weight:700}
+.scB .scC{position:relative;overflow:hidden;display:block;width:100%;margin:12px 0 8px;padding:12px 8px;border:0;border-radius:14px;cursor:pointer;font-family:var(--disp,inherit);font-weight:900;font-size:26px;letter-spacing:.12em;color:#1d0b3b;background:linear-gradient(135deg,#ffd23f,#c084fc);box-shadow:0 8px 22px rgba(168,85,247,.5),inset 0 1px 0 rgba(255,255,255,.4)}
+.scB .scC:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.6),transparent);animation:scSweep 2.4s ease-in-out infinite}
+.scB .scH{display:block;opacity:.75;font-size:12px;line-height:1.4}
+@keyframes scPop{from{opacity:0;transform:scale(.6) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes scBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes scSweep{0%,55%{left:-60%}100%{left:130%}}
+@media(prefers-reduced-motion:reduce){.scB,.scB .scE,.scB .scC:after{animation:none}}
+</style>
+<script id="scJs">
+/* codes promo cachés : seulement l'affichage d'une bulle avec le code (les codes se créent dans l'admin panel) */
+(function(){
+"use strict";
+var C={lvl:"XPREDUC",chat:"SECRETCODE",copy:"FREESKIN",hat:"PAPANOEL",txt:"VERYSECRET",konami:"LEGEND"};
+var T={
+ lvl:["🎯","Bien vu !","Tu as cliqué comme un pro sur ton niveau"],
+ chat:["🤫","Commande secrète","Ce code n’est visible que par toi"],
+ copy:["🕵️","Tu as l’œil !","Un code caché dans le pied de page"],
+ hat:["🎅","Ho ho ho !","Le Père Noël te laisse un cadeau"],
+ txt:["🔎","Texte caché trouvé !","Rien ne t’échappe"],
+ konami:["🕹️","Konami code !","Une vraie légende du jeu vidéo"]
+};
+var bub=null,hideT=0,cur="",shownAt=0,sy=0;
+function $(i){return document.getElementById(i)}
+function closeB(){clearTimeout(hideT);if(bub){try{if(bub.hidePopover)bub.hidePopover()}catch(e){}if(bub.parentNode)bub.parentNode.removeChild(bub);bub=null;cur=""}}
+function copyTxt(t,btn){
+  var done=function(){btn.textContent="✅ Copié !";setTimeout(function(){if(btn.isConnected)btn.textContent=t},1400)};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fb()});return}}catch(e){}
+  fb();
+  function fb(){try{var a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0;top:0;left:0";document.body.appendChild(a);a.select();document.execCommand("copy");document.body.removeChild(a);done()}catch(e){}}
+}
+function place(b,a){
+  var vw=document.documentElement.clientWidth,vh=window.innerHeight,w=b.offsetWidth,h=b.offsetHeight,x,y,up=false;
+  if(!a||!a.getBoundingClientRect){b.classList.add("scN");x=(vw-w)/2;y=Math.max(20,vh*.22)}
+  else{
+    var r=a.getBoundingClientRect(),cx=r.left+r.width/2;
+    x=Math.max(8,Math.min(vw-w-8,cx-w/2));
+    y=r.bottom+14;
+    if(y+h>vh-8&&r.top-h-14>=8){y=r.top-h-14;up=true}
+    y=Math.max(8,Math.min(vh-h-8,y));
+    b.style.setProperty("--ax",Math.max(22,Math.min(w-22,cx-x))+"px");
+  }
+  if(up)b.classList.add("up");
+  b.style.left=x+"px";b.style.top=y+"px";
+}
+function show(key,anchor){
+  closeB();
+  var d=T[key],code=C[key],b=document.createElement("div");
+  b.className="scB";b.setAttribute("role","status");b.setAttribute("popover","manual");
+  b.innerHTML='<button class="scX" type="button" aria-label="Fermer">×</button><div class="scE">'+d[0]+'</div><div class="scT">'+d[1]+'</div><small class="scS">'+d[2]+'</small><button class="scC" type="button" title="Copier le code">'+code+'</button><small class="scH">Touche le code pour le copier, puis colle-le dans « Code promo » de la boutique.</small>';
+  b.querySelector(".scX").addEventListener("click",closeB);
+  var cb=b.querySelector(".scC");cb.addEventListener("click",function(){copyTxt(code,cb)});
+  document.body.appendChild(b);
+  try{if(b.showPopover)b.showPopover()}catch(e){}
+  bub=b;cur=key;shownAt=Date.now();sy=window.pageYOffset||0;place(b,anchor);
+  hideT=setTimeout(closeB,14000);
+}
+document.addEventListener("pointerdown",function(e){if(bub&&!bub.contains(e.target))closeB()},true);
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeB()});
+window.addEventListener("resize",closeB);
+window.addEventListener("scroll",function(){if(bub&&Date.now()-shownAt>1000&&Math.abs((window.pageYOffset||0)-sy)>80)closeB()},{passive:true});
+
+/* 1) clics rapides sur le niveau */
+var lc=0,lt=0;
+document.addEventListener("click",function(e){
+  var r=e.target.closest&&e.target.closest("#hRing");if(!r)return;
+  var n=Date.now();lc=(n-lt<700)?lc+1:1;lt=n;
+  if(lc>=7){lc=0;show("lvl",r)}
+});
+
+/* 2) /secret dans le chat : rien n'est envoyé, le code n'est visible que par le joueur */
+function isSecret(v){return /^\s*\/secret\s*$/i.test(v||"")}
+var ci=$("chatIn"),cf=$("chatForm");
+if(ci)ci.addEventListener("keydown",function(e){if(e.key==="Enter"&&isSecret(ci.value)){e.preventDefault();e.stopImmediatePropagation();ci.value="";show("chat",ci)}},true);
+if(cf)cf.addEventListener("submit",function(e){if(ci&&isSecret(ci.value)){e.preventDefault();e.stopImmediatePropagation();ci.value="";show("chat",ci)}},true);
+
+/* 3) copyright / version du pied de page, 4) chapeau de Noël */
+document.addEventListener("click",function(e){
+  var t=e.target.closest&&e.target.closest("#sfCopy,#sfVer");
+  if(t){show("copy",t);return}
+  var h=e.target.closest&&e.target.closest(".xmasHat");
+  if(h){e.preventDefault();e.stopPropagation();show("hat",h)}
+},true);
+
+/* 5) texte caché : survol, sélection ou toucher */
+var hid=$("sfHid"),ht=0;
+if(hid){
+  hid.addEventListener("mouseenter",function(){clearTimeout(ht);ht=setTimeout(function(){show("txt",hid)},350)});
+  hid.addEventListener("mouseleave",function(){clearTimeout(ht)});
+  hid.addEventListener("click",function(){show("txt",hid)});
+  document.addEventListener("selectionchange",function(){
+    try{var s=window.getSelection();if(!s||s.isCollapsed||!s.toString().trim()||!s.containsNode(hid,true))return;
+      clearTimeout(ht);ht=setTimeout(function(){if(!bub||cur!=="txt")show("txt",hid)},250)}catch(e){}
+  });
+}
+
+/* 6) Konami code : ↑↑↓↓←→←→ B A (au clavier) ou 8 balayages puis 2 touchers (mobile) */
+var SEQ=["U","U","D","D","L","R","L","R","B","A"],ki=0,kt=0;
+function feed(t){
+  var n=Date.now();if(n-kt>4000)ki=0;kt=n;
+  var want=SEQ[ki],ok=t===want||(t==="T"&&(want==="B"||want==="A"));
+  if(ok)ki++;else ki=(t===SEQ[0])?1:0;
+  if(ki===SEQ.length){ki=0;show("konami",null)}
+}
+var KM={ArrowUp:"U",ArrowDown:"D",ArrowLeft:"L",ArrowRight:"R",b:"B",B:"B",a:"A",A:"A"};
+function kd(e){var t=KM[e.key];if(t)feed(t);else if(e.key.length===1||e.key==="Enter"||e.key==="Escape")ki=0}
+var ts=null;
+function tsT(e){if(!e.touches||e.touches.length!==1){ts=null;return}var t=e.touches[0];ts={x:t.clientX,y:t.clientY,t:Date.now()}}
+function teT(e){
+  if(!ts||!e.changedTouches||!e.changedTouches[0])return;
+  var t=e.changedTouches[0],dx=t.clientX-ts.x,dy=t.clientY-ts.y,ax=Math.abs(dx),ay=Math.abs(dy),dt=Date.now()-ts.t;ts=null;
+  if(Math.max(ax,ay)>=45&&dt<900)feed(ax>ay?(dx>0?"R":"L"):(dy>0?"D":"U"));
+  else if(Math.max(ax,ay)<12&&dt<350)feed("T");
+}
+function hook(w){try{if(!w||w.__scK)return;w.__scK=1;w.addEventListener("keydown",kd);w.addEventListener("touchstart",tsT,{passive:true});w.addEventListener("touchend",teT,{passive:true})}catch(e){}}
+hook(window);
+/* même chose dans les jeux ouverts en iframe (si accessibles) */
+setInterval(function(){var f=document.querySelectorAll("iframe");for(var i=0;i<f.length;i++){try{hook(f[i].contentWindow)}catch(e){}}},2500);
+})();
+</script>
 </body>
 </html>
