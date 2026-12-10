@@ -107,6 +107,20 @@ dialog::backdrop{background:var(--backdrop)}
 #sessBox{position:fixed;inset:0;z-index:2147483000;background:rgba(5,5,10,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:16px}#sessBox[hidden]{display:none!important}
 .sessCard{background:var(--panel,#15151c);border:1px solid var(--line2,rgba(255,255,255,.14));border-radius:22px;padding:26px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.6)}
 .sessIco{font-size:44px}.sessCard h2{margin:6px 0 10px}.sessCard p{line-height:1.5;margin:8px 0}.sessSmall{font-size:13px;opacity:.7}.sessBtns{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+#banBox{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:22px;overflow:auto;background:radial-gradient(900px 620px at 50% 28%,rgba(200,20,40,.42),transparent 66%),#070309;color:#fff;text-align:center}#banBox[hidden]{display:none!important}
+#banBox:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,40,60,.06) 0 16px,transparent 16px 32px);pointer-events:none}
+.banIn{position:relative;max-width:580px;width:100%;margin:auto;display:flex;flex-direction:column;align-items:center;gap:14px}
+.banSym{width:clamp(150px,34vw,230px);height:auto;animation:banPulse 1.8s ease-in-out infinite}
+@keyframes banPulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 22px rgba(255,40,60,.55))}50%{transform:scale(1.06);filter:drop-shadow(0 0 46px rgba(255,40,60,.95))}}
+.banT{font-family:var(--disp,Orbitron,system-ui,sans-serif);font-size:clamp(36px,9vw,68px);font-weight:900;letter-spacing:.06em;line-height:1.05;color:#ff3b4e;text-shadow:0 0 34px rgba(255,40,60,.65)}
+.banS{font-size:clamp(16px,3.6vw,21px);font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#ffd5da}
+.banP{margin:0;font-size:15px;line-height:1.55;color:#e8c9ce;max-width:460px}.banP b{color:#fff}
+.banTime{width:100%;margin-top:6px;padding:16px 18px;border-radius:20px;border:1px solid rgba(255,70,90,.55);background:rgba(0,0,0,.5);box-shadow:0 0 40px rgba(255,40,60,.25),inset 0 0 30px rgba(255,40,60,.1)}
+.banTime small{display:block;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ff8f9c}
+.banTime strong{display:block;margin-top:6px;font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;font-size:clamp(26px,6.4vw,42px);font-weight:700;color:#fff;font-variant-numeric:tabular-nums;word-break:break-word}
+.banDate{font-size:13px;color:#b99aa0}
+#banNew{margin-top:8px;padding:13px 22px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-weight:800;font-size:15px}#banNew:hover{background:rgba(255,255,255,.18)}#banNew[hidden],#banBlk[hidden]{display:none!important}
+#banBlk{margin:6px 0 0;font-size:13px;color:#ff8f9c;font-weight:700}
 #rulesDlg{width:min(640px,94vw);max-height:90vh;display:none;flex-direction:column}#rulesDlg[open]{display:flex}
 #rulesDlg h2{margin:0 0 6px}.rlIntro{margin:0 0 10px;color:var(--muted,#aaa)}
 .rlBody{overflow:auto;flex:1;min-height:0;padding-right:6px;border-top:1px solid var(--line2,rgba(255,255,255,.12));border-bottom:1px solid var(--line2,rgba(255,255,255,.12))}
@@ -1361,6 +1375,16 @@ html.lite .lvov .rays{animation:none}
   <p>Ton compte vient d’être ouvert sur un autre appareil ou un autre onglet. Pour être équitable, un compte ne peut être utilisé qu’à <b>un seul endroit à la fois</b>.</p>
   <p class="sessSmall">Ici, plus aucune XP ni aucun point n’est compté. Si ce n’est pas toi, change ton mot de passe.</p>
   <div class="sessBtns"><button class="btn primary" id="sessHere" type="button">Jouer ici (l’autre sera déconnecté)</button><button class="btn" id="sessOut" type="button">Se déconnecter</button></div>
+</div></div>
+<div id="banBox" role="alertdialog" aria-modal="true" aria-labelledby="banTitle" hidden><div class="banIn">
+  <svg class="banSym" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="banG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5a6e"/><stop offset="1" stop-color="#c3112a"/></linearGradient></defs><circle cx="100" cy="100" r="82" fill="rgba(120,0,16,.35)" stroke="url(#banG)" stroke-width="22"/><line x1="42" y1="42" x2="158" y2="158" stroke="url(#banG)" stroke-width="22" stroke-linecap="round"/></svg>
+  <div class="banT" id="banTitle">COMPTE BANNI</div>
+  <div class="banS">Un administrateur vous a banni</div>
+  <p class="banP">Le compte <b id="banWho"></b> est banni de MELEC-MTNE. Tu ne peux plus jouer ni utiliser le site avec ce compte.</p>
+  <div class="banTime"><small id="banLbl">Temps restant</small><strong id="banTime">…</strong></div>
+  <div class="banDate" id="banAt"></div>
+  <button id="banNew" type="button" hidden>Créer un nouveau compte</button>
+  <p id="banBlk" hidden>Cet appareil est bloqué : impossible de créer un nouveau compte.</p>
 </div></div>
 <dialog id="rulesDlg">
   <h2>📜 Règles de MELEC-MTNE</h2>
@@ -3216,6 +3240,7 @@ function admStop(){
   var wasOn=adm.on;
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
+  banHide(false);
   clearInterval(adm.purgeT);adm.purging=false;
   dmWatchStop();adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
@@ -3226,7 +3251,7 @@ function admOnUser(user){
   var uid=user.uid;adm.uid=uid;
   /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
   adm.banRef=db.ref("banned/"+uid);
-  adm.banRef.on("value",function(s){if(!s.exists())return;var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}toast(b.until?"Tu es banni jusqu’au "+admDate(b.until)+".":"Ce compte a été banni.");auth.signOut()},function(){});
+  adm.banRef.on("value",function(s){if(!s.exists()){banHide(true);return}var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}banShow(b,uid)},function(){});
   admRegDevice(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
@@ -3299,6 +3324,66 @@ function admListen(path){
     $("admEmpty").hidden=false;$("admEmpty").textContent="Lecture refusée sur « "+path+" » : les règles Firebase ne sont pas (ou mal) publiées.";
   });
 }
+/* ---- Écran de ban : le joueur banni reste connecté (pour lire son ban) mais ne peut plus rien faire ---- */
+var banUI={on:false,b:null,uid:null,off:0,t:null,dRef:null,oRef:null,inert:[],rm:false};
+function banFmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,p=function(n){return ("0"+n).slice(-2)};
+  return (d?d+" j ":"")+(d||h?p(h)+" h ":"")+p(m)+" min "+p(x)+" s"}
+function banTick(){
+  if(!banUI.on)return;
+  /* un dialogue ouvert passerait par-dessus l'écran de ban : on les ferme */
+  try{document.querySelectorAll("dialog[open]").forEach(function(d){try{d.close()}catch(e){}})}catch(e){}
+  var b=banUI.b;
+  if(b&&typeof b.until==="number"){
+    var left=b.until-(Date.now()+banUI.off);
+    if(left<=0){
+      $("banTime").textContent="Fin du bannissement…";
+      /* le ban est fini : on le supprime (la base le permet une fois l'heure passée), puis la page se recharge */
+      if(!banUI.rm&&db){banUI.rm=true;db.ref("banned/"+banUI.uid).remove().catch(function(){}).then(function(){banUI.rm=false})}
+      return;
+    }
+    $("banTime").textContent=banFmt(left);
+  }
+}
+function banShow(b,uid){
+  banUI.b=b;banUI.uid=uid;
+  $("banWho").textContent=b.pseudo||"";
+  var perm=typeof b.until!=="number";
+  $("banLbl").textContent=perm?"Durée du bannissement":"Temps restant";
+  if(perm)$("banTime").textContent="DÉFINITIF";
+  $("banAt").textContent=b.at?"Banni le "+admDate(b.at)+(perm?"":" · jusqu’au "+admDate(b.until)):"";
+  if(!banUI.on){
+    banUI.on=true;
+    try{if(curGame)closeGame()}catch(e){}
+    var box=$("banBox");
+    banUI.inert=[];
+    Array.prototype.forEach.call(document.body.children,function(c){if(c!==box&&c.tagName!=="SCRIPT"&&!c.inert){try{c.inert=true;banUI.inert.push(c)}catch(e){}}});
+    box.hidden=false;
+    $("banNew").hidden=true;$("banBlk").hidden=true;
+    /* le bouton « créer un compte » n'apparaît que si l'appareil n'est pas bloqué */
+    try{
+      banUI.dRef=db.ref("bannedDevices/"+admDeviceId());
+      banUI.dRef.on("value",function(s){var blk=s.exists();$("banNew").hidden=blk;$("banBlk").hidden=!blk},function(){$("banNew").hidden=true;$("banBlk").hidden=false});
+      banUI.oRef=db.ref(".info/serverTimeOffset");
+      banUI.oRef.on("value",function(s){banUI.off=s.val()||0;banTick()});
+    }catch(e){}
+    clearInterval(banUI.t);banUI.t=setInterval(banTick,1000);
+  }
+  banTick();
+}
+function banHide(reload){
+  if(!banUI.on)return;
+  banUI.on=false;clearInterval(banUI.t);
+  if(banUI.dRef){try{banUI.dRef.off()}catch(e){}banUI.dRef=null}
+  if(banUI.oRef){try{banUI.oRef.off()}catch(e){}banUI.oRef=null}
+  banUI.inert.forEach(function(c){try{c.inert=false}catch(e){}});banUI.inert=[];
+  $("banBox").hidden=true;
+  if(reload)setTimeout(function(){location.reload()},300);
+}
+$("banNew").onclick=function(){
+  banHide(false);
+  var go=function(){openAuth("signup")};
+  if(auth)auth.signOut().then(go,go);else go();
+};
 function banOver(b){return !!(b&&typeof b.until==="number"&&b.until<=Date.now())}
 function banLeft(t){var m=Math.max(1,Math.round((t-Date.now())/60000));if(m<60)return m+" min";var h=Math.round(m/60);if(h<48)return h+" h";return Math.round(h/24)+" j"}
 function admBanHours(){var v=$("admBDur").value;if(v==="c")return Math.max(1,Math.min(999,parseInt($("admBDurN").value,10)||1))*(+$("admBDurU").value);return +v}
