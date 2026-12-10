@@ -679,6 +679,9 @@ html.lite .sPg i{transition:none}
 #admVR .prUse{display:block;width:70px;height:4px;border-radius:99px;background:var(--line2);overflow:hidden;margin-top:3px}
 #admVR .prUse i{display:block;height:100%;background:linear-gradient(90deg,#3ee08f,#2fc8ff)}
 @media(max-width:480px){#admVR .prGrid{grid-template-columns:1fr}}
+#admVR .prUn{font-weight:800}
+#admVR .prUw td small{color:var(--muted)}
+#admVR #prTb td:last-child{white-space:nowrap}
 /* Boost d'XP : bandeau d'accueil, popup, pastille en jeu, onglet admin (look .saleX, en jaune/violet) */
 .saleX.xpbX{--s1:#8b5cf6;--s2:#a855f7;--s3:#ffd23f;border-color:rgba(255,210,63,.6);background:radial-gradient(120% 240% at 0% 0%,rgba(139,92,246,.55),transparent 62%),linear-gradient(115deg,#1d0b3b,#35126a 50%,#4a3a0a);box-shadow:0 10px 30px rgba(139,92,246,.28),0 0 28px rgba(255,210,63,.16),inset 0 1px 0 rgba(255,255,255,.16)}
 #xpbHome[hidden],#xpbChip[hidden]{display:none}
@@ -1494,6 +1497,18 @@ html.lite .lvov .rays{animation:none}
         <tbody id="prTb"></tbody>
       </table></div>
       <div class="admMsg" id="prMsg"></div>
+    </section>
+    <section class="prSec" id="prUSec">
+      <div class="prh">👥 Qui a utilisé un code ? <span class="admSt off" id="prUCnt">0 utilisation</span></div>
+      <p class="prHelp muted">Liste en direct de tous les joueurs qui ont utilisé un code promo (le plus récent en premier). Clique sur 👥 dans le tableau ci-dessus pour filtrer sur un code.</p>
+      <div class="prGrid">
+        <label class="prF"><span>Code</span><select class="admSel" id="prUF" aria-label="Filtrer par code"></select></label>
+        <label class="prF"><span>Joueur</span><input id="prUQ" type="text" maxlength="40" placeholder="Rechercher un pseudo" autocomplete="off" aria-label="Rechercher un joueur"></label>
+      </div>
+      <div class="admTw"><table class="prUw">
+        <thead><tr><th class="ns">Joueur</th><th class="ns">Code</th><th class="ns">Date</th><th class="ns">Récompense</th></tr></thead>
+        <tbody id="prUTb"><tr><td colspan="4" class="muted">Chargement…</td></tr></tbody>
+      </table></div>
     </section>
   </div>
   <div id="admVT" hidden>
@@ -2697,16 +2712,73 @@ function prRender(){
       +'<td>'+(p.type==="icon"?esc(icn):"−"+(+p.pct||0)+" %"+(p.iconId?" sur "+esc(icn):" (toutes)"))+'</td>'
       +'<td class="num">'+(p.uses||0)+" / "+(p.maxUses>0?p.maxUses:"∞")+(p.maxUses>0?'<span class="prUse"><i style="width:'+pc+'%"></i></span>':'')+'</td>'
       +'<td>'+(!p.until?"jamais":p.until<=now?"expiré":admDate(p.until))+'</td>'
-      +'<td><button class="btn sm danger" data-k="'+esc(k)+'" type="button">Supprimer</button></td></tr>';
+      +'<td><button class="btn sm" data-u="'+esc(k)+'" type="button" title="Voir qui a utilisé ce code" aria-label="Voir qui a utilisé ce code">👥</button> <button class="btn sm danger" data-k="'+esc(k)+'" type="button">Supprimer</button></td></tr>';
   }).join(""):'<tr><td colspan="7" class="muted">Aucun code pour l’instant.</td></tr>';
 }
 function prOpen(){
   prMsg("");
   $("prI").innerHTML='<option value=""></option>'+AVATARS.filter(function(a){return a.price>0}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
   prTypeUi();prSaleRender();prSalePv();prCodePv();
+  prUStop();prUDenied=false;
+  prUListen("promoUsed",function(v){PRU=v});
+  prUListen("promoClaim",function(v){PRC=v});
   var r=db.ref("promos");adm.pref=r;adm.refs.push(r);
-  r.on("value",function(s){PR=s.val()||{};prRender()},function(){$("prTb").innerHTML='<tr><td colspan="7">Lecture refusée : vérifie les règles Firebase.</td></tr>'});
+  r.on("value",function(s){PR=s.val()||{};prRender();prURender()},function(){$("prTb").innerHTML='<tr><td colspan="7">Lecture refusée : vérifie les règles Firebase.</td></tr>'});
 }
+/* ---- Admin : qui a utilisé quel code ----
+   Données : promoUsed/<uid>/<CODE> = date d'utilisation ; promoClaim/<uid> = dernier achat fait avec un code {c,id,t} (sert à retrouver l'icône).
+   Lecture réservée aux admins par les règles Firebase (promoUsed et promoClaim). Les pseudos viennent de adm.users. */
+var PRU={},PRC={},prURefs=[],prUDenied=false;
+function prUStop(){prURefs.forEach(function(r){r.off();adm.refs=adm.refs.filter(function(x){return x!==r})});prURefs=[]}
+function prUListen(path,set){
+  var r=db.ref(path);prURefs.push(r);adm.refs.push(r);
+  r.on("value",function(s){if(path==="promoUsed")prUDenied=false;set(s.val()||{});prURender()},function(){
+    if(path==="promoUsed"){prUDenied=true;PRU={};prURender()}else{PRC={};prURender()}
+  });
+}
+function prUReward(r){
+  var p=PR[r.c],cl=PRC[r.uid],hit=cl&&cl.c===r.c&&cl.t===r.t?cl.id:"",id,a;
+  if(!p)return '<span class="muted">code supprimé</span>';
+  if(p.type==="icon"){id=p.iconId||hit;a=id?avatarById(id):null;return '🎁 '+(a?esc(a.name):"icône offerte")}
+  return '🏷️ −'+(+p.pct||0)+' %'+(hit?' · '+esc(avatarById(hit).name):'');
+}
+function prURender(){
+  var tb=$("prUTb"),sel=$("prUF");if(!tb||!sel)return;
+  if(prUDenied){
+    tb.innerHTML='<tr><td colspan="4">Lecture refusée sur « promoUsed » : publie les nouvelles règles Firebase (promoUsed et promoClaim lisibles par les admins).</td></tr>';
+    $("prUCnt").textContent="–";return;
+  }
+  var rows=[],codes={},cnt={};
+  Object.keys(PR).forEach(function(c){codes[c]=1});
+  Object.keys(PRU).forEach(function(uid){
+    var o=PRU[uid]||{};
+    if(typeof o!=="object")return;
+    Object.keys(o).forEach(function(c){codes[c]=1;cnt[c]=(cnt[c]||0)+1;rows.push({uid:uid,c:c,t:+o[c]||0})});
+  });
+  var ks=Object.keys(codes).sort(),sig=rows.length+"|"+ks.map(function(c){return c+":"+(cnt[c]||0)}).join(","),cur=sel.value;
+  if(sel.getAttribute("data-sig")!==sig){ /* on ne reconstruit la liste que si elle change, pour ne pas fermer le menu ouvert */
+    sel.innerHTML='<option value="">Tous les codes ('+rows.length+')</option>'+ks.map(function(c){return '<option value="'+esc(c)+'">'+esc(c)+' ('+(cnt[c]||0)+')</option>'}).join("");
+    sel.setAttribute("data-sig",sig);sel.value=ks.indexOf(cur)>=0?cur:"";
+  }
+  var f=sel.value,q=String($("prUQ").value||"").trim().toLowerCase();
+  rows=rows.filter(function(r){
+    if(f&&r.c!==f)return false;
+    if(!q)return true;
+    var u=adm.users[r.uid];return ((u&&u.pseudo||"")+" "+r.uid).toLowerCase().indexOf(q)>=0;
+  }).sort(function(a,b){return b.t-a.t});
+  $("prUCnt").textContent=rows.length+" utilisation"+(rows.length>1?"s":"");
+  tb.innerHTML=rows.length?rows.map(function(r){
+    var u=adm.users[r.uid],name=u&&u.pseudo?'<span class="prUn">'+esc(u.pseudo)+'</span>':'<span class="muted">compte supprimé ou inconnu</span> <small>'+esc(r.uid.slice(0,8))+'…</small>';
+    return '<tr><td>'+name+'</td><td><code>'+esc(r.c)+'</code></td><td>'+(r.t?admDate(r.t):"–")+'</td><td>'+prUReward(r)+'</td></tr>';
+  }).join(""):'<tr><td colspan="4" class="muted">'+(f||q?"Aucun résultat pour ce filtre.":"Personne n’a encore utilisé de code.")+'</td></tr>';
+}
+$("prUF").addEventListener("change",prURender);
+$("prUQ").addEventListener("input",prURender);
+$("prTb").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-u]");if(!b)return;
+  $("prUF").value=b.getAttribute("data-u");$("prUQ").value="";prURender();
+  $("prUSec").scrollIntoView({behavior:"smooth",block:"start"});
+});
 $("prT").onchange=prTypeUi;
 $("prRnd").onclick=function(){
   var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",o="",i,v=new Uint32Array(8);
@@ -3372,6 +3444,7 @@ function admTab(t){
   $("admVP").hidden=c||gm||ev||ic||pr||xb||th;$("admVT").hidden=!th;if(th)thAdmOpen();$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;$("admVX").hidden=!xb;
   if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();if(ic)admIconsOpen();
   if(adm.pref){adm.pref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.pref});adm.pref=null}
+  prUStop();
   if(pr)prOpen();
   if(xb)xpbAdmOpen();
   if(adm.cref){adm.cref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.cref});adm.cref=null}
