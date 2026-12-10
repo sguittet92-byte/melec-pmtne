@@ -133,6 +133,16 @@ dialog::backdrop{background:var(--backdrop)}
 .aiList label{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;border:1px solid transparent}.aiList label:hover{background:var(--tint2)}.aiList label.on{border-color:var(--g1);background:rgb(var(--g-rgb)/.14)}
 .aiList .dot{width:8px;height:8px;border-radius:50%;background:#6b7280;flex:none}.aiList .dot.on{background:#22c55e;box-shadow:0 0 6px #22c55e}.aiList em{font-style:normal;color:var(--muted);font-weight:600;font-size:11px;margin-left:auto}
 .aiPrev{display:flex;justify-content:center;align-items:center;min-height:90px;margin:8px 0;padding:10px;border-radius:14px;border:1px dashed var(--line2);background:var(--tint);color:var(--muted);font-size:13px;text-align:center}.aiPrev img{max-width:100%;max-height:220px;border-radius:10px;object-fit:contain}
+#lmBox{position:fixed;inset:auto;top:12px;left:50%;transform:translateX(-50%);margin:0;padding:0;border:0;background:transparent;overflow:visible;width:min(580px,94vw);max-height:none;display:none;flex-direction:column;gap:10px;pointer-events:none;color:#fff;z-index:2147483647}
+#lmBox:popover-open,#lmBox.fb{display:flex}
+.lmM{position:relative;overflow:hidden;padding:12px 16px 16px;border-radius:18px;background:linear-gradient(135deg,rgba(24,10,44,.97),rgba(60,12,40,.97));border:1px solid rgba(255,120,160,.55);box-shadow:0 14px 50px rgba(0,0,0,.6),0 0 34px rgba(255,60,120,.35);animation:lmIn .35s cubic-bezier(.2,1.3,.4,1)}
+.lmM.out{animation:lmOut .3s ease-in forwards}
+.lmW{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#ff9cbc}.lmW b{font-size:15px;letter-spacing:.04em;text-transform:none;color:#fff}
+.lmT{margin-top:5px;font-size:clamp(16px,3.8vw,20px);font-weight:800;line-height:1.35;color:#fff;overflow-wrap:anywhere}
+.lmB{position:absolute;left:0;bottom:0;height:4px;width:100%;background:linear-gradient(90deg,#ff3b7a,#ffb347);transform-origin:left;animation:lmBar linear forwards}
+@keyframes lmIn{from{opacity:0;transform:translateY(-30px) scale(.94)}to{opacity:1;transform:none}}@keyframes lmOut{to{opacity:0;transform:translateY(-20px) scale(.96)}}@keyframes lmBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.lmM,.lmM.out{animation:none}}
+.lmIn{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.lmIn input{flex:1;min-width:200px;padding:11px 14px;border-radius:12px;border:1px solid var(--line2);background:var(--inset2,var(--panel));color:var(--text);font:inherit}
 #rulesDlg{width:min(640px,94vw);max-height:90vh;display:none;flex-direction:column}#rulesDlg[open]{display:flex}
 #rulesDlg h2{margin:0 0 6px}.rlIntro{margin:0 0 10px;color:var(--muted,#aaa)}
 .rlBody{overflow:auto;flex:1;min-height:0;padding-right:6px;border-top:1px solid var(--line2,rgba(255,255,255,.12));border-bottom:1px solid var(--line2,rgba(255,255,255,.12))}
@@ -1398,6 +1408,7 @@ html.lite .lvov .rays{animation:none}
   <button id="banNew" type="button" hidden>Créer un nouveau compte</button>
   <p id="banBlk" hidden>Cet appareil est bloqué : impossible de créer un nouveau compte.</p>
 </div></div>
+<div id="lmBox" popover="manual" aria-live="polite"></div>
 <dialog id="aiDlg" aria-label="Image de l’administrateur"><img id="aiImg" alt="" hidden><div id="aiErr" hidden>Image introuvable.</div><button class="btn" id="aiX" type="button" hidden>✕ Fermer</button></dialog>
 <dialog id="rulesDlg">
   <h2>📜 Règles de MELEC-MTNE</h2>
@@ -1557,6 +1568,13 @@ html.lite .lvov .rays{animation:none}
     </section>
   </div>
   <div id="admVX" hidden>
+    <section class="prSec">
+      <div class="prh">📢 Message instantané <span class="admSt off" id="lmSt">Visible 10 s chez tous</span></div>
+      <p class="muted prHelp">Écris un message : il s’affiche tout de suite en haut de l’écran de tous les joueurs connectés, avec ton pseudo au-dessus, pendant environ 10 secondes. Il passe par-dessus les fenêtres et les jeux.</p>
+      <div class="lmIn"><input id="lmTxt" type="text" maxlength="200" placeholder="Ton message…" autocomplete="off"><button class="btn primary" id="lmGo" type="button">📢 Envoyer</button></div>
+      <div class="muted" style="font-size:12px;margin-top:6px"><span id="lmCnt">0</span> / 200 · envoyé en tant que <b id="lmAs">…</b></div>
+      <div class="admMsg" id="lmMsg"></div>
+    </section>
     <section class="prSec">
       <div class="prh">⚡ Boost d’XP <span class="admSt off" id="xbSt">Aucun boost actif</span></div>
       <p class="muted prHelp">Multiplie l’XP gagné en jouant, en direct pour tous les joueurs connectés : ils sont prévenus tout de suite (popup + bandeau d’accueil + pastille pendant la partie). Le plafond anti-abus reste calculé sur l’XP de base. Il s’arrête tout seul à la fin du compte à rebours.</p>
@@ -3086,7 +3104,7 @@ function xpbAdmRender(){
   else{e.className="admSt off";e.textContent="Aucun boost actif"}
   $("xbStop").disabled=!xpBoostActive();
 }
-function xpbAdmOpen(){try{aiAdmOpen()}catch(e){}xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
+function xpbAdmOpen(){try{lmAdmOpen()}catch(e){}try{aiAdmOpen()}catch(e){}xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
 $("xbAll").addEventListener("change",function(){xbAllUi();xbPv()});
 $("xbG").addEventListener("change",xbPv);
 ["xbM","xbN","xbU","xbT"].forEach(function(id){$(id).addEventListener("input",xbPv);$(id).addEventListener("change",xbPv)});
@@ -3109,6 +3127,69 @@ $("xbStop").onclick=function(){
 };
 ["prC","prT","prI","prP","prM","prE","prEU"].forEach(function(id){$(id).addEventListener("input",prCodePv);$(id).addEventListener("change",prCodePv)});
 
+
+/* ============ Message instantané (onglet ADMIN ABUSE) ============
+   Nœud liveMsg = {pseudo,text,ts}. Chaque joueur l'écoute ; un nouveau message s'affiche ~10 s par-dessus tout (couche « popover »). */
+var LM_MS=10000,lm={ref:null,off:0,gen:0,last:0,n:0,sig:"",t:null};
+function lmStop(){lm.gen++;if(lm.ref){try{lm.ref.off()}catch(e){}lm.ref=null}lm.last=0;lmClear()}
+function lmStart(uid){
+  lmStop();if(!db)return;var g=lm.gen;
+  db.ref(".info/serverTimeOffset").once("value").then(function(o){
+    if(g!==lm.gen)return;lm.off=o.val()||0;
+    lm.ref=db.ref("liveMsg");
+    lm.ref.on("value",function(s){
+      var m=s.val();if(!m||typeof m.text!=="string"||typeof m.ts!=="number"||m.ts===lm.last)return;
+      lm.last=m.ts;
+      var left=LM_MS-Math.max(0,Date.now()+lm.off-m.ts);
+      if(left>800)lmShow(m,left); /* un vieux message (page ouverte plus tard) ne s'affiche pas */
+    },function(){});
+  }).catch(function(){});
+}
+function lmBox(){return $("lmBox")}
+function lmTop(){ /* (ré)ouvre la couche supérieure : repasse devant les dialogues ouverts après coup */
+  var b=lmBox();
+  if(b.showPopover){try{if(b.matches(":popover-open"))b.hidePopover();b.showPopover()}catch(e){b.classList.add("fb")}}
+  else b.classList.add("fb");
+}
+function lmShow(m,ms){
+  var b=lmBox(),el=document.createElement("div");el.className="lmM";
+  var w=document.createElement("div");w.className="lmW";w.appendChild(document.createTextNode("📢 "));var nm=document.createElement("b");nm.textContent=m.pseudo||"Admin";w.appendChild(nm);
+  var t=document.createElement("div");t.className="lmT";t.textContent=m.text;
+  var bar=document.createElement("div");bar.className="lmB";bar.style.animationDuration=ms+"ms";
+  el.appendChild(w);el.appendChild(t);el.appendChild(bar);
+  b.appendChild(el);
+  while(b.children.length>4)b.removeChild(b.firstChild);
+  lm.n=b.children.length;lmTop();lm.sig="";
+  clearInterval(lm.t);lm.t=setInterval(lmWatch,400);
+  setTimeout(function(){el.classList.add("out");setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);if(!lmBox().children.length)lmClear()},320)},Math.max(300,ms-300));
+}
+/* si un dialogue ou le plein écran s'ouvre pendant l'affichage, on repasse devant */
+function lmWatch(){
+  var sg=document.querySelectorAll("dialog[open]").length+"|"+(document.fullscreenElement?1:0);
+  if(lm.sig===""){lm.sig=sg;return}
+  if(sg!==lm.sig){lm.sig=sg;lmTop()}
+}
+function lmClear(){
+  clearInterval(lm.t);lm.t=null;var b=lmBox();if(!b)return;b.innerHTML="";
+  try{if(b.matches(":popover-open"))b.hidePopover()}catch(e){}b.classList.remove("fb");
+}
+/* ---- côté admin ---- */
+function lmMsg(t,bad){var m=$("lmMsg");m.textContent=t;m.className="admMsg"+(bad?" bad":"")}
+function lmAdmOpen(){if($("lmAs"))$("lmAs").textContent=(me&&me.pseudo)||"…";lmMsg("")}
+function lmSend(){
+  if(!adm.on||!db||!me)return;
+  var txt=$("lmTxt").value.trim();
+  if(!txt){lmMsg("Écris un message.",true);return}
+  if(txt.length>200){lmMsg("200 caractères maximum.",true);return}
+  var b=$("lmGo");if(b.disabled)return;b.disabled=true;
+  db.ref("liveMsg").set({pseudo:me.pseudo,text:txt,ts:firebase.database.ServerValue.TIMESTAMP})
+    .then(function(){$("lmTxt").value="";$("lmCnt").textContent="0";lmMsg("Message envoyé à tous les joueurs connectés.")})
+    .catch(function(e){var d=e&&/permission/i.test(e.message||e.code||"");lmMsg(d?"Refusé par les règles Firebase : publie les règles du nœud liveMsg.":"Échec : "+(e&&e.message||e),true)})
+    .then(function(){setTimeout(function(){b.disabled=false},1500)});
+}
+$("lmGo").onclick=lmSend;
+$("lmTxt").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();lmSend()}});
+$("lmTxt").addEventListener("input",function(){$("lmCnt").textContent=$("lmTxt").value.length});
 
 /* ============ Image de l'admin (onglet ADMIN ABUSE) ============
    Nœud adminImage : all = visible par tous, users/<uid> = visible seulement par ce joueur. Chaque joueur écoute les deux. */
@@ -3374,7 +3455,7 @@ function admStop(){
   var wasOn=adm.on;
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
-  banHide(false);aiStop();
+  banHide(false);aiStop();lmStop();
   clearInterval(adm.purgeT);adm.purging=false;
   dmWatchStop();adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
@@ -3386,7 +3467,7 @@ function admOnUser(user){
   /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
   adm.banRef=db.ref("banned/"+uid);
   adm.banRef.on("value",function(s){if(!s.exists()){banHide(true);return}var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}banShow(b,uid)},function(){});
-  admRegDevice(uid);aiStart(uid);
+  admRegDevice(uid);aiStart(uid);lmStart(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
     adm.on=true;try{aiApply()}catch(e){}syncAvatarPrices();$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
