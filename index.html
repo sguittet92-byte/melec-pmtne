@@ -3130,8 +3130,8 @@ $("xbStop").onclick=function(){
 
 /* ============ Message instantané (onglet ADMIN ABUSE) ============
    Nœud liveMsg = {pseudo,text,ts}. Chaque joueur l'écoute ; un nouveau message s'affiche ~10 s par-dessus tout (couche « popover »). */
-var LM_MS=10000,lm={ref:null,off:0,gen:0,last:0,n:0,sig:"",t:null};
-function lmStop(){lm.gen++;if(lm.ref){try{lm.ref.off()}catch(e){}lm.ref=null}lm.last=0;lmClear()}
+var LM_MS=10000,lm={ref:null,off:0,gen:0,last:0,lastKey:"",n:0,sig:"",t:null};
+function lmStop(){lm.gen++;if(lm.ref){try{lm.ref.off()}catch(e){}lm.ref=null}lm.last=0;lm.lastKey="";lmClear()}
 function lmStart(uid){
   lmStop();if(!db)return;var g=lm.gen;
   db.ref(".info/serverTimeOffset").once("value").then(function(o){
@@ -3139,7 +3139,11 @@ function lmStart(uid){
     lm.ref=db.ref("liveMsg");
     lm.ref.on("value",function(s){
       var m=s.val();if(!m||typeof m.text!=="string"||typeof m.ts!=="number"||m.ts===lm.last)return;
-      lm.last=m.ts;
+      /* Firebase déclenche 2 fois "value" chez l'expéditeur : d'abord avec un timestamp local estimé, puis avec celui du serveur
+         (ts différent, même message). On ignore le 2e événement : même auteur + même texte et ts très proche. */
+      var key=(m.pseudo||"")+"\u0001"+m.text;
+      if(key===lm.lastKey&&Math.abs(m.ts-lm.last)<5000){lm.last=m.ts;return}
+      lm.last=m.ts;lm.lastKey=key;
       var left=LM_MS-Math.max(0,Date.now()+lm.off-m.ts);
       if(left>800)lmShow(m,left); /* un vieux message (page ouverte plus tard) ne s'affiche pas */
     },function(){});
