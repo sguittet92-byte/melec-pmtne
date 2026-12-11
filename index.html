@@ -355,6 +355,98 @@ label.admCk input{width:auto}
 #accJet{display:inline-flex;margin-left:4px}
 
 
+
+/* ===== Tags à côté des pseudos ===== */
+.utag{display:inline-block;vertical-align:1px;margin-left:2px;padding:0 6px;border-radius:6px;font-size:9.5px;line-height:16px;font-weight:900;letter-spacing:.07em;color:#fff;white-space:nowrap;text-transform:uppercase;border:1px solid rgba(255,255,255,.22);text-shadow:0 1px 1px rgba(0,0,0,.35);font-style:normal}
+.utag.utB{font-size:12px;line-height:22px;padding:0 10px;border-radius:8px}
+.ut-cy{background:linear-gradient(90deg,#0a7fa0,#18b8d6)}
+.ut-ice{background:linear-gradient(90deg,#3a7bd5,#7fd6ff);color:#06213a;text-shadow:none}
+.ut-ice2{background:linear-gradient(90deg,#9fe8ff,#e9fbff 50%,#9fe8ff);color:#073152;text-shadow:none;box-shadow:0 0 8px rgba(127,214,255,.55)}
+.ut-pk{background:linear-gradient(90deg,#d61a8c,#ff4fd8);box-shadow:0 0 8px rgba(255,79,216,.45)}
+.ut-gr{background:linear-gradient(90deg,#15803d,#22c55e)}
+.ut-gd{background:linear-gradient(90deg,#a16207,#eab308)}
+.ut-pu{background:linear-gradient(90deg,#5b21b6,#8b5cf6);box-shadow:0 0 8px rgba(139,92,246,.5)}
+.ut-rd{background:linear-gradient(90deg,#b91c1c,#f43f5e)}
+.ut-or{background:linear-gradient(90deg,#c2410c,#fb923c);box-shadow:0 0 8px rgba(251,146,60,.5)}
+.ut-leg{background:linear-gradient(90deg,#b45309,#fde047,#b45309);background-size:200% 100%;color:#3a2100;text-shadow:none;box-shadow:0 0 10px rgba(253,224,71,.55);animation:utSh 3s linear infinite}
+.ut-myth{background:linear-gradient(90deg,#2ee6ff,#8f6bff,#ff3dc8,#2ee6ff);background-size:300% 100%;box-shadow:0 0 12px rgba(143,107,255,.7);animation:utSh 4s linear infinite}
+.ut-dev{background:linear-gradient(90deg,#059669,#06b6d4);box-shadow:0 0 10px rgba(6,182,212,.6);font-family:ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.ut-adm{background:linear-gradient(90deg,#991b1b,#ef4444);box-shadow:0 0 8px rgba(239,68,68,.5)}
+.ut-mod{background:linear-gradient(90deg,#1d4ed8,#3b82f6)}
+.ut-vip{background:linear-gradient(90deg,#92400e,#f59e0b,#fde68a);color:#3a2100;text-shadow:none}
+.ut-tst{background:linear-gradient(90deg,#9a3412,#f97316)}
+@keyframes utSh{to{background-position:-200% 0}}
+html.lite .utag{animation:none!important;box-shadow:none!important}
+/* ===== Bouton + encart progression ===== */
+#bpBtn{position:relative;background:linear-gradient(90deg,rgba(46,230,255,.16),rgba(143,107,255,.2));border-color:rgba(143,107,255,.55)}
+#bpBtn .bpN{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ff2a6d;color:#fff;font-size:11px;font-weight:900;line-height:18px;text-align:center}
+#bpBtn .bpN[hidden]{display:none}
+.bpMini{display:block;width:100%;margin:12px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(143,107,255,.45);background:linear-gradient(110deg,rgba(46,230,255,.1),rgba(143,107,255,.14));color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
+.bpMini:hover{border-color:#8f6bff;transform:translateY(-1px)}
+.bpMini .bpMt{display:block;font-weight:800;font-size:14px}.bpMini .bpMt em{font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;color:#ffd84d;margin-left:4px}
+.bpMini .bpMl{display:block;font-size:12.5px;color:var(--muted)}.bpMini .bpMl b{color:var(--text)}.bpMini .bpMn{color:#ff4f8b!important}
+.bpMini .bpMb{display:block;height:6px;margin-top:7px;border-radius:4px;background:var(--inset);overflow:hidden}.bpMini .bpMb i{display:block;height:100%;background:linear-gradient(90deg,#2ee6ff,#8f6bff)}
+/* ===== Fenêtre du pass ===== */
+#bpDlg{width:min(900px,96vw);max-height:92vh;overflow-y:auto;padding:22px}
+#bpDlg .bpHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#bpDlg .bpHead small{font-size:11px;font-weight:900;letter-spacing:.16em;color:#7df9ff}
+#bpDlg .bpHead h2{margin:0;font-size:28px;font-weight:900;line-height:1.15;background:linear-gradient(90deg,#bff8ff,#8f6bff 60%,#ff3dc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#bpDlg .bpEnd{font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--inset2);border:1px solid var(--line2);white-space:nowrap}
+#bpDlg .bpWarn{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(229,138,138,.12);border:1px solid rgba(229,138,138,.4);font-size:13px}
+#bpDlg .bpLvl{display:flex;gap:14px;align-items:center;margin:16px 0 0}
+#bpDlg .bpBadge{flex:none;width:68px;height:68px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;font-weight:900;line-height:1;color:#fff;background:linear-gradient(140deg,#2ee6ff,#8f6bff 55%,#ff3dc8);box-shadow:0 0 18px rgba(143,107,255,.5)}
+#bpDlg .bpBadge small{font-size:9px;letter-spacing:.14em;margin-bottom:3px;opacity:.9}
+#bpDlg .bpLvlR{flex:1;min-width:0}
+#bpDlg .bpLvlT{display:flex;justify-content:space-between;gap:8px;font-size:14px}#bpDlg .bpLvlT span{color:var(--muted);font-variant-numeric:tabular-nums}
+#bpDlg .bpBar{height:10px;border-radius:6px;background:var(--inset);overflow:hidden;margin:6px 0 4px}#bpDlg .bpBar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#2ee6ff,#8f6bff,#ff3dc8)}
+#bpDlg .bpLvlR small{font-size:12px}
+#bpDlg .bpPrem{margin:16px 0 0;padding:14px 16px;border-radius:16px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(110deg,rgba(255,178,31,.16),rgba(255,61,200,.12));border:1.5px solid rgba(255,190,60,.55)}
+#bpDlg .bpPrem b{display:block;font-size:15px;font-weight:900;letter-spacing:.04em;color:#ffd84d}
+#bpDlg .bpPrem span{display:block;font-size:13px;color:var(--muted);max-width:460px}
+#bpDlg .bpPrem.on{background:linear-gradient(110deg,rgba(255,178,31,.22),rgba(255,61,200,.16));box-shadow:0 0 22px rgba(255,190,60,.2)}
+#bpDlg .bpBuy{display:flex;flex-direction:column;align-items:flex-end;gap:4px}#bpDlg .bpBuy small{font-size:12px;color:var(--muted)}
+#bpDlg .bpBuy .btn{background:linear-gradient(90deg,#ffb21f,#ff3dc8);color:#1a0a12;border-color:transparent}
+#bpDlg .bpBarTop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 8px;font-size:12.5px}
+#bpDlg .bpTrack{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 12px;scrollbar-width:thin}
+#bpDlg .bpTrack:focus,#bpDlg .bpTrack:focus-visible{outline:none}
+#bpDlg .bpLab{position:sticky;left:0;z-index:3;flex:none;width:30px;display:grid;grid-template-rows:1fr 26px 1fr;background:var(--panel)}
+#bpDlg .bpLab span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:900;letter-spacing:.14em;text-align:center;color:var(--muted)}
+#bpDlg .bpLab span:last-child{color:#ffd84d}
+#bpDlg .bpCol{flex:none;width:104px;display:grid;grid-template-rows:minmax(150px,auto) 26px minmax(150px,auto);gap:4px}
+#bpDlg .bpCell{border-radius:14px;background:var(--inset2);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding:4px}
+#bpDlg .bpCell.pr{background:linear-gradient(180deg,rgba(255,178,31,.08),rgba(255,61,200,.06));border-color:rgba(255,190,60,.22)}
+#bpDlg .bpNum{display:flex;align-items:center;justify-content:center;border-radius:13px;font-size:13px;font-weight:900;color:var(--muted);background:var(--inset2);border:1px solid var(--line)}
+#bpDlg .bpCol.done .bpNum{color:#06213a;background:linear-gradient(90deg,#7df9ff,#b9a6ff);border-color:transparent}
+#bpDlg .bpCol.cur .bpNum{color:#fff;background:linear-gradient(90deg,#8f6bff,#ff3dc8);box-shadow:0 0 12px rgba(255,61,200,.6)}
+#bpDlg .bpRw{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:11px;text-align:center;position:relative}
+#bpDlg .bpRw .bpIc{display:block;line-height:0}
+#bpDlg .bpRw .bpTg{min-height:54px;display:flex;align-items:center}
+#bpDlg .bpRw .bpTg .utag{white-space:normal;text-align:center;max-width:92px}
+#bpDlg .bpRw .bpRn{font-size:11px;font-weight:700;line-height:1.2}
+#bpDlg .bpRw.lk .bpIc,#bpDlg .bpRw.lk .bpTg{filter:grayscale(.75) brightness(.6)}
+#bpDlg .bpRw.lk .bpRn{color:var(--muted)}
+#bpDlg .bpRw.rd{background:rgba(46,230,255,.1);box-shadow:inset 0 0 0 1.5px #2ee6ff,0 0 14px rgba(46,230,255,.35);animation:bpPulse 1.6s ease-in-out infinite}
+#bpDlg .bpRw.got{background:rgba(34,197,94,.08)}
+#bpDlg .bpRw.r-myth .bpIc{filter:drop-shadow(0 0 7px rgba(255,61,200,.7))}#bpDlg .bpRw.r-leg .bpIc{filter:drop-shadow(0 0 6px rgba(255,190,60,.6))}
+#bpDlg .bpRw.lk.r-myth .bpIc,#bpDlg .bpRw.lk.r-leg .bpIc{filter:grayscale(.75) brightness(.6)}
+#bpDlg .bpLk{font-size:10.5px;font-weight:700;color:var(--muted)}
+#bpDlg .bpOk{font-size:10.5px;font-weight:800;color:#4ade80}
+#bpDlg .bpB{font:inherit;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;border:1px solid var(--line2);background:var(--tint);color:var(--text);cursor:pointer}
+#bpDlg .bpB:hover{border-color:var(--hb)}
+#bpDlg .bpB.go{background:linear-gradient(90deg,#2ee6ff,#8f6bff);color:#fff;border-color:transparent}
+@keyframes bpPulse{50%{box-shadow:inset 0 0 0 1.5px #2ee6ff,0 0 22px rgba(46,230,255,.6)}}
+html.lite #bpDlg .bpRw.rd{animation:none}
+#bpDlg .bpH3{margin:18px 0 6px;font-size:16px;font-weight:800}
+#bpDlg .bpPrev{font-size:13px;color:var(--muted);margin-bottom:8px}#bpDlg .bpPrev b{color:var(--text)}
+#bpDlg .bpTags{display:flex;flex-wrap:wrap;gap:8px}
+#bpDlg .bpTagI{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 6px;border-radius:12px;background:var(--inset2);border:1px solid var(--line)}
+#bpDlg .bpTagI.on{border-color:#8f6bff;box-shadow:0 0 10px rgba(143,107,255,.35)}
+#bpDlg .bpTagI small{font-size:11px;color:var(--muted)}
+#bpDlg .bpNone{font-size:13px;margin:0}
+#bpDlg #bpMsg{min-height:20px;margin:12px 0 0;font-size:13px;font-weight:600}#bpDlg #bpMsg.ok{color:#4ade80}#bpDlg #bpMsg.bad{color:var(--err)}
+.si .rar.pass{color:#7df9ff}
+.si .pr.pass{color:#b9a6ff}
+@media (max-width:560px){#bpDlg{padding:16px}#bpDlg .bpHead h2{font-size:22px}#bpDlg .bpCol{width:94px}#bpDlg .bpBuy{align-items:stretch;width:100%}}
 </style>
 <style id="cyber">
 :root{--bg:#000;--bg2:#050507;--panel:#0a0a0c;--panel2:#0e0e12;--line:rgba(255,30,30,.2);--line2:rgba(255,30,30,.42);--text:#f1f5f9;--muted:#94a3b8;--accent:var(--g1);--accent2:var(--g2);--warn:#fbbf24;--err:#ff5c5c;--shadow:0 0 24px rgb(var(--g-rgb)/.15);--tint:rgb(var(--g-rgb)/.07);--tint2:rgb(var(--g-rgb)/.15);--hb:rgb(var(--g-rgb)/.75);--inset:rgba(0,0,0,.75);--inset2:rgba(0,0,0,.55);--head:rgba(0,0,0,.96);--pop:#0a0a0c;--h1a:#fff;--h1b:#fff;--bar1:var(--g2);--bar2:var(--g1);--backdrop:rgba(0,0,0,.85);--glow:rgb(var(--g-rgb)/.2);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--disp:'Orbitron','Segoe UI',system-ui,sans-serif}
@@ -1244,7 +1336,7 @@ html.lite .lvov .rays{animation:none}
 <div class="wrap">
   <header>
     <div class="brand"><img class="logo" decoding="async" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=" alt="MELEC"><h1>MELEC<span>-MTNE</span><small>By Stephen et Sacha</small></h1></div>
-    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="rulesBtn" type="button">📜 Règles</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
+    <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="rulesBtn" type="button">📜 Règles</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="bpBtn" type="button" data-bp="1">🎟️ Pass<span class="bpN" id="bpBtnN" hidden></span></button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
   </header>
 
   <div id="newsBar" aria-live="polite"></div>
@@ -1674,6 +1766,16 @@ html.lite .lvov .rays{animation:none}
       <button class="btn sm danger" id="admERm" type="button">Retirer</button>
     </div>
     <div class="admHint" id="admEHint"></div>
+  </div>
+  <div class="admSec" id="admSTag">
+    <h4>Tag à côté du pseudo</h4>
+    <div class="admRow">
+      <select id="admTSel" class="admSel" aria-label="Tag"></select>
+      <button class="btn sm" id="admTGive" type="button">Donner</button>
+      <button class="btn sm danger" id="admTRm" type="button">Retirer</button>
+    </div>
+    <label class="admCk"><input type="checkbox" id="admTEq" checked> L’afficher tout de suite à côté de son pseudo</label>
+    <div class="admHint" id="admTHint"></div>
   </div>
   <div class="admSec" id="admSReset">
     <h4>Réinitialiser</h4>
@@ -2258,7 +2360,7 @@ function renderProgress(u){
   var ids=Object.keys(games);
   jetCheckUp(u);
   setH(el,'<h2>Ma progression</h2>'+jetHTML(u)+'<div class="big">Niveau '+lvl+'</div>'
-    +'<div class="bar"><i style="width:'+into+'%"></i></div><div class="muted">'+into+' / '+XP_LEVEL+' XP · '+xpFree(u)+' XP à dépenser</div>'
+    +'<div class="bar"><i style="width:'+into+'%"></i></div><div class="muted">'+into+' / '+XP_LEVEL+' XP · '+xpFree(u)+' XP à dépenser</div>'+bpMiniBox()
     +'<ul class="stats">'+(ids.length?ids.map(function(id){var g=games[id];
       return '<li><b>'+esc(gameName(id))+'</b> : '+(g.played||0)+' partie'+((g.played||0)>1?'s':'')+(g.wins?', '+g.wins+' victoire'+(g.wins>1?'s':''):'')+(g.minutes?', '+g.minutes+' min':'')+'</li>'}).join(""):'<li class="muted">Aucune partie jouée pour l’instant.</li>')+'</ul>');
 }
@@ -2452,7 +2554,7 @@ function loadLeaderboard(){
     var pos=rows.findIndex(function(r){return r.uid===me.uid});
     info.textContent=pos>=0?"Tu es "+(pos+1)+(pos===0?"er":"e")+" sur "+rows.length+" joueur"+(rows.length>1?"s":"")+" classé"+(rows.length>1?"s":"")+".":(sel==="xp"?"Tu n’es pas dans le top 50. Continue à jouer !":"Tu n’as pas encore de score ici : joue une partie pour entrer au classement.");
     list.innerHTML=rows.map(function(r,i){
-      return '<li data-uid="'+esc(r.uid)+'" title="Voir le profil"'+(r.uid===me.uid?' class="me"':'')+'><span class="rk">'+(i+1)+'</span>'+avatarSvg(r.av,56)+'<span class="nm">'+esc(r.pseudo)+crown(r.uid)+' '+jetSvg(jetIdx(r.ap),18)+'<small>Niveau '+(Math.floor(r.xp/XP_LEVEL)+1)+'</small></span><span class="xp">'+r.val+' '+unit+'</span></li>'}).join("");
+      return '<li data-uid="'+esc(r.uid)+'" title="Voir le profil"'+(r.uid===me.uid?' class="me"':'')+'><span class="rk">'+(i+1)+'</span>'+avatarSvg(r.av,56)+'<span class="nm">'+esc(r.pseudo)+crown(r.uid)+bpTag(r.uid)+' '+jetSvg(jetIdx(r.ap),18)+'<small>Niveau '+(Math.floor(r.xp/XP_LEVEL)+1)+'</small></span><span class="xp">'+r.val+' '+unit+'</span></li>'}).join("");
   }).catch(function(){
     if(tok!==lbTok)return;
     list.innerHTML="";info.textContent="Accès refusé : vérifie les règles de la base Firebase.";
@@ -2473,9 +2575,242 @@ $("lbTabs").addEventListener("click",function(e){
 $("lbRefresh").onclick=function(){syncRecords().then(loadLeaderboard)};
 $("lbClose").onclick=function(){$("lbDlg").close()};
 
+/* Icônes exclusives du pass de combat — saison 1 « Néon Givré » (dessins 64x64, même style que les autres) */
+var BP_ICONS=[
+ {id:"bpflocon",name:"Flocon néon",price:0,bp:"s1",rar:"rare",bg:"#0b2a4a",cat:"pass",art:'<defs><radialGradient id="f__U__" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7df9ff" stop-opacity=".55"/><stop offset="1" stop-color="#7df9ff" stop-opacity="0"/></radialGradient><linearGradient id="h__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaffff"/><stop offset="1" stop-color="#8fe9ff"/></linearGradient></defs><circle cx="32" cy="32" r="30" fill="url(#f__U__)"/><g stroke="#1d1433" stroke-width="7" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/></g><g stroke="#bff8ff" stroke-width="3.6" stroke-linecap="round"><path d="M32 6v52M9.5 19l45 26M9.5 45l45-26"/><path d="M26 9l6 6 6-6M26 55l6-6 6 6M8 25l8.2-2.2L14 14.6M56 25l-8.2-2.2L50 14.6M8 39l8.2 2.2L14 49.4M56 39l-8.2 2.2L50 49.4" fill="none"/></g><path d="M32 21 41.5 26.5v11L32 43l-9.5-5.5v-11Z" fill="url(#h__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><circle cx="28" cy="31" r="2.2" fill="#1d1433"/><circle cx="36" cy="31" r="2.2" fill="#1d1433"/><circle cx="28.7" cy="30.2" r=".8" fill="#fff"/><circle cx="36.7" cy="30.2" r=".8" fill="#fff"/><path d="M29.5 35.5q2.5 2.4 5 0" fill="none" stroke="#1d1433" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="25.5" cy="34.5" rx="1.8" ry="1.1" fill="#ff7ab8" opacity=".6"/><ellipse cx="38.5" cy="34.5" rx="1.8" ry="1.1" fill="#ff7ab8" opacity=".6"/><circle cx="14" cy="11" r="1.3" fill="#fff" opacity=".8"/><circle cx="53" cy="54" r="1.1" fill="#fff" opacity=".7"/>'},
+ {id:"bpbonhomme",name:"Bonhomme givré",price:0,bp:"s1",rar:"rare",bg:"#143e73",cat:"pass",art:'<defs><radialGradient id="s__U__" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c9dcf2"/></radialGradient><linearGradient id="t__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2f6b"/><stop offset="1" stop-color="#1d1433"/></linearGradient></defs><ellipse cx="32" cy="59" rx="18" ry="3" fill="#000" opacity=".25"/><circle cx="32" cy="46" r="13" fill="url(#s__U__)" stroke="#1d1433" stroke-width="2"/><circle cx="32" cy="27" r="11" fill="url(#s__U__)" stroke="#1d1433" stroke-width="2"/><circle cx="32" cy="43" r="1.7" fill="#1d1433"/><circle cx="32" cy="50" r="1.7" fill="#1d1433"/><path d="M21 34q11 6 22 0l2 5q-3 2-6 2.5l1 8-5 .5-.5-8q-1.5.2-3 .2-7 0-12-3.2Z" fill="#ff3d6e" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M25 37.4l1 1.8M30 38.6l.6 1.9M35 38.6l.1 1.9" stroke="#fff" stroke-width="1.3" stroke-linecap="round" opacity=".8"/><rect x="23" y="5" width="18" height="13" rx="2" fill="url(#t__U__)" stroke="#1d1433" stroke-width="2"/><rect x="19" y="16" width="26" height="4.5" rx="2.2" fill="#3a2f6b" stroke="#1d1433" stroke-width="2"/><rect x="23" y="12.5" width="18" height="3" fill="#2ee6ff"/><circle cx="28" cy="25.5" r="2.4" fill="#1d1433"/><circle cx="36" cy="25.5" r="2.4" fill="#1d1433"/><circle cx="28.8" cy="24.6" r=".85" fill="#fff"/><circle cx="36.8" cy="24.6" r=".85" fill="#fff"/><path d="M32 28.5l9 2.3-9 1.4Z" fill="#ff8a1e" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="25" cy="30" rx="2" ry="1.2" fill="#ff7ab8" opacity=".55"/><ellipse cx="38.5" cy="30.5" rx="1.6" ry="1" fill="#ff7ab8" opacity=".55"/><path d="M19 45l-9-6M45 45l9-6" stroke="#6b3d1e" stroke-width="2.6" stroke-linecap="round"/><path d="M12 40.5l-3-3.5M52 40.5l3-3.5" stroke="#6b3d1e" stroke-width="2" stroke-linecap="round"/>'},
+ {id:"bppingouin",name:"Pingouin polaire",price:0,bp:"s1",rar:"epi",bg:"#0e3a56",cat:"pass",art:'<defs><radialGradient id="b__U__" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#3c4a78"/><stop offset="1" stop-color="#1b2140"/></radialGradient><radialGradient id="w__U__" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dfe9f5"/></radialGradient></defs><ellipse cx="32" cy="59" rx="17" ry="3" fill="#000" opacity=".25"/><path d="M14 40q0-28 18-28t18 28q0 17-18 17T14 40Z" fill="url(#b__U__)" stroke="#1d1433" stroke-width="2"/><path d="M21 41q0-17 11-17t11 17q0 12-11 12T21 41Z" fill="url(#w__U__)" stroke="#1d1433" stroke-width="1.6"/><path d="M14 38q-5 5-4 11 5-2 6-6M50 38q5 5 4 11-5-2-6-6" fill="#1b2140" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M24 56h6l-3 3ZM34 56h6l-3 3Z" fill="#ffb21f" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M18 22q14-9 28 0" fill="none" stroke="#2ee6ff" stroke-width="3" stroke-linecap="round"/><circle cx="17.5" cy="25" r="4.6" fill="#ff3dc8" stroke="#1d1433" stroke-width="2"/><circle cx="46.5" cy="25" r="4.6" fill="#ff3dc8" stroke="#1d1433" stroke-width="2"/><circle cx="16.3" cy="23.6" r="1.4" fill="#fff" opacity=".6"/><circle cx="45.3" cy="23.6" r="1.4" fill="#fff" opacity=".6"/><circle cx="27" cy="31" r="3" fill="#1d1433"/><circle cx="37" cy="31" r="3" fill="#1d1433"/><circle cx="28" cy="29.9" r="1.05" fill="#fff"/><circle cx="38" cy="29.9" r="1.05" fill="#fff"/><path d="M29 35h6l-3 4Z" fill="#ffb21f" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><ellipse cx="24" cy="36" rx="2" ry="1.2" fill="#ff7ab8" opacity=".6"/><ellipse cx="40" cy="36" rx="2" ry="1.2" fill="#ff7ab8" opacity=".6"/><path d="M20 43q12 5 24 0l1 4q-12 6-26 0Z" fill="#2ee6ff" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><path d="M38 46l2 8 4-1-1-7" fill="#2ee6ff" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/>'},
+ {id:"bpsapin",name:"Sapin pixel",price:0,bp:"s1",rar:"epi",bg:"#08261c",cat:"pass",art:'<rect x="28" y="4" width="8" height="4" fill="#ffe14d"/><rect x="24" y="8" width="16" height="4" fill="#ffe14d"/><rect x="28" y="12" width="8" height="4" fill="#ffb21f"/><rect x="28" y="16" width="8" height="4" fill="#2fbf5b"/><rect x="24" y="20" width="16" height="4" fill="#2fbf5b"/><rect x="20" y="24" width="24" height="4" fill="#26a24c"/><rect x="24" y="28" width="16" height="4" fill="#2fbf5b"/><rect x="20" y="32" width="24" height="4" fill="#26a24c"/><rect x="16" y="36" width="32" height="4" fill="#1f8a40"/><rect x="20" y="40" width="24" height="4" fill="#26a24c"/><rect x="16" y="44" width="32" height="4" fill="#1f8a40"/><rect x="12" y="48" width="40" height="4" fill="#1a7536"/><rect x="28" y="52" width="8" height="6" fill="#7a4a22"/><rect x="20" y="58" width="24" height="2" fill="#000" opacity=".3"/><rect x="28" y="20" width="4" height="4" fill="#ff3d6e"/><rect x="36" y="28" width="4" height="4" fill="#2ee6ff"/><rect x="24" y="32" width="4" height="4" fill="#ffe14d"/><rect x="32" y="40" width="4" height="4" fill="#ff3dc8"/><rect x="20" y="44" width="4" height="4" fill="#2ee6ff"/><rect x="40" y="44" width="4" height="4" fill="#ff3d6e"/><rect x="16" y="48" width="4" height="4" fill="#ffe14d"/><rect x="28" y="48" width="4" height="4" fill="#2ee6ff"/><rect x="44" y="48" width="4" height="4" fill="#ff3dc8"/><rect x="24" y="24" width="4" height="4" fill="#bff8ff" opacity=".35"/><rect x="20" y="36" width="4" height="4" fill="#bff8ff" opacity=".35"/><rect x="8" y="12" width="2" height="2" fill="#fff"/><rect x="52" y="20" width="2" height="2" fill="#fff"/><rect x="50" y="6" width="2" height="2" fill="#fff" opacity=".7"/><rect x="6" y="30" width="2" height="2" fill="#fff" opacity=".7"/><rect x="54" y="38" width="2" height="2" fill="#fff"/>'},
+ {id:"bprenard",name:"Renard polaire",price:0,bp:"s1",rar:"epi",bg:"#1b3f73",cat:"pass",art:'<defs><radialGradient id="r__U__" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d4e3f6"/></radialGradient></defs><ellipse cx="32" cy="58.5" rx="18" ry="3" fill="#000" opacity=".25"/><path d="M11 28 13 5l15 13ZM53 28 51 5 36 18Z" fill="url(#r__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M15 23 16 11l7 7ZM49 23 48 11l-7 7Z" fill="#8fd4ff"/><path d="M8 34q2-18 24-18t24 18q-2 10-10 15l-14 8-14-8Q10 44 8 34Z" fill="url(#r__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M8 34q8 1 13 6M56 34q-8 1-13 6" fill="none" stroke="#b9cde8" stroke-width="1.6" stroke-linecap="round"/><path d="M22 31q4-4 8 0-4 4-8 0ZM34 31q4-4 8 0-4 4-8 0Z" fill="#2ee6ff" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><circle cx="26" cy="31" r="1.7" fill="#1d1433"/><circle cx="38" cy="31" r="1.7" fill="#1d1433"/><circle cx="26.7" cy="30.3" r=".7" fill="#fff"/><circle cx="38.7" cy="30.3" r=".7" fill="#fff"/><path d="M28.5 42q3.5-2 7 0l-3.5 4Z" fill="#1d1433"/><path d="M32 46v3m-4 1q4 2 8 0" fill="none" stroke="#1d1433" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="20" cy="40" rx="2.4" ry="1.4" fill="#ff7ab8" opacity=".55"/><ellipse cx="44" cy="40" rx="2.4" ry="1.4" fill="#ff7ab8" opacity=".55"/><path d="M5 10l2 2M7 10l-2 2M56 50l2 2M58 50l-2 2" stroke="#bff8ff" stroke-width="1.2" stroke-linecap="round"/>'},
+ {id:"bporque",name:"Orque cyber",price:0,bp:"s1",rar:"epi",bg:"#0a2a5a",cat:"pass",art:'<defs><linearGradient id="o__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3557"/><stop offset="1" stop-color="#141a33"/></linearGradient><linearGradient id="v__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ee6ff" stop-opacity="0"/><stop offset="1" stop-color="#2ee6ff" stop-opacity=".45"/></linearGradient></defs><rect x="0" y="44" width="64" height="20" fill="url(#v__U__)"/><path d="M0 48q8-4 16 0t16 0 16 0 16 0" fill="none" stroke="#7df9ff" stroke-width="2"/><path d="M0 55q8-3 16 0t16 0 16 0 16 0" fill="none" stroke="#7df9ff" stroke-width="1.4" opacity=".6"/><path d="M10 44q2-24 26-28 12-2 18 6 3 5-2 9l-8 3q-14 7-34 10Z" fill="url(#o__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M30 18 26 5q8 3 12 12Z" fill="url(#o__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M28 9l2 6" stroke="#ff3dc8" stroke-width="2" stroke-linecap="round"/><path d="M10 44q-6-1-8 4 4 1 8-1M10 44q-3-6 1-9 2 4-1 9Z" fill="url(#o__U__)" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 42q14-2 30-11 4-2 6-1-2 6-10 9-12 5-26 3Z" fill="#fff" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M41 21q5-1 7 2-3 3-7 1Z" fill="#fff" stroke="#1d1433" stroke-width="1.4"/><circle cx="44" cy="25" r="2" fill="#1d1433"/><circle cx="44.6" cy="24.4" r=".7" fill="#2ee6ff"/><path d="M50 30q2 1 4 0" fill="none" stroke="#1d1433" stroke-width="1.5" stroke-linecap="round"/><path d="M34 36l-4 7 7-3" fill="url(#o__U__)" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 30q8-8 18-10" fill="none" stroke="#2ee6ff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="56" cy="14" r="1.5" fill="#bff8ff"/><circle cx="59" cy="9" r="1" fill="#bff8ff"/><circle cx="54" cy="8" r=".8" fill="#bff8ff"/>'},
+ {id:"bphibou",name:"Hibou des neiges",price:0,bp:"s1",rar:"leg",bg:"#27356b",cat:"pass",art:'<defs><radialGradient id="h__U__" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d8e2f0"/></radialGradient></defs><ellipse cx="32" cy="59" rx="17" ry="3" fill="#000" opacity=".25"/><path d="M8 56h48" stroke="#6b3d1e" stroke-width="4" stroke-linecap="round"/><path d="M12 15l7 7M52 15l-7 7" stroke="#1d1433" stroke-width="2"/><path d="M12 14l9 3-1 7ZM52 14l-9 3 1 7Z" fill="url(#h__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M13 36q0-20 19-20t19 20q0 19-19 19T13 36Z" fill="url(#h__U__)" stroke="#1d1433" stroke-width="2"/><path d="M24 44l2 2 2-2M30 48l2 2 2-2M36 44l2 2 2-2M27 52l2 1.5 2-1.5M33 52l2 1.5 2-1.5" fill="none" stroke="#8aa0c4" stroke-width="1.4" stroke-linecap="round"/><path d="M13 38q-4 8 2 15 3-8 1-14M51 38q4 8-2 15-3-8-1-14" fill="#e4ecf7" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24.5" cy="30" r="7.3" fill="#ffe14d" stroke="#1d1433" stroke-width="2"/><circle cx="39.5" cy="30" r="7.3" fill="#ffe14d" stroke="#1d1433" stroke-width="2"/><circle cx="24.5" cy="30" r="3.9" fill="#1d1433"/><circle cx="39.5" cy="30" r="3.9" fill="#1d1433"/><circle cx="25.8" cy="28.6" r="1.4" fill="#fff"/><circle cx="40.8" cy="28.6" r="1.4" fill="#fff"/><path d="M29.5 35h5L32 40Z" fill="#ff9e1f" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M25 56l-1 3M29 56v3M35 56v3M39 56l1 3" stroke="#ff9e1f" stroke-width="2" stroke-linecap="round"/><circle cx="7" cy="8" r="1.2" fill="#fff"/><circle cx="57" cy="28" r="1" fill="#fff" opacity=".8"/><circle cx="6" cy="30" r=".9" fill="#fff" opacity=".7"/>'},
+ {id:"bprobot",name:"Robot givré",price:0,bp:"s1",rar:"leg",bg:"#16173a",cat:"pass",art:'<defs><linearGradient id="m__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f0ff"/><stop offset="1" stop-color="#8ea6c8"/></linearGradient><linearGradient id="g__U__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2ee6ff"/><stop offset="1" stop-color="#8f6bff"/></linearGradient></defs><ellipse cx="32" cy="59" rx="18" ry="3" fill="#000" opacity=".25"/><path d="M32 4v8" stroke="#1d1433" stroke-width="2.4"/><circle cx="32" cy="5" r="3.4" fill="#ff3dc8" stroke="#1d1433" stroke-width="2"/><rect x="9" y="12" width="46" height="36" rx="10" fill="url(#m__U__)" stroke="#1d1433" stroke-width="2"/><rect x="4" y="24" width="6" height="12" rx="2.5" fill="#8ea6c8" stroke="#1d1433" stroke-width="2"/><rect x="54" y="24" width="6" height="12" rx="2.5" fill="#8ea6c8" stroke="#1d1433" stroke-width="2"/><rect x="14" y="19" width="36" height="16" rx="6" fill="#0a1030" stroke="#1d1433" stroke-width="2"/><rect x="18" y="23" width="10" height="7" rx="3" fill="url(#g__U__)"/><rect x="36" y="23" width="10" height="7" rx="3" fill="url(#g__U__)"/><rect x="19.5" y="24" width="3" height="2" rx="1" fill="#fff" opacity=".85"/><rect x="37.5" y="24" width="3" height="2" rx="1" fill="#fff" opacity=".85"/><path d="M22 41h20" stroke="#1d1433" stroke-width="2" stroke-linecap="round"/><path d="M26 39v4M32 39v4M38 39v4" stroke="#1d1433" stroke-width="1.6"/><path d="M11 15l4 6 2-5 3 4 2-6M53 15l-3 5-2-4-2 3" fill="none" stroke="#bff8ff" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M12 12q8-3 13 1l-3 4-3-3-3 4-3-3Z" fill="#eaffff" stroke="#1d1433" stroke-width="1.4" stroke-linejoin="round"/><path d="M38 12q8-3 14 1l-2 5-3-3-3 3-3-3Z" fill="#eaffff" stroke="#1d1433" stroke-width="1.4" stroke-linejoin="round"/><rect x="20" y="48" width="24" height="8" rx="3" fill="#8ea6c8" stroke="#1d1433" stroke-width="2"/><circle cx="32" cy="52" r="2.2" fill="#2ee6ff"/>'},
+ {id:"bpmammouth",name:"Mammouth",price:0,bp:"s1",rar:"leg",bg:"#3a2a5a",cat:"pass",art:'<defs><radialGradient id="m__U__" cx=".4" cy=".3" r=".85"><stop offset="0" stop-color="#b57a4a"/><stop offset="1" stop-color="#6b3d22"/></radialGradient></defs><ellipse cx="32" cy="59" rx="20" ry="3" fill="#000" opacity=".25"/><path d="M6 34q-2-16 12-19 8-8 18-5 16 0 20 16 3 10-4 16Z" fill="url(#m__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M12 30q-7 6-4 16 4-2 6-8M52 30q7 6 4 16-4-2-6-8" fill="#5a321c" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M18 14q2-4 6-2M28 9q2-4 6-1M40 11q3-3 6 1" fill="none" stroke="#3a1f10" stroke-width="2" stroke-linecap="round"/><path d="M16 22q16-12 32 0" fill="none" stroke="#bff8ff" stroke-width="3" stroke-linecap="round" opacity=".9"/><circle cx="24" cy="29" r="2.8" fill="#1d1433"/><circle cx="40" cy="29" r="2.8" fill="#1d1433"/><circle cx="25" cy="28" r="1" fill="#fff"/><circle cx="41" cy="28" r="1" fill="#fff"/><path d="M28 32q-2 10 0 17 1 6 6 8 4 1 5-2-4-1-5-5-1-8 0-18Z" fill="url(#m__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M29 38h5M29 43h5M30 48h4" stroke="#3a1f10" stroke-width="1.3" stroke-linecap="round"/><path d="M22 37q-10 2-12 12 6 0 9-5 2-3 6-4Z" fill="#fff7e6" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><path d="M40 37q10 2 12 12-6 0-9-5-2-3-6-4Z" fill="#fff7e6" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><ellipse cx="19" cy="34" rx="2.2" ry="1.3" fill="#ff7ab8" opacity=".5"/><ellipse cx="45" cy="34" rx="2.2" ry="1.3" fill="#ff7ab8" opacity=".5"/><path d="M14 11q4-6 10-6l-2 4 4-1-3 4" fill="#eaffff" stroke="#1d1433" stroke-width="1.3" stroke-linejoin="round"/>'},
+ {id:"bpcasque",name:"Casque cyber",price:0,bp:"s1",rar:"leg",bg:"#100a2a",cat:"pass",art:'<defs><linearGradient id="c__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f7a"/><stop offset="1" stop-color="#1c1d3a"/></linearGradient><linearGradient id="v__U__" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff3dc8"/><stop offset=".5" stop-color="#8f6bff"/><stop offset="1" stop-color="#2ee6ff"/></linearGradient><radialGradient id="l__U__" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8f6bff" stop-opacity=".55"/><stop offset="1" stop-color="#8f6bff" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="34" r="30" fill="url(#l__U__)"/><ellipse cx="32" cy="59" rx="18" ry="3" fill="#000" opacity=".3"/><path d="M10 40q0-30 22-30t22 30v8q0 8-8 8H18q-8 0-8-8Z" fill="url(#c__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M32 10v12" stroke="#2ee6ff" stroke-width="2.4" stroke-linecap="round"/><path d="M14 30q18-6 36 0l1 10q-19 6-38 0Z" fill="#06061a" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M17 33q15-4 30 0l.5 4q-15.5 4-31 0Z" fill="url(#v__U__)"/><path d="M19 34q4-1 8-1" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/><path d="M6 36h4v10H6ZM54 36h4v10h-4Z" fill="#2c2f52" stroke="#1d1433" stroke-width="1.8"/><circle cx="8" cy="41" r="1.4" fill="#ff3dc8"/><circle cx="56" cy="41" r="1.4" fill="#2ee6ff"/><path d="M20 47h24" stroke="#2ee6ff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M24 51h16" stroke="#ff3dc8" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><path d="M17 18q6-5 12-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".35"/>'},
+ {id:"bpdragon",name:"Dragon de glace",price:0,bp:"s1",rar:"myth",bg:"#06223a",cat:"pass",art:'<defs><linearGradient id="d__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f4ff"/><stop offset="1" stop-color="#3c9fd6"/></linearGradient><radialGradient id="b__U__" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#eaffff"/><stop offset="1" stop-color="#7df9ff" stop-opacity="0"/></radialGradient></defs><ellipse cx="32" cy="59" rx="19" ry="3" fill="#000" opacity=".3"/><path d="M14 22 6 6l15 9ZM50 22l8-16-15 9Z" fill="#eaffff" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M4 30l9-2-4 6 8-1M60 30l-9-2 4 6-8-1" fill="#7df9ff" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 34q-2-20 20-21 22 1 20 21-1 9-8 13l-2 9H22l-2-9q-7-4-8-13Z" fill="url(#d__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><path d="M26 13l3-6 3 6 3-6 3 6" fill="#eaffff" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M19 28l8 2-1 4-7-1ZM45 28l-8 2 1 4 7-1Z" fill="#fff" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M22 30.5l3 .8M42 30.5l-3 .8" stroke="#2ee6ff" stroke-width="2.4" stroke-linecap="round"/><path d="M23 41q9 4 18 0l-1 8q-8 3-16 0Z" fill="#dff8ff" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><circle cx="28" cy="44" r="1.2" fill="#1d1433"/><circle cx="36" cy="44" r="1.2" fill="#1d1433"/><path d="M25 49l2 3 2-3M35 49l2 3 2-3" fill="#fff" stroke="#1d1433" stroke-width="1.2" stroke-linejoin="round"/><path d="M18 20q6-4 10-3M46 20q-6-4-10-3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>'},
+ {id:"bproi",name:"Roi du Givre",price:0,bp:"s1",rar:"myth",bg:"#0a0f2e",cat:"pass",art:'<defs><linearGradient id="k__U__" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaffff"/><stop offset="1" stop-color="#5fc8f0"/></linearGradient><radialGradient id="f__U__" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#cfe6ff"/><stop offset="1" stop-color="#7a9fd6"/></radialGradient><radialGradient id="a__U__" cx=".5" cy=".4" r=".55"><stop offset="0" stop-color="#2ee6ff" stop-opacity=".5"/><stop offset="1" stop-color="#2ee6ff" stop-opacity="0"/></radialGradient></defs><circle cx="32" cy="26" r="30" fill="url(#a__U__)"/><path d="M8 64q2-14 24-14t24 14Z" fill="#3a2f8a" stroke="#1d1433" stroke-width="2"/><path d="M22 51l10 13 10-13" fill="#eaffff" stroke="#1d1433" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 32q0-15 17-15t17 15q0 15-17 17-17-2-17-17Z" fill="url(#f__U__)" stroke="#1d1433" stroke-width="2"/><path d="M17 38q2 10 8 13l3 6 4-5 4 5 3-6q6-3 8-13-4 6-15 6t-15-6Z" fill="#f4fbff" stroke="#1d1433" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 20l4-14 6 9 8-12 8 12 6-9 4 14q-18-5-36 0Z" fill="url(#k__U__)" stroke="#1d1433" stroke-width="2" stroke-linejoin="round"/><circle cx="32" cy="14" r="2.8" fill="#ff3dc8" stroke="#1d1433" stroke-width="1.4"/><circle cx="21" cy="16" r="1.8" fill="#2ee6ff" stroke="#1d1433" stroke-width="1.2"/><circle cx="43" cy="16" r="1.8" fill="#2ee6ff" stroke="#1d1433" stroke-width="1.2"/><path d="M20 30q4-3 8 0M36 30q4-3 8 0" fill="none" stroke="#1d1433" stroke-width="2" stroke-linecap="round"/><path d="M22 33.5q2-1.5 4 0M38 33.5q2-1.5 4 0" fill="none" stroke="#2ee6ff" stroke-width="3" stroke-linecap="round"/><path d="M28 42q4 2 8 0" fill="none" stroke="#1d1433" stroke-width="1.6" stroke-linecap="round"/><path d="M31.4 3.5l.6-2 .6 2 2 .6-2 .6-.6 2-.6-2-2-.6ZM53 8l.5-1.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5ZM9 11l.5-1.5.5 1.5 1.5.5-1.5.5-.5 1.5-.5-1.5-1.5-.5Z" fill="#fff"/>'}
+];
+
+/* ============ PASS DE COMBAT + TAGS ============
+   Saison : progression = XP gagnés depuis le début de la saison (XP total − x0 enregistré au début).
+   Piste gratuite pour tout le monde, piste PREMIUM achetée une fois avec de l'XP (comme une icône : le classement ne baisse pas).
+   Nœuds Firebase : bpCfg {s,price,end} et bpItems/<id> {need,p,k} (recopiés par un admin, comme avatarPrices),
+   bp/<uid> {s,x0,prem}, tags/<uid> {eq, own/<tag>:true}. Les icônes gagnées vont dans users/<uid>/owned comme les autres.
+   Pour une nouvelle saison : changer BP (id, nom, fin), BP_ICONS / BP_REWARDS, puis un admin ouvre le site (synchro auto). */
+var BP={id:"s1",num:1,name:"Néon Givré",tiers:30,tierXp:200,price:5000,end:Date.parse("2027-02-01T00:00:00+01:00")};
+/* t = palier, p = 1 pour la piste premium, k = "i" (icône) ou "t" (tag) */
+var BP_REWARDS=[
+ {t:1,p:0,k:"t",id:"tpion"},{t:1,p:1,k:"i",id:"bprenard"},
+ {t:3,p:1,k:"t",id:"tglacial"},
+ {t:4,p:0,k:"i",id:"bpflocon"},
+ {t:5,p:1,k:"i",id:"bporque"},
+ {t:7,p:1,k:"t",id:"tcyber"},
+ {t:8,p:0,k:"t",id:"tgivre"},
+ {t:10,p:0,k:"i",id:"bpbonhomme"},{t:10,p:1,k:"i",id:"bphibou"},
+ {t:12,p:1,k:"t",id:"ttry"},
+ {t:14,p:0,k:"t",id:"tneon"},
+ {t:15,p:1,k:"i",id:"bprobot"},
+ {t:17,p:1,k:"t",id:"tboss"},
+ {t:18,p:0,k:"i",id:"bppingouin"},
+ {t:20,p:1,k:"i",id:"bpmammouth"},
+ {t:22,p:0,k:"t",id:"tincr"},
+ {t:23,p:1,k:"t",id:"tleg"},
+ {t:25,p:0,k:"i",id:"bpsapin"},{t:25,p:1,k:"i",id:"bpcasque"},
+ {t:27,p:1,k:"i",id:"bpdragon"},
+ {t:30,p:0,k:"t",id:"tvet"},{t:30,p:1,k:"i",id:"bproi"},{t:30,p:1,k:"t",id:"troi"}
+];
+/* Tags affichés à côté du pseudo. staff:1 = donné uniquement par un admin (panneau Admin > joueur > Tag spécial) */
+var TAGDEF={
+ tpion:{t:"PIONNIER S1",s:"cy"},tgivre:{t:"GIVRÉ",s:"ice"},tneon:{t:"NÉON",s:"pk"},tincr:{t:"INCREVABLE",s:"gr"},tvet:{t:"VÉTÉRAN S1",s:"gd"},
+ tglacial:{t:"GLACIAL",s:"ice2"},tcyber:{t:"CYBER",s:"pu"},ttry:{t:"TRYHARD",s:"rd"},tboss:{t:"BOSS",s:"or"},tleg:{t:"LÉGENDE",s:"leg"},troi:{t:"ROI DU GIVRE",s:"myth"},
+ dev:{t:"</> DÉV",s:"dev",staff:1,n:"Développeur"},admin:{t:"ADMIN",s:"adm",staff:1,n:"Administrateur"},modo:{t:"MODO",s:"mod",staff:1,n:"Modérateur"},
+ vip:{t:"VIP",s:"vip",staff:1,n:"VIP"},testeur:{t:"TESTEUR",s:"tst",staff:1,n:"Testeur"}
+};
+AVATARS.push.apply(AVATARS,BP_ICONS);
+/* une icône « gratuite » = prix 0 ET pas une icône de pass */
+function bpRar(a){return ({rare:["rare","Rare"],epi:["epi","Épique"],leg:["leg","Légendaire"],myth:["myth","Mythique"]})[a.rar]||["rare","Rare"]}
+function avFree(a){return !!a&&a.price===0&&!a.bp}
+var bpMine=null,bpLoaded=false,bpRef=null,bpInitKey="",bpErr="",tagAll={},tagRef=null,bpBusy=false,bpScrolled=false;
+function bpOn(){return Date.now()<BP.end}
+function bpNeed(t){return (t-1)*BP.tierXp}
+function bpActive(){return !!(bpMine&&bpMine.s===BP.id)}
+function bpProg(){if(!bpActive()||!meData)return 0;return Math.max(0,(+meData.xp||0)-(+bpMine.x0||0))}
+function bpTier(){return Math.min(BP.tiers,Math.floor(bpProg()/BP.tierXp)+1)}
+function bpPrem(){return bpActive()&&bpMine.prem===true}
+function tagMine(){return (me&&tagAll[me.uid])||{}}
+function bpHas(r){if(r.k==="i")return !!(meData&&meData.owned&&meData.owned[r.id]);var o=tagMine().own;return !!(o&&o[r.id]===true)}
+function bpReady(r){return bpActive()&&bpOn()&&bpProg()>=bpNeed(r.t)&&(!r.p||bpPrem())}
+function bpToClaim(){return BP_REWARDS.filter(function(r){return bpReady(r)&&!bpHas(r)})}
+function tagHtml(id,big){var d=TAGDEF[id];return d?'<span class="utag ut-'+d.s+(big?' utB':'')+'">'+esc(d.t)+'</span>':''}
+/* tag équipé d'un joueur, à mettre juste après son pseudo */
+function bpTag(uid){var t=uid&&tagAll[uid];if(!t||!t.eq||!t.own||t.own[t.eq]!==true||!TAGDEF[t.eq])return '';return ' '+tagHtml(t.eq)}
+function bpLeft(){var s=Math.max(0,(BP.end-Date.now())/1000),j=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return j?j+" j "+h+" h":h?h+" h "+m+" min":m+" min"}
+
+function bpStart(){
+  if(!db||!me)return;bpStop();
+  bpRef=db.ref("bp/"+me.uid);
+  bpRef.on("value",function(s){bpMine=s.val();bpLoaded=true;if(bpErr==="read")bpErr="";bpInit();bpRefresh()},function(){bpLoaded=true;bpErr="read";bpRefresh()});
+  tagRef=db.ref("tags");
+  tagRef.on("value",function(s){tagAll=s.val()||{};tagsChanged()},function(){tagAll={}});
+}
+function bpStop(){try{if(bpRef)bpRef.off()}catch(e){}try{if(tagRef)tagRef.off()}catch(e){}bpRef=tagRef=null;bpMine=null;bpLoaded=false;bpInitKey="";bpErr="";tagAll={}}
+/* début de saison pour ce joueur : on note son XP actuel (une seule tentative par chargement) */
+function bpInit(){
+  if(!me||!db||!bpLoaded||bpErr==="read"||!meData||meData.xp==null||!bpOn()||bpActive())return;
+  var k=me.uid+"|"+BP.id;if(bpInitKey===k)return;bpInitKey=k;
+  db.ref("bp/"+me.uid).set({s:BP.id,x0:+meData.xp||0}).catch(function(){bpErr="init";bpRefresh()});
+}
+function bpUser(){bpInit();bpRefresh()}
+function tagsChanged(){
+  try{plRowC={};plHtml=null;renderPlayers()}catch(e){}
+  try{chatRowC={};if(chatSnap)renderChat(chatSnap)}catch(e){}
+  try{tourRender()}catch(e){}
+  bpRefresh();
+}
+function bpRefresh(){
+  var m=$("bpMini");if(m)m.innerHTML=bpMiniIn();
+  var n=bpToClaim().length,b=$("bpBtnN");if(b){b.textContent=n;b.hidden=!n}
+  if($("bpDlg")&&$("bpDlg").open)bpRender();
+  if($("admPDlg")&&$("admPDlg").open)try{bpAdmFill()}catch(e){}
+}
+/* petit encart dans « Ma progression » */
+function bpMiniBox(){return me?'<div id="bpMini">'+bpMiniIn()+'</div>':''}
+function bpMiniIn(){
+  if(!me||!bpOn())return '';
+  var t=bpTier(),p=bpProg(),pc=t>=BP.tiers?100:Math.round((p%BP.tierXp)/BP.tierXp*100),n=bpToClaim().length;
+  return '<button type="button" class="bpMini" data-bp="1"><span class="bpMt">🎟️ Pass S'+BP.num+(bpPrem()?' <em>PREMIUM</em>':'')+'</span><span class="bpMl">Palier <b>'+t+'</b>/'+BP.tiers+(n?' · <b class="bpMn">'+n+' à récupérer</b>':'')+'</span><span class="bpMb"><i style="width:'+pc+'%"></i></span></button>';
+}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-bp]");if(b)bpOpen()});
+
+function bpDlgEl(){var d=$("bpDlg");if(d)return d;d=document.createElement("dialog");d.id="bpDlg";d.setAttribute("aria-label","Pass de combat");document.body.appendChild(d);
+  d.addEventListener("click",function(e){
+    var t=e.target.closest("[data-a]");if(!t||t.disabled)return;var a=t.getAttribute("data-a"),id=t.getAttribute("data-id");
+    if(a==="close")d.close();
+    else if(a==="buy")bpBuy();
+    else if(a==="all")bpClaim(bpToClaim());
+    else if(a==="claim")bpClaim(BP_REWARDS.filter(function(r){return r.id===id}));
+    else if(a==="eqi")bpEquipIcon(id);
+    else if(a==="eqt")bpEquipTag(id);
+    else if(a==="unt")bpEquipTag("");
+  });return d}
+function bpOpen(){
+  if(!me){toast("Connecte-toi pour ouvrir le pass de combat.");openAuth("login");return}
+  var d=bpDlgEl();bpScrolled=false;bpMsg("");bpRender();
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+  bpScroll();d.scrollTop=0;
+}
+function bpScroll(){if(bpScrolled)return;var tr=$("bpTrack"),c=tr&&tr.querySelector(".bpCol.cur");if(!c)return;bpScrolled=true;tr.scrollLeft=Math.max(0,c.offsetLeft-tr.clientWidth/2+c.offsetWidth/2)}
+var bpMsgT="",bpMsgK=0;
+function bpMsg(t,k){bpMsgT=t||"";bpMsgK=k||0;var m=$("bpMsg");if(m){m.textContent=bpMsgT;m.className=bpMsgK===2?"ok":bpMsgK?"bad":""}}
+function bpRwHtml(r,tier){
+  var has=bpHas(r),rd=bpReady(r),lockP=r.p&&!bpPrem(),reach=bpProg()>=bpNeed(r.t),a=r.k==="i"?avatarById(r.id):null,eq=a&&meData&&meData.avatar===a.id;
+  var vis=r.k==="i"?'<span class="bpIc">'+avatarSvg(r.id,54)+'</span>':'<span class="bpTg">'+tagHtml(r.id,1)+'</span>';
+  var name=r.k==="i"?a.name:"Tag "+TAGDEF[r.id].t,cls="bpRw"+(r.p?" pr":"")+(has?" got":rd?" rd":" lk")+(r.k==="i"?" r-"+(a.rar||"rare"):"");
+  var act=has?(r.k==="i"?(eq?'<span class="bpOk">Équipée</span>':'<button type="button" class="bpB" data-a="eqi" data-id="'+r.id+'">Équiper</button>'):'<span class="bpOk">✓ Obtenu</span>')
+    :rd?'<button type="button" class="bpB go" data-a="claim" data-id="'+r.id+'">Récupérer</button>'
+    :'<span class="bpLk">'+(lockP&&reach?'👑 Premium':'🔒 Palier '+r.t)+'</span>';
+  return '<div class="'+cls+'" title="'+esc(name)+'">'+vis+'<span class="bpRn">'+esc(name)+'</span>'+act+'</div>';
+}
+function bpRender(){
+  var d=$("bpDlg");if(!d)return;
+  var u=meData||{},free=xpFree(u),t=bpTier(),p=bpProg(),prem=bpPrem(),on=bpOn(),max=t>=BP.tiers;
+  var into=max?BP.tierXp:p%BP.tierXp,pc=Math.round(into/BP.tierXp*100),claim=bpToClaim();
+  var nI=BP_REWARDS.filter(function(r){return r.p&&r.k==="i"}).length,nT=BP_REWARDS.filter(function(r){return r.p&&r.k==="t"}).length;
+  var h='<div class="bpHead"><div><small>PASS DE COMBAT · SAISON '+BP.num+'</small><h2>'+esc(BP.name)+'</h2></div><span class="bpEnd">'+(on?'⏳ Fin dans '+bpLeft():'Saison terminée')+'</span></div>';
+  if(bpErr||(!bpActive()&&on)){
+    h+='<div class="bpWarn">'+(bpErr?'⚠️ Le pass n’est pas encore activé sur le serveur (règles Firebase à publier, puis un admin ouvre le site).':'Activation de ton pass…')+'</div>';
+  }
+  h+='<div class="bpLvl"><span class="bpBadge"><small>PALIER</small>'+t+'</span><div class="bpLvlR"><div class="bpLvlT"><b>'+(max?'Palier max atteint !':'Prochain palier : '+(t+1))+'</b><span>'+(max?p+' XP cette saison':into+' / '+BP.tierXp+' XP')+'</span></div><div class="bpBar"><i style="width:'+pc+'%"></i></div><small class="muted">Tout l’XP que tu gagnes en jouant fait avancer le pass : '+BP.tierXp+' XP = 1 palier.</small></div></div>';
+  h+='<div class="bpPrem'+(prem?' on':'')+'">'+(prem?'<b>👑 PASS PREMIUM ACTIF</b><span>Toutes les récompenses premium se débloquent avec tes paliers.</span>'
+    :'<div><b>👑 PASS PREMIUM</b><span>'+nI+' icônes exclusives (dont le Roi du Givre) et '+nT+' tags en plus. Les paliers déjà atteints se débloquent tout de suite.</span></div><div class="bpBuy"><button type="button" class="btn primary" data-a="buy"'+(free<BP.price||!bpActive()||!on||bpBusy?' disabled':'')+'>Débloquer · '+BP.price+' XP</button><small>'+free+' XP à dépenser'+(free<BP.price?' · il t’en manque '+(BP.price-free):'')+'</small></div>')+'</div>';
+  h+='<div class="bpBarTop"><span class="muted">Les icônes et tags du pass ne seront jamais en boutique.</span>'+(claim.length?'<button type="button" class="btn primary sm" data-a="all">🎁 Tout récupérer ('+claim.length+')</button>':'')+'</div>';
+  h+='<div class="bpTrack" id="bpTrack"><div class="bpLab"><span>GRATUIT</span><span></span><span>👑 PREMIUM</span></div>';
+  for(var i=1;i<=BP.tiers;i++){
+    var fr=BP_REWARDS.filter(function(r){return r.t===i&&!r.p}),pr=BP_REWARDS.filter(function(r){return r.t===i&&r.p}),done=p>=bpNeed(i);
+    h+='<div class="bpCol'+(done?' done':'')+(i===t?' cur':'')+'"><div class="bpCell">'+fr.map(function(r){return bpRwHtml(r,i)}).join("")+'</div><span class="bpNum">'+i+'</span><div class="bpCell pr">'+pr.map(function(r){return bpRwHtml(r,i)}).join("")+'</div></div>';
+  }
+  h+='</div>';
+  /* mes tags */
+  var own=tagMine().own||{},eq=tagMine().eq||"",ids=Object.keys(TAGDEF).filter(function(k){return own[k]===true});
+  h+='<h3 class="bpH3">🏷️ Mes tags</h3><div class="bpPrev">Aperçu : <b>'+esc(me?me.pseudo:"")+'</b>'+(eq&&own[eq]?' '+tagHtml(eq):'')+'</div>';
+  h+=ids.length?'<div class="bpTags">'+ids.map(function(k){var on2=k===eq;return '<div class="bpTagI'+(on2?' on':'')+'">'+tagHtml(k,1)+(TAGDEF[k].staff?'<small>'+esc(TAGDEF[k].n)+'</small>':'')+(on2?'<button type="button" class="bpB" data-a="unt">Retirer</button>':'<button type="button" class="bpB" data-a="eqt" data-id="'+k+'">Afficher</button>')+'</div>'}).join("")+'</div>'
+    :'<p class="muted bpNone">Pas encore de tag : récupère ton premier tag au palier 1 juste au-dessus !</p>';
+  h+='<p id="bpMsg"></p><div class="row"><button type="button" class="btn" data-a="close">Fermer</button></div>';
+  var tr=$("bpTrack"),sl=tr?tr.scrollLeft:0;
+  d.innerHTML=h;bpMsg(bpMsgT,bpMsgK);
+  tr=$("bpTrack");if(tr&&bpScrolled)tr.scrollLeft=sl;
+}
+function bpBuy(){
+  if(!me||!db||bpBusy||bpPrem())return;
+  if(!bpOn()){bpMsg("La saison est terminée.",1);return}
+  if(!bpActive()){bpMsg("Ton pass n’est pas encore activé : réessaie dans un instant.",1);return}
+  if(xpFree(meData)<BP.price){bpMsg("Pas assez d’XP : il te faut "+BP.price+" XP à dépenser.",1);return}
+  if(!confirm("Débloquer le Pass Premium pour "+BP.price+" XP ?\n(Ton rang au classement ne baisse pas : il utilise ton XP total.)"))return;
+  bpBusy=true;bpMsg("Achat en cours…");var uid=me.uid,lack=false;
+  db.ref("users/"+uid).once("value").then(function(s){
+    var u=s.val()||{},sp=+u.spent||0;
+    if((+u.xp||0)-sp<BP.price){lack=true;return}
+    var up={};up["users/"+uid+"/spent"]=sp+BP.price;up["bp/"+uid+"/prem"]=true;
+    return db.ref().update(up).then(function(){bpMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2)});
+  }).then(function(){if(lack)bpMsg("Pas assez d’XP.",1)})
+    .catch(function(){bpMsg("Achat refusé : réessaie (ou règles Firebase pas encore publiées).",1)})
+    .then(function(){bpBusy=false;bpRender()});
+}
+function bpClaim(list){
+  if(!me||!db)return;
+  var up={},n=0,uid=me.uid;
+  list.forEach(function(r){if(!bpReady(r)||bpHas(r))return;up[r.k==="i"?"users/"+uid+"/owned/"+r.id:"tags/"+uid+"/own/"+r.id]=true;n++});
+  if(!n)return;
+  db.ref().update(up).then(function(){bpMsg(n>1?"🎁 "+n+" récompenses récupérées !":"🎁 Récompense récupérée !",2)})
+    .catch(function(){bpMsg("Refusé par le serveur : réessaie dans un instant.",1)});
+}
+function bpEquipIcon(id){
+  if(!me||!db)return;
+  db.ref("users/"+me.uid+"/avatar").set(id).then(function(){bpMsg("Icône « "+avatarById(id).name+" » équipée.",2)}).catch(function(){bpMsg("Impossible d’équiper l’icône.",1)});
+}
+function bpEquipTag(id){
+  if(!me||!db)return;var r=db.ref("tags/"+me.uid+"/eq");
+  (id?r.set(id):r.remove()).then(function(){bpMsg(id?"Tag affiché à côté de ton pseudo.":"Tag retiré.",2)}).catch(function(){bpMsg("Impossible de changer le tag.",1)});
+}
+/* Admin : recopie la config de la saison dans Firebase (pour que les règles valident les récompenses) */
+function bpSync(){
+  if(!db||!adm.on)return;
+  var cfg={s:BP.id,price:BP.price,end:BP.end},items={};
+  BP_REWARDS.forEach(function(r){items[r.id]={need:bpNeed(r.t),p:!!r.p,k:r.k}});
+  db.ref("bpCfg").once("value").then(function(s){if(JSON.stringify(s.val())!==JSON.stringify(cfg))return db.ref("bpCfg").set(cfg)}).catch(function(){});
+  db.ref("bpItems").once("value").then(function(s){var c=s.val()||{},same=Object.keys(c).length===Object.keys(items).length&&Object.keys(items).every(function(k){return c[k]&&c[k].need===items[k].need&&c[k].p===items[k].p&&c[k].k===items[k].k});
+    if(!same)return db.ref("bpItems").set(items).then(function(){if(bpErr==="init"){bpErr="";bpInitKey="";bpInit()}})}).catch(function(){});
+}
+/* Admin : tags spéciaux (fiche d'un joueur) */
+function bpAdmFill(){
+  var sel=$("admTSel"),r=admCurRow();if(!sel||!r)return;
+  var t=tagAll[r.uid]||{},own=t.own||{},prev=sel.value;
+  var opt=function(k){return '<option value="'+k+'">'+esc(TAGDEF[k].t)+(TAGDEF[k].staff?' ('+esc(TAGDEF[k].n)+')':' (pass)')+(own[k]===true?' · possédé':'')+(t.eq===k?' · affiché':'')+'</option>'};
+  var ks=Object.keys(TAGDEF);
+  sel.innerHTML='<optgroup label="Tags spéciaux">'+ks.filter(function(k){return TAGDEF[k].staff}).map(opt).join("")+'</optgroup><optgroup label="Tags du pass">'+ks.filter(function(k){return !TAGDEF[k].staff}).map(opt).join("")+'</optgroup>';
+  if(prev&&TAGDEF[prev])sel.value=prev;
+  var id=sel.value,has=own[id]===true;
+  $("admSTag").hidden=!r.exists;
+  $("admTGive").disabled=!r.exists||(has&&(!$("admTEq").checked||t.eq===id));
+  $("admTRm").disabled=!r.exists||!has;
+  $("admTHint").innerHTML='Tag actuel : '+(t.eq&&own[t.eq]?tagHtml(t.eq):'<span class="muted">aucun</span>');
+}
+function bpAdmGive(rm){
+  var r=admCurRow(),id=$("admTSel").value;if(!r||!TAGDEF[id]||!db)return;
+  var t=tagAll[r.uid]||{},up={};
+  if(rm){up["own/"+id]=null;if(t.eq===id)up.eq=null}
+  else{up["own/"+id]=true;if($("admTEq").checked)up.eq=id}
+  db.ref("tags/"+r.uid).update(up).then(function(){var m=(rm?"Tag « "+TAGDEF[id].t+" » retiré à ":"Tag « "+TAGDEF[id].t+" » donné à ")+r.pseudo+".";admMsg(m);toast(m)})
+    .catch(function(e){admFail(e)});
+}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#admTGive,#admTRm");if(b&&!b.disabled)bpAdmGive(b.id==="admTRm")});
+document.addEventListener("change",function(e){if(e.target&&(e.target.id==="admTSel"||e.target.id==="admTEq"))bpAdmFill()});
+setInterval(function(){if($("bpDlg")&&$("bpDlg").open){var e=$("bpDlg").querySelector(".bpEnd");if(e)e.textContent=bpOn()?"⏳ Fin dans "+bpLeft():"Saison terminée"}},30000);
+
+
 /* ============ Boutique d’icônes ============ */
 var SHOP_F="all";
-var SHOP_CATS=[["all","Toutes"],["new","✨ Nouvelles"],["own","🎒 Les miennes"],["anim","🐾 Animaux"],["hero","🦸 Héros"],["pixel","👾 Pixel & jeux"],["sf","🚀 Espace & SF"],["fant","🐉 Fantastique"],["horr","💀 Frissons"],["food","🍕 Miam"],["music","🎧 Sport & musique"],["obj","🎁 Fun"],["spec","⭐ Spéciales"]];
+var SHOP_CATS=[["all","Toutes"],["new","✨ Nouvelles"],["own","🎒 Les miennes"],["anim","🐾 Animaux"],["hero","🦸 Héros"],["pixel","👾 Pixel & jeux"],["sf","🚀 Espace & SF"],["fant","🐉 Fantastique"],["horr","💀 Frissons"],["food","🍕 Miam"],["music","🎧 Sport & musique"],["obj","🎁 Fun"],["spec","⭐ Spéciales"],["pass","🎟️ Pass de combat"]];
 function avRar(p){return p>=2500?["myth","Mythique"]:p>=1500?["leg","Légendaire"]:p>=800?["epi","Épique"]:p>=300?["rare","Rare"]:["com","Commune"]}
 /* Un skin n'est « NOUVEAU » que pendant 3 jours (étiquette + catégorie « Nouvelles »), puis il reste normalement dans la boutique.
    Pour un futur skin : isNew:1,newSince:"AAAA-MM-JJ" (date du jour de l'ajout). */
@@ -2483,18 +2818,18 @@ var NEW_DAYS=3,NEW_SINCE="2026-12-05T21:54:00+01:00";
 function avNew(a){return !!a.isNew&&Date.now()<Date.parse(a.newSince||NEW_SINCE)+NEW_DAYS*864e5}
 function renderShop(){
   var u=meData||{},owned=u.owned||{},cur=u.avatar||AVATARS[0].id,free=xpFree(u);
-  function has(a){return a.price===0||!!owned[a.id]}
+  function has(a){return avFree(a)||!!owned[a.id]}
   function ok(a,f){return f==="all"||(f==="new"?avNew(a):f==="own"?has(a):a.cat===f)}
   if(SHOP_F==="new"&&!AVATARS.some(avNew))SHOP_F="all";
   $("shopInfo").innerHTML='<b>'+free+' XP</b> à dépenser · <b>'+AVATARS.filter(has).length+'/'+AVATARS.length+'</b> icônes. <span class="muted">Ton rang au classement utilise ton XP total : il ne baisse pas quand tu achètes.</span>';
   var cb=$("shopCats");if(!cb){cb=document.createElement("div");cb.id="shopCats";$("shopGrid").parentNode.insertBefore(cb,$("shopGrid"))}
   cb.innerHTML=SHOP_CATS.map(function(c){var n=AVATARS.filter(function(a){return ok(a,c[0])}).length;return n?'<button type="button" data-f="'+c[0]+'"'+(c[0]===SHOP_F?' class="on"':'')+'>'+c[1]+' <small>'+n+'</small></button>':''}).join("");
-  $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){
-    var h=has(a),eq=cur===a.id,r=avRar(a.price),pf=priceFor(a),sl=!h&&pf.src!=="none";
+  $("shopGrid").innerHTML=AVATARS.filter(function(a){return ok(a,SHOP_F)}).sort(function(a,b){return (a.bp?1:0)-(b.bp?1:0)||a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){
+    var h=has(a),eq=cur===a.id,r=a.bp?bpRar(a):avRar(a.price),pf=priceFor(a),sl=!h&&pf.src!=="none";
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
-      :'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<pf.price?' disabled':'')+'>Acheter</button>';
-    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+(sl?' sl':'')+'">'+(sl?'<span class="sRib'+(pf.src==="code"?' code':'')+'">'+(pf.src==="code"?'🎟️':'🔥')+' −'+pf.pct+' %</span>':'')+'<span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(!a.price?'Gratuite':sl?'<s>'+a.price+'</s><em>'+pf.price+' XP</em>':a.price+' XP')+'</span>'+btn+'</div>';
+      :a.bp?'<button class="btn" disabled>🔒 Pass de combat</button>':'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<pf.price?' disabled':'')+'>Acheter</button>';
+    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+(sl?' sl':'')+'">'+(sl?'<span class="sRib'+(pf.src==="code"?' code':'')+'">'+(pf.src==="code"?'🎟️':'🔥')+' −'+pf.pct+' %</span>':'')+'<span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.bp?'<span class="pass">🎟️ Pass S'+BP.num+'</span>':!a.price?'Gratuite':sl?'<s>'+a.price+'</s><em>'+pf.price+' XP</em>':a.price+' XP')+'</span>'+btn+'</div>';
   }).join("");
   saleUi();promoUi();
 }
@@ -2547,7 +2882,7 @@ function buyAvatar(id){
 function equipAvatar(id){
   if(!me||!db)return;
   var a=avatarById(id),u=meData||{};
-  if(a.price>0&&!(u.owned&&u.owned[a.id]))return;
+  if(!avFree(a)&&!(u.owned&&u.owned[a.id]))return;
   db.ref("users/"+me.uid+"/avatar").set(a.id).then(function(){shopMsg("Icône « "+a.name+" » équipée.")})
     .catch(function(){shopMsg("Impossible d’équiper l’icône.")});
 }
@@ -3347,7 +3682,7 @@ function renderChat(snap){
     var h=chatRowC[m._k];
     if(!h){
       var t=m.ts?new Date(m.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-      h='<li'+(m.uid===me.uid?' class="me"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b data-uid="'+esc(m.uid||"")+'" title="Voir le profil">'+esc(m.pseudo||"?")+jetTag(m.uid)+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div></li>';
+      h='<li'+(m.uid===me.uid?' class="me"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b data-uid="'+esc(m.uid||"")+'" title="Voir le profil">'+esc(m.pseudo||"?")+bpTag(m.uid)+jetTag(m.uid)+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div></li>';
     }
     nc[m._k]=h;cur.push(h);
   });
@@ -3400,7 +3735,7 @@ function stopLive(){
   if(ideasRef){ideasRef.off();ideasRef=null}
   if(chatLastRef){chatLastRef.off();chatLastRef=null}
   if(offRef){offRef.off();offRef=null}
-  saleStop();xpbStop();
+  saleStop();xpbStop();try{bpStop()}catch(e){}
   presOn=false;if(presRef){presRef.remove();presRef=null}
   tourStop();tour.champ=null;
 }
@@ -3410,7 +3745,7 @@ function renderPlayers(){
   var ks=Object.keys(v),nc={},c=$("count");
   var html=ks.map(function(k){
     var p=v[k]||{},ck=k+"|"+(p.avatar||"")+"|"+(p.name||"")+"|"+(tour.champ&&tour.champ.uid===k?1:0)+"|"+(JC[k]!=null?JC[k]:"?"),h=plRowC[ck];
-    if(!h)h='<li data-uid="'+esc(k)+'" title="Voir le profil"><span class="pav">'+avatarSvg(p.avatar,38)+'</span><span class="pn">'+esc(p.name||"?")+crown(k)+jetTag(k)+'</span></li>';
+    if(!h)h='<li data-uid="'+esc(k)+'" title="Voir le profil"><span class="pav">'+avatarSvg(p.avatar,38)+'</span><span class="pn">'+esc(p.name||"?")+crown(k)+bpTag(k)+jetTag(k)+'</span></li>';
     nc[ck]=h;return h;
   }).join("");
   plRowC=nc;
@@ -3433,8 +3768,8 @@ function onUser(user){
   syncRecords();
   startChat();
   startIdeas();
-  saleStart();xpbStart();
-  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{rulesCheck()}catch(e){}try{mkPtsMig()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
+  saleStart();xpbStart();try{bpStart()}catch(e){}
+  userRef.on("value",function(s){meData=s.val()||{};cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{bpUser()}catch(e){}try{rulesCheck()}catch(e){}try{mkPtsMig()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
@@ -3474,7 +3809,7 @@ function admOnUser(user){
   admRegDevice(uid);aiStart(uid);lmStart(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;try{aiApply()}catch(e){}syncAvatarPrices();$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
+    adm.on=true;try{aiApply()}catch(e){}syncAvatarPrices();try{bpSync()}catch(e){}$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -3820,7 +4155,7 @@ function admDetail(r){
   add("Niveau",r.lvl+" ("+(r.xp%XP_LEVEL)+" / "+XP_LEVEL+" XP)");
   add("XP",r.xp+" au total · "+r.spent+" dépensés · "+xpFree(u)+" disponibles");
   add("Icône équipée",esc(avatarById(u.avatar).name));
-  var own=AVATARS.filter(function(a){return a.price===0||(u.owned&&u.owned[a.id])});
+  var own=AVATARS.filter(function(a){return avFree(a)||(u.owned&&u.owned[a.id])});
   add("Icônes ("+own.length+"/"+AVATARS.length+")",'<div class="admIcons">'+own.map(function(a){return avatarSvg(a.id,24)}).join("")+'</div>');
   var g=u.games||{},gi=Object.keys(g);
   add("Parties",gi.length?gi.map(function(id){var x=g[id]||{};
@@ -3834,7 +4169,7 @@ function admDetail(r){
 
 /* ---- Offrir une icône ---- */
 function admGiftOpts(){
-  $("admGSel").innerHTML=AVATARS.filter(function(a){return a.price>0}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
+  $("admGSel").innerHTML=AVATARS.filter(function(a){return a.price>0||a.bp}).sort(function(a,b){return a.price-b.price||AVATARS.indexOf(a)-AVATARS.indexOf(b)}).map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.price+' XP)</option>'}).join("");
 }
 function admGiftHint(){
   var r=admCurRow(),id=$("admGSel").value,u=r&&adm.users[r.uid]||{},has=!!(u.owned&&u.owned[id]);
@@ -3855,14 +4190,14 @@ $("admGGo").onclick=function(){
    Retirer = supprimer owned/<id> UNIQUEMENT : « spent » et « xp » ne sont jamais modifiés (aucun remboursement).
    Si l'icône retirée était équipée, le joueur repasse sur l'icône gratuite par défaut dans la même écriture atomique. */
 var admEKey="";
-function admOwnList(u){return AVATARS.filter(function(a){return a.price===0||(u.owned&&u.owned[a.id]===true)})}
+function admOwnList(u){return AVATARS.filter(function(a){return avFree(a)||(u.owned&&u.owned[a.id]===true)})}
 function admEquipFill(){
   var r=admCurRow(),sel=$("admESel");if(!r||!sel)return;
   var u=adm.users[r.uid]||{},cur=u.avatar||AVATARS[0].id,list=admOwnList(u),prev=sel.value;
   var key=r.uid+"|"+cur+"|"+list.map(function(a){return a.id}).join(",");
   if(key!==admEKey){
     admEKey=key;
-    sel.innerHTML=list.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+(a.id===cur?' · équipée':'')+(a.price===0?' · gratuite':'')+'</option>'}).join("");
+    sel.innerHTML=list.map(function(a){return '<option value="'+esc(a.id)+'">'+esc(a.name)+(a.id===cur?' · équipée':'')+(avFree(a)?' · gratuite':'')+'</option>'}).join("");
     if(prev&&list.some(function(a){return a.id===prev}))sel.value=prev;else sel.value=cur;
   }
   admEquipHint();
@@ -3872,15 +4207,15 @@ function admEquipHint(){
   var u=adm.users[r.uid]||{},cur=u.avatar||AVATARS[0].id,id=sel.value,a=AVATARS.filter(function(x){return x.id===id})[0];
   var ok=!!(r.exists&&a);
   $("admEEq").disabled=!ok||id===cur;
-  $("admERm").disabled=!ok||a.price===0;
-  h.textContent=!ok?"":(a.price===0?"Icône gratuite : elle ne peut pas être retirée.":id===cur?"Déjà équipée. Si tu la retires, le joueur repasse sur « "+AVATARS[0].name+" ».":"Retirer ne rembourse aucun XP : l’XP dépensé reste dépensé.");
+  $("admERm").disabled=!ok||avFree(a);
+  h.textContent=!ok?"":(avFree(a)?"Icône gratuite : elle ne peut pas être retirée.":id===cur?"Déjà équipée. Si tu la retires, le joueur repasse sur « "+AVATARS[0].name+" ».":"Retirer ne rembourse aucun XP : l’XP dépensé reste dépensé.");
 }
 $("admESel").addEventListener("change",admEquipHint);
 function admEquipDo(mode){
   var r=admCurRow(),id=$("admESel").value,a=AVATARS.filter(function(x){return x.id===id})[0];
   if(!r||!r.exists||!a)return;
   if(mode==="rm"){
-    if(a.price===0){admMsg("Une icône gratuite ne peut pas être retirée.",true);return}
+    if(avFree(a)){admMsg("Une icône gratuite ne peut pas être retirée.",true);return}
     if(!confirm("Retirer l’icône « "+a.name+" » à "+r.pseudo+" ?\nSes XP dépensés ne seront PAS remboursés."))return;
   }
   var def=AVATARS[0].id,res={ok:false,msg:""};
@@ -3888,7 +4223,7 @@ function admEquipDo(mode){
   db.ref("users/"+r.uid).transaction(function(u){
     if(!u)return u;                       /* cache vide : Firebase relance avec la vraie valeur */
     u.owned=u.owned||{};
-    var has=a.price===0||u.owned[a.id]===true;
+    var has=avFree(a)||u.owned[a.id]===true;
     if(mode==="eq"){
       if(!has){res.msg="Le joueur ne possède plus cette icône.";return}   /* abandon : rien n'est écrit */
       u.avatar=a.id;res.msg="Icône « "+a.name+" » équipée pour "+r.pseudo+".";
@@ -3922,7 +4257,7 @@ function admFill(){
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
-  $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{admLvlHint()}catch(e){}try{admSpHint()}catch(e){}
+  $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{bpAdmFill()}catch(e){}try{admLvlHint()}catch(e){}try{admSpHint()}catch(e){}
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
@@ -4320,7 +4655,7 @@ function tourRender(){
   var rows=tour.rows,pos=rows.findIndex(function(r){return r.uid===me.uid}),u=tourUnit(g),M=["🥇","🥈","🥉"];
   var h='<h2>🏆 Tournoi de la semaine</h2><div class="tgame">'+g.name+'</div><div class="muted">Fais le meilleur score avant lundi · fin dans <b>'+wLeft()+'</b></div>';
   h+='<div class="tme">'+(pos>=0?'Ton score : <b>'+rows[pos].v.toLocaleString("fr-FR")+' '+esc(u)+'</b> · <b>'+(pos+1)+(pos?'e':'er')+'</b> / '+rows.length:'Pas encore de score : à toi de jouer !')+'</div>';
-  h+='<ol class="tl">'+(rows.length?rows.slice(0,5).map(function(r,i){return '<li'+(r.uid===me.uid?' class="me"':'')+'><span class="tr">'+(M[i]||(i+1))+'</span>'+avatarSvg(r.a,26)+'<span class="tn">'+esc(r.p)+crown(r.uid)+jetTag(r.uid)+'</span><span class="tv">'+r.v.toLocaleString("fr-FR")+'</span></li>'}).join(""):'<li class="empty">Personne n’a encore joué cette semaine.</li>')+'</ol>';
+  h+='<ol class="tl">'+(rows.length?rows.slice(0,5).map(function(r,i){return '<li'+(r.uid===me.uid?' class="me"':'')+'><span class="tr">'+(M[i]||(i+1))+'</span>'+avatarSvg(r.a,26)+'<span class="tn">'+esc(r.p)+crown(r.uid)+bpTag(r.uid)+jetTag(r.uid)+'</span><span class="tv">'+r.v.toLocaleString("fr-FR")+'</span></li>'}).join(""):'<li class="empty">Personne n’a encore joué cette semaine.</li>')+'</ol>';
   if(pos>4)h+='<div class="muted">… et toi, '+(pos+1)+'e avec '+rows[pos].v.toLocaleString("fr-FR")+'</div>';
   if(tour.champ)h+='<div class="tchamp">👑 Champion de la semaine dernière : <b>'+esc(tour.champ.p)+'</b> ('+tour.champ.v.toLocaleString("fr-FR")+' '+esc(tourUnit(tourGame(tour.prev)))+' sur '+tourGame(tour.prev).name.replace(/<[^>]+>/g,"")+')</div>';
   if(adm.on&&tour.champ&&!tour.rewarded)h+='<button class="btn" id="tourGift">🎁 Offrir +300 XP à '+esc(tour.champ.p)+'</button>';
@@ -5838,7 +6173,7 @@ window.MELEC_FX={burst:burst,confetti:confetti,level:function(l){enqueue(functio
     recs.sort(function(a,b){return a.n.localeCompare(b.n)});
     var since="";if(+u.created>0){try{since="Membre depuis le "+new Date(+u.created).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}catch(e){}}
     var online=!!(window.plV&&plV[uid]),mine=me&&me.uid===uid;
-    var h='<div class="pfTop"><span class="pfAv">'+avatarSvg(u.avatar,72)+'</span><div><div class="pfName">'+esc(u.pseudo||"?")+crown(uid)+' '+jetSvg(ji,22)+(mine?' <span class="pfMe">C’est toi</span>':'')+'</div>'
+    var h='<div class="pfTop"><span class="pfAv">'+avatarSvg(u.avatar,72)+'</span><div><div class="pfName">'+esc(u.pseudo||"?")+crown(uid)+(typeof bpTag==="function"?bpTag(uid):"")+' '+jetSvg(ji,22)+(mine?' <span class="pfMe">C’est toi</span>':'')+'</div>'
       +'<div class="pfSub">Jeton '+esc(J[1])+' · Niveau '+lvl+(online?' · <span class="pfOn">● en ligne</span>':'')+'</div>'+(since?'<div class="pfSub">'+esc(since)+'</div>':'')+'</div></div>'
       +'<div class="pfXp"><i style="width:'+Math.round(inL/L*100)+'%"></i></div><div class="pfXpT"><span>'+fmtN(xp)+' XP</span><span>niveau '+(lvl+1)+' dans '+fmtN(L-inL)+' XP</span></div>'
       +'<div class="pfStats"><div><b>'+fmtN(played)+'</b><small>parties jouées</small></div><div><b>'+fmtN(wins)+'</b><small>victoires</small></div><div><b>'+(mins>=60?Math.floor(mins/60)+" h "+(mins%60)+"":fmtN(mins)+" min")+'</b><small>de jeu</small></div></div>'

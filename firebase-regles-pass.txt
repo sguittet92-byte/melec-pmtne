@@ -1,0 +1,63 @@
+RÈGLES FIREBASE DU PASS DE COMBAT + TAGS (MELEC-MTNE)
+=====================================================
+À faire une seule fois dans la console Firebase > Realtime Database > Règles.
+
+ÉTAPE 1 — Ajouter les nouveaux nœuds
+Colle le bloc ci-dessous à l'intérieur de "rules": { ... }, par exemple juste après la ligne
+"sessions": { ... }, (n'oublie pas la virgule entre deux blocs).
+
+  "bpCfg": {
+    ".read": "auth != null",
+    ".write": "root.child('admin').child(auth.uid).val() === true"
+  },
+  "bpItems": {
+    ".read": "auth != null",
+    ".write": "root.child('admin').child(auth.uid).val() === true"
+  },
+  "bp": {
+    "$uid": {
+      ".read": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true)",
+      ".write": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true)",
+      ".validate": "newData.hasChildren(['s','x0'])",
+      "s": {
+        ".validate": "newData.isString() && (root.child('admin').child(auth.uid).val() === true || newData.val() === root.child('bpCfg').child('s').val())"
+      },
+      "x0": {
+        ".validate": "newData.isNumber() && (root.child('admin').child(auth.uid).val() === true || (data.exists() && data.parent().child('s').val() === newData.parent().child('s').val() && newData.val() === data.val()) || newData.val() >= root.child('users').child($uid).child('xp').val())"
+      },
+      "prem": {
+        ".validate": "newData.val() === true && (root.child('admin').child(auth.uid).val() === true || (data.val() === true && data.parent().child('s').val() === newData.parent().child('s').val()) || newData.parent().parent().parent().child('users').child($uid).child('spent').val() >= (root.child('users').child($uid).child('spent').exists() ? root.child('users').child($uid).child('spent').val() : 0) + root.child('bpCfg').child('price').val())"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  },
+  "tags": {
+    ".read": "auth != null",
+    "$uid": {
+      ".write": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true)",
+      "eq": {
+        ".validate": "newData.isString() && newData.parent().child('own').child(newData.val()).val() === true"
+      },
+      "own": {
+        "$t": {
+          ".validate": "newData.val() === true && $t.matches(/^[a-z0-9]{2,20}$/) && (root.child('admin').child(auth.uid).val() === true || data.exists() || (root.child('bpItems').child($t).child('k').val() === 't' && root.child('bp').child(auth.uid).child('s').val() === root.child('bpCfg').child('s').val() && root.child('users').child(auth.uid).child('xp').val() - root.child('bp').child(auth.uid).child('x0').val() >= root.child('bpItems').child($t).child('need').val() && (root.child('bpItems').child($t).child('p').val() !== true || root.child('bp').child(auth.uid).child('prem').val() === true)))"
+        }
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  }
+
+ÉTAPE 2 — Autoriser les icônes du pass dans "owned"
+Dans "users" > "$uid" > "owned" > "$id" > ".validate", repère le morceau :
+    data.exists() ||
+et colle JUSTE APRÈS (sur la même ligne, à l'intérieur des guillemets) :
+
+(root.child('bpItems').child($id).child('k').val() === 'i' && root.child('bp').child(auth.uid).child('s').val() === root.child('bpCfg').child('s').val() && root.child('users').child(auth.uid).child('xp').val() - root.child('bp').child(auth.uid).child('x0').val() >= root.child('bpItems').child($id).child('need').val() && (root.child('bpItems').child($id).child('p').val() !== true || root.child('bp').child(auth.uid).child('prem').val() === true)) || 
+
+ÉTAPE 3 — Publier, puis ouvrir le site avec un compte admin
+L'admin recopie tout seul la config de la saison (bpCfg + bpItems) dans la base.
+Ensuite les joueurs n'ont qu'à recharger la page.
