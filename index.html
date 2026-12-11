@@ -415,7 +415,6 @@ html.lite #bpBtn,html.lite #bpBtn .bpN{animation:none}
 .bpHomeC:focus-visible{outline:2px solid #2ee6ff;outline-offset:3px}
 .bpHAur{position:absolute;inset:-40% -10%;background:radial-gradient(40% 50% at 20% 50%,rgba(46,255,176,.28),transparent 70%),radial-gradient(35% 45% at 55% 30%,rgba(46,230,255,.22),transparent 70%),radial-gradient(40% 55% at 85% 60%,rgba(255,61,200,.25),transparent 70%);animation:bpAur 14s ease-in-out infinite alternate;pointer-events:none}
 @keyframes bpAur{to{transform:translateX(6%) scale(1.08)}}
-.bpHSnow{position:absolute;inset:0;pointer-events:none;opacity:.7;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 40%,#fff,transparent),radial-gradient(1px 1px at 75% 15%,#fff,transparent),radial-gradient(1.5px 1.5px at 90% 75%,#fff,transparent),radial-gradient(1px 1px at 45% 90%,#fff,transparent);background-size:300px 160px;animation:bpSnow 9s linear infinite}
 @keyframes bpSnow{to{background-position:0 160px}}
 .bpHArt{position:relative;width:200px;height:112px;flex:none}
 .bpHArt span{position:absolute;line-height:0}
@@ -437,7 +436,7 @@ html.lite #bpBtn,html.lite #bpBtn .bpN{animation:none}
 .bpHCta{position:relative;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 .bpHGo{display:inline-block;padding:13px 22px;border-radius:14px;font-weight:900;font-size:15px;color:#1a0a12;white-space:nowrap;background:linear-gradient(90deg,#ffd24d,#ffb21f 40%,#ff6bcb);box-shadow:0 6px 20px rgba(255,140,60,.4)}
 .bpHClaim{padding:5px 12px;border-radius:20px;font-size:12.5px;font-weight:900;background:#ff2a6d;color:#fff;box-shadow:0 0 14px rgba(255,42,109,.7);animation:bpBounce 1.4s ease-in-out infinite;white-space:nowrap}
-html.lite .bpHAur,html.lite .bpHSnow,html.lite .bpHArt span,html.lite .bpHClaim{animation:none}
+html.lite .bpHAur,html.lite .bpHArt span,html.lite .bpHClaim{animation:none}
 @media (max-width:760px){.bpHomeC{grid-template-columns:1fr;gap:10px;padding:16px;text-align:left}.bpHArt{width:170px;height:96px;margin:0 auto}.bpHArt .a0 svg{width:90px;height:90px}.bpHArt .a0{left:40px}.bpHArt .a2{left:116px}.bpHArt .a1 svg,.bpHArt .a2 svg{width:54px;height:54px}.bpHCta{align-items:stretch}.bpHGo{text-align:center}.bpHClaim{align-self:flex-start}}
 /* ===== Encart « Ma progression » ===== */
 .bpMini{display:block;width:100%;margin:12px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(143,107,255,.45);background:linear-gradient(110deg,rgba(46,230,255,.1),rgba(143,107,255,.14));color:var(--text);text-align:left;cursor:pointer;font:inherit;transition:border-color .15s,transform .15s}
@@ -566,7 +565,7 @@ html.lite #bpDlg .bpCard.rd,html.lite #bpDlg .bpCS.go,html.lite #bpDlg .bpAct.go
 #bpDlg .bpB:hover{border-color:rgba(255,255,255,.4)}
 #bpDlg .bpB.go{background:linear-gradient(90deg,#2ee6ff,#8f6bff);border-color:transparent}
 #bpDlg .bpVC{font-weight:900;font-size:15px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#bpDlg .bpVC.big{font-size:34px}
+#bpDlg .bpVC.bpVCb{font-size:34px}
 #bpDlg #bpMsg{min-height:20px;margin:8px 0 0;font-size:13px;font-weight:700}#bpDlg #bpMsg.ok{color:#4ade80}#bpDlg #bpMsg.bad{color:#ff8a8a}
 /* collection */
 #bpDlg .bpColl{margin-top:16px}
@@ -584,6 +583,65 @@ html.lite #bpDlg .bpCard.rd,html.lite #bpDlg .bpCS.go,html.lite #bpDlg .bpAct.go
 .si .rar.pass{color:#7df9ff}.si .pr .pass{color:#b9a6ff}
 @media (max-width:860px){#bpDlg .bpMid{grid-template-columns:1fr}#bpDlg .bpShow{padding:14px}#bpDlg .bpShowV{height:130px}#bpDlg .bpShowV svg{max-width:120px;max-height:120px}}
 @media (max-width:560px){#bpDlg{padding:14px 12px 10px;max-height:96vh;border-radius:20px}#bpDlg .bpTitle h2{font-size:24px}#bpDlg .bpTabs{order:5;width:100%}#bpDlg .bpTabs button{flex:1}#bpDlg .bpNav{display:none}#bpDlg .bpCol{width:88px}#bpDlg .bpBuy{align-items:stretch;width:100%}#bpDlg .bpRays{top:76px}}
+
+/* ===== Neige + animations ===== */
+.bpHIn{display:contents}
+.bpHFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bpHArt,.bpHTx,.bpHCta{z-index:2}
+.bpHTx h3{background-size:200% 100%;animation:bpTitle 6s linear infinite}
+@keyframes bpTitle{to{background-position:-200% 0}}
+.bpHGo{position:relative;overflow:hidden}
+.bpHGo::after,#bpDlg .bpBuyB::after,#bpDlg .bpRarL::after,#bpDlg .bpAct.go::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);transform:skewX(-18deg);animation:bpShine 3.2s ease-in-out infinite}
+@keyframes bpShine{0%,55%{left:-60%}100%{left:130%}}
+.bpHTr i,#bpDlg .bpBar i{position:relative;overflow:hidden}
+.bpHTr i::after,#bpDlg .bpBar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:bpBarSh 2.4s linear infinite}
+@keyframes bpBarSh{from{background-position:-100% 0}to{background-position:250% 0}}
+#bpDlg>canvas.bpFxC{position:absolute;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none}
+#bpDlg .bpIn{position:relative;z-index:1}
+#bpDlg .bpTitle h2{background-size:200% 100%;animation:bpTitle 6s linear infinite}
+#bpDlg .bpBuyB,#bpDlg .bpRarL,#bpDlg .bpAct.go{position:relative;overflow:hidden}
+/* vitrine */
+#bpDlg .bpShowV{animation:bpBob 3.2s ease-in-out infinite}
+@keyframes bpBob{50%{transform:translateY(-7px)}}
+#bpDlg .bpShow.pop .bpShowV>*{animation:bpPop .55s cubic-bezier(.2,1.6,.4,1)}
+#bpDlg .bpShow.pop h3,#bpDlg .bpShow.pop .bpRarL{animation:bpFadeUp .45s ease-out both}
+@keyframes bpFadeUp{from{opacity:0;transform:translateY(10px)}}
+#bpDlg .bpShow .sp{position:absolute;z-index:1;width:14px;height:14px;background:radial-gradient(circle,#fff 0 18%,transparent 20%),conic-gradient(from 45deg,transparent 0 20%,#fff 22% 28%,transparent 30% 45%,#fff 47% 53%,transparent 55% 70%,#fff 72% 78%,transparent 80% 95%,#fff 97%);-webkit-mask:radial-gradient(circle,#000 30%,transparent 72%);mask:radial-gradient(circle,#000 30%,transparent 72%);opacity:0;animation:bpTw 2.4s ease-in-out infinite}
+#bpDlg .bpShow .s1{left:22%;top:18%}#bpDlg .bpShow .s2{right:20%;top:26%;animation-delay:.6s}#bpDlg .bpShow .s3{left:28%;top:48%;animation-delay:1.2s;transform:scale(.7)}#bpDlg .bpShow .s4{right:26%;top:44%;animation-delay:1.8s}
+@keyframes bpTw{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1.1}}
+#bpDlg .bpShow.flash::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at 50% 35%,rgba(255,255,255,.9),color-mix(in srgb,var(--rc) 50%,transparent) 40%,transparent 70%);animation:bpFlash .8s ease-out forwards}
+@keyframes bpFlash{from{opacity:1}to{opacity:0}}
+/* palier actuel : onde */
+#bpDlg .bpCol.cur .bpNode b::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid #ff3dc8;animation:bpRing 1.8s ease-out infinite}
+@keyframes bpRing{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.8)}}
+#bpDlg .bpBadge{animation:bpBadge 3s ease-in-out infinite}
+@keyframes bpBadge{50%{box-shadow:0 0 34px rgba(255,61,200,.75);transform:scale(1.04)}}
+/* cartes mythiques : reflet qui tourne */
+#bpDlg .bpCard.r-myth{overflow:hidden}
+#bpDlg .bpCard.r-myth::after{content:"";position:absolute;inset:-50%;background:conic-gradient(from 0deg,transparent 0 70%,rgba(255,255,255,.22) 80%,transparent 90%);animation:bpSpin 4s linear infinite;pointer-events:none}
+#bpDlg .bpCard.r-myth .bpCS{z-index:2}
+#bpDlg .bpCard:active{transform:scale(.95)}
+#bpDlg .bpCard.rd .bpCV{animation:bpBob 1.6s ease-in-out infinite}
+/* premium débloqué */
+#bpDlg .bpPrem.bpBoomC{animation:bpBoom .9s cubic-bezier(.2,1.5,.4,1)}
+@keyframes bpBoom{0%{transform:scale(.9);box-shadow:0 0 0 rgba(255,210,77,0)}40%{transform:scale(1.04);box-shadow:0 0 60px rgba(255,210,77,.9)}100%{transform:none}}
+#bpDlg .bpPrem.on{background:linear-gradient(110deg,rgba(255,178,31,.24),rgba(255,61,200,.16),rgba(255,178,31,.24));background-size:200% 100%;animation:bpTitle 5s linear infinite}
+/* ouverture de la fenêtre */
+#bpDlg.intro .bpTop{animation:bpFadeDown .5s ease-out both}
+@keyframes bpFadeDown{from{opacity:0;transform:translateY(-14px)}}
+#bpDlg.intro .bpShow{animation:bpZoom .6s cubic-bezier(.2,1.3,.4,1) .08s both}
+@keyframes bpZoom{from{opacity:0;transform:scale(.85)}}
+#bpDlg.intro .bpSide>*{animation:bpFadeUp .5s ease-out both}
+#bpDlg.intro .bpSide>:nth-child(2){animation-delay:.12s}#bpDlg.intro .bpSide>:nth-child(3){animation-delay:.22s}
+#bpDlg.intro .bpCol{animation:bpColIn .5s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc(.25s + var(--i,0)*35ms)}
+@keyframes bpColIn{from{opacity:0;transform:translateY(26px) scale(.9)}}
+#bpDlg.tabsw .bpIn>*:not(.bpTop){animation:bpFadeUp .35s ease-out both}
+#bpDlg.tabsw .bpIt{animation:bpZoom .35s ease-out both}
+/* nombre de récompenses à récupérer */
+#bpDlg .bpAll{position:relative}
+html.lite #bpDlg *,html.lite #bpDlg *::after,html.lite .bpHomeC *,html.lite .bpHomeC *::after{animation:none!important}
+html.lite #bpDlg .bpShow .sp{display:none}
+@media (prefers-reduced-motion:reduce){#bpDlg *,#bpDlg *::after,.bpHomeC *,.bpHomeC *::after,#bpBtn{animation:none!important}}
 </style>
 <style id="cyber">
 :root{--bg:#000;--bg2:#050507;--panel:#0a0a0c;--panel2:#0e0e12;--line:rgba(255,30,30,.2);--line2:rgba(255,30,30,.42);--text:#f1f5f9;--muted:#94a3b8;--accent:var(--g1);--accent2:var(--g2);--warn:#fbbf24;--err:#ff5c5c;--shadow:0 0 24px rgb(var(--g-rgb)/.15);--tint:rgb(var(--g-rgb)/.07);--tint2:rgb(var(--g-rgb)/.15);--hb:rgb(var(--g-rgb)/.75);--inset:rgba(0,0,0,.75);--inset2:rgba(0,0,0,.55);--head:rgba(0,0,0,.96);--pop:#0a0a0c;--h1a:#fff;--h1b:#fff;--bar1:var(--g2);--bar2:var(--g1);--backdrop:rgba(0,0,0,.85);--glow:rgb(var(--g-rgb)/.2);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--disp:'Orbitron','Segoe UI',system-ui,sans-serif}
@@ -2798,7 +2856,7 @@ function bpRarOf(r){if(r.k==="i")return (avatarById(r.id).rar)||"rare";if(r.id==
   if(!r.p)return r.t<20?"rare":"epi";return r.t<=12?"rare":r.t<=28?"epi":r.t<=42?"leg":"myth"}
 function bpNameOf(r){return r.k==="i"?avatarById(r.id).name:r.k==="t"?"Tag « "+TAGDEF[r.id].t+" »":"Pseudo « "+NCDEF[r.id].n+" »"}
 function bpKindOf(r){return r.k==="i"?"Icône":r.k==="t"?"Tag de pseudo":"Couleur de pseudo"}
-var bpMine=null,bpLoaded=false,bpRef=null,bpInitKey="",bpErr="",tagAll={},tagRef=null,bpBusy=false,bpScrolled=false,bpSel=-1,bpTab="rw",bpLastTier=0,bpFresh={};
+var bpShownSel=-1,bpMine=null,bpLoaded=false,bpRef=null,bpInitKey="",bpErr="",tagAll={},tagRef=null,bpBusy=false,bpScrolled=false,bpSel=-1,bpTab="rw",bpLastTier=0,bpFresh={};
 function bpOn(){return Date.now()<BP.end}
 function bpNeed(t){return (t-1)*BP.tierXp}
 function bpActive(){return !!(bpMine&&bpMine.s===BP.id)}
@@ -2817,7 +2875,7 @@ function bpName(uid,p){var s=esc(p==null?"?":p),t=uid&&tagAll[uid];if(!t||!t.col
 function bpVis(r,sz){
   if(r.k==="i")return '<span class="bpVI">'+avatarSvg(r.id,sz)+'</span>';
   if(r.k==="t")return '<span class="bpVT">'+tagHtml(r.id,sz>=100)+'</span>';
-  return '<span class="bpVC'+(sz>=100?' big':'')+'"><span class="nc nc-'+r.id.slice(1)+'">'+esc(me?me.pseudo:"pseudo")+'</span></span>';
+  return '<span class="bpVC'+(sz>=100?' bpVCb':'')+'"><span class="nc nc-'+r.id.slice(1)+'">'+esc(me?me.pseudo:"pseudo")+'</span></span>';
 }
 function bpLeft(){var s=Math.max(0,(BP.end-Date.now())/1000),j=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return j?j+" j "+h+" h":h?h+" h "+m+" min":m+" min"}
 
@@ -2864,20 +2922,66 @@ function bpRefresh(){
   if($("bpDlg")&&$("bpDlg").open)bpRender();
   if($("admPDlg")&&$("admPDlg").open)try{bpAdmFill()}catch(e){}
 }
+/* ---- Neige + particules (canvas léger : 30 images/s max, coupé en mode PC faible / mouvements réduits) ---- */
+function bpRM(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+function bpLite(){return document.documentElement.classList.contains("lite")||bpRM()}
+function bpFx(cv,n,host){
+  var cx=cv.getContext("2d"),W=0,H=0,F=[],P=[],raf=0,last=0,on=false;
+  function size(){var d=Math.min(1.5,window.devicePixelRatio||1);if(host){cv.style.height=host.clientHeight+"px"}var r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=Math.max(1,W*d);cv.height=Math.max(1,H*d);cx.setTransform(d,0,0,d,0,0)}
+  function flake(top){var r=Math.random();return {x:Math.random()*W,y:top?-8:Math.random()*H,r:r<.18?3.5+Math.random()*3:Math.random()*1.9+.8,s:Math.random()*.7+.3,w:Math.random()*6.3,ws:Math.random()*.03+.01,a:Math.random()*.45+.45,rot:Math.random()*6.3}}
+  function star(x,y,r,rot){cx.save();cx.translate(x,y);cx.rotate(rot);cx.beginPath();for(var i=0;i<3;i++){cx.rotate(Math.PI/3);cx.moveTo(-r,0);cx.lineTo(r,0)}cx.stroke();cx.restore()}
+  function fr(t){
+    if(!on)return;raf=requestAnimationFrame(fr);
+    if(t-last<32)return;var dt=last?Math.min(3,(t-last)/16.7):1;last=t;
+    if(document.hidden||(typeof curGame!=="undefined"&&curGame))return;
+    if(!W||!H)size();
+    cx.clearRect(0,0,W,H);
+    var i,f,lt=document.documentElement.classList.contains("lite"),nf=lt?Math.ceil(F.length*.4):F.length;
+    if(!bpRM()){
+      cx.strokeStyle="rgba(235,250,255,.85)";cx.lineWidth=1.1;
+      for(i=0;i<nf;i++){f=F[i];f.y+=f.s*dt;f.w+=f.ws*dt;f.x+=Math.sin(f.w)*.45*dt;f.rot+=.01*dt;
+        if(f.y>H+8||f.x<-10||f.x>W+10){F[i]=flake(true);continue}
+        cx.globalAlpha=f.a;
+        if(f.r>3&&!lt){star(f.x,f.y,f.r,f.rot)}else{cx.fillStyle="#fff";cx.beginPath();cx.arc(f.x,f.y,f.r,0,6.3);cx.fill()}}
+    }
+    for(i=P.length-1;i>=0;i--){f=P[i];f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=.16*dt;f.vx*=.985;f.rot+=f.vr*dt;f.l-=dt;
+      if(f.l<=0){P.splice(i,1);continue}
+      cx.globalAlpha=Math.min(1,f.l/25);cx.fillStyle=f.c;cx.save();cx.translate(f.x,f.y);cx.rotate(f.rot);
+      if(f.k)cx.fillRect(-f.r,-f.r/2.5,f.r*2,f.r/1.25);else{cx.beginPath();cx.moveTo(0,-f.r*1.6);cx.lineTo(f.r*.45,0);cx.lineTo(0,f.r*1.6);cx.lineTo(-f.r*.45,0);cx.closePath();cx.fill()}
+      cx.restore()}
+    cx.globalAlpha=1;
+  }
+  return {
+    start:function(){if(on)return;on=true;size();if(!F.length)for(var i=0;i<n;i++)F.push(flake(false));last=0;raf=requestAnimationFrame(fr)},
+    stop:function(){on=false;cancelAnimationFrame(raf);P=[];try{cx.clearRect(0,0,W,H)}catch(e){}},
+    size:size,
+    burst:function(x,y,cols,k){if(!on)return;k=k||40;if(document.documentElement.classList.contains("lite"))k=Math.ceil(k*.5);for(var i=0;i<k;i++){var a=Math.random()*6.3,v=Math.random()*7+2.5;P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,r:Math.random()*3.5+2,c:cols[i%cols.length],l:45+Math.random()*35,rot:Math.random()*6.3,vr:(Math.random()-.5)*.4,k:Math.random()<.5})}if(P.length>400)P.splice(0,P.length-400)}
+  };
+}
+var BP_RCOL={rare:["#3b9cff","#bff8ff","#ffffff"],epi:["#b264ff","#ff9ee8","#ffffff"],leg:["#ffb21f","#ffe58a","#ffffff"],myth:["#ff3dc8","#2ee6ff","#8f6bff","#ffe14d","#ffffff"]};
+var bpDFx=null,bpHFx=null,bpHVis=false;
+function bpBurstAt(el,cols,k){if(!bpDFx||!el)return;var c=$("bpDlg").querySelector(".bpFxC").getBoundingClientRect(),r=el.getBoundingClientRect();bpDFx.burst(r.left-c.left+r.width/2,r.top-c.top+r.height/2,cols,k)}
+function bpHomeFx(){
+  var el=$("bpHome");if(!el)return;var cv=el.querySelector(".bpHFx");if(!cv)return;
+  if(!bpHFx){bpHFx=bpFx(cv,46);try{new IntersectionObserver(function(es){bpHVis=es[0].isIntersecting;bpHomeFx()}).observe(el)}catch(e){bpHVis=true}addEventListener("resize",function(){if(bpHFx)bpHFx.size()})}
+  var dlg=$("bpDlg"),run=bpHVis&&!el.hidden&&!bpRM()&&!(dlg&&dlg.open);
+  if(run)bpHFx.start();else bpHFx.stop();
+}
 /* ---- Grande bannière sur la page d'accueil ---- */
 function bpHomeRender(){
   var el=$("bpHome");if(!el)return;
   if(!bpOn()){el.hidden=true;return}
   el.hidden=false;
   var t=bpTier(),p=bpProg(),max=t>=BP.tiers,pc=max?100:Math.round((p%BP.tierXp)/BP.tierXp*100),n=me?bpToClaim().length:0,prem=bpPrem();
-  var h='<div class="bpHomeC" data-bp="1" role="button" tabindex="0" aria-label="Ouvrir le pass de combat"><div class="bpHAur"></div><div class="bpHSnow"></div>'
-    +'<div class="bpHArt"><span class="a1">'+avatarSvg("bpdragon",62)+'</span><span class="a0">'+avatarSvg("bproi",104)+'</span><span class="a2">'+avatarSvg("bploup",62)+'</span></div>'
+  var h='<div class="bpHArt"><span class="a1">'+avatarSvg("bpdragon",62)+'</span><span class="a0">'+avatarSvg("bproi",104)+'</span><span class="a2">'+avatarSvg("bploup",62)+'</span></div>'
     +'<div class="bpHTx"><small>🎟️ PASS DE COMBAT · SAISON '+BP.num+'</small><h3>'+esc(BP.name)+'</h3>'
     +'<p>'+BP_REWARDS.length+' récompenses exclusives : icônes, tags et couleurs de pseudo · <b>fin dans '+bpLeft()+'</b></p>';
   if(me&&bpActive())h+='<div class="bpHBar"><span class="bpHLv">'+t+'</span><span class="bpHTr"><i style="width:'+pc+'%"></i></span><span class="bpHNx">'+(max?'MAX':t+1)+'</span></div><small class="bpHSm">Palier '+t+' / '+BP.tiers+(prem?' · <b class="gold">👑 PREMIUM</b>':'')+(max?'':' · '+(p%BP.tierXp)+' / '+BP.tierXp+' XP')+'</small>';
   else h+='<small class="bpHSm">'+(me?'Joue pour faire avancer ton pass : chaque partie rapporte de l’XP.':'Connecte-toi pour débloquer tes récompenses en jouant.')+'</small>';
-  h+='</div><div class="bpHCta">'+(n?'<span class="bpHClaim">🎁 '+n+' à récupérer</span>':'')+'<span class="bpHGo">'+(me?'Ouvrir le pass':'Se connecter')+' →</span></div></div>';
-  if(el.__h!==h){el.__h=h;el.innerHTML=h}
+  h+='</div><div class="bpHCta">'+(n?'<span class="bpHClaim">🎁 '+n+' à récupérer</span>':'')+'<span class="bpHGo">'+(me?'Ouvrir le pass':'Se connecter')+' →</span></div>';
+  if(!el.querySelector(".bpHIn"))el.innerHTML='<div class="bpHomeC" data-bp="1" role="button" tabindex="0" aria-label="Ouvrir le pass de combat"><div class="bpHAur"></div><canvas class="bpHFx" aria-hidden="true"></canvas><div class="bpHIn"></div></div>';
+  var hi=el.querySelector(".bpHIn");if(hi.__h!==h){hi.__h=h;hi.innerHTML=h}
+  bpHomeFx();
 }
 document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target&&e.target.classList&&e.target.classList.contains("bpHomeC")){e.preventDefault();bpOpen()}});
 /* petit encart dans « Ma progression » */
@@ -2891,6 +2995,11 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 
 /* ---- Fenêtre du pass ---- */
 function bpDlgEl(){var d=$("bpDlg");if(d)return d;d=document.createElement("dialog");d.id="bpDlg";d.setAttribute("aria-label","Pass de combat");document.body.appendChild(d);
+  d.innerHTML='<div class="bpBg"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div><canvas class="bpFxC" aria-hidden="true"></canvas><div class="bpIn"></div>';
+  var cv=d.querySelector(".bpFxC");bpDFx=bpFx(cv,70,d);
+  d.addEventListener("scroll",function(){cv.style.top=d.scrollTop+"px"},{passive:true});
+  d.addEventListener("close",function(){bpDFx.stop();bpHomeFx()});
+  addEventListener("resize",function(){if(d.open)bpDFx.size()});
   d.addEventListener("click",function(e){
     var t=e.target.closest("[data-a]");if(!t||t.disabled)return;var a=t.getAttribute("data-a"),id=t.getAttribute("data-id");
     if(a==="close")d.close();
@@ -2903,15 +3012,17 @@ function bpDlgEl(){var d=$("bpDlg");if(d)return d;d=document.createElement("dial
     else if(a==="unt")bpEquipTag("");
     else if(a==="eqc")bpEquipCol(id);
     else if(a==="unc")bpEquipCol("");
-    else if(a==="tab"){bpTab=id;bpScrolled=false;bpRender();if(id==="rw")bpScroll(true)}
+    else if(a==="tab"){bpTab=id;bpScrolled=false;d.classList.add("tabsw");clearTimeout(d.tt);d.tt=setTimeout(function(){d.classList.remove("tabsw")},500);bpRender();if(id==="rw")bpScroll(true)}
     else if(a==="go")bpScroll(true);
     else if(a==="nav"){var tr=$("bpTrack");if(tr)tr.scrollBy({left:(+id)*tr.clientWidth*.8,behavior:"smooth"})}
   });return d}
 function bpOpen(){
   if(!me){toast("Connecte-toi pour ouvrir le pass de combat.");openAuth("login");return}
-  var d=bpDlgEl();bpScrolled=false;bpTab="rw";bpSel=bpDefSel();bpMsg("");bpRender();
+  var d=bpDlgEl();bpScrolled=false;bpTab="rw";bpSel=bpDefSel();bpShownSel=-1;bpMsg("");bpRender();
+  d.classList.remove("intro");void d.offsetWidth;if(!bpLite())d.classList.add("intro");clearTimeout(bpOpen.t);bpOpen.t=setTimeout(function(){d.classList.remove("intro")},1600);
   try{d.showModal()}catch(e){d.setAttribute("open","")}
-  bpScroll(true);d.scrollTop=0;
+  try{if(document.activeElement&&d.contains(document.activeElement))document.activeElement.blur()}catch(e){}
+  bpScroll(true);d.scrollTop=0;d.querySelector(".bpFxC").style.top="0px";if(!bpRM())bpDFx.start();bpHomeFx();
 }
 /* récompense affichée en grand par défaut : la prochaine à récupérer, sinon la prochaine à atteindre, sinon l'ultime */
 function bpDefSel(){
@@ -2936,7 +3047,8 @@ function bpShowcase(){
       :'<button type="button" class="btn bpAct" data-a="'+(r.k==="i"?"eqi":r.k==="t"?"eqt":"eqc")+'" data-id="'+r.id+'">Équiper</button>')
     :st==="rd"?'<button type="button" class="btn bpAct go" data-a="claim" data-id="'+i+'">🎁 Récupérer</button>'
     :'<button type="button" class="btn bpAct" disabled>'+(r.p&&!bpPrem()?(bpProg()>=bpNeed(r.t)?'👑 Pass Premium requis':'🔒 Palier '+r.t+' · Premium'):'🔒 Palier '+r.t)+'</button>';
-  return '<div class="bpShow r-'+rar+(bpFresh[r.id]?' fresh':'')+'"><div class="bpRays"></div><div class="bpShowV">'+bpVis(r,r.k==="i"?150:120)+'</div>'
+  var pop=bpShownSel!==i;bpShownSel=i;
+  return '<div class="bpShow r-'+rar+(bpFresh[r.id]?' fresh':'')+(pop?' pop':'')+'"><div class="bpRays"></div><i class="sp s1"></i><i class="sp s2"></i><i class="sp s3"></i><i class="sp s4"></i><div class="bpShowV">'+bpVis(r,r.k==="i"?150:120)+'</div>'
     +'<span class="bpRarL">'+BP_RARL[rar]+'</span><h3>'+esc(r.k==="i"?avatarById(r.id).name:r.k==="t"?TAGDEF[r.id].t:NCDEF[r.id].n)+'</h3>'
     +'<p>'+bpKindOf(r)+' · Palier '+r.t+' · '+(r.p?'<b class="gold">👑 Premium</b>':'Gratuit')+'</p>'+act+'</div>';
 }
@@ -2946,8 +3058,7 @@ function bpRender(){
   var into=max?BP.tierXp:p%BP.tierXp,pc=Math.round(into/BP.tierXp*100),claim=bpToClaim();
   if(bpSel<0)bpSel=bpDefSel();
   var nP=BP_REWARDS.filter(function(r){return r.p}).length;
-  var h='<div class="bpBg"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="sn"></i></div>'
-    +'<div class="bpTop"><div class="bpTitle"><small>PASS DE COMBAT · SAISON '+BP.num+'</small><h2>'+esc(BP.name)+'</h2></div>'
+  var h='<div class="bpTop"><div class="bpTitle"><small>PASS DE COMBAT · SAISON '+BP.num+'</small><h2>'+esc(BP.name)+'</h2></div>'
     +'<div class="bpTabs"><button type="button" data-a="tab" data-id="rw"'+(bpTab==="rw"?' class="on"':'')+'>🎁 Récompenses</button><button type="button" data-a="tab" data-id="col"'+(bpTab==="col"?' class="on"':'')+'>🎒 Ma collection</button></div>'
     +'<span class="bpEnd">'+(on?'⏳ Fin dans '+bpLeft():'Saison terminée')+'</span><button type="button" class="bpX" data-a="close" aria-label="Fermer">✕</button></div>';
   if(bpErr||(!bpActive()&&on))h+='<div class="bpWarn">'+(bpErr?'⚠️ Le pass n’est pas encore activé sur le serveur (règles Firebase à publier, puis un admin ouvre le site).':'Activation de ton pass…')+'</div>';
@@ -2965,7 +3076,7 @@ function bpRender(){
     for(var i=1;i<=BP.tiers;i++){
       var done=p>=bpNeed(i),cur=i===t,fr=-1,pr=-1;
       BP_REWARDS.forEach(function(r,j){if(r.t===i){if(r.p)pr=j;else fr=j}});
-      h+='<div class="bpCol'+(done?' done':'')+(cur?' cur':'')+(p>=bpNeed(i+1)?' full':'')+'">'
+      h+='<div class="bpCol'+(done?' done':'')+(cur?' cur':'')+(p>=bpNeed(i+1)?' full':'')+'" style="--i:'+Math.min(18,Math.abs(i-t))+'">'
         +(fr>=0?bpCard(BP_REWARDS[fr],fr):'<span class="bpCard empty"></span>')
         +'<span class="bpNode"><b>'+i+'</b></span>'
         +(pr>=0?bpCard(BP_REWARDS[pr],pr):'<span class="bpCard empty pr"></span>')+'</div>';
@@ -2975,7 +3086,7 @@ function bpRender(){
   }
   h+='<p id="bpMsg"></p>';
   var tr=$("bpTrack"),sl=tr?tr.scrollLeft:0;
-  d.innerHTML=h;bpMsg(bpMsgT,bpMsgK);
+  d.querySelector(".bpIn").innerHTML=h;bpMsg(bpMsgT,bpMsgK);
   tr=$("bpTrack");if(tr&&bpScrolled)tr.scrollLeft=sl;
 }
 function bpCollection(){
@@ -3001,11 +3112,13 @@ function bpBuy(){
     var u=s.val()||{},sp=+u.spent||0;
     if((+u.xp||0)-sp<BP.price){lack=true;return}
     var up={};up["users/"+uid+"/spent"]=sp+BP.price;up["bp/"+uid+"/prem"]=true;
-    return db.ref().update(up).then(function(){bpMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
+    return db.ref().update(up).then(function(){bpMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);bpPremFx=true;try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
   }).then(function(){if(lack)bpMsg("Pas assez d’XP.",1)})
     .catch(function(){bpMsg("Achat refusé : réessaie (ou règles Firebase pas encore publiées).",1)})
-    .then(function(){bpBusy=false;bpRender()});
+    .then(function(){bpBusy=false;bpRender();
+      if(bpPremFx){bpPremFx=false;var d=$("bpDlg"),g=["#ffd24d","#ffb21f","#ff6bcb","#fff7c2","#ffffff"],pc0=d&&d.querySelector(".bpPrem");if(pc0)pc0.classList.add("bpBoomC");[40,300].forEach(function(ms,k){setTimeout(function(){var pc=d&&d.querySelector(".bpPrem");if(pc){if(!k)pc.classList.add("bpBoomC");bpBurstAt(pc,g,k?60:90)}},ms)})}});
 }
+var bpPremFx=false;
 function bpClaim(list){
   if(!me||!db)return;
   var up={},n=0,uid=me.uid,got=[];
@@ -3015,6 +3128,9 @@ function bpClaim(list){
     bpFresh={};got.forEach(function(r){bpFresh[r.id]=1});setTimeout(function(){bpFresh={}},1500);
     bpSel=BP_REWARDS.indexOf(got[got.length-1]);
     bpMsg(n>1?"🎁 "+n+" récompenses récupérées !":"🎁 "+bpNameOf(got[0])+" récupéré !",2);bpRender();
+    var d=$("bpDlg");if(d&&d.open){var sh=d.querySelector(".bpShow");bpBurstAt(sh&&sh.querySelector(".bpShowV"),BP_RCOL[bpRarOf(got[got.length-1])],70);
+      got.slice(0,14).forEach(function(r){bpBurstAt(d.querySelector('.bpCard[data-id="'+BP_REWARDS.indexOf(r)+'"]'),BP_RCOL[bpRarOf(r)],14)});
+      if(sh){sh.classList.remove("flash");void sh.offsetWidth;sh.classList.add("flash")}}
     try{if(typeof SFXC!=="undefined")SFXC.play("sparkle")}catch(e){}
   }).catch(function(){bpMsg("Refusé par le serveur : réessaie dans un instant.",1)});
 }
