@@ -6000,10 +6000,10 @@ window.SFX=SFXC;
 
   /* ===== CHAT VOCAL DE PROXIMITÉ (WebRTC P2P + RTDB signalisation) ===== */
   var VOICE_MAX_DISTANCE=650; // unités du monde du jeu ; à ajuster selon le jeu
-  var voice={enabled:false,stream:null,ctx:null,playersRef:null,offs:[],posSubs:{},peers:{},myPos:null,positions:{},status:"Inactif",button:null,label:null};
+  var voice={enabled:false,stream:null,ctx:null,playersRef:null,offs:[],posSubs:{},peers:{},myPos:null,positions:{},status:"Inactif",button:null,label:null,mg:2,dev:"",raw:null,gn:null,an:null,panel:null,asking:false,t0:0,lastLoud:0};
   var voiceIce={iceServers:[
     {urls:"stun:stun.l.google.com:19302"},
-    {urls:"stun:stun1.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"},
     /* relais TURN public de secours (réseaux 4G / box strictes) : à remplacer par ton propre TURN si possible */
     {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}
   ]};
@@ -6032,7 +6032,7 @@ window.SFX=SFXC;
     var target=(show&&fe&&fe===ifr&&doc&&doc.body)?doc.body:$("friendsFrame");
     if(b.parentNode!==target){
       try{(target.ownerDocument||document).adoptNode(b)}catch(e){}
-      target.appendChild(b);voiceFab();
+      target.appendChild(b);if(voice.panel){try{(target.ownerDocument||document).adoptNode(voice.panel)}catch(e){}target.appendChild(voice.panel)}voiceFab();
     }
   }
   function voiceKey(e){
@@ -6058,7 +6058,7 @@ window.SFX=SFXC;
       b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:2147483000;padding:12px 26px;border:3px solid #fff;border-radius:999px;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;text-align:center;cursor:pointer;line-height:1.15;user-select:none;-webkit-user-select:none;touch-action:manipulation";
       b.addEventListener("mousedown",function(e){e.preventDefault()});
       b.onclick=function(){voiceToggle();try{ifr.contentWindow.focus()}catch(e){}};
-      voice.button=b;
+      voice.button=b;voicePanelMake();
     }
     voiceMount();voiceFab();
   }
@@ -6109,8 +6109,7 @@ window.SFX=SFXC;
       }catch(err){voiceStatus("Erreur audio distant")}
     };
     pc.onconnectionstatechange=function(){
-      if(pc.connectionState==="connected")voiceStatus("Connecté · micro actif");
-      if(pc.connectionState==="failed")voiceStatus("Connexion impossible (NAT/TURN)");
+      entry.st=pc.connectionState;voiceSummary();
       clearTimeout(entry.dropT);
       if(pc.connectionState==="failed"||pc.connectionState==="closed"||pc.connectionState==="disconnected"){
         entry.dropT=setTimeout(function(){
@@ -6201,15 +6200,23 @@ window.SFX=SFXC;
     if(!R||!R.code)return Promise.reject(new Error("Rejoins d'abord une partie multijoueur."));
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(new Error("Micro indisponible : utilise HTTPS et un navigateur compatible."));
     if(!window.RTCPeerConnection)return Promise.reject(new Error("WebRTC n'est pas pris en charge par ce navigateur."));
-    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
-      voice.stream=stream;
+    var c={echoCancellation:true,noiseSuppression:true,autoGainControl:false};if(voice.dev)c.deviceId={exact:voice.dev};
+    return navigator.mediaDevices.getUserMedia({audio:c,video:false}).catch(function(e){
+      if(voice.dev&&e&&e.name==="OverconstrainedError"){voice.dev="";return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:false},video:false})}throw e;
+    }).then(function(raw){
+      /* AGC du navigateur coupé (il écrasait le volume micro de Windows au minimum) : gain réglable + limiteur à la place */
+      voice.raw=raw;voice.stream=raw;voice.t0=Date.now();
+      try{var AC=window.AudioContext||window.webkitAudioContext,x=new AC();voice.ctx=x;if(x.resume)x.resume();
+        var so=x.createMediaStreamSource(raw),g=x.createGain(),k=x.createDynamicsCompressor(),d=x.createMediaStreamDestination(),an=x.createAnalyser();
+        g.gain.value=voice.mg;so.connect(g);g.connect(k);k.connect(d);k.connect(an);voice.gn=g;voice.an=an;voice.stream=d.stream;
+      }catch(e){voice.gn=null;voice.an=null}
       return Promise.resolve().then(function(){
         voice.enabled=true;
         var base=R.ref;
         voice.playersRef=base.child("players");
         voiceListen(voice.playersRef,"value",voiceSyncPlayers);
         /* onDisconnect est enregistré individuellement sur chaque canal sortant */
-        voiceStatus("Micro actif · recherche des joueurs");
+        voiceStatus("Micro actif · en attente des autres joueurs");voice.sumT=setInterval(voiceSummary,1000);voicePanelShow();voiceDevices();
         voiceFab();
         return true;
       });
@@ -6222,24 +6229,101 @@ window.SFX=SFXC;
     if(R)Object.keys(voice.peers).forEach(function(uid){try{voicePath(R.uid,uid).onDisconnect().cancel();voicePath(R.uid,uid).remove()}catch(e){}});
     Object.keys(voice.peers).forEach(voiceDropPeer);
     if(voice.stream)voice.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
-    voice.stream=null;
+    clearInterval(voice.sumT);if(voice.raw)voice.raw.getTracks().forEach(function(t){try{t.stop()}catch(e){}});voice.raw=null;voice.gn=null;voice.an=null;voice.stream=null;
     if(voice.ctx){try{voice.ctx.close()}catch(e){}voice.ctx=null}
     voice.myPos=null;voice.positions={};
     voiceFab();
     voiceStatus("Vocal désactivé");
   }
+  /* ---- aide à l'activation du micro (plein écran coupé + consigne visible) ---- */
+  function voicePerm(){
+    try{if(navigator.permissions&&navigator.permissions.query)return navigator.permissions.query({name:"microphone"}).then(function(r){return r.state},function(){return"prompt"})}catch(e){}
+    return Promise.resolve("prompt");
+  }
+  function voiceGuide(kind){
+    var o=document.getElementById("voiceGuide");
+    if(!kind){if(o)o.remove();return}
+    if(!o){o=document.createElement("div");o.id="voiceGuide";document.body.appendChild(o)}
+    var ua=navigator.userAgent,mob=/Android|iPhone|iPad|iPod/i.test(ua),saf=/Safari/i.test(ua)&&!/Chrome|Chromium|Edg|OPR/i.test(ua);
+    o.style.cssText="position:fixed;inset:0;z-index:2147483600;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,Segoe UI,Arial,sans-serif;color:#fff";
+    var arrow=(!mob&&kind==="ask")?'<div style="position:fixed;top:6px;'+(saf?'left:50%;margin-left:-40px':'left:14px')+';font-size:64px;line-height:1;color:#facc15;animation:vgb .8s infinite alternate">'+(saf?'↑':'↖')+'</div><style>@keyframes vgb{to{transform:translate(8px,8px)}}@keyframes vgp{50%{box-shadow:0 0 0 8px rgba(250,204,21,.0)}}</style>':'<style>@keyframes vgp{50%{box-shadow:0 0 0 8px rgba(250,204,21,.0)}}</style>';
+    var where=mob?"une fenêtre va s'afficher sur ton écran":saf?"une fenêtre va s'afficher juste sous la barre d'adresse":"une fenêtre va s'afficher en haut à gauche, sous la barre d'adresse";
+    var body=kind==="ask"
+      ?'<h2 style="margin:0 0 6px;font-size:26px">🎙️ Autorise le micro</h2><p style="margin:0 0 12px;font-size:16px">Le jeu a besoin de ton micro : <b>'+where+'</b>.</p>'
+       +'<div style="background:#fff;color:#111;border-radius:12px;padding:12px;text-align:left;font-size:14px;margin:0 auto 12px;max-width:340px"><div style="margin-bottom:8px">🔒 <b>Ce site</b> veut utiliser ton microphone</div><div style="display:flex;gap:8px;justify-content:flex-end"><span style="padding:6px 12px;border-radius:8px;background:#e5e7eb;opacity:.6">Bloquer</span><span style="padding:6px 12px;border-radius:8px;background:#facc15;font-weight:800;animation:vgp 1s infinite;box-shadow:0 0 0 4px rgba(250,204,21,.5)">Autoriser</span></div></div>'
+       +'<p style="margin:0;font-size:15px">👉 Clique sur <b style="color:#facc15">« Autoriser »</b> (ou « Autoriser lors de la visite »).</p>'
+      :'<h2 style="margin:0 0 6px;font-size:26px">🚫 Micro bloqué</h2><p style="margin:0 0 10px;font-size:16px">Ton navigateur a bloqué le micro pour ce site. Pour le débloquer :</p>'
+       +'<ol style="text-align:left;font-size:15px;line-height:1.5;margin:0 0 12px;padding-left:22px">'+(mob?'<li>Ouvre les <b>réglages du navigateur</b> → <b>Paramètres du site</b> → <b>Micro</b></li><li>Mets ce site sur <b>Autoriser</b></li>':'<li>Clique sur le <b>cadenas 🔒</b> (ou l\'icône réglages) à gauche de l\'adresse, en haut</li><li>Mets <b>Micro</b> sur <b>Autoriser</b></li>')+'<li>Recharge la page, rejoins le salon et appuie sur <b>V</b></li></ol>';
+    o.innerHTML=arrow+'<div style="background:#1b1428;border:2px solid #facc15;border-radius:18px;padding:20px 22px;max-width:460px;width:100%;text-align:center;box-shadow:0 20px 60px #000">'+body+'<button type="button" style="margin-top:14px;padding:9px 20px;border:0;border-radius:10px;font-weight:700;cursor:pointer">'+(kind==="ask"?"Annuler":"J'ai compris")+'</button></div>';
+    o.querySelector("button").onclick=function(){voiceGuide(null)};
+  }
+  /* ---- réglage du micro : volume, niveau, choix du périphérique ---- */
+  function voicePanelMake(){
+    if(voice.panel)return;
+    var p=document.createElement("div");p.id="voicePanel";
+    p.style.cssText="display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 76px);z-index:2147483000;background:rgba(15,15,25,.93);color:#fff;border:2px solid #fff;border-radius:14px;padding:8px 12px;font:600 12px system-ui,Segoe UI,Arial,sans-serif;width:270px";
+    p.innerHTML='<div>🎚️ Volume du micro <b data-v>200%</b></div><input data-s type="range" min="50" max="500" value="200" style="width:100%"><div style="height:8px;background:#333;border-radius:4px;overflow:hidden;margin:4px 0"><i data-m style="display:block;height:100%;width:0;background:#22c55e"></i></div><select data-d style="width:100%;font-size:12px"></select><div data-h style="opacity:.9;margin-top:3px;color:#fde68a"></div>';
+    var sl=p.querySelector("[data-s]");
+    sl.oninput=function(){voice.mg=sl.value/100;p.querySelector("[data-v]").textContent=sl.value+"%";if(voice.gn)voice.gn.gain.value=voice.mg};
+    p.querySelector("[data-d]").onchange=function(e){voice.dev=e.target.value;if(voice.enabled){voiceStop();voiceToggle()}};
+    voice.panel=p;
+  }
+  function voicePanelShow(){if(voice.panel)voice.panel.style.display=(voice.enabled&&R&&R.code)?"block":"none"}
+  function voiceDevices(){
+    if(!voice.panel||!navigator.mediaDevices||!navigator.mediaDevices.enumerateDevices)return;
+    navigator.mediaDevices.enumerateDevices().then(function(l){
+      var sel=voice.panel.querySelector("[data-d]"),t=voice.raw&&voice.raw.getAudioTracks()[0],cur=t&&t.getSettings&&t.getSettings().deviceId,n=0;
+      sel.innerHTML="";
+      l.filter(function(x){return x.kind==="audioinput"&&x.deviceId}).forEach(function(x){var o=document.createElement("option");o.value=x.deviceId;o.textContent="🎤 "+(x.label||("Micro "+(++n)));if(x.deviceId===cur)o.selected=true;sel.appendChild(o)});
+    }).catch(function(){});
+  }
+  setInterval(function(){
+    var p=voice.panel;if(!p||!voice.enabled||!voice.an)return;
+    var a=voice.an,d=new Uint8Array(a.fftSize),m=0,i,x;a.getByteTimeDomainData(d);
+    for(i=0;i<d.length;i++){x=Math.abs(d[i]-128)/128;if(x>m)m=x}
+    p.querySelector("[data-m]").style.width=Math.min(100,m*140)+"%";
+    if(m>.04)voice.lastLoud=Date.now();
+    var q=Date.now();p.querySelector("[data-h]").textContent=(q-voice.t0>4000&&q-voice.lastLoud>4000)?"Je n'entends rien : parle, monte le volume ou change de micro ↑":"";
+  },100);
+  /* ---- état de connexion clair ---- */
+  function voiceSummary(){
+    if(!voice.enabled)return;
+    var k=Object.keys(voice.peers),ok=0,cn=0,fl=0,wt=0,slow=0,now=Date.now();
+    k.forEach(function(u){var e=voice.peers[u],pc=e.pc;
+      if(pc.connectionState==="connected")ok++;
+      else if(pc.connectionState==="failed")fl++;
+      else if(pc.remoteDescription){cn++;if(!e.since)e.since=now;if(now-e.since>15000)slow++}
+      else wt++});
+    voiceStatus(ok?"Connecté · "+ok+" joueur"+(ok>1?"s":"")+" · micro actif"
+      :slow||fl?"Connexion bloquée par ton réseau : essaie en Wi-Fi, sans VPN, ou avec un autre navigateur"
+      :cn?"Connexion en cours…"
+      :wt?"En attente : l'autre joueur doit aussi appuyer sur V"
+      :"Micro actif · aucun autre joueur dans le salon");
+  }
   function voiceToggle(){
     if(voice.enabled){voiceStop();return}
     if(!R)return voiceStatus("Rejoins un salon multijoueur");
+    if(voice.asking)return;
+    voice.asking=true;
+    var fe=document.fullscreenElement||document.webkitFullscreenElement,leave=Promise.resolve();
+    /* en plein écran la fenêtre d'autorisation du navigateur est masquée : on quitte le plein écran d'abord */
+    if(fe){try{var x=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(x&&x.catch)x.catch(function(){})}catch(e){}
+      leave=new Promise(function(r){setTimeout(r,350)})}
     voiceStatus("Demande d'accès au micro…");
-    voiceStart().catch(function(e){
-      voiceStop();
+    var denied=false;
+    leave.then(voicePerm).then(function(st){
+      if(st==="denied"){denied=true;throw{name:"NotAllowedError"}}
+      if(st!=="granted")voiceGuide("ask");
+      return voiceStart();
+    }).then(function(){voiceGuide(null);voiceDevices()}).catch(function(e){
+      voiceGuide(null);voiceStop();
       var m=e&&e.name==="NotAllowedError"?"Permission micro refusée. Autorise le micro dans ton navigateur."
         :e&&e.name==="NotFoundError"?"Aucun microphone détecté."
         :e&&e.name==="NotReadableError"?"Micro déjà utilisé ou inaccessible."
         :(e&&e.message)||"Impossible d'activer le micro.";
       voiceStatus(m);if(voice.label)voice.label.title=m;
-    });
+      if(e&&e.name==="NotAllowedError")voiceGuide("denied");
+    }).then(function(){voice.asking=false});
   }
   function enter(code,host,c,gid,pub){
     leaveLocal();msg("");
