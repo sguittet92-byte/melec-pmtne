@@ -2193,6 +2193,17 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
       <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button><button type="button" data-v="pirate">☠️ Piraté<small>hack vert, pluie de code · pour les admin abuse</small></button></div>
       <div class="admMsg" id="skMsg"></div>
     </section>
+    <section class="prSec">
+      <div class="prh">☠️ Hacker : pop-ups &amp; ambiance <span class="admSt off" id="hkSt">…</span></div>
+      <p class="muted prHelp">Actif seulement quand le thème <b>Piraté</b> est sélectionné. Pop-ups factices, petits messages, mini-terminal : tout est visuel, les boutons ne font rien. Les pseudos des admins deviennent « HACKER » chez les joueurs (toi, tu vois le vrai pseudo entre parenthèses). Les glitchs d’écran et l’écran « ACCESS GRANTED » font partie du thème et restent actifs.</p>
+      <div class="thSeg" id="hkPopSeg"><button type="button" data-v="1">✅ Pop-ups hacker activés<small>pop-ups, messages et mini-terminal</small></button><button type="button" data-v="0">⛔ Désactivés<small>thème piraté seul, sans pop-ups</small></button></div>
+      <div class="hkSub">Fréquence des pop-ups</div>
+      <div class="thSeg" id="hkFreqSeg"><button type="button" data-v="30">30 s<small>très fréquent</small></button><button type="button" data-v="60">1 min<small>par défaut</small></button><button type="button" data-v="120">2 min<small>discret</small></button><button type="button" data-v="0">Désactivé<small>aucun pop-up</small></button></div>
+      <div class="hkSub">Son</div>
+      <div class="thSeg" id="hkSndSeg"><button type="button" data-v="0">🔇 Coupé<small>par défaut</small></button><button type="button" data-v="1">🔊 Petits bips<small>si le navigateur l’autorise</small></button></div>
+      <div style="margin-top:12px"><button class="btn" id="hkTest" type="button">🧪 Tester un pop-up (visible seulement par moi)</button></div>
+      <div class="admMsg" id="hkMsg"></div>
+    </section>
   </div>
   <div id="admVX" hidden>
     <section class="prSec">
@@ -3211,7 +3222,7 @@ function tagHtml(id,big){var d=TAGDEF[id];return d?'<span class="utag ut-'+d.s+(
 /* tag équipé d'un joueur, à mettre juste après son pseudo */
 function bpTag(uid){var t=uid&&tagAll[uid];if(!t||!t.eq||!t.own||t.own[t.eq]!==true||!TAGDEF[t.eq])return '';return ' '+tagHtml(t.eq)}
 /* pseudo avec sa couleur équipée */
-function bpName(uid,p){var s=esc(p==null?"?":p),t=uid&&tagAll[uid];if(!t||!t.col||!t.own||t.own[t.col]!==true||!NCDEF[t.col])return s;return '<span class="nc nc-'+t.col.slice(1)+'">'+s+'</span>'}
+function bpName(uid,p){if(window.HK){var _hk=HK.name(uid,p);if(_hk)return _hk}var s=esc(p==null?"?":p),t=uid&&tagAll[uid];if(!t||!t.col||!t.own||t.own[t.col]!==true||!NCDEF[t.col])return s;return '<span class="nc nc-'+t.col.slice(1)+'">'+s+'</span>'}
 function bpVis(r,sz){
   if(r.k==="i")return '<span class="bpVI">'+avatarSvg(r.id,sz)+'</span>';
   if(r.k==="t")return '<span class="bpVT">'+tagHtml(r.id,sz>=100)+'</span>';
@@ -4279,7 +4290,7 @@ function lmTop(){ /* (ré)ouvre la couche supérieure : repasse devant les dialo
 }
 function lmShow(m,ms){
   var b=lmBox(),el=document.createElement("div");el.className="lmM";
-  var w=document.createElement("div");w.className="lmW";w.appendChild(document.createTextNode("📢 "));var nm=document.createElement("b");nm.textContent=m.pseudo||"Admin";w.appendChild(nm);
+  var w=document.createElement("div");w.className="lmW";w.appendChild(document.createTextNode("📢 "));var nm=document.createElement("b");var _hn=window.HK&&HK.liveName(m.pseudo);if(_hn){nm.className="hkName";nm.textContent=_hn.t+(_hn.real?" ("+_hn.real+")":"")}else nm.textContent=m.pseudo||"Admin";w.appendChild(nm);
   var t=document.createElement("div");t.className="lmT";t.textContent=m.text;
   var bar=document.createElement("div");bar.className="lmB";bar.style.animationDuration=ms+"ms";
   el.appendChild(w);el.appendChild(t);el.appendChild(bar);
@@ -4301,7 +4312,7 @@ function lmClear(){
 }
 /* ---- côté admin ---- */
 function lmMsg(t,bad){var m=$("lmMsg");m.textContent=t;m.className="admMsg"+(bad?" bad":"")}
-function lmAdmOpen(){if($("lmAs"))$("lmAs").textContent=(me&&me.pseudo)||"…";lmMsg("")}
+function lmAdmOpen(){if($("lmAs"))$("lmAs").textContent=((me&&me.pseudo)||"…")+(window.HK&&HK.on?" (affiché « HACKER » aux joueurs)":"");lmMsg("")}
 function lmSend(){
   if(!adm.on||!db||!me)return;
   var txt=$("lmTxt").value.trim();
@@ -4491,7 +4502,7 @@ function admOnUser(user){
   admRegDevice(uid);lmStart(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
-    adm.on=true;syncAvatarPrices();try{bpSync()}catch(e){}$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
+    adm.on=true;try{db.ref("adminPub/"+uid).set(true).catch(function(){})}catch(e){}syncAvatarPrices();try{bpSync()}catch(e){}$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
     admPurgeChat();adm.purgeT=setInterval(admPurgeChat,60000);
   }).catch(function(){});
 }
@@ -7739,5 +7750,391 @@ html.xmasOff .xcap{display:none!important}
 @media(max-width:760px){#siteFoot{margin-bottom:90px}}
 </style>
 
+<style id="hkCss">
+/* =====================================================================
+   ☠️ HACKER : pop-ups, messages, glitchs (thème Piraté) — 100 % visuel
+   ===================================================================== */
+#hkLayer{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:transparent;overflow:visible;pointer-events:none;display:none;color:#9dffbf;z-index:2147483646;font-family:var(--mono),"JetBrains Mono","Share Tech Mono",ui-monospace,Menlo,Consolas,monospace}
+#hkLayer:popover-open,#hkLayer.fb{display:block}
+#hkLayer *{box-sizing:border-box}
+#hkLayer .hkCol{position:absolute;top:92px;display:flex;flex-direction:column;gap:10px;width:min(300px,64vw);pointer-events:none}
+#hkLayer .hkCol.r{right:14px}#hkLayer .hkCol.l{left:14px}
+.hkP{position:relative;pointer-events:auto;background:rgba(2,10,5,.86);border:1px solid #00ff66;color:#9dffbf;font:12px/1.45 var(--mono),ui-monospace,Menlo,Consolas,monospace;box-shadow:0 0 18px rgba(0,255,102,.5),inset 0 0 22px rgba(0,255,102,.08);opacity:.93;animation:hkIn .34s steps(7) both;-webkit-user-select:none;user-select:none}
+.hkP.r{border-color:#ff2a55;color:#ffc7d1;box-shadow:0 0 18px rgba(255,42,85,.55),inset 0 0 22px rgba(255,42,85,.08)}
+.hkP:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+.hkP.out{animation:hkOut .25s steps(5) forwards}
+.hkTb{display:flex;justify-content:space-between;align-items:center;gap:6px;background:#00ff66;color:#001a08;padding:3px 4px 3px 8px;font-weight:800;font-size:11px;letter-spacing:.06em}
+.hkP.r .hkTb{background:#ff2a55;color:#fff}
+.hkTb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hkX{flex:none;width:30px;height:24px;padding:0;border:1px solid currentColor;background:rgba(0,0,0,.22);color:inherit;font:800 13px/1 var(--mono),monospace;cursor:pointer;position:relative;z-index:2}
+.hkX:hover{background:rgba(0,0,0,.55)}
+.hkBd{padding:9px 10px 10px}
+.hkH{font-weight:800;color:#fff;letter-spacing:.05em;margin-bottom:5px;text-shadow:1px 0 #ff2a55,-1px 0 #00e5ff;animation:hkTx 3.4s infinite}
+.hkBd p{margin:0;overflow-wrap:anywhere}
+.hkB{position:relative;z-index:2;margin-top:9px;border:1px solid #00ff66;background:rgba(0,255,102,.16);color:#00ff66;font:800 11px/1 var(--mono),monospace;padding:8px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.08em}
+.hkB:hover{background:#00ff66;color:#001a08}
+.hkP.r .hkB{border-color:#ff2a55;background:rgba(255,42,85,.16);color:#ff6b86}.hkP.r .hkB:hover{background:#ff2a55;color:#fff}
+#hkBye{position:absolute;left:50%;top:14vh;transform:translateX(-50%);width:min(470px,92vw);pointer-events:none}
+#hkBye .hkP{opacity:.97;font-size:15px;box-shadow:0 0 34px rgba(255,42,85,.6),0 0 24px rgba(0,255,102,.5)}
+#hkBye .hkH{font-size:21px;margin-bottom:8px}
+#hkBye .hkB{font-size:13px;padding:10px 16px}
+#hkToast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);width:min(560px,92vw);padding:8px 12px;background:rgba(0,10,4,.84);border:1px solid rgba(0,255,102,.75);color:#7dffa8;font:700 13px/1.4 var(--mono),monospace;text-shadow:0 0 8px rgba(0,255,102,.6);box-shadow:0 0 16px rgba(0,255,102,.35);opacity:0;transition:opacity .25s;pointer-events:none;overflow-wrap:anywhere}
+#hkToast.on{opacity:1}
+#hkToast b{color:#ff2a55;margin-right:6px}
+#hkToast i{display:inline-block;width:8px;height:14px;background:#00ff66;vertical-align:-2px;margin-left:2px;animation:hkBl 1s steps(2) infinite}
+#hkTerm{position:absolute;left:14px;bottom:46px;width:min(290px,70vw);padding:6px 8px;background:rgba(0,8,3,.82);border:1px solid rgba(0,255,102,.6);color:#00ff66;font:11px/1.5 var(--mono),monospace;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 0 14px rgba(0,255,102,.3)}
+#hkTerm.on{opacity:.95}
+#hkTerm div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hkTerm .e{color:#ff2a55}
+#hkGrant{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,.12) 75%);pointer-events:none;text-align:center;animation:hkGr 2.8s both}
+#hkGrant .g1{font:900 clamp(26px,7vw,66px)/1 var(--disp),var(--mono),monospace;letter-spacing:.12em;color:#00ff66;text-shadow:0 0 24px rgba(0,255,102,.9),3px 0 rgba(255,42,85,.7),-3px 0 rgba(0,229,255,.6)}
+#hkGrant .g2{font:800 clamp(13px,3vw,24px)/1 var(--mono),monospace;letter-spacing:.3em;color:#ff2a55;text-shadow:0 0 16px rgba(255,42,85,.8)}
+#hkGl{position:absolute;inset:0;pointer-events:none}
+#hkGl i{position:absolute;left:0;width:100%;mix-blend-mode:screen;pointer-events:none}
+.hkName{font-family:var(--mono),ui-monospace,monospace;font-weight:800;letter-spacing:.06em;color:#00ff66;text-shadow:1px 0 #ff2a55,-1px 0 rgba(0,229,255,.8);animation:hkTx 3.4s infinite}
+.hkName em{font-style:normal;color:#ff2a55}
+.hkReal{font-weight:600;font-size:.8em;color:var(--muted,#9aa);margin-left:4px;letter-spacing:0;text-shadow:none}
+html.hkShake main{animation:hkSh .24s steps(2) 1}
+@keyframes hkIn{0%{opacity:0;transform:translateX(26px) skewX(-10deg);filter:hue-rotate(90deg)}55%{opacity:.95;transform:translateX(-5px) skewX(3deg)}100%{opacity:.93;transform:none;filter:none}}
+@keyframes hkOut{to{opacity:0;transform:translateX(18px) skewX(8deg);filter:hue-rotate(-90deg)}}
+@keyframes hkTx{0%,90%,100%{transform:none}92%{transform:translateX(2px);text-shadow:-2px 0 #ff2a55,2px 0 #00e5ff}95%{transform:translateX(-2px)}}
+@keyframes hkBl{50%{opacity:0}}
+@keyframes hkGr{0%{opacity:0}8%{opacity:1}82%{opacity:1}100%{opacity:0}}
+@keyframes hkSh{0%{transform:translate(3px,-1px);filter:drop-shadow(3px 0 rgba(255,0,60,.7)) drop-shadow(-3px 0 rgba(0,229,255,.7))}50%{transform:translate(-3px,1px)}100%{transform:none;filter:none}}
+@media(max-width:760px){
+ #hkLayer .hkCol{top:58px;width:min(226px,62vw)}
+ #hkLayer .hkCol.r{right:6px}#hkLayer .hkCol.l{left:6px}
+ .hkP{font-size:11px}.hkX{width:34px;height:28px}.hkB{padding:9px 12px}
+ #hkToast{bottom:78px;font-size:11px;width:92vw}
+ #hkTerm{left:6px;bottom:134px;width:182px;font-size:9px}
+ #hkBye{top:10vh}
+}
+html.lite .hkP,html.lite .hkH,html.lite .hkName{animation:none}
+html.lite .hkP.out{animation:none;opacity:0}
+html.lite #hkGrant{animation-duration:2.2s}
+@media(prefers-reduced-motion:reduce){.hkP,.hkH,.hkName,#hkGrant,html.hkShake main{animation:none!important}#hkToast i{animation:none}}
+#admVT #hkPopSeg,#admVT #hkSndSeg{grid-template-columns:repeat(2,1fr)}
+#admVT #hkFreqSeg{grid-template-columns:repeat(4,1fr)}
+@media(max-width:560px){#admVT #hkFreqSeg{grid-template-columns:repeat(2,1fr)}#admVT #hkPopSeg,#admVT #hkSndSeg{grid-template-columns:1fr}}
+#admVT .hkSub{margin:14px 0 6px;font-weight:800;font-size:13px}
+</style>
+<script id="hkJs">
+/* =====================================================================
+   ☠️ ÉVÉNEMENT « HACKER » (actif seulement avec le thème Piraté)
+   100 % VISUEL / LOCAL : aucune écriture Firebase (sauf les réglages admin theme/hk
+   et l'inscription de l'admin dans adminPub), aucun achat, aucun changement d'XP.
+   Les boutons des pop-ups sont factices : ils ferment le pop-up et font répondre le hacker.
+   Aucun pseudo de joueur n'est cité : uniquement des noms de jeux / de fonctions du site.
+   ===================================================================== */
+(function(){
+"use strict";
+var H=document.documentElement,D=document;
+function g(i){return D.getElementById(i)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------- Contenu : [titre, texte, bouton factice, réponse du hacker] ---------- */
+var POP=[
+["OFFRE SPÉCIALE","Achète le pass de combat pour seulement 5000 XP !","ACHETER","Trop tard 😈 (rien n'a été acheté, détends-toi)"],
+["ALERTE SNAKE","Ton score au Snake a été supprimé. Je rigole. Ou pas.","VÉRIFIER","Tu as vraiment cliqué ? 😂"],
+["TÉLÉCHARGEMENT","Téléchargement de ton XP… 99%… (erreur)","RÉESSAYER","Erreur 418 : je suis une théière."],
+["BOUTIQUE PIRATÉE","Tous les avatars de la boutique sont à -99 % ! (en rêve)","EN PROFITER","Ha ! Il fallait lire les petites lignes."],
+["CASINO.EXE","Le casino m'appartient. La maison gagne toujours. Et la maison, c'est moi.","MISER","Rien ne va plus… pour ton espoir 😈"],
+["CLASSEMENT","Le premier du classement est moins fort que moi. Mon grille-pain aussi, d'ailleurs.","CONTESTER","Contestation refusée par mon pare-feu."],
+["FLAPPY BIRD","J'ai mis un tuyau en plus dans Flappy. Il est invisible. Je rigole. Presque.","VOIR LE TUYAU","Il est derrière toi. Ou pas."],
+["MEMORY","Tu joues encore à Memory ? Mon grille-pain s'en souvient mieux que toi.","JE SUIS NUL","Au moins tu es honnête 😎"],
+["SNAKE","Ton score au Snake est tellement bas que même mon antivirus a pitié de toi.","SNIF","Allez, je t'offre un pixel de courage."],
+["ROUE DE LA CHANCE","J'ai truqué la roue : elle ne tombe que sur « Raté ». Ou pas. Je ne dirai rien.","TOURNER","Elle a tourné… et c'est moi qui ai gagné."],
+["CHAT","Je lis le chat. Oui, tout. Même les « lol » que personne ne regarde.","JE SUIS VU","Souris, tu es sur écoute 📸"],
+["ADMIN ABUSE","Les admins m'ont donné les clés du site. Mauvaise idée. Excellente idée.","PANIQUER","Trop tard 😈"],
+["BOOST XP","J'ai vu le boost XP avant tout le monde. Je l'ai goûté. Un peu salé. Fonce !","FONCER","Vas-y, je regarde. Avec du pop-corn 🍿"],
+["PC SHOP","Ton PC Shop tourne sous Windows 95 chez moi. Le ventilateur supplie.","AU SECOURS","Le ventilateur dit « non »."],
+["MARKET","J'ai un plan pour le Market : acheter bas, vendre haut, et te laisser la facture.","JE PAIE","Merci pour le pourboire 💸"],
+["DRIFT","J'ai graissé la piste de Drift. Ta voiture dérape déjà dans ses rêves.","FREINER","Les freins sont en vacances."],
+["RUNNER","Dans Runner, j'ai ajouté un obstacle invisible. Tu ne le vois pas. C'est ça, l'idée.","CHERCHER","Il n'existe pas. Peut-être."],
+["ASTEROIDS","Les astéroïdes sont à moi. Ils viennent vers toi par pure gentillesse.","ESQUIVER","Ils te saluent de loin 👋"],
+["TOWER","Je souffle sur ta Tower. Elle tient. Pour l'instant.","SOUFFLER AUSSI","Ton souffle est trop faible 😏"],
+["BLAST","Blast : j'ai trouvé ta stratégie secrète. C'est « appuyer plus fort ». Génial.","ADMETTRE","Je le savais !"],
+["CYBERGUS","Dans CYBERGUS, l'imposteur c'est moi. Personne n'a voté contre. Louche.","VOTER","Vote enregistré… dans ma corbeille."],
+["CYBER.RACE","Dans Race, ma voiture roule à 400 km/h. La tienne roule à l'espoir.","ACCÉLÉRER","Même l'espoir a ralenti."],
+["CARTES","Aux Cartes, j'ai pioché un +4 rien que pour toi. Dis « UN ! » avant que je change d'avis.","DIRE UN !","Trop lent. Pioche 😈"],
+["ROULETTE","À la Roulette, le fusil est chargé… d'humour. Rassure-toi.","RASSURÉ","Mon humour est dévastateur."],
+["BREAKER","Breaker : j'ai cassé toutes les briques. Il ne reste que ton ego.","PROTESTER","Ton ego rebondit bien, au moins."],
+["DEFENSE","Ta Defense a un trou. Je l'ai trouvé en 3 secondes. Il est énorme. Courage !","COLMATER","Tu as bouché le mauvais trou 😅"],
+["PUZZLE","Il manque une pièce à ton Puzzle. Je l'ai. Je la garde. Mouahaha.","LA RÉCUPÉRER","Elle est sous mon clavier."],
+["CYBER.STRIKE","Les loots de Cyber.Strike sont aléatoires. Mon aléatoire à moi est très taquin.","OUVRIR UN LOOT","Un loot de courage. Rien dedans."],
+["SCAN XP","Scan en cours… XP détecté : beaucoup. Va prendre l'air 5 minutes, puis reviens.","ALLER DEHORS","Bien. Rapporte-moi un sandwich."],
+["LEVEL UP","Félicitations ! Tu as gagné 1 000 000 XP ! (Ce message est faux. Mon plus beau mensonge.)","RÉCLAMER","Tu y as cru, avoue."],
+["PASS DE COMBAT","Le pass de combat est gratuit pour les hackers. Tu n'es pas un hacker. Désolé.","DEVENIR HACKER","Formulaire perdu. Pas de chance."],
+["SÉCURITÉ","Conseil du hacker : ne partage JAMAIS ton mot de passe. Même pas avec moi. Surtout pas avec moi.","COMPRIS","Bravo, bon réflexe 👍"],
+["PARE-FEU","Pare-feu contourné en 0,3 s. Il était protégé par un post-it « merci de ne pas entrer ».","BRAVO","Merci, merci, j'ai travaillé dur."],
+["BOUTIQUE","Nouvel avatar : « Le Hacker ». Prix : 10 000 000 XP. Stock : 1. Il est déjà à moi.","L'ACHETER","Il est à moi, je te l'avais dit."],
+["COPAINS","Jouer avec tes potes, c'est bien. Les laisser gagner, c'est encore mieux. Je dis ça, je dis rien.","JE NE LAISSE JAMAIS","Menteur 😏"],
+["STATISTIQUES","Mes stats : 0 victoire, 0 défaite, 100 % de style.","IMPRESSIONNANT","Je sais, je sais."],
+["ANTIVIRUS","Ton antivirus m'a vu. Il a dit « bof ». J'en suis vexé.","LE CONSOLER","Il est parti bouder."],
+["CPU","Je consomme 99 % de ton processeur. Mensonge : c'est ton navigateur, il a 47 onglets.","FERMER DES ONGLETS","Pas celui-là. Ni celui-là. Ah, si."],
+["BOÎTE MAIL ? NON","Tu as 1 nouveau message de ma part : « Bouh ». C'est tout. C'est déjà beaucoup.","LIRE","Il était écrit « Bouh »."],
+["INFO","Ceci est un pop-up. Il va te déranger quelques secondes. Tu as tout compris : c'est le principe.","BIEN REÇU","Message reçu cinq sur cinq."],
+["RECORD","Ton record sur n'importe quel jeu a été battu par un hacker qui dormait. Moi.","JE VEUX MA REVANCHE","Dors bien d'abord 😴"],
+["SNAKE (BIS)","Un serpent peut manger sa queue. Toi, tu manges le mur. Respect pour la régularité.","LE MUR EST FRAGILE","Le mur n'a rien dit."],
+["RÈGLES","Règle n°1 du site : on ne parle pas du hacker. Règle n°2 : on en parle beaucoup.","LIRE LES RÈGLES","Elles ont été réécrites. Par moi."],
+["BOÎTE À IDÉES","J'ai lu la boîte à idées. 90 % : « ajoutez plus de jeux ». Le reste : « ajoutez le hacker ».","OK","Déjà fait 😎"],
+["TERMINAL","sudo rm -rf /ennui … terminé. Le site est maintenant 12 % plus rigolo.","VÉRIFIER","Mesure effectuée à la louche."],
+["CASINO (BIS)","Au Casino, le seul moyen de ne jamais perdre, c'est d'arrêter à temps. Philosophie de hacker.","ARRÊTER","Sage décision. Ou pas."],
+["CLASSEMENT (BIS)","Je me suis inscrit au classement. Mon score est tellement haut qu'il est sorti de l'écran.","LE RETROUVER","Il est parti en vacances."],
+["WI-FI","Je squatte ton Wi-Fi. Il est tellement lent que je suis arrivé en retard.","ACCÉLÉRER","J'ai dit : arrivé en retard."]
+];
+var MSG=[
+"Je suis dans ton Flappy Bird…",
+"Le casino m'appartient maintenant.",
+"Je vois que tu joues à Snake… cringe.",
+"Le meilleur joueur d'ici est moins fort que moi.",
+"Ton pass de combat tremble de peur.",
+"J'ai lu le chat. Oh. Mon. Dieu.",
+"Je suis premier du classement. Dans mes rêves.",
+"La boutique est à moi. Mes avatars sont plus beaux.",
+"J'ai goûté ton XP. Un peu fade.",
+"Je viens de faire tourner la roue. Rien pour toi.",
+"Memory ? Mon grille-pain a 100 % de réussite.",
+"Je regarde ta partie de Cyber.Strike. Courage.",
+"Dans Breaker, la balle me fait des clins d'œil.",
+"Defense : je sais par où ils arrivent. Je ne dirai rien.",
+"Drift : tu freines trop. Ou pas assez. Je ne sais plus.",
+"Runner : cours, cours… je te rattrape en Wi-Fi.",
+"Asteroids : j'ai envoyé un caillou. Il est timide.",
+"Puzzle : la pièce manquante est sous ton canapé.",
+"Tower : ça penche. C'est normal. Ou pas.",
+"Blast : BOUM. Ah non, c'était mon ventre.",
+"CYBERGUS : si tu vois un truc louche, c'est moi.",
+"Race : je double tout le monde. Même les freins.",
+"PC Shop : ton ordi virtuel a plus de RAM que moi.",
+"Market : j'achète tout. Tu revends moins cher. Merci.",
+"Roulette : je ne tire pas, je regarde. C'est plus drôle.",
+"Cartes : UN ! … Pardon, c'était un réflexe.",
+"Les admins m'ont donné les clés du site. Bonne idée.",
+"Ça sent le boost XP par ici…",
+"Connexion au serveur… ok. Connexion à ta patience… en cours.",
+"Je ne suis pas un bug. Je suis une fonctionnalité.",
+"Ne regarde pas l'historique de tes parties. Il est… honnête.",
+"Je suis dans le chat, juste derrière le dernier message.",
+"Qui a mis un pop-up ? Ah oui, c'est moi.",
+"Ton niveau ? Je l'ai vu. Il est en cours de chargement.",
+"Mon antivirus a démissionné. Il a vu ton score au Snake.",
+"Les joueurs trop concentrés sur leur partie sont mes préférés.",
+"Je n'ai ajouté aucun bug. Seulement des surprises.",
+"Tu cliques vite. Mais pas assez pour me semer.",
+"Je fais une pause café. Mon café est du code.",
+"Le premier du classement est sympa. Mais moins fort que moi.",
+"Chargement du chaos… 73 %…",
+"Ton XP est en sécurité. Ta dignité, moins.",
+"Psst. Le pass de combat, c'est surtout de la patience.",
+"Si tu perds, c'est la faute du hacker. Si tu gagnes, bravo à toi.",
+"Un joueur au hasard vient de rater un saut. Moi, j'ai tout vu.",
+"Toi, oui toi, pense à boire de l'eau 💧 Le hacker veille.",
+"Je suis partout. Même dans la roue de la chance.",
+"Boutique, chat, classement… j'ai tout visité. Il y a du ménage à faire."
+];
+var TERM=[
+"> injecting payload… ok","> bypassing firewall… ok","> decrypting scores.db… ok","> reading chat logs… lol",
+"> hijacking leaderboard… ok","> patching XP counter… (je plaisante)","> uploading cringe.zip… 100%",
+"> disabling antivirus… il dormait déjà","> spoofing flappy.exe… ok","> rerouting casino.sys… ok",
+"> brewing coffee.js… ok","> sudo make me_a_sandwich… ok","> scanning snake_scores… tristesse détectée",
+"> compiling blagues.c… 0 erreur, 12 rires"
+];
+var BYE=[
+["JE M'EN VAIS…","Je m'en vais… mais je reviendrai. Gardez votre XP au chaud 😈","À BIENTÔT"],
+["FIN DE LA TRANSMISSION","Le hacker rend les clés du site. Rien n'est cassé, promis. Sauf peut-être vos scores au Snake.","BYE BYE"],
+["SYSTÈME RESTAURÉ","Les vrais pseudos sont de retour. Les pop-ups me manqueront. À vous aussi ? Menteurs.","SALUT !"],
+["LOGOUT","Connexion fermée… Merci d'avoir joué avec moi. Enfin, contre moi. Enfin, à côté de moi.","À LA PROCHAINE"],
+["ADIEU (OU PAS)","Je retourne dans mon grille-pain. À la prochaine « admin abuse » ! 😈","BON VOYAGE"]
+];
+
+/* ---------- État ---------- */
+var S={pop:true,freq:60,snd:false},on=false,onSince=0,pub={},T={},last={p:[],m:[],t:[],b:[]},actx=null,Ly=null,ws="";
+function reduced(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
+function lite(){return H.classList.contains("lite")}
+function slow(){return(lite()||reduced())?2:1}
+function isP(){return H.classList.contains("sk-pirate")}
+function isAdm(){try{return !!(window.adm&&window.adm.on)}catch(e){return false}}
+function isAdminUid(uid){if(!uid)return false;try{if(window.me&&window.me.uid===uid&&isAdm())return true}catch(e){}return pub[uid]===true}
+function pick(arr,key){var h=last[key],n=Math.min(12,arr.length-1),i,k=0;
+  do{i=Math.floor(Math.random()*arr.length);k++}while(h.indexOf(i)>=0&&k<80);
+  h.push(i);while(h.length>n)h.shift();return arr[i]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function rm(n){if(n&&n.parentNode)n.parentNode.removeChild(n)}
+function modalOpen(){var ds=D.querySelectorAll("dialog[open]");for(var i=0;i<ds.length;i++){try{if(ds[i].matches(":modal"))return true}catch(e){return true}}return false}
+
+/* ---------- Couche « popover » (au-dessus de tout, non modale, jamais de focus) ---------- */
+function layer(){
+  if(Ly&&Ly.parentNode)return Ly;
+  Ly=D.createElement("div");Ly.id="hkLayer";Ly.setAttribute("popover","manual");
+  Ly.innerHTML='<div class="hkCol l" id="hkCL"></div><div class="hkCol r" id="hkCR"></div><div id="hkBye"></div><div id="hkTerm" aria-hidden="true"></div><div id="hkToast" aria-hidden="true"></div><div id="hkGl" aria-hidden="true"></div><div id="hkGrantW"></div>';
+  D.body.appendChild(Ly);return Ly}
+function used(){if(!Ly)return false;
+  return !!(g("hkCL").children.length||g("hkCR").children.length||g("hkBye").children.length||g("hkGrantW").children.length||g("hkGl").children.length||g("hkToast").classList.contains("on")||g("hkTerm").classList.contains("on"))}
+function isOpen(){try{return Ly.matches(":popover-open")}catch(e){return Ly.classList.contains("fb")}}
+function top(){var l=layer();
+  if(l.showPopover){try{if(l.matches(":popover-open"))l.hidePopover();l.showPopover();return}catch(e){}}
+  l.classList.add("fb")}
+function sync(){if(!Ly)return;var u=used(),o=isOpen();
+  if(u&&!o)top();
+  else if(!u&&o){try{if(Ly.hidePopover)Ly.hidePopover()}catch(e){}Ly.classList.remove("fb")}}
+/* si un dialogue s'ouvre / plein écran : on repasse devant */
+setInterval(function(){if(!Ly||!used())return;var s=D.querySelectorAll("dialog[open]").length+"|"+(D.fullscreenElement?1:0);if(s!==ws){ws=s;top()}},700);
+
+/* ---------- Son (optionnel, coupé par défaut) ---------- */
+function beep(f,d){if(!S.snd||reduced())return;
+  try{var A=window.AudioContext||window.webkitAudioContext;if(!A)return;if(!actx)actx=new A();if(actx.state==="suspended")actx.resume();
+    var o=actx.createOscillator(),gn=actx.createGain();o.type="square";o.frequency.value=f||180;gn.gain.value=.02;o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+(d||.08))}catch(e){}}
+
+/* ---------- Pop-up (fenêtre factice) ---------- */
+function closeP(el){if(!el||el._c)return;el._c=1;clearTimeout(el._t);
+  if(lite()||reduced()){rm(el);sync();return}
+  el.classList.add("out");setTimeout(function(){rm(el);sync()},260)}
+function popup(d,o){o=o||{};layer();
+  var col=o.bye?g("hkBye"):g(innerWidth<=760||Math.random()<.5?"hkCR":"hkCL");
+  var el=D.createElement("div");el.className="hkP"+((o.bye||Math.random()<.4)?" r":"");el.setAttribute("role","status");
+  el.innerHTML='<div class="hkTb"><span>▮ root@hacker:~#</span><button class="hkX" type="button" tabindex="-1" aria-label="Fermer">✕</button></div><div class="hkBd"><div class="hkH"></div><p></p><button class="hkB" type="button" tabindex="-1"></button></div>';
+  el.querySelector(".hkH").textContent=d[0];el.querySelector("p").textContent=d[1];el.querySelector(".hkB").textContent=d[2];
+  /* on ne vole jamais le focus clavier : le jeu continue de recevoir les touches */
+  el.addEventListener("mousedown",function(e){e.preventDefault()});
+  el.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("button");if(!b)return;e.stopPropagation();
+    if(b.classList.contains("hkB")&&d[3])say(d[3]);closeP(el)});
+  col.appendChild(el);
+  if(!o.bye){var all=D.querySelectorAll("#hkCL .hkP,#hkCR .hkP");if(all.length>2)closeP(all[0])}
+  el._t=setTimeout(function(){closeP(el)},o.bye?30000:(modalOpen()?8000:(innerWidth<=760?15000:20000)));
+  sync();beep(o.bye?120:200,.1);return el}
+
+/* ---------- Message court (lettre par lettre) ---------- */
+function hideToast(){clearInterval(T.ty);clearTimeout(T.th);var el=g("hkToast");if(el)el.classList.remove("on");setTimeout(sync,320)}
+function say(txt){layer();var el=g("hkToast");clearInterval(T.ty);clearTimeout(T.th);
+  el.innerHTML='<b>&gt;</b><span></span><i></i>';var sp=el.children[1];el.classList.add("on");sync();
+  var fast=slow()>1,i=0;
+  if(fast)sp.textContent=txt;
+  else T.ty=setInterval(function(){i++;sp.textContent=txt.slice(0,i);if(i>=txt.length)clearInterval(T.ty)},28);
+  T.th=setTimeout(hideToast,(fast?0:txt.length*28)+3800+txt.length*30);beep(150,.05)}
+
+/* ---------- Mini terminal ---------- */
+function terminal(){layer();var el=g("hkTerm");clearTimeout(T.tm);clearTimeout(T.tmH);el.innerHTML="";el.classList.add("on");sync();
+  var lines=["> root@hacker:~# ./takeover.sh"].concat(shuffle(TERM).slice(0,5)),i=0,fast=slow()>1;
+  (function add(){
+    if(i>=lines.length){T.tmH=setTimeout(function(){el.classList.remove("on");setTimeout(function(){el.innerHTML="";sync()},350)},2200);return}
+    var d=D.createElement("div");d.textContent=lines[i++];el.appendChild(d);T.tm=setTimeout(add,fast?50:rnd(220,420))})()}
+
+/* ---------- Glitch d'écran (très court) ---------- */
+function glitch(){if(reduced())return;layer();
+  var gl=g("hkGl"),n=lite()?3:7,cols=["rgba(0,255,102,.28)","rgba(255,42,85,.3)","rgba(0,229,255,.25)"],made=[];
+  for(var i=0;i<n;i++){var b=D.createElement("i");b.style.top=rnd(0,96)+"%";b.style.height=rnd(2,lite()?8:16)+"px";
+    b.style.background=cols[i%3];b.style.transform="translateX("+rnd(-26,26)+"px)";gl.appendChild(b);made.push(b)}
+  if(!lite())H.classList.add("hkShake");
+  sync();beep(90,.06);
+  setTimeout(function(){made.forEach(rm);H.classList.remove("hkShake");sync()},lite()?140:240)}
+
+/* ---------- ACCESS GRANTED (non bloquant, 2-3 s) ---------- */
+function granted(){layer();var w=g("hkGrantW");
+  w.innerHTML='<div id="hkGrant" aria-hidden="true"><div class="g1">ACCESS GRANTED</div><div class="g2">SYSTEM COMPROMISED</div></div>';
+  sync();beep(260,.15);clearTimeout(T.gr);T.gr=setTimeout(function(){w.innerHTML="";sync()},lite()||reduced()?2300:2900)}
+
+/* ---------- Boucles aléatoires ---------- */
+function showPop(){popup(pick(POP,"p"))}
+function showMsg(){say(pick(MSG,"m"))}
+function loop(name,fn,min,max,useF,first){
+  clearTimeout(T[name]);
+  var f=(useF?S.freq/60:1)*slow();
+  T[name]=setTimeout(function(){if(!on)return;if(!D.hidden){try{fn()}catch(e){}}loop(name,fn,min,max,useF)},(first!=null?first:rnd(min,max)*f)*1000)}
+function clearTimers(){["g","p","m","t","tm","tmH","tt","th","ty","gr","rr"].forEach(function(k){clearTimeout(T[k]);clearInterval(T[k])})}
+function clearUI(withBye){
+  if(!Ly)return;
+  g("hkCL").innerHTML="";g("hkCR").innerHTML="";
+  if(withBye)g("hkBye").innerHTML="";
+  var t=g("hkToast");t.classList.remove("on");t.innerHTML="";
+  var tm=g("hkTerm");tm.classList.remove("on");tm.innerHTML="";
+  g("hkGl").innerHTML="";g("hkGrantW").innerHTML="";H.classList.remove("hkShake");sync()}
+function startAll(){
+  clearTimers();clearUI(true);
+  loop("g",glitch,20,40,false,rnd(9,16)*slow());
+  if(S.pop&&S.freq>0){
+    loop("p",showPop,45,90,true,rnd(5,9)*slow());
+    loop("m",showMsg,30,60,true,rnd(14,22)*slow());
+    loop("t",terminal,90,160,true,rnd(40,70)*slow())}}
+function stopAll(){clearTimers();clearUI(false)}
+
+/* ---------- Début / fin de l'événement ---------- */
+function check(init){
+  var p=isP();
+  if(p&&!on){
+    on=true;onSince=Date.now();startAll();
+    var seen=false;try{seen=sessionStorage.getItem("melec_hk_g")==="1";sessionStorage.setItem("melec_hk_g","1")}catch(e){}
+    if(!init||!seen)granted();
+    rerender();
+  }else if(!p&&on){
+    var long=Date.now()-onSince>8000;
+    on=false;stopAll();rerender();
+    if(long&&S.pop&&S.freq>0)popup(pick(BYE,"b").concat([""]),{bye:true});
+  }}
+try{new MutationObserver(function(){check(false)}).observe(H,{attributes:true,attributeFilter:["class"]})}catch(e){}
+/* page ouverte avec le thème déjà en cache : on laisse 2,5 s à Firebase pour confirmer (évite une fausse alerte) */
+setTimeout(function(){check(true)},2500);
+
+/* ---------- Pseudos admin => « HACKER » (affichage seulement) ---------- */
+function nameHtml(uid,p){
+  if(!isP()||!isAdminUid(uid))return "";
+  return '<span class="hkName">☠️ H<em>A</em>CKER</span>'+(isAdm()?'<span class="hkReal" title="Vrai pseudo (visible par les admins uniquement)">('+esc(p==null?"?":p)+')</span>':"")}
+function rerender(){clearTimeout(T.rr);T.rr=setTimeout(function(){
+  try{window.chatRowC={};if(window.chatSnap)window.renderChat(window.chatSnap)}catch(e){}
+  try{window.renderPlayersSoon()}catch(e){}
+  try{var d=g("lbDlg");if(d&&d.open&&window.loadLeaderboard)window.loadLeaderboard()}catch(e){}
+},150)}
+window.HK={
+  get on(){return isP()},
+  name:nameHtml,
+  liveName:function(p){return isP()?{t:"☠️ HACKER",real:isAdm()?(p||""):""}:null},
+  test:function(){popup(pick(POP,"p"));say(pick(MSG,"m"))}
+};
+
+/* ---------- Liste publique des admins (adminPub) : pour reconnaître leurs messages ---------- */
+var adminRef=null,subUid=null,lastAdm=false;
+setInterval(function(){
+  var a=isAdm();if(a!==lastAdm){lastAdm=a;rerender()}
+  var u=window.me&&window.me.uid||null;
+  if(u===subUid)return;
+  if(!window.db)return;
+  if(adminRef){try{adminRef.off()}catch(e){}adminRef=null;pub={};rerender()}
+  subUid=u;if(!u)return;
+  try{adminRef=db.ref("adminPub");adminRef.on("value",function(s){pub=s.val()||{};rerender()},function(){adminRef=null;setTimeout(function(){subUid=undefined},30000)})}catch(e){adminRef=null}
+},1500);
+
+/* ---------- Réglages admin (Firebase theme/hk) ---------- */
+var hkSub=false;
+setInterval(function(){if(hkSub||!window.db)return;hkSub=true;
+  try{db.ref("theme/hk").on("value",function(s){
+    var v=s.val()||{},n={pop:v.pop!==false,freq:[0,30,60,120].indexOf(v.freq)>=0?v.freq:60,snd:v.snd===true};
+    var ch=n.pop!==S.pop||n.freq!==S.freq||n.snd!==S.snd;S=n;
+    if(ch&&on)startAll();
+    admRender()},function(){})}catch(e){hkSub=false}},1200);
+
+function admRender(){var st=g("hkSt");if(!st)return;
+  [].forEach.call(g("hkPopSeg").children,function(b){b.classList.toggle("on",(b.getAttribute("data-v")==="1")===S.pop)});
+  [].forEach.call(g("hkFreqSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===String(S.freq))});
+  [].forEach.call(g("hkSndSeg").children,function(b){b.classList.toggle("on",(b.getAttribute("data-v")==="1")===S.snd)});
+  var act=S.pop&&S.freq>0;
+  st.textContent=!act?"Pop-ups coupés":(on?"Actif en ce moment":"Prêt (thème Piraté requis)");
+  st.className="admSt"+(act&&on?" prLive":" off")}
+function save(patch,okMsg){
+  if(!window.adm||!window.adm.on||!window.db||!window.me)return;
+  var n={pop:S.pop,freq:S.freq,snd:S.snd};for(var k in patch)n[k]=patch[k];
+  var m=g("hkMsg");m.textContent="Enregistrement…";m.className="admMsg";
+  db.ref("theme").update({hk:n,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP})
+   .then(function(){m.textContent=okMsg})
+   .catch(function(err){m.textContent="Refusé par Firebase : publie les nouvelles règles (nœud « theme/hk ») ("+(err&&err.code||err)+").";m.className="admMsg bad"})}
+function bind(id,fn){var e=g(id);if(e)e.addEventListener("click",function(ev){var b=ev.target.closest("button[data-v]");if(b)fn(b.getAttribute("data-v"))})}
+bind("hkPopSeg",function(v){save({pop:v==="1"},v==="1"?"Pop-ups hacker activés ☠️":"Pop-ups hacker désactivés.")});
+bind("hkFreqSeg",function(v){var f=+v;save({freq:f},f?"Fréquence réglée : un pop-up toutes les ~"+(f===30?"30 s":f===60?"1 min":"2 min")+".":"Fréquence sur « désactivé » : plus de pop-ups.")});
+bind("hkSndSeg",function(v){save({snd:v==="1"},v==="1"?"Son activé (petits bips).":"Son coupé.")});
+var tb=g("hkTest");if(tb)tb.addEventListener("click",function(){HK.test()});
+var at=g("admTabs");if(at)at.addEventListener("click",function(){setTimeout(admRender,0)});
+admRender();
+})();
+</script>
 </body>
 </html>
