@@ -1519,6 +1519,221 @@ html.lite .lvov .rays{animation:none}
 @media (prefers-reduced-motion:reduce){html.v3 *{animation-duration:.01s!important;animation-iteration-count:1!important}}
 
 </style>
+<style id="skinCss">
+/* =====================================================================
+   🎨 THÈMES VISUELS — purement visuels (aucune logique de jeu touchée)
+   Activés par la classe sk-retro / sk-sunset sur <html> (réglage admin Firebase theme/skin)
+   ===================================================================== */
+
+/* ---------- Onglet admin « Thème » ---------- */
+#admVT .prSec{background:var(--inset2);border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 14px}
+#admVT .prh{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 6px;font-weight:800;font-size:15px}
+#admVT .prHelp{margin:0 0 12px;font-size:13px;line-height:1.45}
+#admVT .thSeg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:560px){#admVT .thSeg{grid-template-columns:1fr}}
+
+/* =====================================================================
+   🕹️ THÈME RÉTRO  (arcade pixel : bleu nuit, néons, bordures épaisses)
+   ===================================================================== */
+html.v3.sk-retro,html.v3.sk-retro[data-theme="light"]{color-scheme:dark;
+ --bg:#0a0c3a;--bg2:#10135a;--panel:#12165f;--panel2:#171c73;--solid:#12165f;--line:rgba(130,140,255,.28);--line2:#3b41a8;--text:#eef0ff;--muted:#a3abf0;--inset:rgba(4,5,38,.72);--inset2:rgba(4,5,38,.5);--pop:#12165f;--head:#0e1254;--tint:rgba(120,130,255,.1);--tint2:rgba(120,130,255,.2);--backdrop:rgba(3,4,28,.8);--gold:#ffc83d;--gold2:#ff9a1f;--silver:#d6dcff;--bronze:#ff9a5a;--ok:#39ff6a;
+ --mono:'Space Grotesk','Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;--disp:'Pixelify Sans','Outfit',ui-monospace,monospace;
+ --g1:#ff3d7f!important;--g2:#b4155a!important;--g-rgb:255 61 127!important;
+ --acc2:#ffc83d;--grad:linear-gradient(90deg,#ff3d7f,#ff8a3d);--blur:none}
+/* fond : nuit + grille néon en perspective + lignes de balayage */
+html.v3.sk-retro body{background:transparent}
+html.v3.sk-retro #v3bg{background:radial-gradient(ellipse 90% 32% at 50% 100%,rgba(255,61,200,.38),transparent 70%),linear-gradient(180deg,#090b38 0%,#0f0f55 55%,#26105e 100%)}
+html.v3.sk-retro #v3bg .orb,html.v3.sk-retro #v3bg .spot,html.v3.sk-retro #v3bg canvas{display:none}
+html.v3.sk-retro #v3bg .grid{inset:auto -60% -2px -60%;height:44vh;opacity:.8;background:linear-gradient(rgba(255,61,200,.75) 2px,transparent 2px) 0 0/100% 34px,linear-gradient(90deg,rgba(255,61,200,.65) 2px,transparent 2px) 0 0/64px 100%;-webkit-mask:linear-gradient(0deg,#000 0,#000 40%,transparent 100%);mask:linear-gradient(0deg,#000 0,#000 40%,transparent 100%);transform:perspective(340px) rotateX(64deg);transform-origin:50% 100%}
+html.v3.sk-retro #v3bg:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.2) 0 1px,transparent 1px 3px)}
+/* en-tête */
+html.v3.sk-retro header{border-radius:0;border:3px solid #3b41a8;background:var(--head);box-shadow:0 4px 0 #ff3d7f,0 7px 0 #ffc83d,0 16px 0 rgba(0,0,0,.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-retro .brand .logo{border-radius:3px;box-shadow:0 0 0 2px #ffc83d,3px 3px 0 2px rgba(0,0,0,.5);animation:none}
+html.v3.sk-retro h1{font-family:var(--disp);font-weight:700;letter-spacing:.06em;color:#ffc83d;-webkit-text-fill-color:#ffc83d;text-shadow:3px 3px 0 #ff3d7f}
+html.v3.sk-retro h1 span{background:none;-webkit-text-fill-color:#ffc83d;color:#ffc83d}
+html.v3.sk-retro .nav{gap:8px}
+html.v3.sk-retro .nav .btn{border-radius:0;border:3px solid #3b41a8;background:#1b2080;color:#dfe3ff;text-transform:uppercase;font-family:var(--disp);font-weight:600;font-size:13px;letter-spacing:.06em;padding:9px 12px;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+html.v3.sk-retro .nav .btn:hover{background:#ffc83d;color:#1a1340;border-color:#fff;box-shadow:4px 4px 0 #ff3d7f;transform:translate(-1px,-1px)}
+html.v3.sk-retro #account .who{border-radius:0;border:3px solid #22e5ff;background:#0b0f4a;box-shadow:3px 3px 0 rgba(0,0,0,.5)}
+html.v3.sk-retro #account .who svg,html.v3.sk-retro #players .pav svg,html.v3.sk-retro #chatList li svg,html.v3.sk-retro #lbList li svg{border-radius:3px;box-shadow:0 0 0 2px #fff}
+/* boutons */
+html.v3.sk-retro .btn{border-radius:0;border:3px solid #3b41a8;background:#1b2080;color:var(--text);box-shadow:3px 3px 0 rgba(0,0,0,.45);transition:transform .1s,box-shadow .1s,background .1s,border-color .1s}
+html.v3.sk-retro .btn:hover{background:#2630b0;border-color:#8c95ff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 rgba(0,0,0,.55)}
+html.v3.sk-retro .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}
+html.v3.sk-retro .btn:after{display:none}
+html.v3.sk-retro .btn.primary{background:#39ff6a;color:#06240f;border:3px solid #fff;font-family:var(--disp);font-weight:700;letter-spacing:.06em;text-transform:uppercase;box-shadow:4px 4px 0 #000}
+html.v3.sk-retro .btn.primary:hover{background:#7dffa0;color:#06240f;border-color:#fff;box-shadow:5px 5px 0 #000;transform:translate(-1px,-1px)}
+html.v3.sk-retro .btn.primary:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+html.v3.sk-retro .hacts .friendsBtn{border-radius:0;border:3px solid #fff;color:#fff;font-family:var(--disp);text-transform:uppercase;box-shadow:5px 5px 0 #000}
+html.v3.sk-retro .hacts .friendsBtn:hover{box-shadow:6px 6px 0 #000}
+html.v3.sk-retro .hacts .friendsBtn small{border-radius:0}
+html.v3.sk-retro .chip{border-radius:0;border:3px solid #3b41a8;background:#0b0f4a;color:#22e5ff;font-family:var(--disp)}
+html.v3.sk-retro .gear{border-radius:0;border:3px solid #3b41a8;background:#1b2080;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+/* héros + bandeau du pass */
+html.v3.sk-retro .hcard{border-radius:0;border:4px solid #3b41a8;background:var(--panel);box-shadow:6px 6px 0 rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-retro .hmain{border-color:#ff3d7f;background:linear-gradient(110deg,#1a1163,#3a1070)}
+html.v3.sk-retro .hmain:before{opacity:.3}
+html.v3.sk-retro .hmain .hdeco{display:none}
+html.v3.sk-retro .hlvl{border-color:#22e5ff}
+html.v3.sk-retro .hkick{color:#ffc83d;font-family:var(--disp);letter-spacing:.14em}
+html.v3.sk-retro .htitle{font-family:var(--disp);font-weight:700;font-size:clamp(24px,3.6vw,42px);letter-spacing:.02em;text-transform:uppercase;color:#22e5ff;text-shadow:3px 3px 0 #ff3d7f}
+html.v3.sk-retro .htitle b{background:none;-webkit-text-fill-color:#ffc83d;color:#ffc83d}
+html.v3.sk-retro .hst{border-radius:0;border:3px solid #3b41a8;background:#0b0f4a;box-shadow:3px 3px 0 rgba(0,0,0,.45)}
+html.v3.sk-retro .hst i{border-radius:0;background:#1d2380}
+html.v3.sk-retro .hst.gold i{background:#ffc83d}
+html.v3.sk-retro .hst b,html.v3.sk-retro .lvi b,html.v3.sk-retro .big{font-family:var(--disp)}
+html.v3.sk-retro .bpHomeC{border-radius:0;border:4px solid #ff3d7f;background:linear-gradient(110deg,#1a1163,#3d1072);box-shadow:6px 6px 0 rgba(0,0,0,.5)}
+html.v3.sk-retro .bpHomeC:hover{transform:translate(-1px,-2px);box-shadow:8px 8px 0 rgba(0,0,0,.55)}
+html.v3.sk-retro .bpHAur{opacity:.35}
+html.v3.sk-retro .bpHTx small{color:#ffc83d;font-family:var(--disp)}
+html.v3.sk-retro .bpHTx h3{font-family:var(--disp);background:none;-webkit-text-fill-color:#22e5ff;color:#22e5ff;text-shadow:3px 3px 0 #ff3d7f;filter:none}
+html.v3.sk-retro .bpHGo{border-radius:0;background:#ffc83d;color:#1a1340;border:3px solid #fff;box-shadow:4px 4px 0 #000;font-family:var(--disp);text-transform:uppercase;letter-spacing:.04em}
+html.v3.sk-retro .bpHClaim,html.v3.sk-retro .bpHLv,html.v3.sk-retro .bpHNx,html.v3.sk-retro .bpHTr,html.v3.sk-retro .bpHTr i{border-radius:0}
+/* titres de section */
+html.v3.sk-retro .shead h2{font-family:var(--disp);font-weight:700;font-size:clamp(20px,2.4vw,28px);letter-spacing:.06em;text-transform:uppercase;color:#fff;text-shadow:3px 3px 0 #ff3d7f}
+html.v3.sk-retro .shead h2:after{height:6px;width:56px;border-radius:0;background:#ffc83d;box-shadow:4px 4px 0 #ff3d7f}
+/* cartes de jeux : bordure épaisse jaune / rose / cyan / vert */
+html.v3.sk-retro .game{--c:#ffc83d;border-radius:0;border:4px solid var(--c);background:var(--panel);box-shadow:6px 6px 0 rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-retro .game:nth-child(4n+2){--c:#ff3d7f}
+html.v3.sk-retro .game:nth-child(4n+3){--c:#22e5ff}
+html.v3.sk-retro .game:nth-child(4n){--c:#39ff6a}
+html.v3.sk-retro .game:hover{border-color:var(--c);box-shadow:8px 8px 0 rgba(0,0,0,.55),0 0 26px color-mix(in srgb,var(--c) 55%,transparent)}
+html.v3.sk-retro .game:before{display:none}
+html.v3.sk-retro .art{border-bottom:4px solid var(--c);background:linear-gradient(color-mix(in srgb,var(--c) 14%,transparent) 2px,transparent 2px) 0 0/22px 22px,linear-gradient(90deg,color-mix(in srgb,var(--c) 14%,transparent) 2px,transparent 2px) 0 0/22px 22px,#0a0d46}
+html.v3.sk-retro .art:after{background:none}
+html.v3.sk-retro .gbody h3{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.04em;text-transform:uppercase}
+html.v3.sk-retro .gtag{border-radius:0;border:0;background:var(--c);color:#12102e;font-family:var(--disp)}
+html.v3.sk-retro .meta b{color:#ffc83d;font-family:var(--disp)}
+html.v3.sk-retro .ribbon{border-radius:0}
+/* colonne de droite */
+html.v3.sk-retro .box{border-radius:0;border:4px solid #3b41a8;background:var(--panel);box-shadow:6px 6px 0 rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-retro .box h2{font-family:var(--disp);font-size:20px;font-weight:700;letter-spacing:.06em;color:#fff}
+html.v3.sk-retro .bar,html.v3.sk-retro .bar i{border-radius:0}
+html.v3.sk-retro .bar{background:#070a3a;border:2px solid #3b41a8}
+html.v3.sk-retro #lbList li{border-radius:0;border:3px solid #3b41a8;background:#0b0f4a;box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+html.v3.sk-retro #lbList li .rk,html.v3.sk-retro #lbList li .xp{font-family:var(--disp)}
+/* champs, onglets, fenêtres */
+html.v3.sk-retro input,html.v3.sk-retro .admSel,html.v3.sk-retro #chatIn{border-radius:0;border:3px solid #3b41a8;background:#070a3a;font-family:var(--mono)}
+html.v3.sk-retro input:focus,html.v3.sk-retro .admSel:focus,html.v3.sk-retro #chatIn:focus{border-color:#22e5ff;box-shadow:0 0 0 3px rgba(34,229,255,.25)}
+html.v3.sk-retro dialog{border-radius:0;border:4px solid #3b41a8;box-shadow:8px 8px 0 rgba(0,0,0,.6)}
+html.v3.sk-retro dialog h2,html.v3.sk-retro .cpop h3{font-family:var(--disp);letter-spacing:.04em}
+html.v3.sk-retro .cpop{border-radius:0;border:4px solid #3b41a8;box-shadow:6px 6px 0 rgba(0,0,0,.6)}
+html.v3.sk-retro #toast{border-radius:0;border:3px solid #22e5ff;box-shadow:4px 4px 0 #000}
+html.v3.sk-retro .tabs button,html.v3.sk-retro .seg button,html.v3.sk-retro #lbTabs button,html.v3.sk-retro #shopCats button,html.v3.sk-retro .sw{border-radius:0}
+html.v3.sk-retro .tabs button.on,html.v3.sk-retro .seg button.on,html.v3.sk-retro #lbTabs button.on,html.v3.sk-retro #shopCats button.on{background:#ffc83d;color:#1a1340;border-color:#fff;box-shadow:3px 3px 0 #ff3d7f}
+html.v3.sk-retro .si,html.v3.sk-retro .fcard,html.v3.sk-retro .thSeg button{border-radius:0}
+@media(max-width:760px){
+ html.v3.sk-retro header{box-shadow:0 3px 0 #ff3d7f,0 6px 0 #ffc83d}
+ html.v3.sk-retro .nav{border-radius:0;border:3px solid #3b41a8;box-shadow:0 -4px 0 #ff3d7f}
+ html.v3.sk-retro .nav .btn{box-shadow:none;font-size:10px;padding:7px 2px}
+ html.v3.sk-retro .game{box-shadow:4px 4px 0 rgba(0,0,0,.5)}
+}
+
+/* =====================================================================
+   🌇 THÈME COUCHER DE SOLEIL  (synthwave : violet → rose → orange, soleil rayé)
+   ===================================================================== */
+html.v3.sk-sunset,html.v3.sk-sunset[data-theme="light"]{color-scheme:dark;
+ --bg:#1a0630;--bg2:#2a0a45;--panel:rgba(62,14,84,.62);--panel2:rgba(84,20,100,.68);--solid:#4a1262;--line:rgba(255,170,200,.16);--line2:rgba(255,170,200,.3);--text:#fff4f8;--muted:#e6b4d2;--inset:rgba(28,4,48,.55);--inset2:rgba(28,4,48,.4);--pop:#3b0f58;--head:rgba(40,8,66,.58);--tint:rgba(255,190,220,.07);--tint2:rgba(255,190,220,.14);--backdrop:rgba(22,3,38,.74);--gold:#ffd76a;--gold2:#ff9a3d;--ok:#3ee08f;
+ --mono:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;--disp:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --g1:#ff8a3d!important;--g2:#c2255c!important;--g-rgb:255 138 61!important;
+ --acc2:#ff5e8a;--grad:linear-gradient(120deg,#ffbe4a,#ff6b8b)}
+/* fond : dégradé de ciel + soleil rayé sur la route (le body devient transparent pour laisser voir #v3bg) */
+html.v3.sk-sunset body{background:transparent}
+html.v3.sk-sunset #v3bg{background:linear-gradient(180deg,#1b0636 0%,#3d0e58 24%,#7a1b72 48%,#d63b6d 74%,#ff7a59 90%,#ffa14d 100%)}
+html.v3.sk-sunset #v3bg .orb,html.v3.sk-sunset #v3bg .spot,html.v3.sk-sunset #v3bg canvas,html.v3.sk-sunset #v3bg .grid{display:none}
+html.v3.sk-sunset #v3bg{--sh:clamp(90px,15vh,150px)}
+html.v3.sk-sunset #v3bg:before{content:"";position:absolute;left:50%;bottom:var(--sh);width:min(18vw,230px);aspect-ratio:2/1;transform:translateX(-50%);border-radius:999px 999px 0 0;background:linear-gradient(180deg,#ffe27a 0 14%,transparent 14% 18%,#ffd95a 18% 34%,transparent 34% 39%,#ffcf4a 39% 58%,transparent 58% 64%,#ffc03d 64% 100%);filter:drop-shadow(0 0 30px rgba(255,170,60,.45))}
+html.v3.sk-sunset #v3bg:after{content:"";position:absolute;left:50%;bottom:0;width:min(42vw,540px);height:var(--sh);transform:translateX(-50%);clip-path:polygon(26% 0,74% 0,100% 100%,0 100%);background:linear-gradient(180deg,#ffe07a 0 8%,transparent 8% 11%,#ffd75c 11% 22%,transparent 22% 26%,#ffcb4a 26% 40%,transparent 40% 45%,#ffc23d 45% 62%,transparent 62% 68%,#ffb738 68% 88%,transparent 88% 94%,#ffae36 94%)}
+/* en-tête */
+html.v3.sk-sunset header{border-radius:22px;border:1px solid rgba(255,170,200,.28);box-shadow:0 10px 40px rgba(20,0,40,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+html.v3.sk-sunset h1{font-style:italic;font-weight:900;letter-spacing:.01em;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+html.v3.sk-sunset h1 span{background:none;-webkit-text-fill-color:inherit}
+html.v3.sk-sunset .nav .btn{border-radius:999px;color:#f3c4dc}
+html.v3.sk-sunset .nav .btn:hover{background:var(--grad);color:#3a0a30;box-shadow:0 6px 20px rgba(255,120,80,.4)}
+html.v3.sk-sunset #account .who{border-radius:999px;border:1.5px solid rgba(255,200,120,.55);background:rgba(30,4,50,.45)}
+html.v3.sk-sunset #account .who svg{border-radius:12px}
+/* boutons */
+html.v3.sk-sunset .btn{border-radius:16px;background:rgba(255,200,230,.08);border:1px solid rgba(255,170,200,.3)}
+html.v3.sk-sunset .btn:hover{border-color:rgba(255,190,120,.8)}
+html.v3.sk-sunset .btn.primary,html.v3.sk-sunset .playbtn,html.v3.sk-sunset .hacts .friendsBtn{border-radius:999px}
+html.v3.sk-sunset .btn.primary{background:var(--grad);color:#3a0a30;border:0;font-weight:800;text-transform:uppercase;letter-spacing:.06em;box-shadow:0 6px 20px rgba(255,110,90,.45),inset 0 1px 0 rgba(255,255,255,.4)}
+html.v3.sk-sunset .btn.primary:hover{color:#3a0a30;box-shadow:0 10px 30px rgba(255,110,90,.65),inset 0 1px 0 rgba(255,255,255,.45)}
+html.v3.sk-sunset .hacts .friendsBtn{color:#3a0a30;box-shadow:0 10px 30px rgba(255,110,90,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+html.v3.sk-sunset .hacts .friendsBtn small{background:rgba(58,10,48,.18);color:#3a0a30}
+html.v3.sk-sunset .chip{border:1px solid rgba(255,190,120,.5);background:rgba(255,190,120,.12);color:#ffe3c0}
+/* héros + bandeau du pass */
+html.v3.sk-sunset .hcard{border-radius:28px;border:1px solid rgba(255,170,200,.3)}
+html.v3.sk-sunset .hmain{background:linear-gradient(120deg,rgba(255,150,90,.2),rgba(150,30,120,.45))}
+html.v3.sk-sunset .hkick{color:#ffd9a8}
+html.v3.sk-sunset .htitle{font-style:italic;font-weight:900;text-transform:uppercase}
+html.v3.sk-sunset .hst{border-color:rgba(255,170,200,.3)}
+html.v3.sk-sunset .hst.gold i{background:linear-gradient(135deg,#ffd76a,#ff9a3d)}
+html.v3.sk-sunset .bpHomeC{border-radius:28px;border:1px solid rgba(255,170,200,.4);background:linear-gradient(110deg,rgba(255,150,90,.28),rgba(140,30,120,.6));box-shadow:0 14px 40px rgba(20,0,40,.4)}
+html.v3.sk-sunset .bpHomeC:hover{box-shadow:0 18px 50px rgba(20,0,40,.5),0 0 44px rgba(255,138,61,.4)}
+html.v3.sk-sunset .bpHAur{background:radial-gradient(40% 50% at 20% 50%,rgba(255,170,80,.3),transparent 70%),radial-gradient(35% 45% at 55% 30%,rgba(255,120,120,.22),transparent 70%),radial-gradient(40% 55% at 85% 60%,rgba(255,80,150,.3),transparent 70%)}
+html.v3.sk-sunset .bpHTx small{color:#ffd9a8}
+html.v3.sk-sunset .bpHTx h3{font-style:italic;background:linear-gradient(90deg,#fff,#ffd76a 55%,#ff7aa8);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 0 12px rgba(255,150,90,.35))}
+html.v3.sk-sunset .bpHGo{border-radius:999px;background:var(--grad);color:#3a0a30;letter-spacing:.04em;text-transform:uppercase;box-shadow:0 6px 20px rgba(255,110,90,.45)}
+html.v3.sk-sunset .bpHLv{background:linear-gradient(140deg,#ffbe4a,#ff6b8b);color:#3a0a30;box-shadow:0 0 12px rgba(255,138,61,.6)}
+html.v3.sk-sunset .bpHTr i{background:linear-gradient(90deg,#ffbe4a,#ff6b8b);box-shadow:0 0 10px rgba(255,138,61,.6)}
+html.v3.sk-sunset .bpHClaim{background:#ff4f8b;box-shadow:0 0 14px rgba(255,79,139,.7)}
+/* titres de section */
+html.v3.sk-sunset .shead h2{font-size:clamp(15px,1.8vw,20px);font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 2px 14px rgba(40,0,60,.7)}
+html.v3.sk-sunset .box h2{color:#ffe3ee;letter-spacing:.2em}
+/* cartes de jeux */
+html.v3.sk-sunset .game{border-radius:26px;border:1px solid rgba(255,170,200,.28);box-shadow:0 14px 40px rgba(20,0,40,.35)}
+html.v3.sk-sunset .game:hover{border-color:rgba(255,190,120,.8);box-shadow:0 24px 60px rgba(20,0,40,.5),0 10px 50px rgba(255,138,61,.35)}
+html.v3.sk-sunset .art{background:radial-gradient(circle at 50% 120%,rgba(255,138,61,.5),transparent 70%),linear-gradient(180deg,rgba(40,6,66,.55),rgba(110,24,100,.5))}
+html.v3.sk-sunset .gbody h3{text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+html.v3.sk-sunset .gtag{background:rgba(255,190,120,.16);border-color:rgba(255,190,120,.5)}
+html.v3.sk-sunset .meta b{color:#ffd76a}
+/* colonne de droite */
+html.v3.sk-sunset .box{border-radius:28px;border:1px solid rgba(255,170,200,.28)}
+html.v3.sk-sunset .bar i{box-shadow:0 0 14px rgba(255,138,61,.8)}
+/* champs, onglets, fenêtres */
+html.v3.sk-sunset input,html.v3.sk-sunset .admSel,html.v3.sk-sunset #chatIn{border-radius:999px;background:rgba(28,4,48,.6);border:1px solid rgba(255,170,200,.3)}
+html.v3.sk-sunset input:focus,html.v3.sk-sunset .admSel:focus,html.v3.sk-sunset #chatIn:focus{border-color:#ff8a3d;box-shadow:0 0 0 4px rgba(255,138,61,.22)}
+html.v3.sk-sunset dialog{border-radius:28px;border:1px solid rgba(255,170,200,.35)}
+html.v3.sk-sunset #toast{border-radius:999px;border:1px solid rgba(255,190,120,.6)}
+html.v3.sk-sunset .tabs button.on,html.v3.sk-sunset .seg button.on,html.v3.sk-sunset #lbTabs button.on,html.v3.sk-sunset #shopCats button.on{color:#3a0a30}
+/* mode « PC faible » : pas de flou, donc des fonds pleins (comme le reste du site) */
+html.v3.sk-sunset.lite .hmain,html.v3.sk-sunset.lite .bpHomeC{background-color:var(--solid)}
+@media(max-width:760px){
+ html.v3.sk-sunset #v3bg{--sh:clamp(70px,11vh,110px)}
+ html.v3.sk-sunset #v3bg:before{width:34vw}
+ html.v3.sk-sunset #v3bg:after{width:80vw}
+ html.v3.sk-sunset .nav{border:1px solid rgba(255,170,200,.3)}
+}
+</style>
+<script id="skinJs">
+/* =====================================================================
+   🎨 THÈMES VISUELS : Rétro / Coucher de soleil
+   Réglage de l'admin (Firebase theme/skin) : "none" | "retro" | "sunset".
+   Purement visuel : on pose juste une classe sur <html> (+ la police du thème).
+   Gardé en cache (localStorage) pour éviter un flash au chargement.
+   Un thème Rétro / Soleil remplace les décorations de Noël tant qu'il est actif.
+   ===================================================================== */
+(function(){
+  var H=document.documentElement,KEY="melec_skin";
+  var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900"};
+  var SK="none";try{SK=localStorage.getItem(KEY)||"none"}catch(e){}
+  if(!FONTS[SK])SK="none";
+  function fonts(s){var l=document.getElementById("skinFont");
+    if(!FONTS[s]){if(l)l.remove();return}
+    if(!l){l=document.createElement("link");l.id="skinFont";l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};(document.head||H).appendChild(l)}
+    var u="https://fonts.googleapis.com/css2?"+FONTS[s]+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}
+  function paint(){H.classList.remove("sk-retro","sk-sunset","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");fonts(SK)}
+  window.SKIN={
+    set:function(v){v=FONTS[v]?v:"none";var ch=v!==SK;SK=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();
+      if(ch&&window.XMAS)XMAS.setMode(XMAS.mode);
+      if(window.SKIN&&SKIN.cb){try{SKIN.cb()}catch(e){}}},
+    get mode(){return SK},
+    get active(){return SK!=="none"}
+  };
+  paint();
+  var sub=false;setInterval(function(){if(sub||!window.db)return;sub=true;try{db.ref("theme/skin").on("value",function(s){SKIN.set(s.val())},function(){})}catch(e){sub=false}},1200);
+})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -1845,6 +2060,12 @@ html.lite .lvov .rays{animation:none}
       <p class="muted prHelp">Neige qui tombe, neige posée sur les boutons (avec la petite physique au clic), guirlande et bonnet sur le logo. Le changement s’applique en direct chez tous les joueurs connectés.</p>
       <div class="thSeg" id="thSeg"><button type="button" data-v="auto">🗓️ Automatique<small>du 1er déc. au 7 janv.</small></button><button type="button" data-v="on">✅ Activé<small>tout le temps</small></button><button type="button" data-v="off">⛔ Désactivé<small>jamais</small></button></div>
       <div class="admMsg" id="thMsg"></div>
+    </section>
+    <section class="prSec">
+      <div class="prh">🎨 Thème visuel <span class="admSt off" id="skSt">…</span></div>
+      <p class="muted prHelp">Change l’apparence de tout le site (couleurs, polices, fond, boutons), sans toucher au fonctionnement. Le changement s’applique en direct chez tous les joueurs connectés. Un thème Rétro ou Coucher de soleil remplace les décorations de Noël tant qu’il est actif.</p>
+      <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button></div>
+      <div class="admMsg" id="skMsg"></div>
     </section>
   </div>
   <div id="admVX" hidden>
@@ -4443,10 +4664,18 @@ $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button
 function thAdmRender(){var m=window.XMAS?XMAS.mode:"auto",act=window.XMAS&&XMAS.active;
   [].forEach.call($("thSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
   var st=$("thSt");st.textContent=act?"Visible en ce moment":"Caché en ce moment";st.className="admSt"+(act?" prLive":" off")}
-function thAdmOpen(){thAdmRender()}
+function thAdmOpen(){thAdmRender();skAdmRender()}
 $("thSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v");$("thMsg").textContent="Enregistrement…";$("thMsg").className="admMsg";
-  db.ref("theme").set({xmas:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.XMAS)XMAS.setMode(v);thAdmRender();$("thMsg").textContent=v==="auto"?"Thème en automatique (1er déc. → 7 janv.).":v==="on"?"Thème de Noël activé pour tout le monde 🎄":"Thème de Noël désactivé pour tout le monde."})
+  db.ref("theme").update({xmas:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.XMAS)XMAS.setMode(v);thAdmRender();$("thMsg").textContent=v==="auto"?"Thème en automatique (1er déc. → 7 janv.).":v==="on"?"Thème de Noël activé pour tout le monde 🎄":"Thème de Noël désactivé pour tout le monde."})
   .catch(function(err){$("thMsg").textContent="Refusé par Firebase : il faut ajouter la règle « theme » ("+(err&&err.code||err)+").";$("thMsg").className="admMsg bad"})});
+/* ---- Thème visuel (Rétro / Coucher de soleil) ---- */
+function skAdmRender(){var m=window.SKIN?SKIN.mode:"none";
+  [].forEach.call($("skSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
+  var st=$("skSt");st.textContent=m==="retro"?"Rétro actif":m==="sunset"?"Coucher de soleil actif":"Aucun thème";st.className="admSt"+(m!=="none"?" prLive":" off")}
+$("skSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v");$("skMsg").textContent="Enregistrement…";$("skMsg").className="admMsg";
+  db.ref("theme").update({skin:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.SKIN)SKIN.set(v);thAdmRender();skAdmRender();$("skMsg").textContent=v==="retro"?"Thème Rétro activé pour tout le monde 🕹️":v==="sunset"?"Thème Coucher de soleil activé pour tout le monde 🌇":"Thème par défaut rétabli pour tout le monde."})
+  .catch(function(err){$("skMsg").textContent="Refusé par Firebase : il faut mettre à jour les règles, nœud « theme » ("+(err&&err.code||err)+").";$("skMsg").className="admMsg bad"})});
+if(window.SKIN)SKIN.cb=function(){if($("skSeg")){skAdmRender();thAdmRender()}};
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
 function admChatRender(s){
   var rows=[];s.forEach(function(c){var v=c.val()||{};v._k=c.key;rows.push(v)});
@@ -6924,7 +7153,7 @@ html.xmasOff .xcap{display:none!important}
   /* réglage de l'admin (Firebase theme/xmas) : "auto" (1er déc → 7 janv), "on" ou "off" ; gardé en cache pour éviter un flash */
   var MODE="auto";try{MODE=localStorage.getItem("melec_xmasMode")||"auto"}catch(e){}
   var active=false,inited=false;
-  function want(){return MODE==="on"||(MODE==="auto"&&SEASON)}
+  function want(){return !(window.SKIN&&SKIN.active)&&(MODE==="on"||(MODE==="auto"&&SEASON))}
   function hideAll(){document.documentElement.classList.remove("xmas","xmasOff");var c=document.getElementById("xmasCv");if(c)c.style.display="none";
     document.querySelectorAll(".xmasLights,.xmasHat,.xmasKick,#xmasBtn,.xcap").forEach(function(e){e.remove()})}
   function apply(){var w=want();if(w===active)return;active=w;if(w){if(!inited){inited=true;init()}else{document.documentElement.classList.add("xmas");if(window.__xmasDeco)window.__xmasDeco()}}else hideAll()}
