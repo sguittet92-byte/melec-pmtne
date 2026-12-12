@@ -635,6 +635,8 @@ html.lite #bpDlg .bpCard.rd,html.lite #bpDlg .bpCS.go,html.lite #bpDlg .bpAct.go
 html.lite #bpDlg *,html.lite #bpDlg *::after,html.lite .bpHomeC *,html.lite .bpHomeC *::after{animation:none!important}
 html.lite #bpDlg .bpShow .sp{display:none}
 @media (prefers-reduced-motion:reduce){#bpDlg *,#bpDlg *::after,.bpHomeC *,.bpHomeC *::after,#bpBtn{animation:none!important}}
+
+#voiceControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#voiceControls small{max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#voiceControls[hidden]{display:none!important}
 </style>
 <style id="cyber">
 :root{--bg:#000;--bg2:#050507;--panel:#0a0a0c;--panel2:#0e0e12;--line:rgba(255,30,30,.2);--line2:rgba(255,30,30,.42);--text:#f1f5f9;--muted:#94a3b8;--accent:var(--g1);--accent2:var(--g2);--warn:#fbbf24;--err:#ff5c5c;--shadow:0 0 24px rgb(var(--g-rgb)/.15);--tint:rgb(var(--g-rgb)/.07);--tint2:rgb(var(--g-rgb)/.15);--hb:rgb(var(--g-rgb)/.75);--inset:rgba(0,0,0,.75);--inset2:rgba(0,0,0,.55);--head:rgba(0,0,0,.96);--pop:#0a0a0c;--h1a:#fff;--h1b:#fff;--bar1:var(--g2);--bar2:var(--g1);--backdrop:rgba(0,0,0,.85);--glow:rgb(var(--g-rgb)/.2);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--disp:'Orbitron','Segoe UI',system-ui,sans-serif}
@@ -5995,6 +5997,173 @@ window.SFX=SFXC;
       return ref.child("players/"+c.u.uid).set(mm).then(function(){$("fCode").value="";enter(code,v.host===c.u.uid,c,v.game,false)});
     }).catch(function(){msg("Impossible de rejoindre ce salon.")});
   }
+
+  /* ===== CHAT VOCAL DE PROXIMITÉ (WebRTC P2P + RTDB signalisation) ===== */
+  var VOICE_MAX_DISTANCE=650; // unités du monde du jeu ; à ajuster selon le jeu
+  var voice={enabled:false,stream:null,ctx:null,playersRef:null,offs:[],posSubs:{},peers:{},myPos:null,positions:{},status:"Inactif",button:null,label:null};
+  var voiceIce={iceServers:[
+    {urls:"stun:stun.l.google.com:19302"},
+    {urls:"stun:stun1.l.google.com:19302"}
+  ]};
+  function voiceUi(){
+    var bar=document.querySelector("#friendsFrame .bar");if(!bar)return;
+    if(!voice.button){
+      var wrap=document.createElement("span");wrap.id="voiceControls";wrap.style.cssText="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto";
+      var b=document.createElement("button");b.type="button";b.className="btn";b.textContent="🎙️ Activer le micro";b.onclick=voiceToggle;voice.button=b;
+      var l=document.createElement("small");l.style.cssText="color:var(--muted);font-size:12px";l.textContent="Vocal : inactif";voice.label=l;
+      wrap.appendChild(b);wrap.appendChild(l);bar.insertBefore(wrap,$("friendsPub"));
+    }
+    $("voiceControls").hidden=!(R&&R.code);
+  }
+  function voiceStatus(t){voice.status=t;if(voice.label)voice.label.textContent=t}
+  function voicePath(uid,peer){return R.db.ref("voiceSignals/"+R.code+"/"+uid+"/"+peer)}
+  function voiceListen(ref,event,fn){
+    ref.on(event,fn);voice.offs.push(function(){ref.off(event,fn)});
+  }
+  function voicePositionGain(peer){
+    var p=voice.peers[peer];if(!p||!p.gain)return;
+    var a=voice.myPos,b=voice.positions[peer],g=0;
+    if(a&&b&&Number.isFinite(+a.x)&&Number.isFinite(+a.y)&&Number.isFinite(+b.x)&&Number.isFinite(+b.y)){
+      var d=Math.hypot(+a.x-(+b.x),+a.y-(+b.y));
+      if(d<VOICE_MAX_DISTANCE)g=Math.pow(1-d/VOICE_MAX_DISTANCE,1.7);
+    }
+    try{p.gain.gain.setTargetAtTime(g,voice.ctx.currentTime,.12)}catch(e){p.gain.gain.value=g}
+  }
+  function voiceAllGains(){Object.keys(voice.peers).forEach(voicePositionGain)}
+  function voicePeer(peer,initiate){
+    if(!voice.enabled||!R||peer===R.uid)return;
+    if(voice.peers[peer])return voice.peers[peer];
+    var pc=new RTCPeerConnection(voiceIce),audio=null,source=null,gain=null;
+    var entry=voice.peers[peer]={pc:pc,audio:audio,source:source,gain:gain,queued:[],makingOffer:false};
+    voice.stream.getTracks().forEach(function(t){pc.addTrack(t,voice.stream)});
+    pc.onicecandidate=function(e){
+      if(e.candidate)voicePath(R.uid,peer).child("candidates").push(e.candidate.toJSON()).catch(function(){});
+    };
+    pc.ontrack=function(e){
+      try{
+        var stream=e.streams&&e.streams[0]||new MediaStream([e.track]);
+        var src=voice.ctx.createMediaStreamSource(stream),gn=voice.ctx.createGain();
+        gn.gain.value=0;src.connect(gn);gn.connect(voice.ctx.destination);
+        entry.source=src;entry.gain=gn;voicePositionGain(peer);
+      }catch(err){voiceStatus("Erreur audio distant")}
+    };
+    pc.onconnectionstatechange=function(){
+      if(pc.connectionState==="connected")voiceStatus("Connecté · micro actif");
+      if(pc.connectionState==="failed")voiceStatus("Connexion impossible (NAT/TURN)");
+    };
+    var incoming=voicePath(peer,R.uid);
+    try{voicePath(R.uid,peer).onDisconnect().remove()}catch(e){}
+    var offerFn=function(s){
+      var v=s.val();if(!v||pc.remoteDescription)return;
+      pc.setRemoteDescription(new RTCSessionDescription(v)).then(function(){return pc.createAnswer()})
+        .then(function(a){return pc.setLocalDescription(a)})
+        .then(function(){return voicePath(R.uid,peer).child("answer").set({type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
+        .then(function(){entry.queued.forEach(function(c){pc.addIceCandidate(c).catch(function(){})});entry.queued=[]})
+        .catch(function(){voiceStatus("Erreur de négociation WebRTC")});
+    };
+    var answerFn=function(s){
+      var v=s.val();if(v&&!pc.remoteDescription)pc.setRemoteDescription(new RTCSessionDescription(v))
+        .then(function(){entry.queued.forEach(function(c){pc.addIceCandidate(c).catch(function(){})});entry.queued=[]})
+        .catch(function(){voiceStatus("Réponse WebRTC invalide")});
+    };
+    var candidateFn=function(s){
+      var c=s.val();if(!c)return;
+      var ice=new RTCIceCandidate(c);
+      if(pc.remoteDescription)pc.addIceCandidate(ice).catch(function(){});else entry.queued.push(ice);
+    };
+    voiceListen(incoming.child("offer"),"value",offerFn);
+    voiceListen(incoming.child("candidates"),"child_added",candidateFn);
+    if(initiate){
+      voiceListen(incoming.child("answer"),"value",answerFn);
+      entry.makingOffer=true;
+      pc.createOffer().then(function(o){return pc.setLocalDescription(o)})
+        .then(function(){return voicePath(R.uid,peer).child("offer").set({type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
+        .catch(function(){voiceStatus("Impossible de créer l'offre WebRTC")});
+    }
+    return entry;
+  }
+  function voiceWatchPosition(uid){
+    if(voice.posSubs[uid]||!R)return;
+    var ref=R.ref.child("pos/"+uid);
+    var fn=function(s){
+      var v=s.val()||null;
+      if(uid===R.uid)voice.myPos=v;
+      else voice.positions[uid]=v;
+      if(uid!==R.uid)voicePositionGain(uid);
+      else voiceAllGains();
+    };
+    ref.on("value",fn);voice.posSubs[uid]={ref:ref,fn:fn};
+  }
+  function voiceUnwatchPosition(uid){
+    var p=voice.posSubs[uid];if(!p)return;
+    try{p.ref.off("value",p.fn)}catch(e){}
+    delete voice.posSubs[uid];
+    if(uid===R.uid)voice.myPos=null;else delete voice.positions[uid];
+    voiceAllGains();
+  }
+  function voiceSyncPlayers(s){
+    var players=s.val()||{};
+    Object.keys(players).forEach(function(uid){
+      voiceWatchPosition(uid);
+      if(uid!==R.uid)voicePeer(uid,R.uid<uid);
+    });
+    Object.keys(voice.posSubs).forEach(function(uid){if(!players[uid])voiceUnwatchPosition(uid)});
+    Object.keys(voice.peers).forEach(function(uid){
+      if(!players[uid])voiceDropPeer(uid);
+    });
+  }
+  function voiceDropPeer(uid){
+    var p=voice.peers[uid];if(!p)return;
+    try{p.pc.close()}catch(e){}
+    try{if(p.source)p.source.disconnect();if(p.gain)p.gain.disconnect()}catch(e){}
+    delete voice.peers[uid];delete voice.positions[uid];
+    try{voicePath(R.uid,uid).remove()}catch(e){}
+  }
+  function voiceStart(){
+    if(!R||!R.code)return Promise.reject(new Error("Rejoins d'abord une partie multijoueur."));
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return Promise.reject(new Error("Micro indisponible : utilise HTTPS et un navigateur compatible."));
+    if(!window.RTCPeerConnection)return Promise.reject(new Error("WebRTC n'est pas pris en charge par ce navigateur."));
+    if(!(window.AudioContext||window.webkitAudioContext))return Promise.reject(new Error("Web Audio API indisponible sur ce navigateur."));
+    return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}).then(function(stream){
+      voice.stream=stream;voice.ctx=new (window.AudioContext||window.webkitAudioContext)();
+      return voice.ctx.resume().then(function(){
+        voice.enabled=true;
+        var base=R.ref;
+        voice.playersRef=base.child("players");
+        voiceListen(voice.playersRef,"value",voiceSyncPlayers);
+        /* onDisconnect est enregistré individuellement sur chaque canal sortant */
+        voiceStatus("Micro actif · recherche des joueurs");
+        voice.button.textContent="🔇 Couper le micro";voice.button.classList.add("primary");
+        return true;
+      });
+    });
+  }
+  function voiceStop(){
+    voice.enabled=false;
+    voice.offs.splice(0).forEach(function(f){try{f()}catch(e){}});
+    Object.keys(voice.posSubs).forEach(voiceUnwatchPosition);
+    if(R)Object.keys(voice.peers).forEach(function(uid){try{voicePath(R.uid,uid).onDisconnect().cancel();voicePath(R.uid,uid).remove()}catch(e){}});
+    Object.keys(voice.peers).forEach(voiceDropPeer);
+    if(voice.stream)voice.stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+    voice.stream=null;
+    if(voice.ctx){try{voice.ctx.close()}catch(e){}voice.ctx=null}
+    voice.myPos=null;voice.positions={};
+    if(voice.button){voice.button.textContent="🎙️ Activer le micro";voice.button.classList.remove("primary")}
+    voiceStatus("Vocal désactivé");
+  }
+  function voiceToggle(){
+    if(voice.enabled){voiceStop();return}
+    if(!R)return voiceStatus("Rejoins un salon multijoueur");
+    voiceStatus("Demande d'accès au micro…");
+    voiceStart().catch(function(e){
+      voiceStop();
+      var m=e&&e.name==="NotAllowedError"?"Permission micro refusée. Autorise le micro dans ton navigateur."
+        :e&&e.name==="NotFoundError"?"Aucun microphone détecté."
+        :e&&e.name==="NotReadableError"?"Micro déjà utilisé ou inaccessible."
+        :(e&&e.message)||"Impossible d'activer le micro.";
+      voiceStatus(m);if(voice.label)voice.label.title=m;
+    });
+  }
   function enter(code,host,c,gid,pub){
     leaveLocal();msg("");
     var ref=c.db.ref("rooms/"+code);
@@ -6003,6 +6172,7 @@ window.SFX=SFXC;
     if(host)hostWatch();
     try{c.M.addResult&&c.M.addResult(gid,"play",true)}catch(e){}
     launch("online",gid);
+    voiceUi();
   }
   /* ---- le chef publie / met à jour son salon dans la liste publique ---- */
   function lobPath(){return R.db.ref("lobbies/"+R.code)}
@@ -6037,7 +6207,8 @@ window.SFX=SFXC;
   }
   function showMenu(){$("fLobby").hidden=true;if(VIEW){$("fGame").hidden=false;$("fMenu").hidden=true}else{$("fMenu").hidden=false;$("fGame").hidden=true}lobOn();if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}}
   function leaveLocal(){
-    var r=R;R=null;pubUi();
+    if(voice.enabled||voice.stream||voice.ctx)voiceStop();
+    var r=R;R=null;pubUi();voiceUi();
     fr.classList.remove("open");ifr.srcdoc="";document.documentElement.classList.remove("playing");
     try{if(typeof menuResume==="function")menuResume()}catch(e){}
     if(!r)return null;
