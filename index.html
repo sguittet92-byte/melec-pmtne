@@ -276,6 +276,17 @@ label.admCk input{width:auto}
 #admChatList .cm{min-width:0;overflow-wrap:anywhere}
 #admChatList .cm small{color:var(--muted);font-size:11px;margin-left:6px}
 #admChatList .av{border-radius:8px}
+#admSList{list-style:none;margin:0;padding:0;max-height:52vh;overflow-y:auto;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+#admSList li{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:14px}
+#admSList li:last-child{border-bottom:0}
+#admSList li.empty{display:block;color:var(--muted);font-size:13px}
+#admSList .sI{min-width:0;overflow-wrap:anywhere}
+#admSList .sI small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#admSList .sN{font-variant-numeric:tabular-nums;font-weight:800;white-space:nowrap}
+#admSList .sN.full{color:var(--err)}
+#admSList .sB{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--inset);margin-left:6px}
+#admDlg .tabs{max-width:none!important;flex-wrap:wrap}
+#admDlg .tabs button{flex:1 1 auto}
 .admDet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:0}
 .admDet dt{color:var(--muted)}
 .admDet dd{margin:0;min-width:0;overflow-wrap:anywhere}
@@ -2111,7 +2122,7 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
 <dialog id="admDlg">
   <h2 class="admT">🛡️ Panel admin</h2>
   <div class="admRow" id="admRlRow"><button class="btn" id="admRl" type="button">🔄 Recharger le site de tout le monde</button><span class="admMsg" id="admRlMsg">À utiliser juste après avoir mis en ligne une mise à jour.</span></div>
-  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button><button data-t="r" type="button">🏷️ Promos</button><button data-t="t" type="button">🎄 Thème</button><button data-t="x" type="button">ADMIN ABUSE</button></div>
+  <div class="tabs" id="admTabs"><button class="on" data-t="p" type="button">Joueurs</button><button data-t="c" type="button">Modérer le chat</button><button data-t="g" type="button">Jeux</button><button data-t="e" type="button">⚡ Flash</button><button data-t="i" type="button">🎨 Icônes</button><button data-t="r" type="button">🏷️ Promos</button><button data-t="t" type="button">🎄 Thème</button><button data-t="s" type="button">🖥️ Salons</button><button data-t="x" type="button">ADMIN ABUSE</button></div>
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -2224,6 +2235,13 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
     </div>
     <ul id="admChatList"><li class="empty">Chargement…</li></ul>
     <div class="admMsg" id="admCMsg"></div>
+  </div>
+  <div id="admVS" hidden>
+    <div class="admBar">
+      <span class="muted" id="admSInfo">Tous les salons en ligne, publics et privés.</span>
+    </div>
+    <ul id="admSList"><li class="empty">Chargement…</li></ul>
+    <div class="admMsg" id="admSMsg"></div>
   </div>
   <div class="admRow" style="justify-content:flex-end;margin-top:14px"><button class="btn primary" id="admClose">Fermer</button></div>
 </dialog>
@@ -4770,9 +4788,9 @@ $("dmDlg").addEventListener("close",dmStop);
 
 /* ---- Onglets Joueurs / Modérer le chat ---- */
 function admTab(t){
-  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i",pr=t==="r",xb=t==="x",th=t==="t";
+  var c=t==="c",gm=t==="g",ev=t==="e",ic=t==="i",pr=t==="r",xb=t==="x",th=t==="t",sv=t==="s";
   [].forEach.call($("admTabs").children,function(b){b.classList.toggle("on",b.getAttribute("data-t")===t)});
-  $("admVP").hidden=c||gm||ev||ic||pr||xb||th;$("admVT").hidden=!th;if(th)thAdmOpen();$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;$("admVX").hidden=!xb;
+  $("admVP").hidden=c||gm||ev||ic||pr||xb||th||sv;$("admVS").hidden=!sv;if(sv)admSrvOpen();else admSrvStop();$("admVT").hidden=!th;if(th)thAdmOpen();$("admVC").hidden=!c;$("admVG").hidden=!gm;$("admVE").hidden=!ev;$("admVI").hidden=!ic;$("admVR").hidden=!pr;$("admVX").hidden=!xb;
   if(gm)lkAdmRender();if(ev&&window.newsAdmOpen)newsAdmOpen();if(ic)admIconsOpen();
   if(adm.pref){adm.pref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.pref});adm.pref=null}
   prUStop();
@@ -4783,9 +4801,44 @@ function admTab(t){
     $("admCMsg").textContent="";
     var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
     r.on("value",admChatRender,function(){$("admChatList").innerHTML='<li class="empty">Lecture du chat refusée : vérifie les règles Firebase.</li>'});
-  }else if(!gm&&!ev&&!ic&&!pr&&!xb&&!th)admRender();
+  }else if(!gm&&!ev&&!ic&&!pr&&!xb&&!th&&!sv)admRender();
 }
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
+/* ---- Onglet Salons : tous les serveurs (publics + privés), rejoignables même pleins / en cours ---- */
+var srvRef=null,srvCb=null,srvTick=null,srvOff=0,SRV={};
+function admSrvStop(){if(srvRef){try{srvRef.off("value",srvCb)}catch(e){}srvRef=null}if(srvTick){clearInterval(srvTick);srvTick=null}}
+function admSrvOpen(){
+  admSrvStop();if(!db||!adm.on)return;
+  $("admSMsg").textContent="";$("admSList").innerHTML='<li class="empty">Chargement…</li>';
+  try{db.ref(".info/serverTimeOffset").once("value").then(function(s){srvOff=+s.val()||0})}catch(e){}
+  srvRef=db.ref("roomsAdmin");
+  srvCb=srvRef.on("value",function(s){SRV=s.val()||{};admSrvRender()},function(){$("admSList").innerHTML='<li class="empty">Lecture refusée : publie les nouvelles règles Firebase (nœud roomsAdmin).</li>'});
+  srvTick=setInterval(admSrvRender,5000);
+}
+function admSrvRender(){
+  var box=$("admSList");if(!box||$("admVS").hidden)return;
+  var now=Date.now()+srvOff,L=[],k,v;
+  for(k in SRV){v=SRV[k];if(v&&now-(+v.ts||0)<150000)L.push({code:k,v:v})}
+  L.sort(function(a,b){return (a.v.st==="lobby"?0:1)-(b.v.st==="lobby"?0:1)||(b.v.n-a.v.n)});
+  $("admSInfo").textContent=L.length?L.length+" salon"+(L.length>1?"s":"")+" en ligne (publics et privés).":"Tous les salons en ligne, publics et privés.";
+  if(!L.length){box.innerHTML='<li class="empty">Aucun salon ouvert pour l’instant.</li>';return}
+  var G=window.ONLINE_GAMES||[];
+  box.innerHTML=L.map(function(r){
+    v=r.v;var g=G.filter(function(x){return x.id===v.game})[0]||{ico:"🎮",name:v.game},full=v.n>=v.max,play=v.st!=="lobby";
+    return '<li><span style="font-size:24px">'+esc(g.ico)+'</span>'
+      +'<div class="sI"><b>'+esc(g.name)+'</b><span class="sB">'+(v.pub?'🌍 public':'🔒 privé')+'</span><span class="sB">'+(play?'⚔️ en partie':'🟢 salle d’attente')+'</span>'
+      +'<small>Hôte : '+esc(v.hn||"?")+' · code '+esc(r.code)+'</small></div>'
+      +'<div class="sN'+(full?' full':'')+'">'+(+v.n||0)+'/'+(+v.max||0)+(full?' · plein':'')+'</div>'
+      +'<button class="btn sm primary" data-sjoin="'+esc(r.code)+'" type="button">👑 Rejoindre</button></li>';
+  }).join("");
+}
+$("admVS").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-sjoin]");if(!b||!adm.on)return;
+  if(typeof window.onlineJoin!=="function"){$("admSMsg").textContent="Les jeux en ligne ne sont pas disponibles.";return}
+  var code=b.getAttribute("data-sjoin");try{$("admDlg").close()}catch(x){}
+  window.onlineJoin(code);
+});
+$("admDlg").addEventListener("close",admSrvStop);
 /* ---- Onglet Thème (Noël) ---- */
 function thAdmRender(){var m=window.XMAS?XMAS.mode:"auto",act=window.XMAS&&XMAS.active;
   [].forEach.call($("thSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
@@ -5926,6 +5979,7 @@ window.SFX=SFXC;
   var VIEW=null;/* jeu affiché dans la fenêtre (liste des salons) */
   var LOB={},lobRef=null,lobCb=null,offset=0,lobErr=false,pubErrShown=false;
   function ctx(){var M=window.MELEC,u=M&&M.user&&M.user(),db=M&&M.db&&M.db();return u&&db?{u:u,db:db,M:M}:null}
+  function isAdm(){try{return typeof adm!=="undefined"&&!!adm&&adm.on===true}catch(e){return false}}
   function msg(t,ok){var e=$(VIEW?"fgMsg":"fMsg");e.textContent=t||"";e.className="fmsg"+(ok?" ok":"")}
   function genCode(){var a=new Uint32Array(5),s="";crypto.getRandomValues(a);for(var i=0;i<5;i++)s+=ALPHA[a[i]%ALPHA.length];return s}
   function me(c,color){var p=(c.M.profile&&c.M.profile())||{};return{name:c.u.pseudo,avatar:p.avatar||"gelee",color:color||0}}
@@ -5966,7 +6020,7 @@ window.SFX=SFXC;
     else h=L.map(function(r){var v=r.v,full=v.n>=v.max,play=v.st!=="lobby",mine=c&&v.host===c.u.uid;
       return '<li class="fgRow"><div class="fgI"><b>'+esc(v.hn||"?")+'</b><small>'+(play?'<span class="fgSt p">● En partie</span>':'<span class="fgSt">● Salle d’attente</span>')+' · code '+r.code+'</small></div>'
         +'<div class="fgN"><b>'+v.n+'</b>/'+v.max+'</div>'
-        +'<button class="btn '+(full||play?'':'primary')+'" data-join="'+r.code+'" type="button"'+((full||play)&&!mine?" disabled":"")+'>'+(mine?"Revenir":full?"Complet":play?"En cours":"Rejoindre")+'</button></li>'}).join("");
+        +'<button class="btn '+(full||play?'':'primary')+'" data-join="'+r.code+'" type="button"'+((full||play)&&!mine&&!isAdm()?" disabled":"")+'>'+(mine?"Revenir":isAdm()&&(full||play)?"👑 Rejoindre":full?"Complet":play?"En cours":"Rejoindre")+'</button></li>'}).join("");
     $("fgList").innerHTML=h;
   }
 
@@ -5988,10 +6042,10 @@ window.SFX=SFXC;
     ref.once("value").then(function(s){
       var v=s.val();
       if(!v){c.db.ref("lobbies/"+code).remove().catch(function(){});return msg("Salon introuvable (il a peut-être été fermé).")}
-      var G=gameOf(v.game);if(!G)return msg("Jeu inconnu.");if(locked(v.game))return msg("🔒 "+G.name+" est temporairement bloqué par un admin.");
+      var G=gameOf(v.game);if(!G)return msg("Jeu inconnu.");var force=isAdm();if(!force&&locked(v.game))return msg("🔒 "+G.name+" est temporairement bloqué par un admin.");
       var pl=v.players||{},mine=pl[c.u.uid];
-      if(v.state!=="lobby"&&!mine)return msg("La partie a déjà commencé : attends la fin de la manche.");
-      if(!mine&&Object.keys(pl).length>=G.max)return msg("Le salon est complet ("+G.max+" joueurs).");
+      if(!force&&v.state!=="lobby"&&!mine)return msg("La partie a déjà commencé : attends la fin de la manche.");
+      if(!force&&!mine&&Object.keys(pl).length>=G.max)return msg("Le salon est complet ("+G.max+" joueurs).");
       var used={};for(var k in pl)if(k!==c.u.uid)used[pl[k].color|0]=1;var col=0;while(used[col]&&col<11)col++;
       var mm=me(c,col);if(v.game==="race")mm.car=(mine&&mine.car)||"rookie";
       return ref.child("players/"+c.u.uid).set(mm).then(function(){$("fCode").value="";enter(code,v.host===c.u.uid,c,v.game,false)});
@@ -6336,16 +6390,20 @@ window.SFX=SFXC;
   }
   /* ---- le chef publie / met à jour son salon dans la liste publique ---- */
   function lobPath(){return R.db.ref("lobbies/"+R.code)}
+  function admIdx(){return R.db.ref("roomsAdmin/"+R.code)}
   function hostWatch(){
     var r=R,a=r.ref.child("players"),b=r.ref.child("state");
     var pa=a.on("value",function(s){r.st.n=s.numChildren?s.numChildren():Object.keys(s.val()||{}).length;lobPush()}),pb=b.on("value",function(s){r.st.state=s.val()||"lobby";lobPush()});
     r.offs.push(function(){a.off("value",pa);b.off("value",pb)});
     var hb=setInterval(lobPush,45000);r.offs.push(function(){clearInterval(hb)});
     try{lobPath().onDisconnect().remove()}catch(e){}
+    try{admIdx().onDisconnect().remove()}catch(e){}
     lobPush();pubUi();
   }
   function lobPush(){
     if(!R||!R.host)return;var G=gameOf(R.game);
+    /* index réservé aux admins : tous les salons, publics ET privés */
+    try{admIdx().set({game:R.game,host:R.uid,hn:String(R.name||"?").slice(0,16),n:Math.max(1,Math.min(20,R.st.n||1)),max:G.max,st:R.st.state==="lobby"?"lobby":"playing",pub:!!R.pub,ts:SV()}).catch(function(){})}catch(e){}
     if(!R.pub){lobPath().remove().catch(function(){});return}
     var r=R;lobPath().set({game:R.game,host:R.uid,hn:String(R.name||"?").slice(0,16),n:Math.max(1,Math.min(G.max,R.st.n||1)),max:G.max,st:R.st.state==="lobby"?"lobby":"playing",ts:SV()})
       .then(function(){r.pubErr=false;pubUi()},function(){r.pubErr=true;pubUi();if(!pubErrShown){pubErrShown=true;try{toast("⚠️ Salon public refusé par Firebase : publie le fichier regles-firebase.json (Realtime Database → Règles).")}catch(e){}}});
@@ -6374,13 +6432,13 @@ window.SFX=SFXC;
     if(!r)return null;
     r.offs.forEach(function(f){try{f()}catch(e){}});
     try{(r.host?r.ref:r.ref.child("players/"+r.uid)).onDisconnect().cancel()}catch(e){}
-    if(r.host){try{r.db.ref("lobbies/"+r.code).onDisconnect().cancel()}catch(e){}}
+    if(r.host){try{r.db.ref("lobbies/"+r.code).onDisconnect().cancel()}catch(e){}try{r.db.ref("roomsAdmin/"+r.code).onDisconnect().cancel()}catch(e){}}
     return r;
   }
   function quit(m){
     var r=leaveLocal();showMenu();if(m)msg(m);
     if(r){
-      if(r.host){try{window.dispatchEvent(new CustomEvent("melec-room-closed",{detail:r.code}))}catch(e){}r.db.ref("lobbies/"+r.code).remove().catch(function(){});r.ref.remove().catch(function(){})}
+      if(r.host){try{window.dispatchEvent(new CustomEvent("melec-room-closed",{detail:r.code}))}catch(e){}r.db.ref("lobbies/"+r.code).remove().catch(function(){});r.db.ref("roomsAdmin/"+r.code).remove().catch(function(){});r.ref.remove().catch(function(){})}
       else{var gone=function(){r.ref.child("players/"+r.uid).remove().catch(function(){})};r.ref.child("pos/"+r.uid).remove().then(gone,gone)}
     }
   }
@@ -6390,7 +6448,7 @@ window.SFX=SFXC;
   /* blocage admin : coupe la salle en cours */
   setInterval(function(){
     if(dlg.open){renderGrid();renderView()}
-    if(R&&R.game&&locked(R.game)){var G=gameOf(R.game);quit("🔒 "+(G?G.name:"Ce jeu")+" vient d’être bloqué par un admin.")}
+    if(R&&R.game&&!isAdm()&&locked(R.game)){var G=gameOf(R.game);quit("🔒 "+(G?G.name:"Ce jeu")+" vient d’être bloqué par un admin.")}
   },3000);
 
   /* ---- événements ---- */
