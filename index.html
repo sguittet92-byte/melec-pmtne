@@ -6022,10 +6022,12 @@ window.SFX=SFXC;
   }
   function voicePositionGain(peer){
     var p=voice.peers[peer];if(!p||!p.gain)return;
-    var a=voice.myPos,b=voice.positions[peer],g=0;
+    var a=voice.myPos,b=voice.positions[peer],g=1;
+    /* Sans coordonnées fiables (salon d'attente ou jeu non instrumenté),
+       ne jamais couper le son : on repasse en audio normal. */
     if(a&&b&&Number.isFinite(+a.x)&&Number.isFinite(+a.y)&&Number.isFinite(+b.x)&&Number.isFinite(+b.y)){
       var d=Math.hypot(+a.x-(+b.x),+a.y-(+b.y));
-      if(d<VOICE_MAX_DISTANCE)g=Math.pow(1-d/VOICE_MAX_DISTANCE,1.7);
+      g=d<VOICE_MAX_DISTANCE?Math.pow(1-d/VOICE_MAX_DISTANCE,1.7):0;
     }
     try{p.gain.gain.setTargetAtTime(g,voice.ctx.currentTime,.12)}catch(e){p.gain.gain.value=g}
   }
