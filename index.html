@@ -1522,7 +1522,7 @@ html.lite .lvov .rays{animation:none}
 <style id="skinCss">
 /* =====================================================================
    🎨 THÈMES VISUELS — purement visuels (aucune logique de jeu touchée)
-   Activés par la classe sk-retro / sk-sunset sur <html> (réglage admin Firebase theme/skin)
+   Activés par la classe sk-retro / sk-sunset / sk-pirate sur <html> (réglage admin Firebase theme/skin)
    ===================================================================== */
 
 /* ---------- Onglet admin « Thème » ---------- */
@@ -1704,25 +1704,149 @@ html.v3.sk-sunset.lite .hmain,html.v3.sk-sunset.lite .bpHomeC{background-color:v
  html.v3.sk-sunset #v3bg:after{width:80vw}
  html.v3.sk-sunset .nav{border:1px solid rgba(255,170,200,.3)}
 }
+
+/* =====================================================================
+   ☠️ THÈME PIRATÉ  (hack / warez : terminal vert, pluie de code, glitch rouge)
+   Pensé pour les « admin abuse » : le site a l'air d'être craqué.
+   ===================================================================== */
+html.v3.sk-pirate,html.v3.sk-pirate[data-theme="light"]{color-scheme:dark;
+ --bg:#010503;--bg2:#03110a;--panel:rgba(2,16,8,.86);--panel2:rgba(3,26,13,.9);--solid:#03140a;--line:rgba(0,255,102,.2);--line2:rgba(0,255,102,.42);--text:#d6ffe4;--muted:#6fcf90;--inset:rgba(0,10,4,.8);--inset2:rgba(0,10,4,.55);--pop:#03140a;--head:rgba(1,10,5,.9);--tint:rgba(0,255,102,.06);--tint2:rgba(0,255,102,.13);--backdrop:rgba(0,4,2,.82);--gold:#ffb000;--gold2:#ff7a00;--silver:#b6ffcf;--bronze:#ff7a3d;--ok:#00ff66;
+ --mono:'JetBrains Mono','Share Tech Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;--disp:'Share Tech Mono','JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+ --g1:#00ff66!important;--g2:#007a31!important;--g-rgb:0 255 102!important;
+ --acc2:#ff2a55;--grad:linear-gradient(90deg,#00ff66,#b6ff3c);--blur:none}
+html.v3.sk-pirate body{background:transparent}
+html.v3.sk-pirate ::selection{background:#00ff66;color:#001a08}
+html.v3.sk-pirate *{scrollbar-color:#00b84a #010a04}
+html.v3.sk-pirate ::-webkit-scrollbar{width:10px;height:10px}
+html.v3.sk-pirate ::-webkit-scrollbar-track{background:#010a04}
+html.v3.sk-pirate ::-webkit-scrollbar-thumb{background:#00b84a;border:2px solid #010a04}
+/* fond : pluie de code sur 2 plans + grille + lignes de balayage + vignette rouge */
+html.v3.sk-pirate #v3bg{background:radial-gradient(ellipse 80% 45% at 50% 108%,rgba(0,255,102,.20),transparent 70%),radial-gradient(ellipse 60% 40% at 100% 0%,rgba(255,42,85,.10),transparent 70%),#010503}
+html.v3.sk-pirate #v3bg .orb,html.v3.sk-pirate #v3bg .spot,html.v3.sk-pirate #v3bg canvas{display:none}
+html.v3.sk-pirate #v3bg .grid{inset:0;opacity:.35;background:linear-gradient(rgba(0,255,102,.16) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(0,255,102,.16) 1px,transparent 1px) 0 0/48px 48px;-webkit-mask:radial-gradient(ellipse 100% 80% at 50% 100%,#000 10%,transparent 78%);mask:radial-gradient(ellipse 100% 80% at 50% 100%,#000 10%,transparent 78%)}
+html.v3.sk-pirate #v3bg:before{content:"";position:absolute;inset:0;opacity:.5;background-image:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22216%22 height=%22300%22 font-family=%22monospace%22 font-size=%2214%22 fill=%22%2300ff66%22%3E%3Ctext x=%224%22 y=%2277%22 opacity=%220.08%22%3E%24%3C/text%3E%3Ctext x=%224%22 y=%2293%22 opacity=%220.09%22%3E%E3%82%A4%3C/text%3E%3Ctext x=%224%22 y=%22109%22 opacity=%220.11%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%224%22 y=%22125%22 opacity=%220.16%22%3EE%3C/text%3E%3Ctext x=%224%22 y=%22141%22 opacity=%220.22%22%3E%E3%82%AA%3C/text%3E%3Ctext x=%224%22 y=%22157%22 opacity=%220.29%22%3E3%3C/text%3E%3Ctext x=%224%22 y=%22173%22 opacity=%220.39%22%3E%3E%3C/text%3E%3Ctext x=%224%22 y=%22189%22 opacity=%220.5%22%3E%E3%82%A4%3C/text%3E%3Ctext x=%224%22 y=%22205%22 opacity=%220.62%22%3EC%3C/text%3E%3Ctext x=%224%22 y=%22221%22 opacity=%220.77%22 fill=%22%23d8ffe6%22%3E%E3%82%BB%3C/text%3E%3Ctext x=%2222%22 y=%22222%22 opacity=%220.08%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%2222%22 y=%22238%22 opacity=%220.09%22%3E%E3%83%81%3C/text%3E%3Ctext x=%2222%22 y=%22254%22 opacity=%220.11%22%3E%E3%82%A8%3C/text%3E%3Ctext x=%2222%22 y=%22270%22 opacity=%220.16%22%3EF%3C/text%3E%3Ctext x=%2222%22 y=%22286%22 opacity=%220.22%22%3E7%3C/text%3E%3Ctext x=%2222%22 y=%222%22 opacity=%220.29%22%3E%E3%82%A4%3C/text%3E%3Ctext x=%2222%22 y=%2218%22 opacity=%220.39%22%3E%3C%3C/text%3E%3Ctext x=%2222%22 y=%2234%22 opacity=%220.5%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%2222%22 y=%2250%22 opacity=%220.62%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%2222%22 y=%2266%22 opacity=%220.77%22 fill=%22%23d8ffe6%22%3E%7D%3C/text%3E%3Ctext x=%2294%22 y=%22113%22 opacity=%220.08%22%3EF%3C/text%3E%3Ctext x=%2294%22 y=%22129%22 opacity=%220.13%22%3E%E3%82%AD%3C/text%3E%3Ctext x=%2294%22 y=%22145%22 opacity=%220.29%22%3E%E3%83%8B%3C/text%3E%3Ctext x=%2294%22 y=%22161%22 opacity=%220.56%22 fill=%22%23d8ffe6%22%3E6%3C/text%3E%3Ctext x=%22112%22 y=%2260%22 opacity=%220.08%22%3EF%3C/text%3E%3Ctext x=%22112%22 y=%2276%22 opacity=%220.09%22%3E%E3%82%B7%3C/text%3E%3Ctext x=%22112%22 y=%2292%22 opacity=%220.13%22%3E%E3%82%AA%3C/text%3E%3Ctext x=%22112%22 y=%22108%22 opacity=%220.2%22%3E%3E%3C/text%3E%3Ctext x=%22112%22 y=%22124%22 opacity=%220.29%22%3E%3C%3C/text%3E%3Ctext x=%22112%22 y=%22140%22 opacity=%220.41%22%3E%7D%3C/text%3E%3Ctext x=%22112%22 y=%22156%22 opacity=%220.56%22%3E%E3%82%B9%3C/text%3E%3Ctext x=%22112%22 y=%22172%22 opacity=%220.73%22 fill=%22%23d8ffe6%22%3E3%3C/text%3E%3Ctext x=%22130%22 y=%2232%22 opacity=%220.08%22%3E%7B%3C/text%3E%3Ctext x=%22130%22 y=%2248%22 opacity=%220.13%22%3E%E3%82%BB%3C/text%3E%3Ctext x=%22130%22 y=%2264%22 opacity=%220.29%22%3EB%3C/text%3E%3Ctext x=%22130%22 y=%2280%22 opacity=%220.56%22 fill=%22%23d8ffe6%22%3EE%3C/text%3E%3Ctext x=%22148%22 y=%22160%22 opacity=%220.08%22%3E%3E%3C/text%3E%3Ctext x=%22148%22 y=%22176%22 opacity=%220.09%22%3E9%3C/text%3E%3Ctext x=%22148%22 y=%22192%22 opacity=%220.11%22%3E3%3C/text%3E%3Ctext x=%22148%22 y=%22208%22 opacity=%220.14%22%3E%E3%83%8C%3C/text%3E%3Ctext x=%22148%22 y=%22224%22 opacity=%220.19%22%3E%E3%83%81%3C/text%3E%3Ctext x=%22148%22 y=%22240%22 opacity=%220.26%22%3E%E3%82%B7%3C/text%3E%3Ctext x=%22148%22 y=%22256%22 opacity=%220.33%22%3E%E3%83%81%3C/text%3E%3Ctext x=%22148%22 y=%22272%22 opacity=%220.42%22%3E%E3%82%A8%3C/text%3E%3Ctext x=%22148%22 y=%22288%22 opacity=%220.53%22%3E%3C%3C/text%3E%3Ctext x=%22148%22 y=%224%22 opacity=%220.65%22%3E%E3%83%8C%3C/text%3E%3Ctext x=%22148%22 y=%2220%22 opacity=%220.78%22 fill=%22%23d8ffe6%22%3ED%3C/text%3E%3Ctext x=%22166%22 y=%22175%22 opacity=%220.08%22%3E%E3%83%8B%3C/text%3E%3Ctext x=%22166%22 y=%22191%22 opacity=%220.09%22%3E/%3C/text%3E%3Ctext x=%22166%22 y=%22207%22 opacity=%220.11%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%22166%22 y=%22223%22 opacity=%220.14%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%22166%22 y=%22239%22 opacity=%220.19%22%3EC%3C/text%3E%3Ctext x=%22166%22 y=%22255%22 opacity=%220.26%22%3E6%3C/text%3E%3Ctext x=%22166%22 y=%22271%22 opacity=%220.33%22%3E%E3%82%B5%3C/text%3E%3Ctext x=%22166%22 y=%22287%22 opacity=%220.42%22%3E1%3C/text%3E%3Ctext x=%22166%22 y=%223%22 opacity=%220.53%22%3E%E3%82%AF%3C/text%3E%3Ctext x=%22166%22 y=%2219%22 opacity=%220.65%22%3EB%3C/text%3E%3Ctext x=%22166%22 y=%2235%22 opacity=%220.78%22 fill=%22%23d8ffe6%22%3E6%3C/text%3E%3Ctext x=%22184%22 y=%2239%22 opacity=%220.08%22%3E1%3C/text%3E%3Ctext x=%22184%22 y=%2255%22 opacity=%220.09%22%3E2%3C/text%3E%3Ctext x=%22184%22 y=%2271%22 opacity=%220.12%22%3E/%3C/text%3E%3Ctext x=%22184%22 y=%2287%22 opacity=%220.17%22%3EB%3C/text%3E%3Ctext x=%22184%22 y=%22103%22 opacity=%220.25%22%3E%3E%3C/text%3E%3Ctext x=%22184%22 y=%22119%22 opacity=%220.34%22%3E9%3C/text%3E%3Ctext x=%22184%22 y=%22135%22 opacity=%220.46%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%22184%22 y=%22151%22 opacity=%220.59%22%3E%E3%82%A8%3C/text%3E%3Ctext x=%22184%22 y=%22167%22 opacity=%220.75%22 fill=%22%23d8ffe6%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22202%22 y=%2233%22 opacity=%220.08%22%3E%E3%83%8C%3C/text%3E%3Ctext x=%22202%22 y=%2249%22 opacity=%220.13%22%3E%24%3C/text%3E%3Ctext x=%22202%22 y=%2265%22 opacity=%220.29%22%3E%3C%3C/text%3E%3Ctext x=%22202%22 y=%2281%22 opacity=%220.56%22 fill=%22%23d8ffe6%22%3E8%3C/text%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22260%22 height=%22420%22 font-family=%22monospace%22 font-size=%2218%22 fill=%22%2300ff66%22%3E%3Ctext x=%224%22 y=%22353%22 opacity=%220.08%22%3E%7D%3C/text%3E%3Ctext x=%224%22 y=%22373%22 opacity=%220.09%22%3E%E3%83%8B%3C/text%3E%3Ctext x=%224%22 y=%22393%22 opacity=%220.11%22%3EA%3C/text%3E%3Ctext x=%224%22 y=%22413%22 opacity=%220.16%22%3E%E3%82%BB%3C/text%3E%3Ctext x=%224%22 y=%2213%22 opacity=%220.22%22%3EA%3C/text%3E%3Ctext x=%224%22 y=%2233%22 opacity=%220.29%22%3EC%3C/text%3E%3Ctext x=%224%22 y=%2253%22 opacity=%220.39%22%3E%E3%82%B7%3C/text%3E%3Ctext x=%224%22 y=%2273%22 opacity=%220.5%22%3EC%3C/text%3E%3Ctext x=%224%22 y=%2293%22 opacity=%220.62%22%3ED%3C/text%3E%3Ctext x=%224%22 y=%22113%22 opacity=%220.77%22 fill=%22%23d8ffe6%22%3E%E3%83%81%3C/text%3E%3Ctext x=%2256%22 y=%22299%22 opacity=%220.08%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%2256%22 y=%22319%22 opacity=%220.09%22%3E%E3%82%AF%3C/text%3E%3Ctext x=%2256%22 y=%22339%22 opacity=%220.11%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%2256%22 y=%22359%22 opacity=%220.16%22%3E%E3%82%BF%3C/text%3E%3Ctext x=%2256%22 y=%22379%22 opacity=%220.22%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%2256%22 y=%22399%22 opacity=%220.29%22%3E7%3C/text%3E%3Ctext x=%2256%22 y=%22419%22 opacity=%220.39%22%3E6%3C/text%3E%3Ctext x=%2256%22 y=%2219%22 opacity=%220.5%22%3E%7B%3C/text%3E%3Ctext x=%2256%22 y=%2239%22 opacity=%220.62%22%3E8%3C/text%3E%3Ctext x=%2256%22 y=%2259%22 opacity=%220.77%22 fill=%22%23d8ffe6%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%22108%22 y=%22355%22 opacity=%220.08%22%3E%24%3C/text%3E%3Ctext x=%22108%22 y=%22375%22 opacity=%220.11%22%3E3%3C/text%3E%3Ctext x=%22108%22 y=%22395%22 opacity=%220.22%22%3E1%3C/text%3E%3Ctext x=%22108%22 y=%22415%22 opacity=%220.39%22%3E%E3%82%AF%3C/text%3E%3Ctext x=%22108%22 y=%2215%22 opacity=%220.62%22 fill=%22%23d8ffe6%22%3E%E3%82%A8%3C/text%3E%3Ctext x=%22134%22 y=%2210%22 opacity=%220.08%22%3E%E3%82%B5%3C/text%3E%3Ctext x=%22134%22 y=%2230%22 opacity=%220.09%22%3EF%3C/text%3E%3Ctext x=%22134%22 y=%2250%22 opacity=%220.11%22%3E1%3C/text%3E%3Ctext x=%22134%22 y=%2270%22 opacity=%220.14%22%3E5%3C/text%3E%3Ctext x=%22134%22 y=%2290%22 opacity=%220.19%22%3EB%3C/text%3E%3Ctext x=%22134%22 y=%22110%22 opacity=%220.26%22%3E%E3%82%AF%3C/text%3E%3Ctext x=%22134%22 y=%22130%22 opacity=%220.33%22%3E%E3%82%B7%3C/text%3E%3Ctext x=%22134%22 y=%22150%22 opacity=%220.42%22%3E%23%3C/text%3E%3Ctext x=%22134%22 y=%22170%22 opacity=%220.53%22%3E%E3%82%A2%3C/text%3E%3Ctext x=%22134%22 y=%22190%22 opacity=%220.65%22%3EA%3C/text%3E%3Ctext x=%22134%22 y=%22210%22 opacity=%220.78%22 fill=%22%23d8ffe6%22%3E%E3%83%81%3C/text%3E%3Ctext x=%22160%22 y=%22101%22 opacity=%220.08%22%3E%23%3C/text%3E%3Ctext x=%22160%22 y=%22121%22 opacity=%220.1%22%3E%3E%3C/text%3E%3Ctext x=%22160%22 y=%22141%22 opacity=%220.15%22%3E%E3%82%A6%3C/text%3E%3Ctext x=%22160%22 y=%22161%22 opacity=%220.24%22%3E%E3%82%AB%3C/text%3E%3Ctext x=%22160%22 y=%22181%22 opacity=%220.36%22%3EF%3C/text%3E%3Ctext x=%22160%22 y=%22201%22 opacity=%220.51%22%3EA%3C/text%3E%3Ctext x=%22160%22 y=%22221%22 opacity=%220.7%22 fill=%22%23d8ffe6%22%3EF%3C/text%3E%3Ctext x=%22212%22 y=%2274%22 opacity=%220.08%22%3E%E3%83%8B%3C/text%3E%3Ctext x=%22212%22 y=%2294%22 opacity=%220.09%22%3E3%3C/text%3E%3Ctext x=%22212%22 y=%22114%22 opacity=%220.11%22%3E8%3C/text%3E%3Ctext x=%22212%22 y=%22134%22 opacity=%220.16%22%3EC%3C/text%3E%3Ctext x=%22212%22 y=%22154%22 opacity=%220.22%22%3E4%3C/text%3E%3Ctext x=%22212%22 y=%22174%22 opacity=%220.29%22%3E0%3C/text%3E%3Ctext x=%22212%22 y=%22194%22 opacity=%220.39%22%3EB%3C/text%3E%3Ctext x=%22212%22 y=%22214%22 opacity=%220.5%22%3E4%3C/text%3E%3Ctext x=%22212%22 y=%22234%22 opacity=%220.62%22%3E%E3%83%8A%3C/text%3E%3Ctext x=%22212%22 y=%22254%22 opacity=%220.77%22 fill=%22%23d8ffe6%22%3E1%3C/text%3E%3C/svg%3E");background-size:216px 300px,260px 420px;background-position:0 0,60px 0;animation:pirRain 9s linear infinite;-webkit-mask:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%);mask:linear-gradient(180deg,transparent 0,#000 18%,#000 82%,transparent 100%)}
+html.v3.sk-pirate #v3bg:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,transparent 0,rgba(0,255,102,.07) 50%,transparent 100%) 0 -30vh/100% 30vh no-repeat,repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),radial-gradient(ellipse 120% 100% at 50% 50%,transparent 55%,rgba(0,0,0,.65) 100%);animation:pirScan 7s linear infinite}
+@keyframes pirRain{to{background-position:0 300px,60px 420px}}
+@keyframes pirScan{to{background-position:0 130vh,0 0,0 0}}
+@keyframes pirGlitch{0%,86%,100%{text-shadow:0 0 12px rgba(0,255,102,.55);transform:none}88%{text-shadow:3px 0 #ff2a55,-3px 0 #00e5ff;transform:translateX(-2px) skewX(-4deg)}90%{text-shadow:-3px 0 #ff2a55,3px 0 #00e5ff;transform:translateX(2px)}92%{text-shadow:2px 1px #ff2a55,-2px -1px #00e5ff;transform:none}}
+@keyframes pirBlink{50%{opacity:0}}
+@keyframes pirPulse{0%,100%{box-shadow:0 0 0 1px rgba(0,255,102,.4),0 0 18px rgba(0,255,102,.25)}50%{box-shadow:0 0 0 1px rgba(0,255,102,.8),0 0 30px rgba(0,255,102,.5)}}
+/* petit tag en bas à gauche */
+html.v3.sk-pirate body:after{content:"☠ CRACKED // ADMIN ABUSE";position:fixed;left:12px;bottom:10px;z-index:6;pointer-events:none;font:700 11px/1 var(--mono);letter-spacing:.16em;color:#ff2a55;text-shadow:0 0 10px rgba(255,42,85,.7);padding:6px 9px;border:1px solid rgba(255,42,85,.55);background:rgba(20,0,6,.7);animation:pirBlink 1.6s steps(2) infinite}
+/* en-tête */
+html.v3.sk-pirate header{border-radius:4px;border:1px solid rgba(0,255,102,.5);background:var(--head);box-shadow:0 0 24px rgba(0,255,102,.18),inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -2px 0 rgba(0,255,102,.35);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-pirate .brand .logo{border-radius:3px;box-shadow:0 0 0 1px #00ff66,0 0 16px rgba(0,255,102,.55);filter:hue-rotate(110deg) saturate(1.2);animation:none}
+html.v3.sk-pirate h1{font-family:var(--disp);font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:#00ff66;-webkit-text-fill-color:#00ff66;background:none;animation:pirGlitch 4.5s infinite}
+html.v3.sk-pirate h1 span{background:none;-webkit-text-fill-color:#ff2a55;color:#ff2a55}
+html.v3.sk-pirate .nav{gap:8px}
+html.v3.sk-pirate .nav .btn{border-radius:2px;border:1px solid rgba(0,255,102,.4);background:rgba(0,18,8,.85);color:#7dffa8;text-transform:uppercase;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.08em;box-shadow:none}
+html.v3.sk-pirate .nav .btn:hover{background:#00ff66;color:#001a08;border-color:#00ff66;box-shadow:0 0 18px rgba(0,255,102,.7)}
+html.v3.sk-pirate #account .who{border-radius:2px;border:1px solid rgba(0,255,102,.55);background:rgba(0,18,8,.85);box-shadow:0 0 12px rgba(0,255,102,.2)}
+html.v3.sk-pirate #account .who svg,html.v3.sk-pirate #players .pav svg,html.v3.sk-pirate #chatList li svg,html.v3.sk-pirate #lbList li svg{border-radius:2px;box-shadow:0 0 0 1px rgba(0,255,102,.7)}
+/* boutons */
+html.v3.sk-pirate .btn{border-radius:2px;border:1px solid rgba(0,255,102,.4);background:rgba(0,18,8,.85);color:var(--text);font-family:var(--mono);transition:background .12s,color .12s,box-shadow .12s,border-color .12s}
+html.v3.sk-pirate .btn:hover{border-color:#00ff66;background:rgba(0,255,102,.16);box-shadow:0 0 16px rgba(0,255,102,.4)}
+html.v3.sk-pirate .btn:active{transform:translateY(1px)}
+html.v3.sk-pirate .btn.primary{background:#00ff66;color:#001a08;border:1px solid #00ff66;font-weight:800;text-transform:uppercase;letter-spacing:.1em;box-shadow:0 0 18px rgba(0,255,102,.55)}
+html.v3.sk-pirate .btn.primary:hover{background:#7dffa8;color:#001a08;box-shadow:0 0 30px rgba(0,255,102,.85)}
+html.v3.sk-pirate .hacts .friendsBtn{border-radius:2px;border:1px solid #00ff66;color:#00240d;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 22px rgba(0,255,102,.5)}
+html.v3.sk-pirate .hacts .friendsBtn small{border-radius:2px;background:rgba(0,26,8,.25);color:#00240d}
+html.v3.sk-pirate .chip{border-radius:2px;border:1px solid rgba(0,255,102,.5);background:rgba(0,255,102,.08);color:#7dffa8;font-family:var(--mono)}
+html.v3.sk-pirate .gear{border-radius:2px;border:1px solid rgba(0,255,102,.4);background:rgba(0,18,8,.85)}
+/* héros + bandeau du pass */
+html.v3.sk-pirate .hcard{border-radius:4px;border:1px solid rgba(0,255,102,.4);background:var(--panel);box-shadow:0 0 22px rgba(0,255,102,.1),inset 0 0 0 1px rgba(0,0,0,.5);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-pirate .hmain{border-color:rgba(255,42,85,.6);background:linear-gradient(120deg,rgba(0,255,102,.14),rgba(255,42,85,.14)),var(--panel);animation:pirPulse 3s ease-in-out infinite}
+html.v3.sk-pirate .hmain:before{opacity:.25}
+html.v3.sk-pirate .hlvl{border-color:#00ff66}
+html.v3.sk-pirate .hkick{color:#ff2a55;font-family:var(--disp);letter-spacing:.2em;text-transform:uppercase}
+html.v3.sk-pirate .hkick:before{content:"[!] "}
+html.v3.sk-pirate .htitle{font-family:var(--disp);font-weight:400;text-transform:uppercase;letter-spacing:.04em;color:#00ff66;text-shadow:0 0 16px rgba(0,255,102,.6),2px 0 rgba(255,42,85,.55),-2px 0 rgba(0,229,255,.4)}
+html.v3.sk-pirate .htitle b{background:none;-webkit-text-fill-color:#ffb000;color:#ffb000}
+html.v3.sk-pirate .hst{border-radius:2px;border:1px solid rgba(0,255,102,.35);background:rgba(0,12,5,.8)}
+html.v3.sk-pirate .hst i{border-radius:0;background:#00ff66}
+html.v3.sk-pirate .hst.gold i{background:#ffb000}
+html.v3.sk-pirate .hst b,html.v3.sk-pirate .lvi b,html.v3.sk-pirate .big{font-family:var(--disp)}
+html.v3.sk-pirate .bpHomeC{border-radius:4px;border:1px solid rgba(255,42,85,.65);background:linear-gradient(110deg,rgba(0,255,102,.12),rgba(255,42,85,.18)),var(--panel);box-shadow:0 0 24px rgba(255,42,85,.18)}
+html.v3.sk-pirate .bpHomeC:hover{box-shadow:0 0 34px rgba(255,42,85,.4)}
+html.v3.sk-pirate .bpHAur{opacity:.3}
+html.v3.sk-pirate .bpHTx small{color:#ff2a55;font-family:var(--disp);letter-spacing:.16em}
+html.v3.sk-pirate .bpHTx h3{font-family:var(--disp);font-weight:400;background:none;-webkit-text-fill-color:#00ff66;color:#00ff66;text-shadow:0 0 14px rgba(0,255,102,.6);filter:none}
+html.v3.sk-pirate .bpHGo{border-radius:2px;background:#00ff66;color:#001a08;border:1px solid #00ff66;font-family:var(--mono);text-transform:uppercase;letter-spacing:.08em;box-shadow:0 0 18px rgba(0,255,102,.5)}
+html.v3.sk-pirate .bpHClaim,html.v3.sk-pirate .bpHLv,html.v3.sk-pirate .bpHNx,html.v3.sk-pirate .bpHTr,html.v3.sk-pirate .bpHTr i{border-radius:0}
+html.v3.sk-pirate .bpHLv{background:#00ff66;color:#001a08}
+html.v3.sk-pirate .bpHTr i{background:linear-gradient(90deg,#00a63e,#00ff66);box-shadow:0 0 10px rgba(0,255,102,.7)}
+html.v3.sk-pirate .bpHClaim{background:#ff2a55;box-shadow:0 0 14px rgba(255,42,85,.8)}
+/* titres de section : invite de commande + curseur clignotant */
+html.v3.sk-pirate .shead h2{font-family:var(--disp);font-weight:400;font-size:clamp(17px,2vw,24px);letter-spacing:.12em;text-transform:uppercase;color:#b6ffcf;text-shadow:0 0 12px rgba(0,255,102,.5)}
+html.v3.sk-pirate .shead h2:before{content:"root@melec:~# ";color:#00ff66;font-size:.62em;letter-spacing:.04em;opacity:.9;text-transform:none}
+html.v3.sk-pirate .shead h2:after{height:4px;width:18px;border-radius:0;background:#00ff66;box-shadow:0 0 10px rgba(0,255,102,.9);animation:pirBlink 1s steps(2) infinite}
+/* cartes de jeux */
+html.v3.sk-pirate .game{border-radius:4px;border:1px solid rgba(0,255,102,.3);border-left:3px solid #00ff66;background:var(--panel);box-shadow:0 0 0 1px rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-pirate .game:hover{border-color:#00ff66;box-shadow:0 0 28px rgba(0,255,102,.45),0 0 0 1px rgba(0,0,0,.6)}
+html.v3.sk-pirate .game:nth-child(5n+3){border-left-color:#ff2a55}
+html.v3.sk-pirate .game:nth-child(5n+3):hover{border-color:#ff2a55;box-shadow:0 0 28px rgba(255,42,85,.45)}
+html.v3.sk-pirate .game:nth-child(5n+5){border-left-color:#ffb000}
+html.v3.sk-pirate .game:nth-child(5n+5):hover{border-color:#ffb000;box-shadow:0 0 28px rgba(255,176,0,.4)}
+html.v3.sk-pirate .game:before{background:radial-gradient(420px circle at var(--mx,50%) var(--my,0%),rgba(0,255,102,.16),transparent 45%)}
+html.v3.sk-pirate .art{border-bottom:1px solid rgba(0,255,102,.35);background:linear-gradient(rgba(0,255,102,.08) 1px,transparent 1px) 0 0/16px 16px,linear-gradient(90deg,rgba(0,255,102,.08) 1px,transparent 1px) 0 0/16px 16px,radial-gradient(circle at 50% 120%,rgba(0,255,102,.3),transparent 70%),#020a05}
+html.v3.sk-pirate .art:after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px)}
+html.v3.sk-pirate .gbody h3{font-family:var(--disp);font-weight:400;font-size:19px;letter-spacing:.08em;text-transform:uppercase;color:#d6ffe4}
+html.v3.sk-pirate .gbody h3:before{content:"> ";color:#00ff66}
+html.v3.sk-pirate .gtag{border-radius:2px;background:rgba(0,255,102,.1);border:1px solid rgba(0,255,102,.5);color:#7dffa8;font-family:var(--mono)}
+html.v3.sk-pirate .meta b{color:#ffb000;font-family:var(--disp)}
+html.v3.sk-pirate .ribbon{border-radius:2px;background:#ff2a55;color:#fff;font-family:var(--mono);box-shadow:0 0 16px rgba(255,42,85,.7)}
+/* colonne de droite */
+html.v3.sk-pirate .box{border-radius:4px;border:1px solid rgba(0,255,102,.35);background:var(--panel);box-shadow:0 0 18px rgba(0,255,102,.08);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.v3.sk-pirate .box h2{font-family:var(--disp);font-weight:400;letter-spacing:.14em;text-transform:uppercase;color:#b6ffcf}
+html.v3.sk-pirate .bar,html.v3.sk-pirate .bar i{border-radius:0}
+html.v3.sk-pirate .bar{background:#010a04;border:1px solid rgba(0,255,102,.45)}
+html.v3.sk-pirate .bar i{background:linear-gradient(90deg,#00a63e,#00ff66);box-shadow:0 0 14px rgba(0,255,102,.8)}
+html.v3.sk-pirate #lbList li{border-radius:2px;border:1px solid rgba(0,255,102,.25);background:rgba(0,12,5,.75)}
+html.v3.sk-pirate #lbList li .rk,html.v3.sk-pirate #lbList li .xp{font-family:var(--disp)}
+/* champs, onglets, fenêtres */
+html.v3.sk-pirate input,html.v3.sk-pirate .admSel,html.v3.sk-pirate #chatIn{border-radius:2px;border:1px solid rgba(0,255,102,.4);background:rgba(0,12,5,.9);color:#b6ffcf;font-family:var(--mono);caret-color:#00ff66}
+html.v3.sk-pirate input:focus,html.v3.sk-pirate .admSel:focus,html.v3.sk-pirate #chatIn:focus{border-color:#00ff66;box-shadow:0 0 0 3px rgba(0,255,102,.2),0 0 16px rgba(0,255,102,.35)}
+html.v3.sk-pirate dialog{border-radius:4px;border:1px solid rgba(0,255,102,.55);box-shadow:0 0 40px rgba(0,255,102,.25),0 20px 60px rgba(0,0,0,.7)}
+html.v3.sk-pirate dialog h2,html.v3.sk-pirate .cpop h3{font-family:var(--disp);font-weight:400;letter-spacing:.08em;text-transform:uppercase}
+html.v3.sk-pirate .cpop{border-radius:4px;border:1px solid rgba(0,255,102,.5);box-shadow:0 0 24px rgba(0,255,102,.25)}
+html.v3.sk-pirate #toast{border-radius:2px;border:1px solid #00ff66;background:#02150a;color:#b6ffcf;font-family:var(--mono);box-shadow:0 0 22px rgba(0,255,102,.45)}
+html.v3.sk-pirate .tabs button,html.v3.sk-pirate .seg button,html.v3.sk-pirate #lbTabs button,html.v3.sk-pirate #shopCats button,html.v3.sk-pirate .sw,html.v3.sk-pirate .si,html.v3.sk-pirate .fcard,html.v3.sk-pirate .thSeg button{border-radius:2px}
+html.v3.sk-pirate .tabs button.on,html.v3.sk-pirate .seg button.on,html.v3.sk-pirate #lbTabs button.on,html.v3.sk-pirate #shopCats button.on{background:#00ff66;color:#001a08;border-color:#00ff66;box-shadow:0 0 14px rgba(0,255,102,.6)}
+/* boost XP / admin abuse : même ambiance (rouge piraté + vert) */
+html.v3.sk-pirate .saleX.xpbX{border-radius:4px;border-color:rgba(255,42,85,.75);background:radial-gradient(120% 240% at 0% 0%,rgba(255,42,85,.35),transparent 62%),linear-gradient(115deg,#0a0204,#1a0309 50%,#03180a);box-shadow:0 0 28px rgba(255,42,85,.3),0 0 22px rgba(0,255,102,.18),inset 0 1px 0 rgba(255,255,255,.08)}
+html.v3.sk-pirate:root #toast.xpbT{color:#001a08;background:linear-gradient(135deg,#00ff66,#b6ff3c);border:2px solid #fff;border-radius:4px;box-shadow:0 0 34px rgba(0,255,102,.8),6px 6px 0 #ff2a55}
+/* onglet admin : 4 choix */
+#admVT #skSeg{grid-template-columns:repeat(2,1fr)}
+@media(max-width:560px){#admVT #skSeg{grid-template-columns:1fr}}
+html.v3.sk-pirate #admVT .prSec{border-radius:4px}
+/* mode « PC faible » : pas d'animation lourde */
+html.v3.sk-pirate.lite #v3bg:before,html.v3.sk-pirate.lite #v3bg:after,html.v3.sk-pirate.lite h1,html.v3.sk-pirate.lite .hmain{animation:none}
+html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:var(--solid)}
+@media(max-width:760px){
+ html.v3.sk-pirate body:after{display:none}
+ html.v3.sk-pirate #v3bg:before{opacity:.35}
+ html.v3.sk-pirate .nav{border-radius:2px;border:1px solid rgba(0,255,102,.5);box-shadow:0 -2px 0 #00ff66}
+ html.v3.sk-pirate .nav .btn{font-size:10px}
+}
 </style>
 <script id="skinJs">
 /* =====================================================================
    🎨 THÈMES VISUELS : Rétro / Coucher de soleil
-   Réglage de l'admin (Firebase theme/skin) : "none" | "retro" | "sunset".
+   Réglage de l'admin (Firebase theme/skin) : "none" | "retro" | "sunset" | "pirate".
    Purement visuel : on pose juste une classe sur <html> (+ la police du thème).
    Gardé en cache (localStorage) pour éviter un flash au chargement.
    Un thème Rétro / Soleil remplace les décorations de Noël tant qu'il est actif.
    ===================================================================== */
 (function(){
   var H=document.documentElement,KEY="melec_skin";
-  var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900"};
+  var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900",pirate:"family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;500;700;800"};
   var SK="none";try{SK=localStorage.getItem(KEY)||"none"}catch(e){}
   if(!FONTS[SK])SK="none";
   function fonts(s){var l=document.getElementById("skinFont");
     if(!FONTS[s]){if(l)l.remove();return}
     if(!l){l=document.createElement("link");l.id="skinFont";l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};(document.head||H).appendChild(l)}
     var u="https://fonts.googleapis.com/css2?"+FONTS[s]+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}
-  function paint(){H.classList.remove("sk-retro","sk-sunset","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");fonts(SK)}
+  function paint(){H.classList.remove("sk-retro","sk-sunset","sk-pirate","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");fonts(SK)}
   window.SKIN={
     set:function(v){v=FONTS[v]?v:"none";var ch=v!==SK;SK=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();
       if(ch&&window.XMAS)XMAS.setMode(XMAS.mode);
@@ -2063,8 +2187,8 @@ html.v3.sk-sunset.lite .hmain,html.v3.sk-sunset.lite .bpHomeC{background-color:v
     </section>
     <section class="prSec">
       <div class="prh">🎨 Thème visuel <span class="admSt off" id="skSt">…</span></div>
-      <p class="muted prHelp">Change l’apparence de tout le site (couleurs, polices, fond, boutons), sans toucher au fonctionnement. Le changement s’applique en direct chez tous les joueurs connectés. Un thème Rétro ou Coucher de soleil remplace les décorations de Noël tant qu’il est actif.</p>
-      <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button></div>
+      <p class="muted prHelp">Change l’apparence de tout le site (couleurs, polices, fond, boutons), sans toucher au fonctionnement. Le changement s’applique en direct chez tous les joueurs connectés. Un thème Rétro, Coucher de soleil ou Piraté remplace les décorations de Noël tant qu’il est actif.</p>
+      <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button><button type="button" data-v="pirate">☠️ Piraté<small>hack vert, pluie de code · pour les admin abuse</small></button></div>
       <div class="admMsg" id="skMsg"></div>
     </section>
   </div>
@@ -4671,9 +4795,9 @@ $("thSeg").addEventListener("click",function(e){var b=e.target.closest("button[d
 /* ---- Thème visuel (Rétro / Coucher de soleil) ---- */
 function skAdmRender(){var m=window.SKIN?SKIN.mode:"none";
   [].forEach.call($("skSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
-  var st=$("skSt");st.textContent=m==="retro"?"Rétro actif":m==="sunset"?"Coucher de soleil actif":"Aucun thème";st.className="admSt"+(m!=="none"?" prLive":" off")}
+  var st=$("skSt");st.textContent=m==="retro"?"Rétro actif":m==="sunset"?"Coucher de soleil actif":m==="pirate"?"Piraté actif":"Aucun thème";st.className="admSt"+(m!=="none"?" prLive":" off")}
 $("skSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v");$("skMsg").textContent="Enregistrement…";$("skMsg").className="admMsg";
-  db.ref("theme").update({skin:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.SKIN)SKIN.set(v);thAdmRender();skAdmRender();$("skMsg").textContent=v==="retro"?"Thème Rétro activé pour tout le monde 🕹️":v==="sunset"?"Thème Coucher de soleil activé pour tout le monde 🌇":"Thème par défaut rétabli pour tout le monde."})
+  db.ref("theme").update({skin:v,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.SKIN)SKIN.set(v);thAdmRender();skAdmRender();$("skMsg").textContent=v==="retro"?"Thème Rétro activé pour tout le monde 🕹️":v==="sunset"?"Thème Coucher de soleil activé pour tout le monde 🌇":v==="pirate"?"Thème Piraté activé pour tout le monde ☠️":"Thème par défaut rétabli pour tout le monde."})
   .catch(function(err){$("skMsg").textContent="Refusé par Firebase : il faut mettre à jour les règles, nœud « theme » ("+(err&&err.code||err)+").";$("skMsg").className="admMsg bad"})});
 if(window.SKIN)SKIN.cb=function(){if($("skSeg")){skAdmRender();thAdmRender()}};
 function admCMsg(t,bad){$("admCMsg").textContent=t;$("admCMsg").className="admMsg"+(bad?" bad":"")}
