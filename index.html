@@ -6003,7 +6003,9 @@ window.SFX=SFXC;
   var voice={enabled:false,stream:null,ctx:null,playersRef:null,offs:[],posSubs:{},peers:{},myPos:null,positions:{},status:"Inactif",button:null,label:null};
   var voiceIce={iceServers:[
     {urls:"stun:stun.l.google.com:19302"},
-    {urls:"stun:stun1.l.google.com:19302"}
+    {urls:"stun:stun1.l.google.com:19302"},
+    /* relais TURN public de secours (réseaux 4G / box strictes) : à remplacer par ton propre TURN si possible */
+    {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}
   ]};
   function voiceUi(){
     var bar=document.querySelector("#friendsFrame .bar");if(!bar)return;
@@ -6035,8 +6037,10 @@ window.SFX=SFXC;
   function voicePeer(peer,initiate){
     if(!voice.enabled||!R||peer===R.uid)return;
     if(voice.peers[peer])return voice.peers[peer];
+    /* efface les anciens signaux (offre/réponse/candidats) laissés par une session précédente */
+    try{voicePath(R.uid,peer).remove().catch(function(){})}catch(e){}
     var pc=new RTCPeerConnection(voiceIce),audio=null,source=null,gain=null;
-    var entry=voice.peers[peer]={pc:pc,audio:audio,source:source,gain:gain,queued:[],makingOffer:false};
+    var entry=voice.peers[peer]={pc:pc,audio:audio,source:source,gain:gain,queued:[],makingOffer:false,lastOffer:""};
     voice.stream.getTracks().forEach(function(t){pc.addTrack(t,voice.stream)});
     pc.onicecandidate=function(e){
       if(e.candidate)voicePath(R.uid,peer).child("candidates").push(e.candidate.toJSON()).catch(function(){});
@@ -6044,6 +6048,10 @@ window.SFX=SFXC;
     pc.ontrack=function(e){
       try{
         var stream=e.streams&&e.streams[0]||new MediaStream([e.track]);
+        /* Chrome/Edge : sans élément média branché sur le flux, WebAudio reçoit du silence */
+        if(!entry.audio){var au=new Audio();au.muted=true;au.autoplay=true;au.setAttribute("playsinline","");entry.audio=au}
+        entry.audio.srcObject=stream;try{var pp=entry.audio.play();if(pp&&pp.catch)pp.catch(function(){})}catch(e){}
+        if(entry.source){try{entry.source.disconnect()}catch(e){}}
         var src=voice.ctx.createMediaStreamSource(stream),gn=voice.ctx.createGain();
         gn.gain.value=0;src.connect(gn);gn.connect(voice.ctx.destination);
         entry.source=src;entry.gain=gn;voicePositionGain(peer);
@@ -6052,11 +6060,24 @@ window.SFX=SFXC;
     pc.onconnectionstatechange=function(){
       if(pc.connectionState==="connected")voiceStatus("Connecté · micro actif");
       if(pc.connectionState==="failed")voiceStatus("Connexion impossible (NAT/TURN)");
+      clearTimeout(entry.dropT);
+      if(pc.connectionState==="failed"||pc.connectionState==="closed"||pc.connectionState==="disconnected"){
+        entry.dropT=setTimeout(function(){
+          if(!voice.enabled||voice.peers[peer]!==entry||pc.connectionState==="connected")return;
+          voiceDropPeer(peer);
+          setTimeout(function(){if(voice.enabled&&R&&voice.playersRef)voice.playersRef.once("value",voiceSyncPlayers)},800);
+        },pc.connectionState==="disconnected"?4000:300);
+      }
     };
     var incoming=voicePath(peer,R.uid);
     try{voicePath(R.uid,peer).onDisconnect().remove()}catch(e){}
     var offerFn=function(s){
-      var v=s.val();if(!v||pc.remoteDescription)return;
+      var v=s.val();if(!v)return;
+      if(pc.remoteDescription){
+        if(v.sdp&&v.sdp!==entry.lastOffer&&voice.peers[peer]===entry){voiceDropPeer(peer);setTimeout(function(){if(voice.enabled&&R&&voice.playersRef)voice.playersRef.once("value",voiceSyncPlayers)},200)}
+        return;
+      }
+      entry.lastOffer=v.sdp||"";
       pc.setRemoteDescription(new RTCSessionDescription(v)).then(function(){return pc.createAnswer()})
         .then(function(a){return pc.setLocalDescription(a)})
         .then(function(){return voicePath(R.uid,peer).child("answer").set({type:pc.localDescription.type,sdp:pc.localDescription.sdp})})
@@ -6118,6 +6139,8 @@ window.SFX=SFXC;
     var p=voice.peers[uid];if(!p)return;
     try{p.pc.close()}catch(e){}
     try{if(p.source)p.source.disconnect();if(p.gain)p.gain.disconnect()}catch(e){}
+    try{if(p.audio){p.audio.pause();p.audio.srcObject=null}}catch(e){}
+    clearTimeout(p.dropT);
     delete voice.peers[uid];delete voice.positions[uid];
     try{voicePath(R.uid,uid).remove()}catch(e){}
   }
