@@ -1949,6 +1949,23 @@ html.lite .lvov .rays{animation:none}
     <label class="admCk"><input type="checkbox" id="admTEq" checked> L’afficher tout de suite à côté de son pseudo</label>
     <div class="admHint" id="admTHint"></div>
   </div>
+  <div class="admSec" id="admSTagEq">
+    <h4>Équiper / retirer le tag affiché</h4>
+    <div class="admRow">
+      <select id="admTeSel" class="admSel" aria-label="Tag du joueur"></select>
+      <button class="btn sm" id="admTeEq" type="button">Équiper</button>
+      <button class="btn sm danger" id="admTeUn" type="button">Ne plus afficher</button>
+    </div>
+    <div class="admHint" id="admTeHint"></div>
+  </div>
+  <div class="admSec" id="admSPass">
+    <h4>Pass de combat</h4>
+    <div class="admRow">
+      <button class="btn sm" id="admPsGive" type="button">👑 Offrir le Pass Premium</button>
+      <button class="btn sm danger" id="admPsRm" type="button">Retirer le Premium</button>
+    </div>
+    <div class="admHint" id="admPsHint"></div>
+  </div>
   <div class="admSec" id="admSReset">
     <h4>Réinitialiser</h4>
     <div class="muted">Remet l’XP à 0 et efface les stats et les records.</div>
@@ -2896,7 +2913,7 @@ function bpRefresh(){
   var n=me?bpToClaim().length:0,b=$("bpBtnN");if(b){b.textContent=n;b.hidden=!n}
   bpHomeRender();
   if($("bpDlg")&&$("bpDlg").open)bpRender();
-  if($("admPDlg")&&$("admPDlg").open)try{bpAdmFill()}catch(e){}
+  if($("admPDlg")&&$("admPDlg").open){try{bpAdmFill()}catch(e){}try{admTagEqFill()}catch(e){}}
 }
 /* ---- Neige + particules (canvas léger : 30 images/s max, coupé en mode PC faible / mouvements réduits) ---- */
 function bpRM(){try{return matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){return false}}
@@ -3155,6 +3172,78 @@ function bpAdmGive(rm){
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#admTGive,#admTRm");if(b&&!b.disabled)bpAdmGive(b.id==="admTRm")});
 document.addEventListener("change",function(e){if(e.target&&(e.target.id==="admTSel"||e.target.id==="admTEq"))bpAdmFill()});
+
+/* Admin : équiper / ne plus afficher un tag À LA PLACE du joueur (uniquement parmi les tags qu'il possède ; rien n'est retiré de sa collection) */
+var admTeKey="";
+function admTagEqFill(){
+  var r=admCurRow(),sel=$("admTeSel");if(!r||!sel)return;
+  $("admSTagEq").hidden=!r.exists;if(!r.exists)return;
+  var t=tagAll[r.uid]||{},own=t.own||{},cur=(t.eq&&own[t.eq]===true&&TAGDEF[t.eq])?t.eq:"";
+  var list=Object.keys(TAGDEF).filter(function(k){return own[k]===true}),prev=sel.value;
+  var key=r.uid+"|"+cur+"|"+list.join(",");
+  if(key!==admTeKey){
+    admTeKey=key;
+    sel.innerHTML=list.map(function(k){return '<option value="'+k+'">'+esc(TAGDEF[k].t)+(k===cur?' · affiché':'')+'</option>'}).join("");
+    if(prev&&list.indexOf(prev)>=0)sel.value=prev;else if(cur)sel.value=cur;
+  }
+  var id=sel.value,has=!!list.length;
+  $("admTeEq").disabled=!has||id===cur;
+  $("admTeUn").disabled=!cur;
+  $("admTeHint").innerHTML=has?('Tag affiché : '+(cur?tagHtml(cur):'<span class="muted">aucun</span>')+'. « Ne plus afficher » garde le tag dans sa collection.'):'Ce joueur ne possède aucun tag : utilise « Donner » au-dessus.';
+}
+function admTagEqDo(un){
+  var r=admCurRow(),id=$("admTeSel").value;if(!r||!r.exists||!db)return;
+  if(!un&&!TAGDEF[id])return;
+  $("admTeEq").disabled=true;$("admTeUn").disabled=true;
+  db.ref("tags/"+r.uid).once("value").then(function(s){
+    var t=s.val()||{},own=t.own||{};
+    if(un){if(!t.eq){admMsg("Aucun tag affiché.",true);return}
+      return db.ref("tags/"+r.uid+"/eq").remove().then(function(){var m="Tag retiré de l’affichage de "+r.pseudo+" (toujours dans sa collection).";admMsg(m);toast(m)})}
+    if(own[id]!==true){admMsg("Le joueur ne possède pas ce tag.",true);return}
+    return db.ref("tags/"+r.uid+"/eq").set(id).then(function(){var m="Tag « "+TAGDEF[id].t+" » équipé pour "+r.pseudo+".";admMsg(m);toast(m)});
+  }).catch(admFail).then(function(){admTeKey="";admTagEqFill()});
+}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#admTeEq,#admTeUn");if(b&&!b.disabled)admTagEqDo(b.id==="admTeUn")});
+document.addEventListener("change",function(e){if(e.target&&e.target.id==="admTeSel")admTagEqFill()});
+
+/* Admin : offrir / retirer le Pass Premium d'un joueur (bp/<uid>/prem). Gratuit : aucun XP dépensé n'est touché.
+   Si le joueur n'a pas encore de pass pour la saison en cours, on l'initialise comme il le ferait lui-même (x0 = son XP actuel). */
+var admBpUid="",admBpRef=null,admBpVal=undefined,admBpErr=false,admPsBusy=false;
+function admPassStop(){try{if(admBpRef)admBpRef.off()}catch(e){}admBpRef=null;admBpUid="";admBpVal=undefined;admBpErr=false}
+function admPassFill(){
+  var r=admCurRow();if(!r||!db||!$("admSPass"))return;
+  $("admSPass").hidden=!r.exists;if(!r.exists){admPassStop();return}
+  if(admBpUid!==r.uid){
+    admPassStop();admBpUid=r.uid;
+    admBpRef=db.ref("bp/"+r.uid);
+    admBpRef.on("value",function(s){admBpVal=s.val();admBpErr=false;admPassHint()},function(){admBpErr=true;admPassHint()});
+  }
+  admPassHint();
+}
+function admPassHint(){
+  var r=admCurRow();if(!r||!$("admPsHint"))return;
+  var loaded=admBpVal!==undefined,act=!!(admBpVal&&admBpVal.s===BP.id),prem=act&&admBpVal.prem===true;
+  $("admPsGive").disabled=admPsBusy||!loaded||prem;
+  $("admPsRm").disabled=admPsBusy||!loaded||!prem;
+  $("admPsHint").textContent=admBpErr?"Lecture du pass impossible (règles Firebase ?).":!loaded?"Chargement…":
+    prem?"Ce joueur a le Pass Premium de la saison "+BP.num+" « "+BP.name+" ».":
+    "Pas de Premium (saison "+BP.num+" « "+BP.name+" »)."+(act?"":" Il n’a pas encore ouvert le pass cette saison : il sera activé pour lui.")+(bpOn()?"":" ⚠ La saison est terminée.");
+}
+function admPassDo(rm){
+  var r=admCurRow();if(!r||!r.exists||!db||admPsBusy)return;
+  if(rm&&!confirm("Retirer le Pass Premium de "+r.pseudo+" ?\nLes récompenses déjà récupérées restent à lui, son XP n’est pas touché."))return;
+  admPsBusy=true;admPassHint();
+  var uid=r.uid,job;
+  if(rm)job=db.ref("bp/"+uid+"/prem").remove();
+  else job=Promise.all([db.ref("bp/"+uid).once("value"),db.ref("users/"+uid+"/xp").once("value")]).then(function(a){
+    var b=a[0].val(),xp=+a[1].val()||0;
+    if(b&&b.s===BP.id)return db.ref("bp/"+uid+"/prem").set(true);
+    return db.ref("bp/"+uid).set({s:BP.id,x0:xp,prem:true});
+  });
+  job.then(function(){var m=rm?"Pass Premium retiré à "+r.pseudo+".":"👑 Pass Premium offert à "+r.pseudo+" !";admMsg(m);toast(m)})
+    .catch(admFail).then(function(){admPsBusy=false;admPassHint()});
+}
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#admPsGive,#admPsRm");if(b&&!b.disabled)admPassDo(b.id==="admPsRm")});
 setInterval(function(){if($("bpDlg")&&$("bpDlg").open){var e=$("bpDlg").querySelector(".bpEnd");if(e)e.textContent=bpOn()?"⏳ Fin dans "+bpLeft():"Saison terminée"}bpHomeRender()},60000);
 setTimeout(bpHomeRender,0);
 
@@ -4035,7 +4124,7 @@ function onUser(user){
 /* ============ Admin : visible seulement si admin/<uid> === true ============ */
 /* Ce n'est qu'un confort d'affichage : la vraie sécurité, ce sont les règles Firebase. */
 var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1};
-function admStopData(){adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
+function admStopData(){try{admPassStop()}catch(e){}adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
 function admStop(){
   var wasOn=adm.on;
   admStopData();
@@ -4240,7 +4329,7 @@ $("admTb").addEventListener("click",function(e){
   adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();admEKey="";$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
   try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
 });
-$("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null};
+$("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null;try{admPassStop()}catch(e){}};
 
 
 /* ---- Messages privés entre admins ---- */
@@ -4503,7 +4592,7 @@ function admFill(){
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
-  $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{bpAdmFill()}catch(e){}try{admLvlHint()}catch(e){}try{admSpHint()}catch(e){}
+  $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{bpAdmFill()}catch(e){}try{admTagEqFill()}catch(e){}try{admPassFill()}catch(e){}try{admLvlHint()}catch(e){}try{admSpHint()}catch(e){}
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
