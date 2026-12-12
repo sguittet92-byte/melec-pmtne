@@ -2966,7 +2966,7 @@ function bpHomeRender(){
   if(!bpOn()){el.hidden=true;return}
   el.hidden=false;
   var t=bpTier(),p=bpProg(),max=t>=BP.tiers,pc=max?100:Math.round((p%BP.tierXp)/BP.tierXp*100),n=me?bpToClaim().length:0,prem=bpPrem();
-  var h='<div class="bpHArt"><span class="a1">'+avatarSvg("bpdragon",62)+'</span><span class="a0">'+avatarSvg("bproi",104)+'</span><span class="a2">'+avatarSvg("bploup",62)+'</span></div>'
+  var h='<div class="bpHArt"><span class="a1">'+avatarSvg("bpsapin",62)+'</span><span class="a0">'+avatarSvg("bproinuit",104)+'</span><span class="a2">'+avatarSvg("bpchoco",62)+'</span></div>'
     +'<div class="bpHTx"><small>🎟️ PASS DE COMBAT · SAISON '+BP.num+'</small><h3>'+esc(BP.name)+'</h3>'
     +'<p>'+BP_REWARDS.length+' récompenses exclusives : icônes, tags et couleurs de pseudo · <b>fin dans '+bpLeft()+'</b></p>';
   if(me&&bpActive())h+='<div class="bpHBar"><span class="bpHLv">'+t+'</span><span class="bpHTr"><i style="width:'+pc+'%"></i></span><span class="bpHNx">'+(max?'MAX':t+1)+'</span></div><small class="bpHSm">Palier '+t+' / '+BP.tiers+(prem?' · <b class="gold">👑 PREMIUM</b>':'')+(max?'':' · '+(p%BP.tierXp)+' / '+BP.tierXp+' XP')+'</small>';
