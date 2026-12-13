@@ -2054,6 +2054,79 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
   <p id="banBlk" hidden>Cet appareil est bloqué : impossible de créer un nouveau compte.</p>
 </div></div>
 <div id="lmBox" popover="manual" aria-live="polite"></div>
+<style id="hkCss">
+/* ===== Teaser « piratage » : effets éphémères (quelques secondes) ===== */
+#hkBox{position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;border:0;background:transparent;overflow:hidden;pointer-events:none;display:none;color:#7dffa8;max-height:none;max-width:none}
+#hkBox:popover-open,#hkBox.fb{display:block}
+#hkBox.fb{z-index:2147483000}
+@keyframes hkGl{0%{transform:translateX(-4px) skewX(-7deg);filter:drop-shadow(3px 0 #ff2a55) drop-shadow(-3px 0 #00e5ff)}
+ 20%{transform:translateX(5px);clip-path:inset(28% 0 38% 0);filter:drop-shadow(-3px 0 #ff2a55) drop-shadow(3px 0 #00e5ff)}
+ 40%{transform:translateX(-2px) skewX(4deg);clip-path:none;opacity:.75}
+ 60%{transform:translateX(3px);opacity:1;filter:hue-rotate(90deg) drop-shadow(2px 1px #ff2a55)}
+ 80%{transform:translateX(-1px);clip-path:inset(60% 0 8% 0);filter:none}
+ 100%{transform:none;clip-path:none;filter:none;opacity:1}}
+html.v3 h1.hkG,html.v3 .brand .logo.hkG{animation:hkGl .65s steps(1,end) 1 !important}
+.hkScan{position:absolute;top:0;bottom:0;left:0;width:2px;background:linear-gradient(180deg,transparent,rgba(0,255,102,.95) 18%,rgba(0,255,102,.95) 82%,transparent);box-shadow:0 0 14px 3px rgba(0,255,102,.5);opacity:.45;animation:hkSc .45s linear forwards}
+.hkScan.rev{animation-name:hkScR}
+@keyframes hkSc{from{transform:translateX(-4px)}to{transform:translateX(100vw)}}
+@keyframes hkScR{from{transform:translateX(100vw)}to{transform:translateX(-4px)}}
+#toast.hkW{background:#1a0006;color:#ff6b86;border:1px solid #ff2a55;box-shadow:0 0 22px rgba(255,42,85,.45);font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);animation:hkShake .35s 2}
+@keyframes hkShake{25%{transform:translateX(calc(-50% - 4px))}75%{transform:translateX(calc(-50% + 4px))}}
+.hkMaint{position:absolute;top:66px;left:50%;transform:translateX(-50%);max-width:min(560px,92vw);display:flex;gap:10px;align-items:center;padding:10px 16px;border-radius:12px;background:rgba(28,20,4,.96);border:1px solid rgba(255,196,60,.6);color:#ffd24a;font-size:13px;font-weight:600;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 22px rgba(255,196,60,.18);animation:hkIn .25s ease-out}
+.hkMaint.out{animation:hkOut .3s ease-in forwards}
+.hkMaint b{white-space:nowrap}
+@keyframes hkIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes hkOut{to{opacity:0;transform:translate(-50%,-10px)}}
+#chatList li.hkSys{display:block;font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);font-size:12px;color:#00ff66;padding:5px 8px;border-left:2px solid #00ff66;background:rgba(0,255,102,.07);border-radius:4px;animation:hkLn .2s}
+@keyframes hkLn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.hkNan{color:#ff2a55 !important;text-shadow:2px 0 #00e5ff,-2px 0 #ff2a55;font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace)}
+.hkRecon{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(3,6,12,.86);backdrop-filter:blur(3px);color:#e8f0ff;font-family:var(--mono,ui-monospace,Menlo,Consolas,monospace);animation:hkFade .18s ease-out}
+.hkRecon.out{animation:hkFadeO .3s ease-in forwards}
+.hkRecon .sp{width:42px;height:42px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#ff2a55;animation:hkSpin .8s linear infinite}
+.hkRecon.ok .sp{border-color:#00ff66;animation:none}
+.hkRecon b{font-size:16px;letter-spacing:.04em}
+.hkRecon small{font-size:12px;color:#9aa6c0}
+.hkRecon.ok b{color:#00ff66}
+@keyframes hkSpin{to{transform:rotate(360deg)}}
+@keyframes hkFade{from{opacity:0}to{opacity:1}}
+@keyframes hkFadeO{to{opacity:0}}
+.hkTerm{position:absolute;left:50%;top:50%;width:min(640px,92vw);transform:translate(-50%,-50%);background:rgba(2,10,5,.95);border:1px solid #00ff66;border-radius:8px;box-shadow:0 0 44px rgba(0,255,102,.35),0 24px 70px rgba(0,0,0,.75);font:12.5px/1.55 var(--mono,ui-monospace,Menlo,Consolas,monospace);color:#7dffa8;overflow:hidden;animation:hkTermIn .22s ease-out}
+.hkTerm:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px)}
+.hkTerm .tb{display:flex;gap:6px;align-items:center;padding:7px 10px;background:rgba(0,255,102,.1);border-bottom:1px solid rgba(0,255,102,.35);font-size:11px;color:#00ff66}
+.hkTerm .tb i{width:9px;height:9px;border-radius:50%;background:#ff2a55}.hkTerm .tb i:nth-child(2){background:#ffd24a}.hkTerm .tb i:nth-child(3){background:#00ff66}
+.hkTerm .tb span{margin-left:8px;opacity:.85}
+.hkTerm .bd{height:min(300px,52vh);padding:10px 12px;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.hkTerm .ln{white-space:pre-wrap;word-break:break-all;animation:hkLn .12s}
+.hkTerm .c{color:#00e5ff}.hkTerm .y{color:#ffd24a}.hkTerm .r{color:#ff2a55}.hkTerm .k{color:#00ff66}.hkTerm .d{color:#4a8a62}
+.hkTerm .big{display:inline-block;font-size:22px;font-weight:800;letter-spacing:.22em;margin-top:6px;text-shadow:0 0 16px #00ff66,0 0 32px rgba(0,255,102,.5);animation:hkBlink .5s steps(2) 3}
+.hkTerm .cur{animation:hkBlink .6s steps(2) infinite}
+.hkTerm.out{animation:hkTermOut .36s ease-in forwards}
+@keyframes hkBlink{50%{opacity:.15}}
+@keyframes hkTermIn{from{opacity:0;transform:translate(-50%,-50%) scaleY(.06)}to{opacity:1;transform:translate(-50%,-50%)}}
+@keyframes hkTermOut{0%{transform:translate(-50%,-50%) skewX(0)}30%{transform:translate(-48%,-50%) skewX(8deg);filter:hue-rotate(120deg)}100%{opacity:0;transform:translate(-50%,-50%) scaleY(.02)}}
+@media(prefers-reduced-motion:reduce){html.v3 h1.hkG,html.v3 .brand .logo.hkG,.hkScan,.hkTerm,.hkTerm.out,.hkMaint{animation:none !important}}
+/* admin : section « Teaser piratage » */
+#admVX .hkMaster{display:flex;gap:12px;align-items:center;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--inset2);font-weight:700;font-size:13px;margin:0 0 12px}
+#admVX .hkRow{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--inset2);margin:0 0 8px;transition:border-color .2s,box-shadow .2s}
+#admVX .hkRow.on{border-color:rgba(0,255,102,.45);box-shadow:0 0 16px rgba(0,255,102,.1)}
+#admVX .hkRow.fire{animation:hkFire .7s ease-out}
+@keyframes hkFire{0%{box-shadow:0 0 0 0 rgba(0,255,102,.65)}100%{box-shadow:0 0 0 16px rgba(0,255,102,0)}}
+#admVX .hkSw{position:relative;width:42px;height:24px;flex:0 0 auto}
+#admVX .hkSw input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+#admVX .hkSw i{position:absolute;inset:0;border-radius:999px;background:var(--line2,#4a4f5c);transition:background .2s}
+#admVX .hkSw i:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#admVX .hkSw input:checked+i{background:#16c26a}
+#admVX .hkSw input:checked+i:after{transform:translateX(18px)}
+#admVX .hkSw input:focus-visible+i{outline:2px solid var(--accent);outline-offset:2px}
+#admVX .hkTx{min-width:0}
+#admVX .hkTx b{font-size:13px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#admVX .hkTx small{display:block;font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+#admVX .hkTg{font-size:10px;font-weight:800;padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--muted);letter-spacing:.04em}
+#admVX .hkTg.sync{color:#00e5ff;border-color:rgba(0,229,255,.45)}
+#admVX .hkBt{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){#admVX .hkRow{grid-template-columns:auto 1fr}#admVX .hkBt{grid-column:1/-1;justify-content:flex-start}}
+</style>
+<div id="hkBox" popover="manual" aria-hidden="true"></div>
 <dialog id="rulesDlg">
   <h2>📜 Règles de MELEC-MTNE</h2>
   <p class="rlIntro" id="rulesIntro">Pour que le site reste sympa pour tout le monde, ces règles s’appliquent à tous les joueurs.</p>
@@ -2237,6 +2310,14 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
       <div class="prPrev" id="xbPrev" aria-live="polite"></div>
       <div class="admRow"><button class="btn primary" id="xbGo" type="button">🚀 Lancer le boost</button><button class="btn danger" id="xbStop" type="button">⏹️ Arrêter</button></div>
       <div class="admMsg" id="xbMsg"></div>
+    </section>
+    <section class="prSec" id="hkSec">
+      <div class="prh">🕶️ Teaser « piratage » <span class="admSt off" id="hkSt">Teaser éteint</span></div>
+      <p class="muted prHelp">Fait croire aux joueurs qu’un hacker s’attaque au jeu. Chaque effet dure quelques secondes puis disparaît tout seul. L’interrupteur autorise l’effet. Le teaser automatique les déclenche au hasard chez chaque joueur. <b>📡 Tous</b> le lance tout de suite chez tous les joueurs connectés en même temps (le terminal, lui, n’est jamais automatique : une seule fois par joueur et par lancement). <b>🧪 Moi</b> ne l’affiche que sur ton écran.</p>
+      <label class="hkMaster"><span class="hkSw"><input type="checkbox" id="hkOn" aria-label="Teaser automatique"><i></i></span><span>Teaser automatique (anomalies aléatoires chez tous)</span></label>
+      <div id="hkFx"></div>
+      <div class="admRow"><button class="btn primary" id="hkTestAll" type="button">🧪 Tester sur moi (scénario complet)</button></div>
+      <div class="admMsg" id="hkMsg"></div>
     </section>
   </div>
   <div id="admVC" hidden>
@@ -4308,7 +4389,7 @@ function xpbAdmRender(){
   else{e.className="admSt off";e.textContent="Aucun boost actif"}
   $("xbStop").disabled=!xpBoostActive();
 }
-function xpbAdmOpen(){try{lmAdmOpen()}catch(e){}xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
+function xpbAdmOpen(){try{lmAdmOpen()}catch(e){}try{hkAdmOpen()}catch(e){}xbBuild();xbAllUi();xbMsg("");xbPv();xpbAdmRender()}
 $("xbAll").addEventListener("change",function(){xbAllUi();xbPv()});
 $("xbG").addEventListener("change",xbPv);
 ["xbM","xbN","xbU","xbT"].forEach(function(id){$(id).addEventListener("input",xbPv);$(id).addEventListener("change",xbPv)});
@@ -4398,6 +4479,235 @@ function lmSend(){
 $("lmGo").onclick=lmSend;
 $("lmTxt").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();lmSend()}});
 $("lmTxt").addEventListener("input",function(){$("lmCnt").textContent=$("lmTxt").value.length});
+
+/* ============ Teaser « piratage » (onglet ADMIN ABUSE) ============
+   Nœud hackFx = {on, fx:{title,scan,toast,maint,sys,nan,recon,term:bool}, shot:{k,id,seed,ts}, by, ts}.
+   - on + fx : teaser automatique, chaque joueur déclenche lui-même des anomalies aléatoires (effets autorisés seulement).
+   - shot    : lancement synchronisé chez tous (même seed = mêmes lignes de terminal). Un id n'est joué qu'une fois par joueur.
+   Tous les effets sont purement visuels et s'effacent seuls au bout de quelques secondes. */
+var HK={ref:null,off:0,gen:0,sg:0,on:false,fx:{},t:{},act:0,sch:false,mem:[]};
+var HK_FX=[
+ ["title","Glitch du titre","Le logo et le titre se décalent une fraction de seconde (1 à 2 fois par minute).",1],
+ ["scan","Ligne de scan","Fine bande verte qui traverse l’écran en une demi-seconde, presque subliminale.",1],
+ ["toast","Toast « connexion instable »","Petit bandeau rouge ⚠ en bas de l’écran.",1],
+ ["maint","Annonce « maintenance »","Bandeau jaune vague, visible 5 s.",1],
+ ["sys","Faux messages [sys] dans le chat","Ligne verte sans compte identifié, qui disparaît seule.",1],
+ ["nan","Compteur / classement qui bégaie","Un score ou le nombre de joueurs affiche NaN ou ??? pendant 1 s.",1],
+ ["recon","Faux écran « reconnecting »","Voile « connexion perdue… reconnexion » pendant ~3 s.",1],
+ ["term","Terminal d’intrusion","ssh, bypass, ACCESS GRANTED : lignes aléatoires en HTML, identiques chez tous, ~7 s.",0]
+];
+var HK_DUR={title:900,scan:600,toast:2600,maint:5200,sys:7000,nan:1300,recon:3000,term:7800};
+var HK_EVERY={title:[25000,45000],scan:[22000,55000],toast:[90000,180000],maint:[240000,420000],sys:[60000,120000],nan:[40000,90000],recon:[300000,600000]};
+function hkBox(){return $("hkBox")}
+function hkUp(){
+  HK.act++;var b=hkBox();if(!b)return;
+  if(b.showPopover){try{if(!b.matches(":popover-open"))b.showPopover()}catch(e){b.classList.add("fb")}}else b.classList.add("fb");
+}
+function hkDown(){
+  if(--HK.act>0)return;HK.act=0;var b=hkBox();if(!b)return;
+  try{if(b.matches(":popover-open"))b.hidePopover()}catch(e){}b.classList.remove("fb");
+}
+function hkTemp(el,ms,fn){
+  hkBox().appendChild(el);hkUp();
+  setTimeout(function(){try{if(fn)fn()}catch(e){}if(el.parentNode)el.parentNode.removeChild(el);hkDown()},ms);
+}
+function hkPick(a){return a[Math.floor(Math.random()*a.length)]}
+/* --- effets --- */
+function hkFxTitle(){
+  var els=[document.querySelector("header h1"),document.querySelector("header .brand .logo")];
+  function burst(){
+    els.forEach(function(e){if(!e)return;e.classList.remove("hkG");void e.offsetWidth;e.classList.add("hkG")});
+    setTimeout(function(){els.forEach(function(e){if(e)e.classList.remove("hkG")})},700);
+  }
+  burst();if(Math.random()<.5)setTimeout(burst,900);
+}
+function hkFxScan(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  var d=document.createElement("div");d.className="hkScan"+(Math.random()<.5?" rev":"");
+  d.style.animationDuration=(0.3+Math.random()*0.3)+"s";hkTemp(d,700);
+}
+function hkFxToast(){
+  var t=$("toast");toast("⚠ connexion instable");t.classList.add("hkW");
+  setTimeout(function(){t.classList.remove("hkW")},2600);
+}
+function hkFxMaint(){
+  var m=["Maintenance en cours : certains services peuvent être instables.","Une intervention technique est en préparation. Ne fermez pas la page.","Opération de maintenance planifiée. Des coupures brèves sont possibles."];
+  var d=document.createElement("div");d.className="hkMaint";
+  d.innerHTML="<b>🔧 Maintenance</b>";var s=document.createElement("span");s.textContent=hkPick(m);d.appendChild(s);
+  setTimeout(function(){d.classList.add("out")},4800);hkTemp(d,5100);
+}
+function hkFxSys(){
+  var l=$("chatList");if(!l)return;
+  var m=["[sys] connexion tierce détectée","[sys] intégrité des fichiers : ÉCHEC","[sys] session 0x4F2A relayée vers un hôte inconnu","[sys] tentative d’élévation de privilèges","[sys] paquets non signés reçus","[sys] watchdog : processus inconnu (pid 6666)"];
+  var li=document.createElement("li");li.className="hkSys";li.textContent=hkPick(m);
+  var atEnd=l.scrollHeight-l.scrollTop-l.clientHeight<60;
+  l.appendChild(li);if(atEnd)l.scrollTop=l.scrollHeight;
+  setTimeout(function(){if(li.parentNode)li.parentNode.removeChild(li)},6500);
+}
+function hkFxNan(){
+  var c=[],cn=$("count");if(cn)c.push(cn);
+  [].forEach.call(document.querySelectorAll("#lbList .xp"),function(e){c.push(e)});
+  c=c.filter(function(e){return e.offsetParent!==null});if(!c.length)return;
+  var n=Math.min(c.length,1+Math.floor(Math.random()*2));
+  for(var i=0;i<n;i++){
+    var j=Math.floor(Math.random()*c.length),el=c.splice(j,1)[0],orig=el.textContent,fake=hkPick(["NaN","???","NaN","–∞"]);
+    (function(el,orig,fake){
+      el.textContent=fake;el.classList.add("hkNan");
+      setTimeout(function(){if(el.textContent===fake)el.textContent=orig;el.classList.remove("hkNan")},800+Math.random()*500);
+    })(el,orig,fake);
+  }
+}
+function hkFxRecon(){
+  var d=document.createElement("div");d.className="hkRecon";
+  d.innerHTML='<div class="sp"></div><b>Connexion perdue</b><small>Reconnexion… tentative 1/3</small>';
+  var s=d.querySelector("small"),b=d.querySelector("b");
+  setTimeout(function(){s.textContent="Reconnexion… tentative 2/3"},800);
+  setTimeout(function(){d.classList.add("ok");b.textContent="Connexion rétablie";s.textContent="✓ session restaurée"},1900);
+  setTimeout(function(){d.classList.add("out")},2650);
+  hkTemp(d,2950);
+}
+/* terminal : lignes aléatoires en HTML, générées depuis une graine commune (mêmes lignes chez tous les joueurs) */
+function hkRng(s){var a=(s>>>0)||1;return function(){a=(a+1831565813)>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function hkTermPlan(seed){
+  var R=hkRng(seed),P=function(a){return a[Math.floor(R()*a.length)]},N=function(a,b){return a+Math.floor(R()*(b-a+1))},
+  H=function(n){var s="";while(n--)s+="0123456789abcdef".charAt(N(0,15));return s},
+  ip=N(11,223)+"."+N(0,255)+"."+N(0,255)+"."+N(1,254),
+  mods=["firewall","waf","auth","ssl","session","rate-limit","ids"],files=["passwd","shadow","users.db","config.json","melec.sql","tokens.bak"],
+  algos=["AES-256","RSA-4096","bcrypt","sha512"],procs=["nginx","sshd","node","firebase-fn","cron"];
+  var T=[
+   function(){return '<span class="c">$</span> bypass --module '+P(mods)+' --force … <span class="k">OK</span>'},
+   function(){return '<span class="r">[!]</span> '+P(mods)+' : règle #'+N(10,999)+' <span class="y">désactivée</span>'},
+   function(){return '<span class="c">$</span> cat /etc/'+P(files)+'\n<span class="d">'+H(8)+' '+H(8)+' '+H(8)+'</span>'},
+   function(){var p=N(8,97),n=Math.round(p/100*20);return 'decrypting '+P(algos)+' [<span class="k">'+"█".repeat(n)+'</span><span class="d">'+"░".repeat(20-n)+'</span>] '+p+'%'},
+   function(){return 'injecting <span class="y">'+H(8)+'.bin</span> → '+P(procs)+' (pid '+N(100,9999)+')'},
+   function(){return '<span class="d">0x'+H(8)+'  0x'+H(8)+'  0x'+H(8)+'  0x'+H(8)+'</span>'},
+   function(){return 'token <span class="c">'+H(16)+'</span> <span class="k">accepted</span>'},
+   function(){return 'scanning '+ip.split(".").slice(0,3).join(".")+'.'+N(1,254)+'… port '+P([22,80,443,3306,8080])+' <span class="k">open</span>'},
+   function(){return '<span class="c">$</span> chmod 777 /var/www/'+P(files)+' <span class="k">OK</span>'},
+   function(){return '<span class="r">WARN</span> détection d’intrusion <span class="y">contournée</span> ('+N(1,9)+'/'+N(10,12)+')'}
+  ];
+  var h=['<span class="c">$</span> ssh root@'+ip+' -p '+P([22,2222,8022]),'Connecting to '+ip+'… <span class="y">handshake</span>','<span class="c">$</span> ./bypass.sh --target melec-pmtne.local --force'],
+  n=N(10,13),last=-1,i;
+  for(i=0;i<n;i++){var k;do{k=N(0,T.length-1)}while(k===last);last=k;h.push(T[k]())}
+  h.push('<span class="y">[+] uid=0(root) gid=0(root)</span>');
+  h.push('<span class="k big">ACCESS GRANTED</span> <span class="cur">█</span>');
+  var t=300,L=[];h.forEach(function(x){L.push({t:Math.round(t),h:x});t+=200+R()*110});
+  return {title:"root@"+ip+": ~",lines:L,end:L[L.length-1].t+1400};
+}
+function hkFxTerm(seed,el){
+  var p=hkTermPlan(seed);if(el>=p.end-300)return;
+  var w=document.createElement("div");w.className="hkTerm";
+  w.innerHTML='<div class="tb"><i></i><i></i><i></i><span></span></div><div class="bd"></div>';
+  w.querySelector(".tb span").textContent=p.title;
+  var bd=w.querySelector(".bd");hkBox().appendChild(w);hkUp();
+  p.lines.forEach(function(L){
+    var add=function(){var d=document.createElement("div");d.className="ln";d.innerHTML=L.h;bd.appendChild(d);while(bd.children.length>14)bd.removeChild(bd.firstChild)},ms=L.t-el;
+    if(ms<=0)add();else setTimeout(add,ms);
+  });
+  setTimeout(function(){w.classList.add("out");setTimeout(function(){if(w.parentNode)w.parentNode.removeChild(w);hkDown()},380)},p.end-el);
+}
+function hkRun(k,seed,el){
+  try{switch(k){
+    case"title":hkFxTitle();break;case"scan":hkFxScan();break;case"toast":hkFxToast();break;case"maint":hkFxMaint();break;
+    case"sys":hkFxSys();break;case"nan":hkFxNan();break;case"recon":hkFxRecon();break;case"term":hkFxTerm(seed||1,el||0);break;
+  }}catch(e){}
+}
+/* scénario de test (sur soi uniquement) */
+function hkScenario(){
+  var s=[[0,"title"],[900,"scan"],[1500,"toast"],[2300,"sys"],[3000,"nan"],[4200,"maint"],[5000,"recon"],[8500,"term"]];
+  s.forEach(function(x){setTimeout(function(){hkRun(x[1],Math.floor(Math.random()*2147483646)+1,0)},x[0])});
+}
+/* --- automatique : chaque joueur tire ses propres anomalies --- */
+function hkUnsched(){HK.sg++;Object.keys(HK.t).forEach(function(k){clearTimeout(HK.t[k])});HK.t={}}
+function hkSched(){
+  hkUnsched();if(!HK.on)return;var g=HK.sg;
+  Object.keys(HK_EVERY).forEach(function(k){
+    (function loop(first){
+      var iv=HK_EVERY[k],ms=iv[0]+Math.random()*(iv[1]-iv[0]);if(first)ms*=0.2+Math.random()*0.6;
+      HK.t[k]=setTimeout(function(){
+        if(g!==HK.sg)return;
+        if(HK.on&&HK.fx[k]===true&&!document.hidden&&me)hkRun(k,0,0);
+        loop(false);
+      },ms);
+    })(true);
+  });
+}
+/* un lancement synchronisé n'est joué qu'une fois par joueur */
+function hkSeen(id){
+  if(HK.mem.indexOf(id)>=0)return true;
+  try{return (localStorage.getItem("hk_seen")||"").split(",").indexOf(id)>=0}catch(e){return false}
+}
+function hkMark(id){
+  HK.mem.push(id);
+  try{var a=(localStorage.getItem("hk_seen")||"").split(",").filter(Boolean);a.push(id);localStorage.setItem("hk_seen",a.slice(-20).join(","))}catch(e){}
+}
+function hkStop(){
+  HK.gen++;hkUnsched();HK.sch=false;
+  if(HK.ref){try{HK.ref.off()}catch(e){}HK.ref=null}
+  HK.on=false;HK.fx={};HK.act=0;
+  var b=hkBox();if(b){b.innerHTML="";try{if(b.matches(":popover-open"))b.hidePopover()}catch(e){}b.classList.remove("fb")}
+}
+function hkStart(uid){
+  hkStop();if(!db)return;var g=HK.gen;
+  db.ref(".info/serverTimeOffset").once("value").then(function(o){
+    if(g!==HK.gen)return;HK.off=o.val()||0;
+    HK.ref=db.ref("hackFx");
+    HK.ref.on("value",function(s){
+      var v=s.val()||{},on=v.on===true;
+      HK.fx=v.fx||{};
+      if(on!==HK.on||!HK.sch){HK.on=on;HK.sch=true;hkSched()}
+      var sh=v.shot;
+      if(sh&&typeof sh.id==="string"&&typeof sh.ts==="number"&&HK_DUR[sh.k]&&!hkSeen(sh.id)){
+        var el=Date.now()+HK.off-sh.ts;hkMark(sh.id);
+        if(HK.fx[sh.k]===true&&el<HK_DUR[sh.k]-300&&el>-5000)hkRun(sh.k,sh.seed,Math.max(0,el));
+      }
+      if(adm.on)hkAdmRender();
+    },function(){});
+  }).catch(function(){});
+}
+/* --- côté admin --- */
+function hkMsg(t,bad){var m=$("hkMsg");if(!m)return;m.textContent=t;m.className="admMsg"+(bad?" bad":"")}
+function hkFail(e){var d=e&&/permission/i.test(e.message||e.code||"");hkMsg(d?"Refusé par les règles Firebase : publie les règles du nœud hackFx.":"Échec : "+(e&&e.message||e),true)}
+function hkSet(up){up.by=adm.uid;up.ts=firebase.database.ServerValue.TIMESTAMP;return db.ref("hackFx").update(up)}
+function hkAdmBuild(){
+  var f=$("hkFx");if(!f||f.__b)return;f.__b=1;
+  f.innerHTML=HK_FX.map(function(x){
+    return '<div class="hkRow" data-k="'+x[0]+'"><span class="hkSw"><input type="checkbox" data-sw="'+x[0]+'" aria-label="'+esc(x[1])+'"><i></i></span>'
+     +'<div class="hkTx"><b>'+esc(x[1])+(x[3]?' <span class="hkTg">auto</span>':'')+' <span class="hkTg sync">synchro</span></b><small>'+esc(x[2])+'</small></div>'
+     +'<div class="hkBt"><button class="btn sm" type="button" data-test="'+x[0]+'">🧪 Moi</button><button class="btn sm primary" type="button" data-fire="'+x[0]+'">📡 Tous</button></div></div>';
+  }).join("");
+}
+function hkAdmRender(){
+  var st=$("hkSt");if(!st||!adm.on)return;
+  if(HK.on){st.className="admSt prLive";st.textContent="Teaser actif"}else{st.className="admSt off";st.textContent="Teaser éteint"}
+  var o=$("hkOn");if(o)o.checked=HK.on;
+  [].forEach.call($("hkFx").querySelectorAll("input[data-sw]"),function(i){
+    var k=i.getAttribute("data-sw"),on=HK.fx[k]===true;i.checked=on;i.closest(".hkRow").classList.toggle("on",on);
+  });
+}
+function hkAdmOpen(){hkAdmBuild();hkMsg("");hkAdmRender()}
+$("hkOn").addEventListener("change",function(){
+  if(!adm.on||!db)return;var v=$("hkOn").checked;
+  hkSet({on:v}).then(function(){hkMsg(v?"Teaser automatique activé : les effets autorisés apparaissent au hasard chez les joueurs.":"Teaser automatique désactivé.")}).catch(function(e){hkAdmRender();hkFail(e)});
+});
+$("hkFx").addEventListener("change",function(e){
+  var i=e.target.closest("input[data-sw]");if(!i||!adm.on||!db)return;
+  var k=i.getAttribute("data-sw"),up={};up["fx/"+k]=i.checked;
+  hkSet(up).catch(function(er){hkAdmRender();hkFail(er)});
+});
+$("hkFx").addEventListener("click",function(e){
+  var t=e.target.closest("button");if(!t||!adm.on)return;
+  var k=t.getAttribute("data-test");
+  if(k){hkRun(k,Math.floor(Math.random()*2147483646)+1,0);return}
+  k=t.getAttribute("data-fire");if(!k||!db||t.disabled)return;
+  if(HK.fx[k]!==true){hkMsg("Active d’abord l’interrupteur de cet effet.",true);return}
+  t.disabled=true;setTimeout(function(){t.disabled=false},3000);
+  var row=t.closest(".hkRow");row.classList.remove("fire");void row.offsetWidth;row.classList.add("fire");
+  var id=db.ref("hackFx").push().key,seed=Math.floor(Math.random()*2147483646)+1;
+  hkSet({shot:{k:k,id:id,seed:seed,ts:firebase.database.ServerValue.TIMESTAMP}}).then(function(){hkMsg("Effet envoyé à tous les joueurs connectés.")}).catch(hkFail);
+});
+$("hkTestAll").onclick=function(){var b=$("hkTestAll");if(b.disabled)return;b.disabled=true;hkMsg("Scénario en cours sur ton écran (~15 s).");hkScenario();setTimeout(function(){b.disabled=false;hkMsg("")},15500)};
+
 
 /* ============ Chat général ============ */
 /* Un message par joueur toutes les 20 secondes. Les messages sont dans chat/<id>, la date du dernier envoi dans chatLast/<uid>. */
@@ -4558,7 +4868,7 @@ function admStop(){
   var wasOn=adm.on;
   admStopData();
   if(adm.banRef){adm.banRef.off();adm.banRef=null}
-  banHide(false);lmStop();
+  banHide(false);lmStop();hkStop();
   clearInterval(adm.purgeT);adm.purging=false;
   dmWatchStop();adm.on=false;adm.uid=null;$("admBtn").hidden=true;$("dmBtn").hidden=true;if(wasOn)renderGames();try{$("dmDlg").close()}catch(e){}
   try{$("admPDlg").close()}catch(e){}try{$("admDlg").close()}catch(e){}
@@ -4570,7 +4880,7 @@ function admOnUser(user){
   /* compte banni : déconnexion immédiate (et en direct si l'admin le bannit pendant que le joueur est connecté) */
   adm.banRef=db.ref("banned/"+uid);
   adm.banRef.on("value",function(s){if(!s.exists()){banHide(true);return}var b=s.val()||{};if(banOver(b)){s.ref.remove().catch(function(){});return}banShow(b,uid)},function(){});
-  admRegDevice(uid);lmStart(uid);
+  admRegDevice(uid);lmStart(uid);hkStart(uid);
   db.ref("admin/"+uid).once("value").then(function(s){
     if(adm.uid!==uid||s.val()!==true)return;
     adm.on=true;syncAvatarPrices();try{bpSync()}catch(e){}$("admBtn").hidden=false;$("dmBtn").hidden=false;renderGames();dmWatchStart(uid);
