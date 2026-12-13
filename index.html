@@ -2138,7 +2138,7 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
   <div id="admVP">
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
-    <span class="chip" id="admCTotal">–</span><span class="chip" id="admCOn">–</span><span class="chip" id="admCBan">–</span>
+    <span class="chip" id="admCTotal">–</span><span class="chip" id="admCOn">–</span><span class="chip" id="admCBan">–</span><button type="button" class="chip admChipBtn" id="admCPrem" aria-pressed="false" title="Afficher seulement les joueurs avec le Pass Premium">💎 …</button>
   </div>
   <div class="admTw"><table>
     <thead><tr>
@@ -4552,8 +4552,8 @@ function onUser(user){
 
 /* ============ Admin : visible seulement si admin/<uid> === true ============ */
 /* Ce n'est qu'un confort d'affichage : la vraie sécurité, ce sont les règles Firebase. */
-var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1};
-function admStopData(){try{admPassStop()}catch(e){}adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
+var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1,bp:{},bpOk:false,bpErr:false,premOnly:false};
+function admStopData(){try{admPassStop()}catch(e){}adm.bp={};adm.bpOk=false;adm.bpErr=false;adm.premOnly=false;adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
 function admStop(){
   var wasOn=adm.on;
   admStopData();
@@ -4719,22 +4719,33 @@ function admRows(){
   return out;
 }
 function admRank(r){return r.ban?0:r.on?2:1}
+/* Pass Premium de la saison en cours (même critère que la fiche d'un joueur : bp/<uid>/s === saison && prem === true) */
+function admIsPrem(uid){var b=adm.bp&&adm.bp[uid];return !!(b&&b.s===BP.id&&b.prem===true)}
+function admListenBp(){
+  var r=db.ref("bp");adm.refs.push(r);adm.bpOk=false;adm.bpErr=false;
+  r.on("value",function(s){adm.bp=s.val()||{};adm.bpOk=true;adm.bpErr=false;admRender()},
+       function(){adm.bp={};adm.bpOk=false;adm.bpErr=true;admRender()});
+}
 function admRender(){
   if(!adm.on||!$("admDlg").open)return;
   var all=admRows(),q=$("admQ").value.trim().toLowerCase();
   $("admCTotal").textContent=all.length+" joueur"+(all.length>1?"s":"");
   $("admCOn").textContent=all.filter(function(r){return r.on}).length+" en ligne";
   $("admCBan").textContent=all.filter(function(r){return r.ban}).length+" banni(s)";
-  var l=all.filter(function(r){return !q||r.pseudo.toLowerCase().indexOf(q)>=0});
+  var pc=$("admCPrem"),nPrem=all.filter(function(r){return admIsPrem(r.uid)}).length;
+  pc.textContent=adm.bpErr?"💎 ? (règles)":!adm.bpOk?"💎 …":"💎 "+nPrem+" Premium";
+  pc.title=adm.bpErr?"Lecture de « bp » refusée : publie les nouvelles règles Firebase.":"Saison "+BP.num+" « "+BP.name+" » : clique pour afficher seulement les joueurs Premium";
+  pc.classList.toggle("on",adm.premOnly);pc.setAttribute("aria-pressed",adm.premOnly?"true":"false");
+  var l=all.filter(function(r){return (!q||r.pseudo.toLowerCase().indexOf(q)>=0)&&(!adm.premOnly||admIsPrem(r.uid))});
   l.sort(function(a,b){
     var x,y;if(adm.sk==="pseudo")return adm.sd*a.pseudo.localeCompare(b.pseudo);
     if(adm.sk==="st"){x=admRank(a);y=admRank(b)}else{x=a[adm.sk];y=b[adm.sk]}
     return adm.sd*(x-y)||a.pseudo.localeCompare(b.pseudo);
   });
-  $("admEmpty").hidden=l.length>0;if(!l.length)$("admEmpty").textContent="Aucun joueur trouvé.";
+  $("admEmpty").hidden=l.length>0;if(!l.length)$("admEmpty").textContent=adm.premOnly?"Aucun joueur avec le Pass Premium"+(q?" pour cette recherche":"")+".":"Aucun joueur trouvé.";
   $("admTb").innerHTML=l.map(function(r){
     var bb=r.ban&&adm.banned[r.uid],st=r.ban?'<span class="admSt ban">'+(bb&&bb.until?'Banni · '+banLeft(bb.until):'Banni')+'</span>':r.on?'<span class="admSt on">En ligne</span>':'<span class="admSt off">Hors ligne</span>';
-    return '<tr><td><b>'+esc(r.pseudo)+'</b></td><td class="num">'+r.xp+'</td><td class="num">'+(r.hasSpent?r.spent:"–")+'</td><td class="num">'+r.lvl+'</td><td>'+st+'</td><td><button class="btn sm" data-uid="'+esc(r.uid)+'">Gérer</button></td></tr>';
+    return '<tr><td><b>'+esc(r.pseudo)+'</b>'+(admIsPrem(r.uid)?'<span class="admPrem" title="Pass Premium saison '+BP.num+'">💎 Premium</span>':'')+'</td><td class="num">'+r.xp+'</td><td class="num">'+(r.hasSpent?r.spent:"–")+'</td><td class="num">'+r.lvl+'</td><td>'+st+'</td><td><button class="btn sm" data-uid="'+esc(r.uid)+'">Gérer</button></td></tr>';
   }).join("");
   if(adm.cur&&$("admPDlg").open)admFill();
 }
@@ -4742,12 +4753,13 @@ $("admBtn").onclick=function(){
   if(!adm.on)return;
   $("admQ").value="";
   try{$("admDlg").showModal()}catch(e){$("admDlg").setAttribute("open","")}
-  admListen("users");admListen("banned");admListen("presence");admListenX("bannedDevices","bdev");admRender();
+  admListen("users");admListen("banned");admListen("presence");admListenX("bannedDevices","bdev");admListenBp();admRender();
   admTab("p");
 };
 $("admClose").onclick=function(){$("admDlg").close()};
 $("admDlg").addEventListener("close",admStopData);
 $("admQ").addEventListener("input",admRender);
+$("admCPrem").addEventListener("click",function(){if(adm.bpErr)return;adm.premOnly=!adm.premOnly;admRender()});
 document.querySelector("#admDlg thead").addEventListener("click",function(e){
   var s=e.target.getAttribute("data-s");if(!s)return;
   if(adm.sk===s)adm.sd*=-1;else{adm.sk=s;adm.sd=(s==="pseudo")?1:-1}
@@ -7861,5 +7873,11 @@ html.xmasOff .xcap{display:none!important}
 @media(max-width:760px){#siteFoot{margin-bottom:90px}}
 </style>
 
+<style id="admPremCss">
+#admDlg .admChipBtn{cursor:pointer;font:inherit;font-size:12px;font-weight:800}
+#admDlg .admChipBtn:hover{filter:brightness(1.15)}
+#admDlg .admChipBtn.on{background:rgb(255 200 60/.22);border-color:rgb(255 200 60/.8);color:var(--text)}
+#admDlg .admPrem{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;line-height:1.5;padding:0 8px;border-radius:999px;background:rgb(255 200 60/.18);border:1px solid rgb(255 200 60/.65);color:var(--text);white-space:nowrap;vertical-align:1px}
+</style>
 </body>
 </html>
