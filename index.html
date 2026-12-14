@@ -2644,7 +2644,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var toastTimer;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2400)}
-function gameName(id){var g=GAMES.filter(function(x){return x.id===id})[0];return g?g.name.replace(/<[^>]+>/g,""):(id==="among"?"CYBERGUS":id==="race"?"CYBER.RACE":id==="roulette"?"CYBER.ROULETTE":id==="cartes"?"CYBER.CARTES":id)}
+function gameName(id){var g=GAMES.filter(function(x){return x.id===id})[0];return g?g.name.replace(/<[^>]+>/g,""):(id==="melecracing"?"MELEC.RACING":id==="among"?"CYBERGUS":id==="race"?"CYBER.RACE":id==="roulette"?"CYBER.ROULETTE":id==="cartes"?"CYBER.CARTES":id)}
 function dec(b){var s=atob(b),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
 var GSRC={};
 function gameSrc(g){if(GSRC[g.id])return GSRC[g.id];var b=g.b64;if(b.charAt(0)==="@")b=document.getElementById("gb-"+b.slice(1)).textContent;return GSRC[g.id]=dec(b)}
@@ -2762,7 +2762,8 @@ function renderGames(){
       +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'"'+(lk?' disabled':'')+'>Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   }).join("");
   /* MELEC Racing : page à part (dossier course/), ouverte dans un nouvel onglet */
-  html+='<div class="game"><div class="art"><img src="course/branding/icon-512.png" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns"><a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a></div></div></div>';
+  var mrL=lkBlocks("melecracing"),mrA=adm.on?lkActive("melecracing"):null;
+  html+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art"><img src="course/branding/icon-512.png" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   if(html!==GHTML){GHTML=html;$("games").innerHTML=html}
 }
 $("games").addEventListener("click",function(e){
@@ -5957,7 +5958,7 @@ function lkTickFn(){
 function lkMsg(t,bad){$("lkMsg").textContent=t;$("lkMsg").className="admMsg"+(bad?" bad":"")}
 function lkAdmRender(){
   var box=$("lkList");if(!box||$("admVG").hidden||!adm.on)return;
-  box.innerHTML=GAMES.filter(function(g){return g.tag}).concat([{id:"among",name:"CYBERGUS"},{id:"race",name:"CYBER.RACE"},{id:"roulette",name:"CYBER.ROULETTE"},{id:"cartes",name:"CYBER.CARTES"}]).map(function(g){
+  box.innerHTML=GAMES.filter(function(g){return g.tag}).concat([{id:"among",name:"CYBERGUS"},{id:"race",name:"CYBER.RACE"},{id:"roulette",name:"CYBER.ROULETTE"},{id:"cartes",name:"CYBER.CARTES"},{id:"melecracing",name:"MELEC.RACING"}]).map(function(g){
     var l=lkActive(g.id);
     return '<div class="lkrow" data-id="'+g.id+'"><div><b>'+esc(gameName(g.id))+'</b><br><span class="admSt '+(l?'ban':'on')+' lkst" data-id="'+g.id+'">'
       +(l?(l.until?"Bloqué · "+lkFmt(l.until-lkNow())+" restant":"Bloqué jusqu’au déblocage"):"Jouable")+'</span></div>'
