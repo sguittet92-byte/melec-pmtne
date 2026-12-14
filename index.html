@@ -721,6 +721,7 @@ html.playing .friendsBtn,html.playing .friendsBtn::after{animation:none!importan
 .fgh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .fgh h2{margin:0}.fgh .sub{margin:2px 0 0!important}
 .fgh .ico{display:grid;place-items:center;width:52px;height:52px;flex:0 0 auto;font-size:28px;border-radius:14px;background:linear-gradient(135deg,rgb(var(--g-rgb)/.35),rgb(var(--g-rgb)/.08));border:1px solid rgb(var(--g-rgb)/.5)}
+.lkAl{flex-wrap:wrap;gap:6px;align-items:center}.lkChip{display:inline-flex;align-items:center;gap:4px;padding:3px 4px 3px 9px;border-radius:999px;background:rgba(34,197,94,.15);border:1px solid rgba(34,197,94,.5);font-size:12px;font-weight:700}.lkChip button{background:none;border:0;color:inherit;cursor:pointer;font-size:12px;padding:0 4px}.lkAlP{min-width:120px;flex:1}
 .gcat{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 2px -2px;padding-bottom:8px;border-bottom:1px solid var(--line2)}.gcat:first-child{margin-top:0}.gcat h2{margin:0;font-size:21px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}.gcat b{font-size:12px;padding:2px 9px;border-radius:999px;background:rgb(var(--g-rgb)/.18);border:1px solid rgb(var(--g-rgb)/.5)}.gcat small{color:var(--muted);font-weight:600;font-size:13px}.game.gon .art svg{inset:18px 0}
 .fcard .ico svg{width:46px;height:46px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.fgh .ico svg{width:42px;height:42px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.flG .flI svg{width:36px;height:36px;display:block}
 .fgActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.fgActs #fgSolo{grid-column:1/-1}
@@ -5936,7 +5937,10 @@ var LK={},lkRef=null,lkOff=0,lkOffRef=null,lkTick=null;
 function lkNow(){return Date.now()+lkOff}
 function lkActive(id){var l=LK[id];if(!l)return null;if(l.until&&l.until<=lkNow())return null;return l}
 /* Blocage réellement appliqué au joueur : les admins peuvent toujours lancer un jeu bloqué */
-function lkBlocks(id){return adm.on?null:lkActive(id)}
+function lkBlocks(id){if(adm.on)return null;var l=lkActive(id);if(l&&me&&l.allow&&l.allow[me.uid]===true)return null;return l}
+/* locks/<id>/allow/<uid> = true : jeu bloqué mais débloqué pour ce joueur précis */
+function lkAllowed(l){return l&&l.allow?Object.keys(l.allow).filter(function(u){return l.allow[u]===true}):[]}
+function lkPseudo(uid){var u=adm.users&&adm.users[uid];return u&&u.pseudo?u.pseudo:uid.slice(0,8)+"…"}
 function lkFmt(ms){
   var t=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(t/86400),h=Math.floor(t%86400/3600),m=Math.floor(t%3600/60),sc=t%60;
   function z(n){return n<10?"0"+n:""+n}
@@ -5990,6 +5994,8 @@ function lkAdmRender(){
     return '<div class="lkrow" data-id="'+g.id+'"><div><b>'+esc(gameName(g.id))+'</b><br><span class="admSt '+(l?'ban':'on')+' lkst" data-id="'+g.id+'">'
       +(l?(l.until?"Bloqué · "+lkFmt(l.until-lkNow())+" restant":"Bloqué jusqu’au déblocage"):"Jouable")+'</span></div>'
       +'<div>'+(l?'<button class="btn sm lkUn" type="button">🔓 Débloquer</button>':'')+'</div>'
+      +(l?'<div class="admRow lkAl">'+lkAllowed(l).map(function(u){return '<span class="lkChip">✅ '+esc(lkPseudo(u))+' <button type="button" class="lkAlX" data-u="'+esc(u)+'" title="Retirer">✕</button></span>'}).join("")
+        +'<input type="text" class="lkAlP" placeholder="pseudo du joueur" aria-label="Pseudo à autoriser"><button class="btn sm lkAlGo" type="button">👤 Débloquer pour lui</button></div>':'')
       +'<div class="admRow"><input type="number" class="lkN" min="1" value="30" aria-label="Durée">'
       +'<select class="admSel lkU"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000">jours</option><option value="0">jusqu’au déblocage</option></select>'
       +'<button class="btn sm danger lkGo" type="button">🔒 '+(l?'Modifier':'Bloquer')+'</button></div></div>';
@@ -5998,6 +6004,16 @@ function lkAdmRender(){
 $("lkList").addEventListener("click",function(e){
   var row=e.target.closest(".lkrow");if(!row||!adm.on)return;
   var id=row.dataset.id;
+  var xb=e.target.closest(".lkAlX");
+  if(xb){db.ref("locks/"+id+"/allow/"+xb.dataset.u).remove().then(function(){lkMsg(lkPseudo(xb.dataset.u)+" ne peut plus jouer à "+gameName(id)+".")}).catch(lkFail);return}
+  if(e.target.closest(".lkAlGo")){
+    var p=row.querySelector(".lkAlP").value.trim().toLowerCase(),uid=null;
+    if(!p){lkMsg("Écris le pseudo du joueur.",true);return}
+    Object.keys(adm.users||{}).forEach(function(k){var u=adm.users[k];if(u&&String(u.pseudo||"").toLowerCase()===p)uid=k});
+    if(!uid){lkMsg("Aucun joueur « "+p+" » trouvé (vérifie le pseudo).",true);return}
+    db.ref("locks/"+id+"/allow/"+uid).set(true).then(function(){lkMsg(gameName(id)+" débloqué pour "+lkPseudo(uid)+" uniquement.");toast("👤 Jeu débloqué pour "+lkPseudo(uid))}).catch(lkFail);
+    return;
+  }
   if(e.target.closest(".lkUn")){
     db.ref("locks/"+id).remove().then(function(){lkMsg(gameName(id)+" débloqué.");toast("🔓 Jeu débloqué")}).catch(lkFail);
   }else if(e.target.closest(".lkGo")){
@@ -6006,7 +6022,7 @@ $("lkList").addEventListener("click",function(e){
       if(!(n>0)){lkMsg("Entre une durée valide.",true);return}
       until=lkNow()+n*unit;
     }
-    db.ref("locks/"+id).set({until:until,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP})
+    db.ref("locks/"+id).update({until:until,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP})
       .then(function(){lkMsg(gameName(id)+" bloqué"+(until?" pour "+n+" "+row.querySelector(".lkU").selectedOptions[0].text:" jusqu’au déblocage")+".")}).catch(lkFail);
   }
 });

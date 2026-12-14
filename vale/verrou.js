@@ -24,6 +24,7 @@ load("firebase-app-compat.js").then(function(){return Promise.all([load("firebas
   function check(){
     if(!ready)return;clearTimeout(timer);
     var now=Date.now()+off,on=lock&&(!lock.until||lock.until>now);
+    var uid=firebase.auth().currentUser&&firebase.auth().currentUser.uid;if(on&&uid&&lock.allow&&lock.allow[uid]===true)on=false; /* jeu débloqué pour ce joueur précis */
     if(on&&!admin){block("🔒 Unsung Vale est bloqué par un admin.");if(lock.until)timer=setTimeout(check,Math.min(lock.until-now+500,3600000))}
     else open_();
   }
