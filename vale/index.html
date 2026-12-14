@@ -6,6 +6,9 @@ window.__UVL=function(t,d,a){
   var lite=d.fx===false;window.__uvLite.value=lite?1:0;t.lite=lite;
   if(lite){t.shadows.enabled=false;t.ao.enabled=false;t.taa.enabled=false;t.bloomOn=false;if(t.volumetrics)t.volumetrics.enabled=false;if(a&&a.group)a.group.visible=false;t.sky.tilesPerFrame=0;t.tonemap.uniforms.uSharpen.value=0}
 };
+
+/* MELEC-MTNE : la Vallée en noir et blanc, recolorée zone par zone par les raids */
+window.__uvW={m:{value:0},s:{value:0},z:{value:new Float32Array(128)}};
 </script><script src="/melec-pmtne/vale/verrou.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1001,7 +1004,7 @@ function endEv(win,g){var c=EV.cur;EV.cur=null;EV.next=150+Math.random()*90;
   shards(sh);xp(g,x2);save()}
 function evTick(g,dt){
   var p=g.player,P=g.particles,V=g.vfx,c=EV.cur;
-  if(!c){EV.next-=dt;if(EV.next<=0){EV.next=20;if(!inCombat(g)&&p.state!=="dead"){var ok=Math.random()<.55?startRift(g)||startRace(g):startRace(g)||startRift(g);}}return}
+  if(!c){EV.next-=dt;if(EV.next<=0){EV.next=20;if(!inCombat(g)&&p.state!=="dead"&&!(window.UVR&&UVR.busy())){var ok=Math.random()<.55?startRift(g)||startRace(g):startRace(g)||startRift(g);}}return}
   c.t+=dt;var dx=c.x-p.pos.x,dz=c.z-p.pos.z,dist=Math.hypot(dx,dz);
   if(c.type==="rift"){
     var col=[4.2,1.6,7.5];
@@ -1072,7 +1075,7 @@ var hookedEv=false;
 function hookEvents(g){if(hookedEv)return;hookedEv=true;g.on(function(e,t){t=t||{};
   if(e==="tuned")addPts(400);else if(e==="bell"&&t.done)addPts(150);else if(e==="levelUp")addPts(40+10*(t.lvl||t.level||1));
   else if(e==="grant")addPts(100);else if(e==="people"&&t.type==="wake")addPts(40);else if(e==="note")addPts(5);else if(e==="charm"||e==="geode")addPts(30);else if(e==="ending")addPts(3000)})}
-window.UVA={ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now()}}};
+window.UVA={ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now()}},pts:function(n){addPts(n)},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
 var lastCast=0,seen=new Set(),spellHit=new WeakMap();
 
 /* =================================================================== */
@@ -1400,6 +1403,190 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||n
   respawn(g,dt);
   if(!told)for(var i=0;i<homes.length;i++){var h=homes[i],p=g.player;if(h.e&&h.e.alive&&h.e.state!=="dormant"&&Math.hypot(h.x-p.pos.x,h.z-p.pos.z)<30){told=true;try{if(!localStorage.getItem("uv-elem-told")){localStorage.setItem("uv-elem-told","1");window.__story.say("uveF","Un "+EL[h.id].name.toLowerCase()+" s'assemble devant toi ! Chaque élémentaire porte la magie d'un coin de la Vallée.",6)}}catch(e){}break}}
 }
+requestAnimationFrame(tick);
+})();
+
+/* =====================================================================
+   UNSUNG VALE — LES RAIDS ET LA COULEUR (ajout MELEC-MTNE)
+   La Vallée commence entièrement en noir et blanc. Des sites de raid sont
+   répartis sur toute la carte : on s'y rend, on lance le raid (touche T),
+   on tient les vagues, et la couleur revient sur toute la zone autour.
+   Quand tous les raids sont gagnés, toute la carte est colorée.
+   + Le Guide du jeu (histoire, but, commandes) : au premier lancement,
+     dans le menu et en jeu avec la touche I.
+   ===================================================================== */
+(function(){
+"use strict";
+var KEY="uv-raids-v1",SEEN="uv-guide-v1";
+var S={done:[]};try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.done)S=v}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function G(){return window.__story&&window.__story.game}
+function A(n,o){try{var a=window.__audio;if(!a)return;var m=a.manifest&&a.manifest.sfx;if(m&&!m[n])n={crystal:"pickup",wake:"pulse",bell:"spire_tune",hit_light:"hit"}[n]||n;a.sfx(n,o||{})}catch(e){}}
+function W(){return window.__uvW}
+function rnd(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
+function camYaw(g){try{var c=g.pipe.camera,v=new c.position.constructor();c.getWorldDirection(v);return Math.atan2(v.x,v.z)}catch(e){return g.player.yaw||0}}
+var NAMES=["la Cour des Pétales","le Bois Roux","les Terrasses","le Gué d'Argent","la Lande","les Ruines","le Verger","la Combe","les Falaises","le Val Gris","la Clairière","le Plateau","les Moulins","la Source","le Col","les Jardins","le Pont Brisé","la Forge","les Prés","le Belvédère","la Grotte","les Cloîtres","le Marais","les Hauts"];
+
+/* ---------- sites de raid répartis sur toute la carte ---------- */
+var sites=null,spawnZ=null;
+function okSpot(g,x,z){var y;try{y=g.world.groundHeight(x,z)}catch(e){return null}if(!isFinite(y))return null;try{if(Number.isFinite(g.world.waterLevel(x,z)))return null}catch(e){}
+  for(var j=0;j<8;j++){var b=j/8*6.283,y2;try{y2=g.world.groundHeight(x+Math.cos(b)*6,z+Math.sin(b)*6)}catch(e){return null}if(!isFinite(y2)||Math.abs(y2-y)>1.8)return null}return y}
+function buildSites(g){
+  var pts=(g.spires||[]).map(function(s){return[s.x,s.z]}),sp=g.sites&&g.sites.spawn||{x:0,z:0};pts.push([sp.x,sp.z]);
+  var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});
+  x0-=160;x1+=160;z0-=160;z1+=160;var C=6,Rw=4,cw=(x1-x0)/C,ch=(z1-z0)/Rw,R=rnd(777),out=[];
+  for(var r=0;r<Rw;r++)for(var c=0;c<C;c++){var cx=x0+(c+.5)*cw,cz=z0+(r+.5)*ch,found=null;
+    for(var t=0;t<60&&!found;t++){var a=t*2.4,d=t<1?0:6+t*3.2,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(Math.abs(x-cx)>cw*.48||Math.abs(z-cz)>ch*.48)continue;var y=okSpot(g,x,z);if(y!==null&&Math.hypot(x-sp.x,z-sp.z)>70)found={x:x,y:y,z:z}}
+    if(found){found.cx=cx;found.cz=cz;found.R=Math.hypot(cw,ch)*.62+Math.hypot(found.x-cx,found.z-cz);out.push(found)}}
+  out.forEach(function(s){s.dist=Math.hypot(s.x-sp.x,s.z-sp.z)});var sorted=out.slice().sort(function(a,b){return a.dist-b.dist});
+  sorted.forEach(function(s,i){s.tier=1+Math.min(3,Math.floor(i/Math.max(1,sorted.length/4)))});
+  var ids=window.UVE?UVE.types:null,els=["sylve","givre","roc","fleur","neant","magma","zephyr","mousse","orage","ivoire"];
+  out.forEach(function(s,i){s.id=i;s.name=NAMES[i%NAMES.length];s.el=els[i%10];s.done=S.done.indexOf(i)>=0;s.anim=s.done?1:0});
+  spawnZ=S.home?{x:S.home.x,z:S.home.z,R:70}:{x:sp.x,z:sp.z,R:70};sites=out}
+function doneN(){return sites?sites.filter(function(s){return s.done}).length:0}
+function allDone(){return sites&&sites.length&&doneN()===sites.length}
+var fade=1;
+function writeUniforms(dt){var w=W();if(!w||!sites)return;var z=w.z.value;z.fill(0);
+  z[0]=spawnZ.x;z[1]=spawnZ.z;z[2]=spawnZ.R;z[3]=1;
+  sites.forEach(function(s,i){if(i>=31)return;if(s.done&&s.anim<1)s.anim=Math.min(1,s.anim+dt/5);var k=s.done?s.anim:0;if(k<=0)return;var e=1-Math.pow(1-k,3);z[(i+1)*4]=s.x;z[(i+1)*4+1]=s.z;z[(i+1)*4+2]=s.R*e;z[(i+1)*4+3]=1});
+  var target=allDone()?0:1;fade+=(target-fade)*Math.min(1,dt*.35);w.m.value=fade;w.s.value=sites.length?1-doneN()/sites.length:1}
+
+/* ---------- le raid ---------- */
+var RAID=null;
+var POOL={1:[["e",3],["thrall",2]],2:[["e",3],["m",1],["hound",2]],3:[["e",2],["m",2],["g",1],["lancer",1]],4:[["m",2],["g",2],["e",2]]};
+function startRaid(g,s){if(RAID||s.done)return;var waves=s.tier>=3?4:3;RAID={s:s,wave:0,waves:waves,foes:[],pause:1.2,t:0};
+  hideBtn();A("slam",{volume:.6,pitch:.6,spread:0});A("wake",{volume:.5,pitch:.7,spread:0,wet:.7});
+  try{UVA.banner("Raid — "+s.name)}catch(e){}g.vfx.wave(s.x,s.y+.1,s.z,{r0:.5,r1:24,life:1,strength:1.5,width:.12,color:[4.5,3.4,1.2]});g.rig&&g.rig.addShake(.3);
+  try{window.__story.say("uvrS","Le raid commence ! Reste dans le cercle et abats toutes les vagues pour rendre la couleur à la zone.",5)}catch(e){}}
+function spawnWave(g){var R=RAID,s=R.s,P=g.particles,list=POOL[Math.min(4,s.tier+(R.wave>=3?1:0))].slice();
+  if(R.wave===R.waves)list.push(["chef",1]);
+  list.forEach(function(it){for(var n=0;n<it[1];n++){var a=Math.random()*6.283,r=6+Math.random()*9,x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r,e=null,k=it[0];
+    try{if(k==="e"||k==="m"||k==="g"||k==="chef"){var id=(k==="e"?"":k==="chef"?"g_":k+"_")+s.el;
+        if(window.UVE)e=UVE.spawn(id,x,z,"raid",s.y,k==="chef"?{elite:true,tint:1,scale:1.45,hp:3.2,dmg:1.3,name:"Chef de raid",xp:4}:null);
+        if(!e)e=g.enemies.spawn(k==="chef"?"brute":"thrall",x,z,"raid",k==="chef"?{elite:true,tint:1,scale:1.4,hp:3,name:"Chef de raid"}:null,s.y);
+        if(k==="chef")e.miniBoss=true}
+      else e=g.enemies.spawn(k,x,z,"raid",null,s.y);
+      e.state="rise";e.t=0;R.foes.push(e);P.burst(x,s.y+.5,z,14,{speed:3,life:.6,size:.07,color:[3,3,3.4],gravity:-1,drag:2})}catch(er){}}});
+  try{UVA.banner(R.wave===R.waves?"Dernière vague — le Chef de raid":"Vague "+R.wave+" / "+R.waves)}catch(e){}
+  g.vfx.wave(s.x,s.y+.1,s.z,{r0:.5,r1:16,life:.6,strength:1.2,width:.1,color:[3,3,3.4]});A("pulse",{volume:.5,pitch:.6,spread:0,wet:.6})}
+function endRaid(g,win,why){var R=RAID;RAID=null;if(!R)return;var s=R.s;
+  if(!win){try{UVA.card("Raid perdu",why||"La zone reste dans le silence. Reviens quand tu veux.","#9aa3b8")}catch(e){}return}
+  s.done=true;s.anim=0;if(S.done.indexOf(s.id)<0)S.done.push(s.id);save();
+  var L=1;try{L=g.prog.lvl||1}catch(e){}var pts=500+s.tier*150,sh=10+s.tier*5,xp=80*s.tier+20*L;
+  try{UVA.pts(pts)}catch(e){}try{UVM.addShards(sh)}catch(e){}try{g.prog.gain(xp)}catch(e){}try{g.prog.drop("gemme",s.x,s.y,s.z);g.prog.drop("soin",s.x+1.5,s.y,s.z)}catch(e){}
+  var n=doneN(),tot=sites.length;
+  try{UVA.card(n===tot?"La Vallée a retrouvé toutes ses couleurs !":"Zone libérée — "+s.name,n===tot?"Tous les raids sont gagnés. +"+pts+" points":"La couleur revient · raids "+n+" / "+tot+" · +"+pts+" points · +"+sh+" éclats","#e7c27d")}catch(e){}
+  var P=g.particles;for(var i=0;i<6;i++)g.vfx.wave(s.x,s.y+.1,s.z,{r0:2,r1:s.R*.5,life:2.2,strength:1.4,width:.14,color:[4.5,3.4,1.2],delay:i*.25});
+  P.burst(s.x,s.y+2,s.z,120,{speed:10,life:1.6,size:.1,color:[4.5,3.4,1.2],gravity:3,drag:1.2,up:4});g.flash=Math.max(g.flash||0,.5);g.rig&&g.rig.addShake(.4);
+  A("spire_tune",{volume:.7,spread:0,wet:.8});A("bell",{volume:.5,pitch:1,spread:0,wet:.8})}
+function raidTick(g,dt){var R=RAID;if(!R)return;var p=g.player,s=R.s,P=g.particles;R.t+=dt;
+  var d=Math.hypot(p.pos.x-s.x,p.pos.z-s.z);
+  /* cercle du raid */
+  for(var i=0;i<3;i++){var a=Math.random()*6.283;P.spawn(s.x+Math.cos(a)*24,s.y+.2,s.z+Math.sin(a)*24,{vel:[0,1.2,0],life:.9,size:.09,color:[4.5,3.4,1.2],drag:.6})}
+  if(p.state==="dead"){endRaid(g,false,"Tu es tombé. La zone reste dans le silence — retente le raid.");return}
+  if(d>55){endRaid(g,false,"Tu as quitté le cercle du raid. Reviens et relance-le avec T.");return}
+  R.foes=R.foes.filter(function(e){return e.alive});
+  if(!R.foes.length){R.pause-=dt;if(R.pause<=0){if(R.wave>=R.waves){endRaid(g,true);return}R.wave++;spawnWave(g);R.pause=2.5}}}
+
+/* repères dans le monde : colonne de lumière blanche sur chaque raid non fait */
+function markers(g,dt){if(!sites)return;var p=g.player,P=g.particles;sites.forEach(function(s){if(s.done||RAID&&RAID.s===s)return;var d=Math.hypot(p.pos.x-s.x,p.pos.z-s.z);if(d>420)return;
+  var q=d<60?1:.5;if(Math.random()<.9*q){var h=Math.random()*30;P.spawn(s.x+(Math.random()-.5)*.8,s.y+h,s.z+(Math.random()-.5)*.8,{vel:[0,3,0],life:.9,size:.22,color:[3,3,3.2],drag:.4,alpha:.8})}
+  if(d<60&&Math.random()<dt*1.2)g.vfx.wave(s.x,s.y+.1,s.z,{r0:2,r1:9,life:1.2,strength:.6,width:.06,color:[3,3,3.2]})})}
+
+/* ---------- interface ---------- */
+var css=document.createElement("style");
+css.textContent=
+"#uvrHud{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:40;display:flex;flex-direction:column;align-items:center;gap:4px;font:400 13.5px var(--text,'Jost Variable',sans-serif);color:#ffffffa3;text-shadow:0 1px 3px #00000080,0 1px 14px #00000080;pointer-events:none;white-space:nowrap;zoom:var(--s,1)}"+
+"#uvrHud .l1{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:12.5px;letter-spacing:.2em;text-transform:uppercase;color:#e7c27d}#uvrHud .l1 em{font-style:normal;color:#ffffffa3;letter-spacing:.05em;text-transform:none}"+
+"#uvrHud .l2{display:flex;align-items:center;gap:8px}#uvrHud .l2 svg{width:12px;height:12px;color:#e7c27d}#uvrHud b{font-weight:400;color:#fffffff2}"+
+"#uvrHud .bar{width:180px;height:1px;background:#ffffff26;margin-top:2px}#uvrHud .bar i{display:block;height:100%;background:#e7c27d;transition:width .8s var(--ease,ease)}"+
+"#uvrBtn{position:fixed;left:50%;bottom:18%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:16px;font:400 16px var(--text,'Jost Variable',sans-serif);color:#fffffff2;text-shadow:0 1px 3px #00000080,0 1px 14px #00000080;cursor:pointer;background:none;border:0;padding:6px 10px;white-space:nowrap}"+
+"#uvrBtn.on{display:flex;animation:uvrIn .4s var(--ease,ease)}@keyframes uvrIn{from{opacity:0}}#uvrBtn:before,#uvrBtn:after{display:none!important}#uvrBtn:hover{transform:translateX(-50%)!important;color:#e7c27d}"+
+"#uvrBtn .k{position:relative;display:grid;place-items:center;width:26px;height:26px;font-size:13.5px;font-weight:500}#uvrBtn .k:before{content:'';position:absolute;inset:1px;background:#0a0c10bd;box-shadow:inset 0 0 0 1px #e7c27d;transform:rotate(45deg);z-index:-1}"+
+"#uvrBtn small{display:block;font-size:12.5px;color:#ffffffa3;margin-top:1px}#uvrBtn .tx{text-align:left}"+
+"#uvg{position:fixed;inset:0;z-index:9500;display:none;background:#080a0efa;font-family:var(--text,'Jost Variable',sans-serif);color:#fffffff2;padding:clamp(18px,4vh,44px) clamp(20px,5vw,84px);box-sizing:border-box}"+
+"#uvg.on{display:flex;gap:44px;animation:uvrIn .5s var(--ease,ease) both}"+
+"#uvg nav{width:240px;flex:0 0 auto;border-right:1px solid #ffffff26;padding-right:20px;overflow:auto}"+
+"#uvg nav h3{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-weight:200;font-size:34px;margin:0 0 4px}#uvg nav .rl{height:1px;width:140px;background:linear-gradient(90deg,#e7c27d,#e7c27d00);margin:6px 0 16px}"+
+"#uvg button{font-family:var(--display,'Josefin Sans Variable',sans-serif);transform:none!important;background:none;border:0;cursor:pointer;color:#ffffffa3;transition:color .25s,border-color .25s}#uvg button:before,#uvg button:after{display:none!important}"+
+"#uvg nav button{display:block;width:100%;text-align:left;border-left:1px solid transparent;padding:8px 0 8px 14px;font-size:17px;font-weight:300}#uvg nav button.on,#uvg nav button:hover{color:#fff;border-left-color:#e7c27d}"+
+"#uvg article{flex:1;max-width:720px;overflow:auto;padding-right:8px;scrollbar-width:thin;scrollbar-color:#ffffff38 transparent}"+
+"#uvg article .ch{font-family:var(--display,'Josefin Sans Variable',sans-serif);letter-spacing:.2em;text-transform:uppercase;color:#e7c27d;font-size:13px}"+
+"#uvg article h2{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-weight:200;font-size:clamp(30px,4vw,44px);margin:4px 0 6px}"+
+"#uvg article .rl{position:relative;height:1px;width:200px;background:linear-gradient(90deg,#e7c27d,#e7c27d00);margin:8px 0 20px}"+
+"#uvg article p{font-size:16.5px;line-height:1.7;color:#ffffffc8;margin:0 0 12px}#uvg article p b{color:#fff;font-weight:500}"+
+"#uvg article ul{list-style:none;padding:0;margin:0 0 14px}#uvg article li{position:relative;padding:5px 0 5px 22px;font-size:15.5px;line-height:1.55;color:#ffffffc8}#uvg article li:before{content:'';position:absolute;left:3px;top:13px;width:6px;height:6px;background:#e7c27d;transform:rotate(45deg)}"+
+"#uvg article li kbd{font:500 13px var(--text,'Jost Variable',sans-serif);color:#fff;padding:1px 7px;box-shadow:inset 0 0 0 1px #e7c27d73;margin-right:6px}"+
+"#uvg .nav2{display:flex;justify-content:space-between;align-items:center;margin-top:18px;border-top:1px solid #ffffff26;padding-top:12px}#uvg .nav2 button{font-size:20px;font-weight:300;padding:6px 2px}#uvg .nav2 button:hover{color:#fff}#uvg .nav2 .go{color:#fff}#uvg .nav2 span{font-size:12.5px;color:#ffffff61}"+
+"#uvgOpen{margin-top:2px}"+
+"@media(max-width:760px){#uvg.on{flex-direction:column;gap:14px}#uvg nav{width:auto;border-right:0;border-bottom:1px solid #ffffff26;padding:0 0 8px;max-height:28vh}#uvg nav h3{font-size:24px}}";
+document.head.appendChild(css);
+var hud=null,btn=null;
+function buildUi(){if(hud)return;hud=document.createElement("div");hud.id="uvrHud";document.body.appendChild(hud);
+  btn=document.createElement("button");btn.id="uvrBtn";btn.type="button";document.body.appendChild(btn);
+  btn.addEventListener("click",function(e){e.stopPropagation();var g=G();if(g&&near)startRaid(g,near)})}
+function hideBtn(){if(btn)btn.classList.remove("on")}
+var near=null,lastH=0;
+function drawHud(g){var now=performance.now();if(now-lastH<120)return;lastH=now;var show=g.state==="playing"&&!g.cine&&sites&&sites.length;hud.style.display=show?"":"none";if(!show){hideBtn();return}
+  var p=g.player,n=doneN(),tot=sites.length,pc=Math.round(n/tot*100);
+  var html='<div class="l1">Raids '+n+' / '+tot+' <em>· Vallée colorée '+pc+' %</em></div><div class="bar"><i style="width:'+pc+'%"></i></div>';
+  if(RAID){var R=RAID,alive=R.foes.filter(function(e){return e.alive}).length;html+='<div class="l2"><b>Raid — '+R.s.name+'</b> · vague '+Math.max(1,R.wave)+' / '+R.waves+' · '+alive+' ennemi'+(alive>1?'s':'')+'</div>'}
+  else if(!allDone()){var best=null,bd=1e9;sites.forEach(function(s){if(s.done)return;var d=Math.hypot(s.x-p.pos.x,s.z-p.pos.z);if(d<bd){bd=d;best=s}});
+    if(best){var ang=Math.atan2(best.x-p.pos.x,best.z-p.pos.z)-camYaw(g);html+='<div class="l2"><svg viewBox="0 0 16 16" style="transform:rotate('+(-ang*57.3).toFixed(0)+'deg)"><path d="M8 1l4 8-4 6-4-6Z" fill="currentColor"/></svg>Raid le plus proche · <b>'+best.name+'</b> · '+Math.round(bd)+' m · '+"★".repeat(best.tier)+'</div>'}}
+  hud.innerHTML=html;
+  near=null;if(!RAID)sites.forEach(function(s){if(!s.done&&Math.hypot(s.x-p.pos.x,s.z-p.pos.z)<16)near=s});
+  if(near&&!btn.classList.contains("on")||near&&btn.dataset.id!==String(near.id)){btn.dataset.id=near.id;btn.innerHTML='<span class="k">T</span><span class="tx">Lancer le raid — '+near.name+'<small>Difficulté '+"★".repeat(near.tier)+' · '+(near.tier>=3?4:3)+' vagues + un Chef de raid · la couleur reviendra sur toute la zone</small></span>';btn.classList.add("on")}
+  else if(!near)hideBtn()}
+
+/* ---------- le Guide du jeu ---------- */
+var PAGES=[
+ {n:"L'histoire",ch:"Le début",h:"La Vallée s'est tue",b:'<p>Autrefois, toute la Vallée chantait. Chaque pierre, chaque arbre, chaque rivière avait sa note, et c\'est ce chant qui lui donnait ses couleurs.</p><p>Puis le <b>Silence</b> est tombé. Il a volé les voix des habitants et les couleurs du monde : la Vallée est devenue <b>noire et blanche</b>. Le Silence a pris forme : les <b>Muets</b>, des créatures d\'éclats, et les <b>Élémentaires</b>, des esprits de pierre, de bois, de glace ou de feu qu\'il a corrompus.</p><p>Toi, tu es le dernier à porter encore une note. Là où tu passes, un peu de couleur tient bon. C\'est à toi de rendre son chant à la Vallée.</p>'},
+ {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b>. Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
+ {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Si tu meurs ou si tu sors du cercle, le raid est perdu : tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li></ul>'},
+ {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li></ul>'},
+ {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout ce que tu fais rapporte des points (les boss et les raids beaucoup). Ils sont envoyés au <b>classement du site</b>.</li></ul>'}
+];
+var gd=null,gi=0,gIntro=false,gWas=false;
+function guideHtml(){var P=PAGES[gi];
+  return '<nav><h3>Guide</h3><div class="rl"></div>'+PAGES.map(function(p,i){return '<button data-p="'+i+'"'+(i===gi?' class="on"':'')+'>'+p.n+'</button>'}).join("")+'</nav>'+
+  '<article><div class="ch">'+P.ch+'</div><h2>'+P.h+'</h2><div class="rl"></div>'+P.b+
+  '<div class="nav2">'+(gi>0?'<button data-go="-1">Précédent</button>':'<span></span>')+'<span>'+(gi+1)+' / '+PAGES.length+' · Échap pour fermer</span>'+(gi<PAGES.length-1?'<button class="go" data-go="1">Suivant</button>':'<button class="go" data-x="1">'+(gIntro?'Commencer':'Fermer')+'</button>')+'</div></article>'}
+function openGuide(intro){var g=G();gIntro=!!intro;gi=0;
+  if(!gd){gd=document.createElement("div");gd.id="uvg";document.body.appendChild(gd);
+    gd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();
+      if(b.dataset.p!==undefined){gi=+b.dataset.p;gd.innerHTML=guideHtml();return}
+      if(b.dataset.go){gi=Math.max(0,Math.min(PAGES.length-1,gi+ +b.dataset.go));gd.innerHTML=guideHtml();return}
+      if(b.dataset.x)closeGuide()})}
+  gWas=false;if(g&&g.state==="playing"){gWas=true;try{g.pause()}catch(e){}}
+  try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  gd.innerHTML=guideHtml();gd.classList.add("on")}
+function closeGuide(){if(!gd)return;gd.classList.remove("on");try{localStorage.setItem(SEEN,"1")}catch(e){}var g=G();if(gWas&&g){try{g.resume()}catch(e){}}gWas=false}
+function guideOpen(){return gd&&gd.classList.contains("on")}
+function injectMenu(){[].forEach.call(document.querySelectorAll('#ui [data-act="settings"]'),function(b){if(b.previousElementSibling&&b.previousElementSibling.classList.contains("uvgBtn"))return;
+  var x=document.createElement("button");x.type="button";x.className="uvgBtn";x.textContent="Guide du jeu";x.addEventListener("click",function(e){e.stopPropagation();openGuide(false)});b.parentNode.insertBefore(x,b)})}
+addEventListener("keydown",function(e){
+  if(guideOpen()){if(e.code==="Escape"||e.code==="KeyI"){closeGuide()}else if(e.code==="ArrowRight"||e.code==="Enter"){if(gi<PAGES.length-1){gi++;gd.innerHTML=guideHtml()}else closeGuide()}else if(e.code==="ArrowLeft"&&gi>0){gi--;gd.innerHTML=guideHtml()}
+    e.stopImmediatePropagation();e.preventDefault();return}
+  if(e.repeat||document.querySelector("#uvh.on,#uvb.on,#mgBook.on"))return;var g=G();if(!g)return;
+  if(e.code==="KeyI"&&(g.state==="playing"||g.state==="paused")){openGuide(false);e.preventDefault();e.stopImmediatePropagation();return}
+  if(e.code==="KeyT"&&g.state==="playing"&&!g.cine&&near&&!RAID){startRaid(g,near);e.preventDefault()}
+},true);
+["keyup","mousedown","pointerdown","wheel"].forEach(function(n){addEventListener(n,function(e){if(guideOpen()&&!(e.target&&e.target.closest&&e.target.closest("#uvg")))e.stopImmediatePropagation()},true)});
+window.UVR={busy:function(){return !!RAID},guide:function(){openGuide(false)},sites:function(){return sites}};
+
+/* ---------- boucle ---------- */
+var last=0,introShown=false,introT=0;
+function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||now))/1000);last=now;var g=G();
+  injectMenu();
+  if(!g||!g.player||!g.world||!g.spires||!g.spires.length)return;
+  if(!sites)try{buildSites(g)}catch(e){console.warn(e);sites=[]}
+  writeUniforms(dt);buildUi();drawHud(g);
+  if(g.state!=="playing"||g.cine)return;
+  if(!S.home&&g.player.pos){S.home={x:g.player.pos.x,z:g.player.pos.z};save();spawnZ.x=S.home.x;spawnZ.z=S.home.z}
+  if(!introShown){var seen=null;try{seen=localStorage.getItem(SEEN)}catch(e){}if(seen)introShown=true;else if(document.querySelector("#uvh.on,#mgBook.on")||g.cine)introT=0;else{introT+=dt;if(introT>2.5){introShown=true;openGuide(true)}}}
+  markers(g,dt);raidTick(g,dt)}
+/* la couleur est retirée dès le titre, avant même de jouer */
+try{W().m.value=1;W().s.value=1}catch(e){}
 requestAnimationFrame(tick);
 })();
 
@@ -6234,6 +6421,9 @@ uniform sampler2D uAo;
 uniform float uAoStrength;
 uniform vec3 uVolInfo;     // x: enabled, y: march distance, z: unused
 uniform vec4 uMute[8];     // xz centre, radius, strength: where the land has fallen silent
+uniform float uWorldMute;
+uniform float uSkyGrey;
+uniform vec4 uColorZ[32];
 uniform vec4 uHero;        // xyz, radius: the hero keeps a small island of colour about him (radius 0: off)
 uniform float uTimeF;
 uniform vec2 uVolSize;
@@ -6273,12 +6463,24 @@ void main() {
     float ao = texture(uAo, vUv).r;
     col *= mix(1.0, ao, uAoStrength * (1.0 - 0.45 * saturate(luma(col) * 0.6)));
   }
+  if (sky && uWorldMute > 0.001) { float gs = luma(col); col = mix(col, vec3(gs), uWorldMute * uSkyGrey * 0.9); }
   if (!sky) {
     // Silence drains the colour out of the world; a thin warm rim marks its edge.
     vec3 wp = uCamPos + rd * dist;
     // Whoever carries the last note is never quite inside the silence: colour holds within
     // a few steps of him, on his clothes, on the paving at his feet, on whatever closes in.
     float hd = distance(wp, uHero.xyz), keep = uHero.w > 0.0 ? 1.0 - smoothstep(uHero.w * 0.4, uHero.w, hd + (vnoise(wp.xz * 1.7 + uTimeF * 0.3) - 0.5) * 0.5) : 0.0;
+    if (uWorldMute > 0.001) {
+      float lit = 0.0;
+      for (int j = 0; j < 32; j++) {
+        if (uColorZ[j].w <= 0.001) continue;
+        float dj = distance(wp.xz, uColorZ[j].xy) + (vnoise(wp.xz * 0.15) - 0.5) * 10.0;
+        lit = max(lit, (1.0 - smoothstep(uColorZ[j].z - 9.0, uColorZ[j].z, dj)) * uColorZ[j].w);
+      }
+      float wm = uWorldMute * (1.0 - lit) * (1.0 - keep * 0.6);
+      float gl = luma(col);
+      col = mix(col, vec3(gl) * 1.04, wm * 0.97 * (1.0 - smoothstep(2.5, 8.0, gl)));
+    }
     for (int i = 0; i < 8; i++) {
       if (uMute[i].w <= 0.001) continue;
       float d = distance(wp.xz, uMute[i].xy) + (vnoise(wp.xz * 0.21) - 0.5) * 7.0 + sin(uTimeF * 0.7 + wp.x * 0.05) * 0.8;
@@ -6456,7 +6658,7 @@ void main() {
   }
   float ao = max(0.0, 1.0 - sum * 5.0 / (R2 * R2 * R2 * float(N)) * 1.15);
   outColor = vec4(ao);
-}`,mu=class{constructor(e){this.pipe=e,this.enabled=!0,this.radius=1.3,this.pass=new Rl({fragment:pu,defines:e.depthDefines,uniforms:{...e.camUniforms,uDepth:{value:null},uTexel:{value:new z},uProjScale:{value:1},uFrame:e.globals.uFrame,uRadius:{value:this.radius}}})}setSize(e,t){this.target?.dispose(),this.target=zl(Math.ceil(e/2),Math.ceil(t/2),{type:l,format:b}),this.pass.uniforms.uTexel.value.set(1/e,1/t),this.rh=t}render(e,t,n){let r=this.pass.uniforms;return r.uDepth.value=t,r.uRadius.value=this.radius,r.uProjScale.value=.5*this.rh*n.projectionMatrix.elements[5],this.pass.render(e,this.target),this.target.texture}},hu=class{constructor(e){let t=e.globals;this.haze=new at(4e-5,900,.025,0),this.mist=new at(2e-4,60,2,0),this.mute=Array.from({length:8},()=>new at),this.hero=new at,this.uniforms={uHaze:{value:this.haze},uMist:{value:this.mist}},this.pass=new Rl({fragment:lu,defines:e.depthDefines,uniforms:{uColor:{value:null},uDepth:{value:null},uVol:{value:null},uVolInfo:{value:new V},uVolSize:{value:new z(1,1)},uMute:{value:this.mute},uHero:{value:this.hero},uTimeF:t.uTime,uAo:{value:null},uAoStrength:{value:0},...e.camUniforms,...e.sky.uniforms,...this.uniforms,uSunDir:t.uSunDir,uSunColor:t.uSunColor,uSH:t.uSH}})}render(e,t,n,r,i=null,a=0,o=null){let s=this.pass.uniforms;s.uAo.value=o,s.uAoStrength.value=o?this.aoStrength??.9:0,s.uColor.value=t,s.uDepth.value=n,s.uVol.value=i,s.uVolInfo.value.set(+!!i,a,0),i&&s.uVolSize.value.set(i.image.width,i.image.height),this.pass.render(e,r)}},gu=Array.from({length:16},(e,t)=>{let n=e=>{let n=1,r=0,i=t+1;for(;i>0;)n/=e,r+=i%e*n,i=Math.floor(i/e);return r};return[n(2)-.5,n(3)-.5]}),_u=class{constructor(e){this.pipe=e,this.prevViewProj=new U,this.jitter=new z,this.index=0,this.reset=!0,this.enabled=!0,this.pass=new Rl({fragment:uu,defines:e.depthDefines,uniforms:{uCurrent:{value:null},uHistory:{value:null},uDepth:{value:null},...e.camUniforms,uPrevViewProj:{value:this.prevViewProj},uJitter:{value:this.jitter},uRenderSize:{value:new z},uOutSize:{value:new z},uBlend:{value:.1},uReset:{value:1}}})}setSize(e,t){this.history?.forEach(e=>e.dispose()),this.history=[zl(e,t),zl(e,t)],this.pass.uniforms.uOutSize.value.set(e,t),this.reset=!0}applyJitter(e,t,n){if(!this.enabled){this.jitter.set(0,0);return}let[r,i]=gu[this.index=(this.index+1)%gu.length],a=e.projectionMatrix.elements;a[8]+=r*2/t,a[9]+=i*2/n,e.projectionMatrixInverse.copy(e.projectionMatrix).invert(),this.jitter.set(-r/t,-i/n)}render(e,t,n,r,i){let a=this.pass.uniforms,[o,s]=this.history;return a.uCurrent.value=t,a.uDepth.value=n,a.uHistory.value=o.texture,a.uRenderSize.value.set(r,i),a.uReset.value=+!!this.reset,this.pass.render(e,s),this.history=[s,o],this.reset=!1,s.texture}},vu=class{constructor(){this.levels=6,this.down=new Rl({fragment:du,uniforms:{uTex:{value:null},uTexel:{value:new z},uFirst:{value:0}}}),this.up=new Rl({fragment:fu,uniforms:{uTex:{value:null},uBase:{value:null},uTexel:{value:new z},uRadius:{value:1}}})}setSize(e,t){this.mips?.forEach(e=>e.dispose()),this.ups?.forEach(e=>e.dispose()),this.mips=[],this.ups=[];for(let n=0;n<this.levels;n++)e=Math.max(2,Math.floor(e/2)),t=Math.max(2,Math.floor(t/2)),this.mips.push(zl(e,t)),this.ups.push(zl(e,t))}render(e,t){let n=t;t.image?.width,t.image?.height;for(let t=0;t<this.levels;t++){let r=this.mips[t];this.down.uniforms.uTex.value=n,this.down.uniforms.uTexel.value.set(.5/r.width,.5/r.height),this.down.uniforms.uFirst.value=+(t===0),this.down.render(e,r),n=r.texture}let r=this.mips[this.levels-1].texture;for(let t=this.levels-2;t>=0;t--){let n=this.ups[t];this.up.uniforms.uTex.value=r,this.up.uniforms.uBase.value=this.mips[t].texture,this.up.uniforms.uTexel.value.set(1/n.width,1/n.height),this.up.render(e,n),r=n.texture}return r}},yu=`
+}`,mu=class{constructor(e){this.pipe=e,this.enabled=!0,this.radius=1.3,this.pass=new Rl({fragment:pu,defines:e.depthDefines,uniforms:{...e.camUniforms,uDepth:{value:null},uTexel:{value:new z},uProjScale:{value:1},uFrame:e.globals.uFrame,uRadius:{value:this.radius}}})}setSize(e,t){this.target?.dispose(),this.target=zl(Math.ceil(e/2),Math.ceil(t/2),{type:l,format:b}),this.pass.uniforms.uTexel.value.set(1/e,1/t),this.rh=t}render(e,t,n){let r=this.pass.uniforms;return r.uDepth.value=t,r.uRadius.value=this.radius,r.uProjScale.value=.5*this.rh*n.projectionMatrix.elements[5],this.pass.render(e,this.target),this.target.texture}},hu=class{constructor(e){let t=e.globals;this.haze=new at(4e-5,900,.025,0),this.mist=new at(2e-4,60,2,0),this.mute=Array.from({length:8},()=>new at),this.hero=new at,this.uniforms={uHaze:{value:this.haze},uMist:{value:this.mist}},this.pass=new Rl({fragment:lu,defines:e.depthDefines,uniforms:{uColor:{value:null},uDepth:{value:null},uVol:{value:null},uVolInfo:{value:new V},uVolSize:{value:new z(1,1)},uMute:{value:this.mute},uHero:{value:this.hero},uWorldMute:window.__uvW.m,uSkyGrey:window.__uvW.s,uColorZ:window.__uvW.z,uTimeF:t.uTime,uAo:{value:null},uAoStrength:{value:0},...e.camUniforms,...e.sky.uniforms,...this.uniforms,uSunDir:t.uSunDir,uSunColor:t.uSunColor,uSH:t.uSH}})}render(e,t,n,r,i=null,a=0,o=null){let s=this.pass.uniforms;s.uAo.value=o,s.uAoStrength.value=o?this.aoStrength??.9:0,s.uColor.value=t,s.uDepth.value=n,s.uVol.value=i,s.uVolInfo.value.set(+!!i,a,0),i&&s.uVolSize.value.set(i.image.width,i.image.height),this.pass.render(e,r)}},gu=Array.from({length:16},(e,t)=>{let n=e=>{let n=1,r=0,i=t+1;for(;i>0;)n/=e,r+=i%e*n,i=Math.floor(i/e);return r};return[n(2)-.5,n(3)-.5]}),_u=class{constructor(e){this.pipe=e,this.prevViewProj=new U,this.jitter=new z,this.index=0,this.reset=!0,this.enabled=!0,this.pass=new Rl({fragment:uu,defines:e.depthDefines,uniforms:{uCurrent:{value:null},uHistory:{value:null},uDepth:{value:null},...e.camUniforms,uPrevViewProj:{value:this.prevViewProj},uJitter:{value:this.jitter},uRenderSize:{value:new z},uOutSize:{value:new z},uBlend:{value:.1},uReset:{value:1}}})}setSize(e,t){this.history?.forEach(e=>e.dispose()),this.history=[zl(e,t),zl(e,t)],this.pass.uniforms.uOutSize.value.set(e,t),this.reset=!0}applyJitter(e,t,n){if(!this.enabled){this.jitter.set(0,0);return}let[r,i]=gu[this.index=(this.index+1)%gu.length],a=e.projectionMatrix.elements;a[8]+=r*2/t,a[9]+=i*2/n,e.projectionMatrixInverse.copy(e.projectionMatrix).invert(),this.jitter.set(-r/t,-i/n)}render(e,t,n,r,i){let a=this.pass.uniforms,[o,s]=this.history;return a.uCurrent.value=t,a.uDepth.value=n,a.uHistory.value=o.texture,a.uRenderSize.value.set(r,i),a.uReset.value=+!!this.reset,this.pass.render(e,s),this.history=[s,o],this.reset=!1,s.texture}},vu=class{constructor(){this.levels=6,this.down=new Rl({fragment:du,uniforms:{uTex:{value:null},uTexel:{value:new z},uFirst:{value:0}}}),this.up=new Rl({fragment:fu,uniforms:{uTex:{value:null},uBase:{value:null},uTexel:{value:new z},uRadius:{value:1}}})}setSize(e,t){this.mips?.forEach(e=>e.dispose()),this.ups?.forEach(e=>e.dispose()),this.mips=[],this.ups=[];for(let n=0;n<this.levels;n++)e=Math.max(2,Math.floor(e/2)),t=Math.max(2,Math.floor(t/2)),this.mips.push(zl(e,t)),this.ups.push(zl(e,t))}render(e,t){let n=t;t.image?.width,t.image?.height;for(let t=0;t<this.levels;t++){let r=this.mips[t];this.down.uniforms.uTex.value=n,this.down.uniforms.uTexel.value.set(.5/r.width,.5/r.height),this.down.uniforms.uFirst.value=+(t===0),this.down.render(e,r),n=r.texture}let r=this.mips[this.levels-1].texture;for(let t=this.levels-2;t>=0;t--){let n=this.ups[t];this.up.uniforms.uTex.value=r,this.up.uniforms.uBase.value=this.mips[t].texture,this.up.uniforms.uTexel.value.set(1/n.width,1/n.height),this.up.render(e,n),r=n.texture}return r}},yu=`
 uniform sampler2DShadow uShadowCsm;
 uniform sampler2DShadow uShadowStatic;
 uniform mat4 uCsmMat[2];
@@ -9253,7 +9455,7 @@ void main() {
           ${lC}
           <h1>Unsung Vale</h1>
           <div class="rule"><i></i></div>
-          <p class="sub">La vallée s'est tue. Réveille ses flèches et fais-la chanter de nouveau.</p>
+          <p class="sub">Le Silence a volé les couleurs de la Vallée. Gagne les raids pour les lui rendre, et réveille ses flèches.</p>
           <div class="menu">
             <button class="primary" data-act="play"></button>
             <div class="stand" hidden></div>
@@ -9262,7 +9464,7 @@ void main() {
             <button data-act="credits">Crédits</button>
           </div>
         </div>
-        <div class="foot">Tout ce que tu vois est généré par le code. · L : le Livre de l'histoire</div>
+        <div class="foot">Nouveau ? Ouvre le Guide du jeu · L : le Livre de l'histoire</div>
       </div>
       <div id="pause" class="screen side"><div class="panel">${lC}<h2>Pause</h2><div class="rule"><i></i></div><div class="menu">
         <button class="primary" data-act="resume">Reprendre</button><button data-act="photo">Mode photo</button><button data-act="unstuck">Revenir au dernier endroit sûr</button><button data-act="settings">Paramètres</button><button data-act="title">Retour au titre</button>
