@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,102088,a=>{"use strict";var b=a.i(152520);a.s(["SiteNoticeNav",0,function({rootRef:a}){return(0,b.p)(a,{onStart:()=>{let c=a.current;c&&(0,b.b)(c)[0]?.click()},autoFocus:!1}),null}])}]);

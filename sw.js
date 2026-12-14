@@ -10,18 +10,19 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith("melec-") && n !== CACHE).map(n => caches.delete(n)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;            /* Firebase, polices… : jamais touchés */
+  if (u.pathname.startsWith(new URL("course/", self.registration.scope).pathname)) return;  /* MELEC Racing a son propre cache */
   const nav = r.mode === "navigate";
   /* la page, quelle que soit l'adresse (?v=…, ?d=…), est rangée sous une seule clé ;
      les autres fichiers (icônes, manifeste) sous leur adresse sans « ?… » */
   const key = nav ? PAGE : u.origin + u.pathname;
-  if (nav) caches.keys().then(k => k.filter(n => n !== CACHE).forEach(n => caches.delete(n)));  /* vieux caches (melec-v1…) */
+  if (nav) caches.keys().then(k => k.filter(n => n.startsWith("melec-") && n !== CACHE).forEach(n => caches.delete(n)));  /* vieux caches (melec-v1…) */
   e.respondWith(
     fetch(r).then(res => {
       if (res && res.ok && (nav || CORE.some(c => u.pathname.endsWith(c.slice(1))))) {

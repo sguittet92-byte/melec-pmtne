@@ -1,0 +1,6 @@
+Contact: https://github.com/librecorsa/librecorsa/security/advisories/new
+Contact: mailto:contact@alpyalay.org
+Expires: 2027-06-12T15:17:59Z
+Preferred-Languages: en
+Canonical: https://librecorsa.org/.well-known/security.txt
+Policy: https://github.com/librecorsa/librecorsa/blob/main/SECURITY.md

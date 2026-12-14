@@ -2754,13 +2754,15 @@ function menuResume(){
 }
 document.addEventListener("visibilitychange",menuResume);
 function renderGames(){
-  var gc=GAMES.length+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
+  var gc=(GAMES.length+1)+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
   var html=GAMES.map(function(g){
     var lk=lkBlocks(g.id),lkA=adm.on?lkActive(g.id):null;
     return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(lkA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+(tourIs(g)?'<span class="ribbon rtour">🏆 Tournoi de la semaine</span>':'')+'<div class="art">'+gArt(g)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
       +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'"'+(lk?' disabled':'')+'>Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   }).join("");
+  /* MELEC Racing : page à part (dossier course/), ouverte dans un nouvel onglet */
+  html+='<div class="game"><div class="art"><img src="course/branding/icon-512.png" alt="" loading="lazy" style="width:100%;height:100%;object-fit:contain"></div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns"><a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a></div></div></div>';
   if(html!==GHTML){GHTML=html;$("games").innerHTML=html}
 }
 $("games").addEventListener("click",function(e){
