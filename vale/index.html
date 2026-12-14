@@ -8,7 +8,7 @@ window.__UVL=function(t,d,a){
 };
 
 /* MELEC-MTNE : la Vallée en noir et blanc, recolorée zone par zone par les raids */
-window.__uvW={m:{value:0},s:{value:0},z:{value:new Float32Array(128)}};
+window.__uvW={m:{value:0},s:{value:0},z:{value:new Float32Array(384)},n:{value:1},gf:{value:new Float32Array(4)},cf:{value:new Float32Array(4)}};
 </script><script src="/melec-pmtne/vale/verrou.js"></script>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -1382,7 +1382,14 @@ function breakUp(g,e,r,T){e.skinBroke=true;var P=g.particles,x=e.pos.x,y=e.pos.y
 /* --- apparition --- */
 function spawn(id,x,z,group,y,extra){var g=G();if(!g||!EL[id])return null;var T=EL[id],mods=T.fam==="g"?{name:T.name,hp:1.7,xp:1.8,scale:1.18,dmg:1.15}:T.fam==="m"?{name:T.name,hp:1.1,xp:1.4}:{name:T.name,hp:1.15,xp:1.2};if(extra)for(var k in extra)mods[k]=extra[k];
   var e=g.enemies.spawn(T.base,x,z,group||"elem",mods,y);e.elem=id;e.skin="elem";return e}
-window.UVE={spawn:spawn,ids:ALL,types:EL};
+window.UVE={spawn:spawn,ids:ALL,types:EL,
+  /* outils de modélisation partagés (vaisseau de l'introduction) */
+  kit:{B:B,rock:rock,tube:tube,gem:gem,shield:shield,L:L,rnd:rnd,
+    mesh:function(g,b,core,crack){var c=ctors(g);if(!c)return null;var geo=new c.BG();geo.setAttribute("position",new c.BA(new Float32Array(b.p),3));geo.setAttribute("aCol",new c.BA(new Float32Array(b.c),4));geo.setAttribute("aBar",new c.BA(new Float32Array(b.bar),3));geo.computeBoundingSphere();
+      var gl=g.pipe.globals,mat=new c.SM({vertexShader:VS,fragmentShader:FS,uniforms:{uSunDir:gl.uSunDir,uSunColor:gl.uSunColor,uTime:gl.uTime,uFlash:{value:0},uWake:{value:1},uGlow:{value:V3(g,core)},uCrack:{value:V3(g,crack||core)}}});mat.side=2;
+      var m=new c.M(geo,mat);m.frustumCulled=false;m.rotation.order="YXZ";g.pipe.scene.add(m);return m}},
+  visual:function(g,id){var r=take(g,id);if(!r)return null;r.pa.array.set(r.m.p);r.pa.needsUpdate=true;r.mat.uniforms.uWake.value=1;r.mesh.visible=true;return r},
+  release:function(r){if(r)give(r)}};
 
 /* placement dans la Vallée : chaque région a ses éléments */
 var placed=false,homes=[];
@@ -1417,8 +1424,8 @@ requestAnimationFrame(tick);
    ===================================================================== */
 (function(){
 "use strict";
-var KEY="uv-raids-v1",SEEN="uv-guide-v1";
-var S={done:[]};try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.done)S=v}catch(e){}
+var KEY="uv-raids-v2",SEEN="uv-guide-v1";
+var S={done:[],kills:[]};try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.done){S=v;S.kills=S.kills||[]}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function G(){return window.__story&&window.__story.game}
 function A(n,o){try{var a=window.__audio;if(!a)return;var m=a.manifest&&a.manifest.sfx;if(m&&!m[n])n={crystal:"pickup",wake:"pulse",bell:"spire_tune",hit_light:"hit"}[n]||n;a.sfx(n,o||{})}catch(e){}}
@@ -1434,23 +1441,42 @@ function okSpot(g,x,z){var y;try{y=g.world.groundHeight(x,z)}catch(e){return nul
 function buildSites(g){
   var pts=(g.spires||[]).map(function(s){return[s.x,s.z]}),sp=g.sites&&g.sites.spawn||{x:0,z:0};pts.push([sp.x,sp.z]);
   var x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;pts.forEach(function(p){x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);z0=Math.min(z0,p[1]);z1=Math.max(z1,p[1])});
-  x0-=160;x1+=160;z0-=160;z1+=160;var C=6,Rw=4,cw=(x1-x0)/C,ch=(z1-z0)/Rw,R=rnd(777),out=[];
+  x0-=160;x1+=160;z0-=160;z1+=160;var C=4,Rw=3,cw=(x1-x0)/C,ch=(z1-z0)/Rw,R=rnd(777),out=[];
   for(var r=0;r<Rw;r++)for(var c=0;c<C;c++){var cx=x0+(c+.5)*cw,cz=z0+(r+.5)*ch,found=null;
     for(var t=0;t<60&&!found;t++){var a=t*2.4,d=t<1?0:6+t*3.2,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(Math.abs(x-cx)>cw*.48||Math.abs(z-cz)>ch*.48)continue;var y=okSpot(g,x,z);if(y!==null&&Math.hypot(x-sp.x,z-sp.z)>70)found={x:x,y:y,z:z}}
-    if(found){found.cx=cx;found.cz=cz;found.R=Math.hypot(cw,ch)*.62+Math.hypot(found.x-cx,found.z-cz);out.push(found)}}
+    if(found){found.cx=cx;found.cz=cz;found.R=Math.hypot(cw,ch)*.6+Math.hypot(found.x-cx,found.z-cz);out.push(found)}}
   out.forEach(function(s){s.dist=Math.hypot(s.x-sp.x,s.z-sp.z)});var sorted=out.slice().sort(function(a,b){return a.dist-b.dist});
-  sorted.forEach(function(s,i){s.tier=1+Math.min(3,Math.floor(i/Math.max(1,sorted.length/4)))});
+  sorted.forEach(function(s,i){s.tier=1+Math.min(2,Math.floor(i/Math.max(1,sorted.length/3)))});
   var ids=window.UVE?UVE.types:null,els=["sylve","givre","roc","fleur","neant","magma","zephyr","mousse","orage","ivoire"];
   out.forEach(function(s,i){s.id=i;s.name=NAMES[i%NAMES.length];s.el=els[i%10];s.done=S.done.indexOf(i)>=0;s.anim=s.done?1:0});
   spawnZ=S.home?{x:S.home.x,z:S.home.z,R:70}:{x:sp.x,z:sp.z,R:70};sites=out}
 function doneN(){return sites?sites.filter(function(s){return s.done}).length:0}
 function allDone(){return sites&&sites.length&&doneN()===sites.length}
-var fade=1;
-function writeUniforms(dt){var w=W();if(!w||!sites)return;var z=w.z.value;z.fill(0);
-  z[0]=spawnZ.x;z[1]=spawnZ.z;z[2]=spawnZ.R;z[3]=1;
-  sites.forEach(function(s,i){if(i>=31)return;if(s.done&&s.anim<1)s.anim=Math.min(1,s.anim+dt/5);var k=s.done?s.anim:0;if(k<=0)return;var e=1-Math.pow(1-k,3);z[(i+1)*4]=s.x;z[(i+1)*4+1]=s.z;z[(i+1)*4+2]=s.R*e;z[(i+1)*4+3]=1});
-  var target=allDone()?0:1;fade+=(target-fade)*Math.min(1,dt*.35);w.m.value=fade;w.s.value=sites.length?1-doneN()/sites.length:1}
-
+var fade=1,finale=null,splashes=[];
+S.kills.forEach(function(k){splashes.push({x:k[0],z:k[1],r:k[2],a:1})});
+function addSplash(x,z,r){splashes.push({x:x,z:z,r:r,a:0});if(splashes.length>64)splashes.shift();S.kills.push([Math.round(x),Math.round(z),r]);if(S.kills.length>64)S.kills.shift();ksave=true}
+var ksave=false,ksT=0;
+function writeUniforms(dt){var w=W();if(!w||!sites)return;if(window.UVI&&UVI.active())return;var z=w.z.value;z.fill(0);var n=0;
+  function put(x,zz,r,ww){if(n>=96)return;z[n*4]=x;z[n*4+1]=zz;z[n*4+2]=r;z[n*4+3]=ww;n++}
+  put(spawnZ.x,spawnZ.z,spawnZ.R,1);
+  sites.forEach(function(s){if(!s.done)return;if(s.anim<1)s.anim=Math.min(1,s.anim+dt/4.5);var k=s.anim,e=1-Math.pow(1-k,3);put(s.x,s.z,s.R*e,1+(k<1?1.4*(1-k*k):0))});
+  splashes.forEach(function(p){if(p.a<1)p.a=Math.min(1,p.a+dt/1.6);var e=1-Math.pow(1-p.a,3);put(p.x,p.z,p.r*(.2+.8*e)*(1+.15*Math.sin(Math.min(1,p.a)*3.14)),1+(p.a<1?1.2*(1-p.a):0))});
+  w.n.value=n;
+  if(finale){finale.t+=dt;var fr=Math.min(1,finale.t/7),fe=1-Math.pow(1-fr,2);w.cf.value[0]=finale.x;w.cf.value[1]=finale.z;w.cf.value[2]=fe*4200;w.cf.value[3]=fr<1?1:0;if(fr>=1){finale=null;fade=0}}
+  else w.cf.value[3]=0;
+  var target=allDone()&&!finale?0:1;fade+=(target-fade)*Math.min(1,dt*.8);if(allDone()&&!finale&&fade<.02)fade=0;w.m.value=fade;w.s.value=sites.length?1-doneN()/sites.length:1;w.gf.value[3]=0;
+  ksT+=dt;if(ksave&&ksT>5){ksT=0;ksave=false;save()}}
+function bigFinale(g){var p=g.player;finale={x:p.pos.x,z:p.pos.z,t:0};var P=g.particles,cols=[[6,2,2],[6,4,1],[2,6,2],[1.5,4,7],[5,2,7],[6,6,2]];
+  for(var i=0;i<6;i++){P.burst(p.pos.x,p.pos.y+2,p.pos.z,80,{speed:14+i*2,life:2,size:.14,color:cols[i],gravity:2,drag:1,up:5})}
+  for(i=0;i<8;i++)g.vfx.wave(p.pos.x,p.pos.y+.2,p.pos.z,{r0:2,r1:60+i*30,life:2.5,strength:1.6,width:.16,color:cols[i%6],delay:i*.2});
+  g.vfx.wave(p.pos.x,p.pos.y+2,p.pos.z,{kind:1,r0:1,r1:30,life:1.2,strength:2,width:.2,color:[8,7,5]});g.flash=1;
+  A("shatter_big",{volume:.9,pitch:.6,spread:0});A("spire_tune",{volume:.8,spread:0,wet:.9});A("bell",{volume:.7,pitch:.8,spread:0,wet:.9});
+  try{UVA.card("La Vallée chante à nouveau !","Toutes les zones sont libérées — toute la carte a retrouvé ses couleurs","#e7c27d")}catch(e){}try{UVA.pts(5000)}catch(e){}}
+/* chaque ennemi abattu laisse une tache de couleur */
+var kseen=new Set();
+function killSplashes(g){g.enemies.list.forEach(function(e){if(e.alive){if(e.state!=="dormant")kseen.add(e)}else if(kseen.has(e)){kseen.delete(e);var r=e.def.boss?45:(e.miniBoss||e.elite)?22:12+(e.def.radius||.5)*4;addSplash(e.pos.x,e.pos.z,r);
+    var P=g.particles,cols=[[6,2.4,1.2],[2,6,2.2],[1.6,3.6,7],[6,5,1.4],[5,2,6]];for(var i=0;i<5;i++)P.burst(e.pos.x,e.pos.y+.6,e.pos.z,10,{speed:3+i,life:1.1,size:.08,color:cols[i],gravity:2,drag:1.6,up:1.5});
+    g.vfx.wave(e.pos.x,e.pos.y+.1,e.pos.z,{r0:.5,r1:r*.8,life:1.2,strength:1.2,width:.1,color:cols[Math.floor(Math.random()*5)]})}})}
 /* ---------- le raid ---------- */
 var RAID=null;
 var POOL={1:[["e",3],["thrall",2]],2:[["e",3],["m",1],["hound",2]],3:[["e",2],["m",2],["g",1],["lancer",1]],4:[["m",2],["g",2],["e",2]]};
@@ -1474,7 +1500,7 @@ function endRaid(g,win,why){var R=RAID;RAID=null;if(!R)return;var s=R.s;
   s.done=true;s.anim=0;if(S.done.indexOf(s.id)<0)S.done.push(s.id);save();
   var L=1;try{L=g.prog.lvl||1}catch(e){}var pts=500+s.tier*150,sh=10+s.tier*5,xp=80*s.tier+20*L;
   try{UVA.pts(pts)}catch(e){}try{UVM.addShards(sh)}catch(e){}try{g.prog.gain(xp)}catch(e){}try{g.prog.drop("gemme",s.x,s.y,s.z);g.prog.drop("soin",s.x+1.5,s.y,s.z)}catch(e){}
-  var n=doneN(),tot=sites.length;
+  var n=doneN(),tot=sites.length;if(n===tot)setTimeout(function(){var gg=G();if(gg)bigFinale(gg)},2500);
   try{UVA.card(n===tot?"La Vallée a retrouvé toutes ses couleurs !":"Zone libérée — "+s.name,n===tot?"Tous les raids sont gagnés. +"+pts+" points":"La couleur revient · raids "+n+" / "+tot+" · +"+pts+" points · +"+sh+" éclats","#e7c27d")}catch(e){}
   var P=g.particles;for(var i=0;i<6;i++)g.vfx.wave(s.x,s.y+.1,s.z,{r0:2,r1:s.R*.5,life:2.2,strength:1.4,width:.14,color:[4.5,3.4,1.2],delay:i*.25});
   P.burst(s.x,s.y+2,s.z,120,{speed:10,life:1.6,size:.1,color:[4.5,3.4,1.2],gravity:3,drag:1.2,up:4});g.flash=Math.max(g.flash||0,.5);g.rig&&g.rig.addShake(.4);
@@ -1541,14 +1567,14 @@ function drawHud(g){var now=performance.now();if(now-lastH<120)return;lastH=now;
 /* ---------- le Guide du jeu ---------- */
 var PAGES=[
  {n:"L'histoire",ch:"Le début",h:"La Vallée s'est tue",b:'<p>Autrefois, toute la Vallée chantait. Chaque pierre, chaque arbre, chaque rivière avait sa note, et c\'est ce chant qui lui donnait ses couleurs.</p><p>Puis le <b>Silence</b> est tombé. Il a volé les voix des habitants et les couleurs du monde : la Vallée est devenue <b>noire et blanche</b>. Le Silence a pris forme : les <b>Muets</b>, des créatures d\'éclats, et les <b>Élémentaires</b>, des esprits de pierre, de bois, de glace ou de feu qu\'il a corrompus.</p><p>Toi, tu es le dernier à porter encore une note. Là où tu passes, un peu de couleur tient bon. C\'est à toi de rendre son chant à la Vallée.</p>'},
- {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b>. Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
- {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Si tu meurs ou si tu sors du cercle, le raid est perdu : tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li></ul>'},
+ {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b> (chaque ennemi abattu ajoute aussi une petite tache de couleur). Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
+ {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Si tu meurs ou si tu sors du cercle, le raid est perdu : tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li><li>Chaque ennemi que tu abats laisse aussi une <b>tache de couleur</b> à l\'endroit où il tombe.</li><li>Il y a <b>12 raids</b> : quand ils sont tous gagnés, une grande vague de couleur repeint toute la carte.</li></ul>'},
  {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li></ul>'},
  {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout ce que tu fais rapporte des points (les boss et les raids beaucoup). Ils sont envoyés au <b>classement du site</b>.</li></ul>'}
 ];
 var gd=null,gi=0,gIntro=false,gWas=false;
 function guideHtml(){var P=PAGES[gi];
-  return '<nav><h3>Guide</h3><div class="rl"></div>'+PAGES.map(function(p,i){return '<button data-p="'+i+'"'+(i===gi?' class="on"':'')+'>'+p.n+'</button>'}).join("")+'</nav>'+
+  return '<nav><h3>Guide</h3><div class="rl"></div>'+PAGES.map(function(p,i){return '<button data-p="'+i+'"'+(i===gi?' class="on"':'')+'>'+p.n+'</button>'}).join("")+(window.UVI?'<button data-intro="1" style="margin-top:18px;font-size:14px">Revoir l\'introduction</button>':'')+'</nav>'+
   '<article><div class="ch">'+P.ch+'</div><h2>'+P.h+'</h2><div class="rl"></div>'+P.b+
   '<div class="nav2">'+(gi>0?'<button data-go="-1">Précédent</button>':'<span></span>')+'<span>'+(gi+1)+' / '+PAGES.length+' · Échap pour fermer</span>'+(gi<PAGES.length-1?'<button class="go" data-go="1">Suivant</button>':'<button class="go" data-x="1">'+(gIntro?'Commencer':'Fermer')+'</button>')+'</div></article>'}
 function openGuide(intro){var g=G();gIntro=!!intro;gi=0;
@@ -1556,6 +1582,7 @@ function openGuide(intro){var g=G();gIntro=!!intro;gi=0;
     gd.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();
       if(b.dataset.p!==undefined){gi=+b.dataset.p;gd.innerHTML=guideHtml();return}
       if(b.dataset.go){gi=Math.max(0,Math.min(PAGES.length-1,gi+ +b.dataset.go));gd.innerHTML=guideHtml();return}
+      if(b.dataset.intro){closeGuide();try{UVI.replay()}catch(x){}return}
       if(b.dataset.x)closeGuide()})}
   gWas=false;if(g&&g.state==="playing"){gWas=true;try{g.pause()}catch(e){}}
   try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
@@ -1572,7 +1599,7 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyT"&&g.state==="playing"&&!g.cine&&near&&!RAID){startRaid(g,near);e.preventDefault()}
 },true);
 ["keyup","mousedown","pointerdown","wheel"].forEach(function(n){addEventListener(n,function(e){if(guideOpen()&&!(e.target&&e.target.closest&&e.target.closest("#uvg")))e.stopImmediatePropagation()},true)});
-window.UVR={busy:function(){return !!RAID},guide:function(){openGuide(false)},sites:function(){return sites}};
+window.UVR={busy:function(){return !!RAID},guide:function(){openGuide(false)},sites:function(){return sites},splash:function(x,z,r){addSplash(x,z,r)}};
 
 /* ---------- boucle ---------- */
 var last=0,introShown=false,introT=0;
@@ -1583,10 +1610,136 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||n
   writeUniforms(dt);buildUi();drawHud(g);
   if(g.state!=="playing"||g.cine)return;
   if(!S.home&&g.player.pos){S.home={x:g.player.pos.x,z:g.player.pos.z};save();spawnZ.x=S.home.x;spawnZ.z=S.home.z}
+  if(window.UVI&&(UVI.active()||UVI.pending()))return;
   if(!introShown){var seen=null;try{seen=localStorage.getItem(SEEN)}catch(e){}if(seen)introShown=true;else if(document.querySelector("#uvh.on,#mgBook.on")||g.cine)introT=0;else{introT+=dt;if(introT>2.5){introShown=true;openGuide(true)}}}
-  markers(g,dt);raidTick(g,dt)}
+  markers(g,dt);raidTick(g,dt);killSplashes(g)}
 /* la couleur est retirée dès le titre, avant même de jouer */
 try{W().m.value=1;W().s.value=1}catch(e){}
+requestAnimationFrame(tick);
+})();
+
+/* =====================================================================
+   UNSUNG VALE — L'INTRODUCTION (ajout MELEC-MTNE)
+   Au tout premier lancement : la Vallée en couleurs, un immense vaisseau
+   de pierre et de végétation arrive, des golems en tombent et atterrissent,
+   son cœur se charge… explosion : une vague grise traverse toute la carte.
+   Le but est posé : rendre ses couleurs à la Vallée.
+   Revoir : bouton dans le Guide (touche I).
+   ===================================================================== */
+(function(){
+"use strict";
+var KEY="uv-intro-v1";
+function G(){return window.__story&&window.__story.game}
+function W(){return window.__uvW}
+function A(n,o){try{var a=window.__audio;if(!a)return;var m=a.manifest&&a.manifest.sfx;if(m&&!m[n])n={crystal:"pickup",wake:"pulse",bell:"spire_tune",hit_light:"hit"}[n]||n;a.sfx(n,o||{})}catch(e){}}
+var seen=false;try{seen=!!localStorage.getItem(KEY)}catch(e){}
+var RUN=null,forced=false;
+
+var css=document.createElement("style");
+css.textContent=
+"body.uviOn #hud,body.uviOn #mgHud,body.uviOn #uvaTrk,body.uviOn #uvaHb,body.uviOn #uvrHud,body.uviOn #uvbBtn,body.uviOn #uvaCmp,body.uviOn #uvrBtn,body.uviOn #mgGain{opacity:0!important;pointer-events:none!important}"+
+"#uvi{position:fixed;inset:0;z-index:8000;pointer-events:none;display:none}#uvi.on{display:block}"+
+"#uvi .bar{position:absolute;left:0;right:0;height:11vh;background:#000;transition:transform 1.2s var(--ease,ease)}#uvi .bar.t{top:0;transform:translateY(-100%)}#uvi .bar.b{bottom:0;transform:translateY(100%)}#uvi.on .bar{transform:none}"+
+"#uvi .cap{position:absolute;left:50%;bottom:13vh;transform:translateX(-50%);width:min(860px,90vw);text-align:center;font:200 clamp(20px,2.4vw,30px) var(--display,'Josefin Sans Variable',sans-serif);letter-spacing:.015em;color:#fffffff2;text-shadow:0 2px 24px #000,0 1px 3px #000;opacity:0;transition:opacity 1s ease}#uvi .cap.on{opacity:1}"+
+"#uvi .cap small{display:block;margin-top:8px;font:400 14px var(--text,'Jost Variable',sans-serif);color:#ffffffa3;letter-spacing:.02em}"+
+"#uvi .skip{position:absolute;right:28px;bottom:calc(11vh + 14px);font:400 12.5px var(--text,'Jost Variable',sans-serif);color:#ffffff80;text-shadow:0 1px 3px #000}"+
+"#uvi .flash{position:absolute;inset:0;background:#fff;opacity:0;transition:opacity .15s}#uvi .fade{position:absolute;inset:0;background:#000;opacity:0;transition:opacity 1.2s}";
+document.head.appendChild(css);
+var ov=null;
+function ui(){if(ov)return;ov=document.createElement("div");ov.id="uvi";ov.innerHTML='<div class="fade"></div><div class="flash"></div><div class="bar t"></div><div class="bar b"></div><div class="cap"></div><div class="skip">Espace ou Échap pour passer</div>';document.body.appendChild(ov)}
+function cap(t,sm){var c=ov.querySelector(".cap");c.classList.remove("on");setTimeout(function(){c.innerHTML=t+(sm?'<small>'+sm+'</small>':'');if(t)c.classList.add("on")},t?450:0)}
+
+/* ---------- le vaisseau ---------- */
+function buildShip(g){var K=window.UVE&&UVE.kit;if(!K)return null;var b=new K.B(),R=K.rnd(9001),L=K.L;
+  var stone=L("#a39886"),dark=L("#7a7062"),horn=L("#b3a58e"),wood=L("#8a5a36"),leaf=L("#6f9a35"),T={mossC:L("#6f9a35")},T0={};
+  K.rock(b,0,0,0,3.2,1.15,5.6,stone,0,T,R);                       /* coque */
+  K.rock(b,0,-.9,-.6,2.4,1,4.2,dark,0,T0,R);                      /* ventre */
+  K.rock(b,0,.55,-2.6,1.9,.9,2.2,stone,0,T,R);                    /* poupe */
+  K.rock(b,0,.4,3.9,1.6,1.1,2,stone,0,T,R);                       /* proue */
+  K.shield(b,0,.9,5.3,[[0,.9],[.5,.8],[.95,.4],[1,-.1],[.6,-.6],[0,-1],[-.6,-.6],[-1,-.1],[-.95,.4],[-.5,.8]].reverse(),.8,.4,horn,0,T0,R);
+  K.gem(b,0,.85,5.75,.34,1.2,.6,[1,1,1],0);                       /* cœur du Silence */
+  [1,-1].forEach(function(sg){
+    K.tube(b,[[sg*.9,1.4,5],[sg*1.8,2,5.6],[sg*2.6,3,5.4],[sg*2.9,4.4,4.8]],.5,horn,0,T0,R); /* cornes de proue */
+    K.tube(b,[[sg*1.2,1,-1],[sg*2.6,2.2,-1.6],[sg*3.6,3.4,-2.6],[sg*3.9,4.6,-3.6]],.28,wood,0,T0,R); /* branches */
+    K.tube(b,[[sg*2.6,2.2,-1.6],[sg*2.4,3.6,-1.2],[sg*2.6,4.6,-.6]],.16,wood,0,T0,R);
+    for(var i=0;i<5;i++){var z=-3+i*1.6;K.gem(b,sg*3.05,.1,z,.16,.6,.3,[1,1,1],0)}          /* cristaux de flanc */
+    for(i=0;i<3;i++)K.rock(b,sg*(3.2+i*.7),4.5+i*.3,-3.4+i*.4,.5,.35,.5,leaf,0,T0,R);      /* feuillage */
+  });
+  for(var v=0;v<9;v++){var x=(R()-.5)*4,z=(R()-.5)*7,l=1.5+R()*2.6;K.tube(b,[[x,-1.4,z],[x+.2,-1.4-l*.5,z+.1],[x-.1,-1.4-l,z]],.12,leaf,0,T0,R)} /* lianes */
+  for(v=0;v<10;v++)K.rock(b,(R()-.5)*5,-1.6-R()*.8,(R()-.5)*8,.5+R()*.4,.4,.5+R()*.4,dark,0,T0,R);
+  var m=K.mesh(g,b,[5,3.4,8],[5,3.4,8]);if(!m)return null;m.scale.setScalar(16);return m}
+
+/* ---------- la scène ---------- */
+var V3=null;
+function start(g){ui();var p=g.player,yaw=p.yaw||0,fx=Math.sin(yaw),fz=Math.cos(yaw);
+  V3=p.pos.constructor;
+  var ship=buildShip(g);
+  RUN={t:0,P:{x:p.pos.x,y:p.pos.y,z:p.pos.z},fx:fx,fz:fz,ship:ship,golems:[],drops:[],shake:0,boom:false,front:0,ended:false};
+  g.cine=true;g.input.enabled=false;document.body.classList.add("uviOn");ov.classList.add("on");
+  try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  var w=W();w.m.value=1;w.s.value=0;w.z.value.fill(0);w.z.value[0]=RUN.P.x;w.z.value[1]=RUN.P.z;w.z.value[2]=1e5;w.z.value[3]=1;w.n.value=1;w.gf.value[3]=0;w.cf.value[3]=0;
+  /* points d'atterrissage des golems, devant la caméra */
+  var ids=window.UVE?UVE.ids:[];for(var i=0;i<14;i++){var a=(i/14-.5)*2.2+(Math.random()-.5)*.2,d=30+Math.random()*55,x=RUN.P.x+Math.sin(yaw+a)*d,z=RUN.P.z+Math.cos(yaw+a)*d,y=RUN.P.y;
+    try{var gy=g.world.groundHeight(x,z);if(isFinite(gy))y=gy}catch(e){}RUN.drops.push({x:x,y:y,z:z,id:ids[Math.floor(Math.random()*ids.length)],t0:10.2+i*.33,r:null,land:false})}
+  cap("Il y a longtemps, la Vallée chantait.","Chaque pierre, chaque arbre avait sa note… et ses couleurs.");
+  A("wake",{volume:.4,pitch:.5,spread:0,wet:.9})}
+function shipPos(t){var R=RUN,k=Math.min(1,t/10.5),e=k*k*(3-2*k);var far=1500,near=230,dist=far+(near-far)*e,alt=380+(140-380)*e;
+  if(t>20){var q=Math.min(1,(t-20)/6);dist+=q*q*500;alt+=q*q*260}
+  return{x:R.P.x+R.fx*dist,y:R.P.y+alt,z:R.P.z+R.fz*dist}}
+function step(g,dt){var R=RUN,t=(R.t+=dt),cam=g.pipe.camera,P=g.particles,V=g.vfx;
+  var sp=shipPos(t),ship=R.ship;
+  if(ship){ship.position.set(sp.x,sp.y+Math.sin(t*.8)*2,sp.z);ship.rotation.set(Math.sin(t*.5)*.03,Math.atan2(-R.fx,-R.fz),Math.sin(t*.4)*.04);ship.updateMatrixWorld(true);
+    var charge=t>14&&t<16.5?(t-14)/2.5:t>=16.5?Math.max(0,1-(t-16.5)*2):0;ship.material.uniforms.uFlash.value=charge*.6;
+    /* traînée de poussière et feuilles */
+    if(t<11&&Math.random()<.8){var bx=sp.x+R.fx*80,bz=sp.z+R.fz*80;P.spawn(bx+(Math.random()-.5)*40,sp.y-10+Math.random()*20,bz+(Math.random()-.5)*40,{vel:[R.fx*20,-1,R.fz*20],life:2,size:1.2,color:[1.2,1.2,1],drag:.3,alpha:.5})}
+    if(charge>0){var core={x:sp.x-R.fx*92,y:sp.y+14,z:sp.z-R.fz*92};for(var c=0;c<6;c++){var a=Math.random()*6.283,r=30+Math.random()*40;P.spawn(core.x+Math.cos(a)*r,core.y+(Math.random()-.5)*40,core.z+Math.sin(a)*r,{vel:[-Math.cos(a)*r*1.4,0,-Math.sin(a)*r*1.4],life:.7,size:.9,color:[5,3,8],drag:.2})}R.core=core}}
+  if(t>3&&t<11)R.shake=Math.max(R.shake,.15*(t-3)/8);
+  if(t>10&&!R.c2){R.c2=1;cap("Puis le Silence est arrivé.","Son vaisseau de pierre a lâché ses golems sur la Vallée.");A("slam",{volume:.6,pitch:.5,spread:0})}
+  /* les golems tombent */
+  R.drops.forEach(function(d){if(t<d.t0)return;var ft=t-d.t0,dur=2.2;
+    if(!d.r&&window.UVE){d.r=UVE.visual(g,d.id);d.sx=sp.x-R.fx*(20+Math.random()*120)+(Math.random()-.5)*60;d.sy=sp.y-20;d.sz=sp.z-R.fz*(20+Math.random()*120)+(Math.random()-.5)*60}
+    if(!d.r)return;var k=Math.min(1,ft/dur),x=d.sx+(d.x-d.sx)*k,z=d.sz+(d.z-d.sz)*k,y=d.sy+(d.y-d.sy)*k*k;var m=d.r.mesh;
+    m.position.set(x,y,z);m.rotation.set(k<1?ft*2:0,Math.atan2(R.P.x-d.x,R.P.z-d.z),k<1?ft*1.3:0);m.scale.setScalar(2);m.updateMatrixWorld(true);
+    if(k<1){P.spawn(x,y+1,z,{vel:[0,4,0],life:.6,size:.6,color:[2.4,2,1.6],drag:1,alpha:.7});P.spawn(x,y+1.2,z,{life:.08,size:1.2,color:[4,3,2],alpha:.8})}
+    else if(!d.land){d.land=true;P.burst(d.x,d.y+.5,d.z,40,{speed:7,life:1.2,size:.16,color:[1.6,1.4,1.1],gravity:8,drag:1.2,up:3});V.wave(d.x,d.y+.1,d.z,{r0:.5,r1:9,life:.7,strength:1.3,width:.12,color:[3,2.4,1.6]});R.shake=Math.max(R.shake,.35);A("slam",{volume:.5,pitch:.6+Math.random()*.3,spread:0})}});
+  if(t>14&&!R.c3){R.c3=1;cap("Son cœur s'est mis à briller…","");A("wake",{volume:.6,pitch:.4,spread:0,wet:.9})}
+  /* explosion : la vague grise */
+  if(t>=16.5&&!R.boom){R.boom=true;var c0=R.core||sp;ov.querySelector(".flash").style.opacity=1;setTimeout(function(){if(ov)ov.querySelector(".flash").style.opacity=0},180);
+    P.burst(c0.x,c0.y,c0.z,200,{speed:60,life:2.2,size:2.4,color:[5,3,8],drag:.8});P.burst(c0.x,c0.y,c0.z,120,{speed:30,life:3,size:1.4,color:[3,3,3.4],drag:.5});
+    for(var i=0;i<5;i++)V.wave(c0.x,c0.y,c0.z,{kind:1,r0:5,r1:220+i*80,life:2+i*.3,strength:2,width:.2,color:[4,3,7],delay:i*.15});
+    V.wave(R.P.x,R.P.y+.2,R.P.z,{r0:5,r1:300,life:3,strength:1.6,width:.2,color:[3,3,3.4],delay:.6});
+    R.shake=1.2;g.flash=1;A("shatter_big",{volume:1,pitch:.45,spread:0});A("slam",{volume:.9,pitch:.35,spread:0});
+    cap("Il a déchiré le chant…","…et volé toutes les couleurs de la Vallée.")}
+  var w=W();if(R.boom){var ft2=Math.max(0,t-16.5);R.front=Math.min(5000,ft2*70+ft2*ft2*42);var c1=R.core||sp;w.gf.value[0]=c1.x;w.gf.value[1]=c1.z;w.gf.value[2]=R.front;w.gf.value[3]=1;w.z.value[2]=0;w.s.value=Math.min(1,ft2/5)}
+  if(t>22.5&&!R.c4){R.c4=1;cap("Ton but : rendre à la Vallée toutes ses couleurs.","Gagne les raids, abats les monstres : chaque victoire repeint le monde.")}
+  if(t>27.5&&!R.c5){R.c5=1;ov.querySelector(".fade").style.opacity=1}
+  if(t>28.8){finish(g);return}
+  /* caméra */
+  var P0=R.P,ex,ey,ez,tx,ty,tz,core=R.core||{x:sp.x-R.fx*92,y:sp.y+14,z:sp.z-R.fz*92};
+  function ease(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
+  if(t<22){var k1=Math.min(1,t/16),back=10-k1*3;ex=P0.x-R.fx*back;ey=P0.y+3+k1*2;ez=P0.z-R.fz*back;
+    var shipT={x:sp.x,y:sp.y*.55+P0.y*.45,z:sp.z},land={x:P0.x+R.fx*85,y:P0.y+4,z:P0.z+R.fz*85},coreT={x:core.x,y:core.y,z:core.z},hor={x:P0.x+R.fx*320,y:P0.y+30,z:P0.z+R.fz*320};
+    var a1=ease(10,11.5,t)*(1-ease(13.6,14.6,t)),a2=ease(13.6,14.6,t)*(1-ease(16.8,17.6,t)),a3=ease(16.8,17.6,t);
+    var a0=Math.max(0,1-a1-a2-a3);
+    tx=shipT.x*a0+land.x*a1+coreT.x*a2+hor.x*a3;ty=shipT.y*a0+land.y*a1+coreT.y*a2+hor.y*a3;tz=shipT.z*a0+land.z*a1+coreT.z*a2+hor.z*a3}
+  else{var k2=Math.min(1,(t-22)/4.5),e2=k2*k2*(3-2*k2);ex=P0.x-R.fx*(7-e2*1.5);ey=P0.y+5-e2*2.5;ez=P0.z-R.fz*(7-e2*1.5);var dd=320+(30-320)*e2;tx=P0.x+R.fx*dd;ty=P0.y+30+(2-30)*e2;tz=P0.z+R.fz*dd}
+  R.shake*=Math.exp(-dt*2.2);var sh=R.shake;ex+=(Math.random()-.5)*sh;ey+=(Math.random()-.5)*sh;ez+=(Math.random()-.5)*sh;
+  cam.position.set(ex,ey,ez);cam.lookAt(tx,ty,tz);cam.updateMatrixWorld(true)}
+function finish(g){var R=RUN;if(!R||R.ended)return;R.ended=true;
+  R.drops.forEach(function(d){if(d.r)UVE.release(d.r)});if(R.ship){R.ship.visible=false;try{R.ship.parent.remove(R.ship)}catch(e){}}
+  var w=W();w.gf.value[3]=0;w.m.value=1;w.s.value=1;
+  g.cine=false;g.input.enabled=true;try{g.rig.snap(g.player);g.rig.yaw=g.player.yaw}catch(e){}
+  document.body.classList.remove("uviOn");cap("");ov.classList.remove("on");setTimeout(function(){if(ov){ov.querySelector(".fade").style.opacity=0}},50);
+  try{localStorage.setItem(KEY,"1")}catch(e){}seen=true;RUN=null;forced=false;
+  try{g.input.lockPointer&&g.input.lockPointer()}catch(e){}}
+window.UVI={t:function(){return RUN?RUN.t:-1},active:function(){return !!RUN},pending:function(){return !seen&&!RUN},replay:function(){forced=true;seen=false}};
+addEventListener("keydown",function(e){if(!RUN)return;if(e.code==="Space"||e.code==="Escape"||e.code==="Enter"){var g=G();if(RUN.t>1.5&&g){RUN.t=Math.max(RUN.t,27.6);if(!RUN.c5){RUN.c5=1;ov.querySelector(".fade").style.opacity=1}if(!RUN.boom){RUN.boom=true;var w=W();w.gf.value[3]=0}}}e.stopImmediatePropagation();e.preventDefault()},true);
+["keyup","mousedown","pointerdown","wheel"].forEach(function(n){addEventListener(n,function(e){if(RUN)e.stopImmediatePropagation()},true)});
+var last=0,waitT=0;
+function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||now))/1000);last=now;var g=G();if(!g||!g.player||!g.pipe)return;
+  if(RUN){try{step(g,dt)}catch(e){console.warn(e);finish(g)}return}
+  if(seen)return;
+  if(g.state==="playing"&&!g.cine&&!document.querySelector("#uvh.on,#uvg.on,#mgBook.on")){waitT+=dt;if(waitT>1.2){waitT=0;try{start(g)}catch(e){console.warn(e);seen=true}}}else waitT=0}
 requestAnimationFrame(tick);
 })();
 
@@ -6423,7 +6576,10 @@ uniform vec3 uVolInfo;     // x: enabled, y: march distance, z: unused
 uniform vec4 uMute[8];     // xz centre, radius, strength: where the land has fallen silent
 uniform float uWorldMute;
 uniform float uSkyGrey;
-uniform vec4 uColorZ[32];
+uniform vec4 uColorZ[96];
+uniform int uZoneN;
+uniform vec4 uGreyFront;
+uniform vec4 uColorFront;
 uniform vec4 uHero;        // xyz, radius: the hero keeps a small island of colour about him (radius 0: off)
 uniform float uTimeF;
 uniform vec2 uVolSize;
@@ -6471,15 +6627,25 @@ void main() {
     // a few steps of him, on his clothes, on the paving at his feet, on whatever closes in.
     float hd = distance(wp, uHero.xyz), keep = uHero.w > 0.0 ? 1.0 - smoothstep(uHero.w * 0.4, uHero.w, hd + (vnoise(wp.xz * 1.7 + uTimeF * 0.3) - 0.5) * 0.5) : 0.0;
     if (uWorldMute > 0.001) {
-      float lit = 0.0;
-      for (int j = 0; j < 32; j++) {
-        if (uColorZ[j].w <= 0.001) continue;
-        float dj = distance(wp.xz, uColorZ[j].xy) + (vnoise(wp.xz * 0.15) - 0.5) * 10.0;
-        lit = max(lit, (1.0 - smoothstep(uColorZ[j].z - 9.0, uColorZ[j].z, dj)) * uColorZ[j].w);
+      float lit = 0.0, rimc = 0.0, nz = (vnoise(wp.xz * 0.15) - 0.5) * 10.0;
+      for (int j = 0; j < 96; j++) {
+        if (j >= uZoneN) break;
+        vec4 Z = uColorZ[j];
+        if (Z.w <= 0.001) continue;
+        float dj = distance(wp.xz, Z.xy) + nz * min(1.0, Z.z / 40.0);
+        float feather = clamp(Z.z * 0.18, 2.0, 9.0);
+        lit = max(lit, (1.0 - smoothstep(Z.z - feather, Z.z, dj)) * min(Z.w, 1.0));
+        if (Z.w > 1.0) rimc += exp(-sq((dj - Z.z) / (2.0 + Z.z * 0.05))) * (Z.w - 1.0);
       }
       float wm = uWorldMute * (1.0 - lit) * (1.0 - keep * 0.6);
+      if (uGreyFront.w > 0.5) { float df = distance(wp.xz, uGreyFront.xy) + nz * 3.0; wm *= 1.0 - smoothstep(uGreyFront.z - 60.0, uGreyFront.z, df); rimc += exp(-sq((df - uGreyFront.z) / 22.0)) * 1.4; }
+      if (uColorFront.w > 0.5) { float dc = distance(wp.xz, uColorFront.xy) + nz * 3.0; wm *= smoothstep(uColorFront.z - 70.0, uColorFront.z, dc); rimc += exp(-sq((dc - uColorFront.z) / 26.0)) * 1.6; }
       float gl = luma(col);
       col = mix(col, vec3(gl) * 1.04, wm * 0.97 * (1.0 - smoothstep(2.5, 8.0, gl)));
+      if (rimc > 0.001) {
+        vec3 rc = 0.5 + 0.5 * cos(6.2832 * (wp.x * 0.004 + wp.z * 0.003 + uTimeF * 0.35 + vec3(0.0, 0.33, 0.67)));
+        col = mix(col, col * mix(vec3(1.0), rc * 1.7, 0.55), min(rimc, 1.0)) + rc * min(rimc, 1.5) * (0.08 + gl * 0.35);
+      }
     }
     for (int i = 0; i < 8; i++) {
       if (uMute[i].w <= 0.001) continue;
@@ -6658,7 +6824,7 @@ void main() {
   }
   float ao = max(0.0, 1.0 - sum * 5.0 / (R2 * R2 * R2 * float(N)) * 1.15);
   outColor = vec4(ao);
-}`,mu=class{constructor(e){this.pipe=e,this.enabled=!0,this.radius=1.3,this.pass=new Rl({fragment:pu,defines:e.depthDefines,uniforms:{...e.camUniforms,uDepth:{value:null},uTexel:{value:new z},uProjScale:{value:1},uFrame:e.globals.uFrame,uRadius:{value:this.radius}}})}setSize(e,t){this.target?.dispose(),this.target=zl(Math.ceil(e/2),Math.ceil(t/2),{type:l,format:b}),this.pass.uniforms.uTexel.value.set(1/e,1/t),this.rh=t}render(e,t,n){let r=this.pass.uniforms;return r.uDepth.value=t,r.uRadius.value=this.radius,r.uProjScale.value=.5*this.rh*n.projectionMatrix.elements[5],this.pass.render(e,this.target),this.target.texture}},hu=class{constructor(e){let t=e.globals;this.haze=new at(4e-5,900,.025,0),this.mist=new at(2e-4,60,2,0),this.mute=Array.from({length:8},()=>new at),this.hero=new at,this.uniforms={uHaze:{value:this.haze},uMist:{value:this.mist}},this.pass=new Rl({fragment:lu,defines:e.depthDefines,uniforms:{uColor:{value:null},uDepth:{value:null},uVol:{value:null},uVolInfo:{value:new V},uVolSize:{value:new z(1,1)},uMute:{value:this.mute},uHero:{value:this.hero},uWorldMute:window.__uvW.m,uSkyGrey:window.__uvW.s,uColorZ:window.__uvW.z,uTimeF:t.uTime,uAo:{value:null},uAoStrength:{value:0},...e.camUniforms,...e.sky.uniforms,...this.uniforms,uSunDir:t.uSunDir,uSunColor:t.uSunColor,uSH:t.uSH}})}render(e,t,n,r,i=null,a=0,o=null){let s=this.pass.uniforms;s.uAo.value=o,s.uAoStrength.value=o?this.aoStrength??.9:0,s.uColor.value=t,s.uDepth.value=n,s.uVol.value=i,s.uVolInfo.value.set(+!!i,a,0),i&&s.uVolSize.value.set(i.image.width,i.image.height),this.pass.render(e,r)}},gu=Array.from({length:16},(e,t)=>{let n=e=>{let n=1,r=0,i=t+1;for(;i>0;)n/=e,r+=i%e*n,i=Math.floor(i/e);return r};return[n(2)-.5,n(3)-.5]}),_u=class{constructor(e){this.pipe=e,this.prevViewProj=new U,this.jitter=new z,this.index=0,this.reset=!0,this.enabled=!0,this.pass=new Rl({fragment:uu,defines:e.depthDefines,uniforms:{uCurrent:{value:null},uHistory:{value:null},uDepth:{value:null},...e.camUniforms,uPrevViewProj:{value:this.prevViewProj},uJitter:{value:this.jitter},uRenderSize:{value:new z},uOutSize:{value:new z},uBlend:{value:.1},uReset:{value:1}}})}setSize(e,t){this.history?.forEach(e=>e.dispose()),this.history=[zl(e,t),zl(e,t)],this.pass.uniforms.uOutSize.value.set(e,t),this.reset=!0}applyJitter(e,t,n){if(!this.enabled){this.jitter.set(0,0);return}let[r,i]=gu[this.index=(this.index+1)%gu.length],a=e.projectionMatrix.elements;a[8]+=r*2/t,a[9]+=i*2/n,e.projectionMatrixInverse.copy(e.projectionMatrix).invert(),this.jitter.set(-r/t,-i/n)}render(e,t,n,r,i){let a=this.pass.uniforms,[o,s]=this.history;return a.uCurrent.value=t,a.uDepth.value=n,a.uHistory.value=o.texture,a.uRenderSize.value.set(r,i),a.uReset.value=+!!this.reset,this.pass.render(e,s),this.history=[s,o],this.reset=!1,s.texture}},vu=class{constructor(){this.levels=6,this.down=new Rl({fragment:du,uniforms:{uTex:{value:null},uTexel:{value:new z},uFirst:{value:0}}}),this.up=new Rl({fragment:fu,uniforms:{uTex:{value:null},uBase:{value:null},uTexel:{value:new z},uRadius:{value:1}}})}setSize(e,t){this.mips?.forEach(e=>e.dispose()),this.ups?.forEach(e=>e.dispose()),this.mips=[],this.ups=[];for(let n=0;n<this.levels;n++)e=Math.max(2,Math.floor(e/2)),t=Math.max(2,Math.floor(t/2)),this.mips.push(zl(e,t)),this.ups.push(zl(e,t))}render(e,t){let n=t;t.image?.width,t.image?.height;for(let t=0;t<this.levels;t++){let r=this.mips[t];this.down.uniforms.uTex.value=n,this.down.uniforms.uTexel.value.set(.5/r.width,.5/r.height),this.down.uniforms.uFirst.value=+(t===0),this.down.render(e,r),n=r.texture}let r=this.mips[this.levels-1].texture;for(let t=this.levels-2;t>=0;t--){let n=this.ups[t];this.up.uniforms.uTex.value=r,this.up.uniforms.uBase.value=this.mips[t].texture,this.up.uniforms.uTexel.value.set(1/n.width,1/n.height),this.up.render(e,n),r=n.texture}return r}},yu=`
+}`,mu=class{constructor(e){this.pipe=e,this.enabled=!0,this.radius=1.3,this.pass=new Rl({fragment:pu,defines:e.depthDefines,uniforms:{...e.camUniforms,uDepth:{value:null},uTexel:{value:new z},uProjScale:{value:1},uFrame:e.globals.uFrame,uRadius:{value:this.radius}}})}setSize(e,t){this.target?.dispose(),this.target=zl(Math.ceil(e/2),Math.ceil(t/2),{type:l,format:b}),this.pass.uniforms.uTexel.value.set(1/e,1/t),this.rh=t}render(e,t,n){let r=this.pass.uniforms;return r.uDepth.value=t,r.uRadius.value=this.radius,r.uProjScale.value=.5*this.rh*n.projectionMatrix.elements[5],this.pass.render(e,this.target),this.target.texture}},hu=class{constructor(e){let t=e.globals;this.haze=new at(4e-5,900,.025,0),this.mist=new at(2e-4,60,2,0),this.mute=Array.from({length:8},()=>new at),this.hero=new at,this.uniforms={uHaze:{value:this.haze},uMist:{value:this.mist}},this.pass=new Rl({fragment:lu,defines:e.depthDefines,uniforms:{uColor:{value:null},uDepth:{value:null},uVol:{value:null},uVolInfo:{value:new V},uVolSize:{value:new z(1,1)},uMute:{value:this.mute},uHero:{value:this.hero},uWorldMute:window.__uvW.m,uSkyGrey:window.__uvW.s,uColorZ:window.__uvW.z,uZoneN:window.__uvW.n,uGreyFront:window.__uvW.gf,uColorFront:window.__uvW.cf,uTimeF:t.uTime,uAo:{value:null},uAoStrength:{value:0},...e.camUniforms,...e.sky.uniforms,...this.uniforms,uSunDir:t.uSunDir,uSunColor:t.uSunColor,uSH:t.uSH}})}render(e,t,n,r,i=null,a=0,o=null){let s=this.pass.uniforms;s.uAo.value=o,s.uAoStrength.value=o?this.aoStrength??.9:0,s.uColor.value=t,s.uDepth.value=n,s.uVol.value=i,s.uVolInfo.value.set(+!!i,a,0),i&&s.uVolSize.value.set(i.image.width,i.image.height),this.pass.render(e,r)}},gu=Array.from({length:16},(e,t)=>{let n=e=>{let n=1,r=0,i=t+1;for(;i>0;)n/=e,r+=i%e*n,i=Math.floor(i/e);return r};return[n(2)-.5,n(3)-.5]}),_u=class{constructor(e){this.pipe=e,this.prevViewProj=new U,this.jitter=new z,this.index=0,this.reset=!0,this.enabled=!0,this.pass=new Rl({fragment:uu,defines:e.depthDefines,uniforms:{uCurrent:{value:null},uHistory:{value:null},uDepth:{value:null},...e.camUniforms,uPrevViewProj:{value:this.prevViewProj},uJitter:{value:this.jitter},uRenderSize:{value:new z},uOutSize:{value:new z},uBlend:{value:.1},uReset:{value:1}}})}setSize(e,t){this.history?.forEach(e=>e.dispose()),this.history=[zl(e,t),zl(e,t)],this.pass.uniforms.uOutSize.value.set(e,t),this.reset=!0}applyJitter(e,t,n){if(!this.enabled){this.jitter.set(0,0);return}let[r,i]=gu[this.index=(this.index+1)%gu.length],a=e.projectionMatrix.elements;a[8]+=r*2/t,a[9]+=i*2/n,e.projectionMatrixInverse.copy(e.projectionMatrix).invert(),this.jitter.set(-r/t,-i/n)}render(e,t,n,r,i){let a=this.pass.uniforms,[o,s]=this.history;return a.uCurrent.value=t,a.uDepth.value=n,a.uHistory.value=o.texture,a.uRenderSize.value.set(r,i),a.uReset.value=+!!this.reset,this.pass.render(e,s),this.history=[s,o],this.reset=!1,s.texture}},vu=class{constructor(){this.levels=6,this.down=new Rl({fragment:du,uniforms:{uTex:{value:null},uTexel:{value:new z},uFirst:{value:0}}}),this.up=new Rl({fragment:fu,uniforms:{uTex:{value:null},uBase:{value:null},uTexel:{value:new z},uRadius:{value:1}}})}setSize(e,t){this.mips?.forEach(e=>e.dispose()),this.ups?.forEach(e=>e.dispose()),this.mips=[],this.ups=[];for(let n=0;n<this.levels;n++)e=Math.max(2,Math.floor(e/2)),t=Math.max(2,Math.floor(t/2)),this.mips.push(zl(e,t)),this.ups.push(zl(e,t))}render(e,t){let n=t;t.image?.width,t.image?.height;for(let t=0;t<this.levels;t++){let r=this.mips[t];this.down.uniforms.uTex.value=n,this.down.uniforms.uTexel.value.set(.5/r.width,.5/r.height),this.down.uniforms.uFirst.value=+(t===0),this.down.render(e,r),n=r.texture}let r=this.mips[this.levels-1].texture;for(let t=this.levels-2;t>=0;t--){let n=this.ups[t];this.up.uniforms.uTex.value=r,this.up.uniforms.uBase.value=this.mips[t].texture,this.up.uniforms.uTexel.value.set(1/n.width,1/n.height),this.up.render(e,n),r=n.texture}return r}},yu=`
 uniform sampler2DShadow uShadowCsm;
 uniform sampler2DShadow uShadowStatic;
 uniform mat4 uCsmMat[2];
