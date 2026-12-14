@@ -2229,6 +2229,9 @@ html.v3 h1.hkG,html.v3 .brand .logo.hkG{animation:hkGl .65s steps(1,end) 1 !impo
     <div class="admBar"><span class="muted">Bloque un jeu (bug, glitch…) le temps de le réparer. Les joueurs voient le jeu grisé avec le temps restant.</span></div>
     <div class="lkbox" id="lkList"></div>
     <div class="admMsg" id="lkMsg"></div>
+    <div class="admBar" style="margin-top:14px"><span class="muted">CYBER MARKET : le classement est passé des € aux points. Ce bouton efface les anciens records de tous les joueurs ; chacun renvoie son record en points dès qu’il rejoue ou se reconnecte.</span></div>
+    <div class="admRow"><button class="btn sm danger" id="admMkWipe" type="button">Effacer le classement Cyber Market</button></div>
+    <div class="admMsg" id="admMkMsg"></div>
   </div>
   <div id="admVE" hidden></div>
   <div id="admVI" hidden>
@@ -2517,6 +2520,9 @@ var GAMES = [
   {id:"railrush",name:"RAIL<span>.RUSH</span>",tag:"RUNNER 3D · MISSIONS · CLAVIER",desc:"Cours sur les voies en 3D : esquive les trains, saute les barrières, roule sous les panneaux, monte sur les toits et ramasse les pièces. 5 power-ups, un surveillant et son chien à tes trousses, et 3 missions à remplir.",rec:"rr_best",unit:"pts",art:ART.railrush,b64:"@railrush"}
 ];
 
+/* Jeux ouverts dans une page à part qui envoient aussi un record (même stockage du navigateur) */
+var PGAMES=[{id:"unsungvale",name:"UNSUNG <span>VALE</span>",rec:"uv_pts",unit:"pts"}];
+function RGAMES(){return GAMES.concat(PGAMES)}
 /* XP gagnés selon le résultat d’une partie, et XP par niveau */
 /* minute = XP gagnés chaque minute passée dans un jeu : plus tu joues, plus tu montes */
 var XP_GAIN = {win:10, draw:4, loss:2, play:2, minute:5, quit:5};
@@ -2784,7 +2790,7 @@ function renderGames(){
   big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("melecracing")+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Unsung Vale : page à part (dossier vale/), ouverte dans un nouvel onglet */
   var uvL=lkBlocks("unsungvale"),uvA=adm.on?lkActive("unsungvale"):null;
-  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'<button class="btn lbgame" data-id="unsungvale" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   /* Ironline : page à part (dossier fps/), ouverte dans un nouvel onglet */
   var ilL=lkBlocks("ironline"),ilA=adm.on?lkActive("ironline"):null;
   big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+(ilA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("ironline")+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
@@ -3171,7 +3177,7 @@ function userInc(path,n){
 }
 /* Au login : supprime les vieilles données que les règles Firebase n'acceptent plus (anciens jeux retirés…),
    sinon elles font refuser les enregistrements du compte (achats, XP, parties jouées) */
-var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
+var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
 function cleanUser(u){
   if(!me||!db||!u||userCleaned===me.uid)return;userCleaned=me.uid;
   var del={},k,g;
@@ -3217,7 +3223,7 @@ function mkPtsMig(){
 function recClaim(){
   if(!me||!meData)return;
   if(recOwner()===me.uid)return;
-  GAMES.forEach(function(g){
+  RGAMES().forEach(function(g){
     if(!g.rec)return;
     var online=(meData.best&&+meData.best[g.id])||0;
     try{localStorage.setItem(g.rec,String(online))}catch(e){}
@@ -3228,7 +3234,7 @@ function recClaim(){
 }
 function syncRecords(only){
   if(!me||!db||(recOwner()&&recOwner()!==me.uid))return Promise.resolve();
-  var jobs=GAMES.filter(function(g){return g.rec&&(!only||g.id===only)}).map(function(g){
+  var jobs=RGAMES().filter(function(g){return g.rec&&(!only||g.id===only)}).map(function(g){
     var v=recVal(g.rec);if(!(v>0))return null;
     return db.ref("users/"+me.uid+"/best/"+g.id).transaction(function(c){return v>(c||0)?v:undefined}).catch(function(){});
   }).filter(Boolean);
@@ -3241,7 +3247,7 @@ function refreshTok(){try{if(auth&&auth.currentUser)auth.currentUser.getIdToken(
    Double envoi : SDK Firebase + requête REST « keepalive » qui continue même quand la page se ferme. */
 function flushRecords(){
   if(!me||!db||(recOwner()&&recOwner()!==me.uid))return;
-  GAMES.forEach(function(g){
+  RGAMES().forEach(function(g){
     if(!g.rec)return;var v=recVal(g.rec);if(!(v>0))return;
     var known=(meData&&meData.best&&+meData.best[g.id])||0;
     if(v<=known||(sentRec[g.id]||0)>=v)return;
@@ -3253,7 +3259,7 @@ function flushRecords(){
 /* Quand un jeu écrit son record dans le stockage du navigateur, le salon l’envoie tout de suite à Firebase */
 window.addEventListener("storage",function(e){
   if(!e.key||!me||!db)return;
-  var g=GAMES.filter(function(x){return x.rec===e.key})[0];
+  var g=RGAMES().filter(function(x){return x.rec===e.key})[0];
   if(g)syncRecords(g.id).then(function(){if(!curGame)loadLeaderboardSoon()})
 });
 function loadLeaderboardSoon(){try{if($("lbDlg")&&$("lbDlg").open)loadLeaderboard()}catch(e){}}
@@ -3266,14 +3272,14 @@ window.addEventListener("beforeunload",saveAndFlush);
 document.addEventListener("visibilitychange",function(){if(document.hidden)saveAndFlush()});
 var lbSel="xp",lbTok=0;
 function renderLbTabs(){
-  var tabs=[{id:"xp",label:"Général"},{id:"race",label:"🏎️ CYBER.RACE"}].concat(GAMES.map(function(g){return {id:g.id,label:gameName(g.id)}}));
+  var tabs=[{id:"xp",label:"Général"},{id:"race",label:"🏎️ CYBER.RACE"}].concat(RGAMES().map(function(g){return {id:g.id,label:gameName(g.id)}}));
   $("lbTabs").innerHTML=tabs.map(function(t){return '<button data-id="'+t.id+'"'+(t.id===lbSel?' class="on"':'')+'>'+esc(t.label)+'</button>'}).join("");
 }
 function loadLeaderboard(){
   var list=$("lbList"),info=$("lbInfo"),sel=lbSel,tok=++lbTok;
   if(!db){list.innerHTML="";info.textContent="Firebase n’est pas configuré.";return}
   if(!me){list.innerHTML="";info.textContent="Connecte-toi pour voir le classement.";return}
-  var game=GAMES.filter(function(x){return x.id===sel})[0],unit=sel==="xp"?"XP":sel==="race"?"victoires":(game&&game.unit)||"pts";
+  var game=RGAMES().filter(function(x){return x.id===sel})[0],unit=sel==="xp"?"XP":sel==="race"?"victoires":(game&&game.unit)||"pts";
   var field=sel==="xp"?"xp":"best/"+sel;
   info.textContent="Chargement…";
   db.ref("users").orderByChild(field).limitToLast(50).once("value").then(function(s){
@@ -5521,6 +5527,16 @@ function admChangePts(sign){
 }
 $("admPAdd").onclick=function(){admChangePts(1)};
 $("admPSub").onclick=function(){admChangePts(-1)};
+$("admMkWipe").onclick=function(){
+  if(!adm.on||!db)return;
+  if(!confirm("Effacer le record Cyber Market de TOUS les joueurs ?\nLes anciens records en € disparaissent. Chaque joueur renverra son record en points en rejouant."))return;
+  var m=$("admMkMsg");m.textContent="Effacement…";
+  db.ref("users").orderByChild("best/market").startAt(0.0001).once("value").then(function(snap){
+    var up={},n=0;snap.forEach(function(c){up[c.key+"/best/market"]=null;n++});
+    if(!n){m.textContent="Aucun record Cyber Market à effacer.";return}
+    return db.ref("users").update(up).then(function(){m.textContent=n+" record"+(n>1?"s":"")+" Cyber Market effacé"+(n>1?"s":"")+".";try{if(meData&&meData.best)delete meData.best.market;sentRec.market=0}catch(e){}});
+  }).catch(function(e){m.textContent="Erreur : "+((e&&e.message)||e)});
+};
 $("admRGo").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Réinitialiser "+r.pseudo+" ?\nXP à 0, stats et records effacés."+($("admRIcons").checked?"\nIcônes achetées retirées.":"")))return;
