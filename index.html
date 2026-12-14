@@ -721,6 +721,7 @@ html.playing .friendsBtn,html.playing .friendsBtn::after{animation:none!importan
 .fgh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 .fgh h2{margin:0}.fgh .sub{margin:2px 0 0!important}
 .fgh .ico{display:grid;place-items:center;width:52px;height:52px;flex:0 0 auto;font-size:28px;border-radius:14px;background:linear-gradient(135deg,rgb(var(--g-rgb)/.35),rgb(var(--g-rgb)/.08));border:1px solid rgb(var(--g-rgb)/.5)}
+.gcat{grid-column:1/-1;display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 10px;margin:14px 2px -2px;padding-bottom:8px;border-bottom:1px solid var(--line2)}.gcat:first-child{margin-top:0}.gcat h2{margin:0;font-size:21px;letter-spacing:.02em;display:flex;align-items:center;gap:8px}.gcat b{font-size:12px;padding:2px 9px;border-radius:999px;background:rgb(var(--g-rgb)/.18);border:1px solid rgb(var(--g-rgb)/.5)}.gcat small{color:var(--muted);font-weight:600;font-size:13px}.game.gon .art svg{inset:18px 0}
 .fcard .ico svg{width:46px;height:46px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.fgh .ico svg{width:42px;height:42px;display:block;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}.flG .flI svg{width:36px;height:36px;display:block}
 .fgActs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.fgActs #fgSolo{grid-column:1/-1}
 .fgT{display:flex;align-items:baseline;gap:8px;margin:6px 0 8px}.fgT small{margin-left:auto;font-weight:600;color:var(--muted);font-size:11px}
@@ -1210,13 +1211,13 @@ html.v3 ::selection{background:rgb(var(--g-rgb)/.5);color:#fff}
 
 /* ---------- Fond animé ---------- */
 #v3bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:var(--bg)}
-#v3bg .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform}
+#v3bg .orb{position:absolute;border-radius:50%;opacity:.55;will-change:transform}
 #v3bg .o1{width:46vw;height:46vw;left:-12vw;top:-16vw;background:radial-gradient(circle,rgb(var(--g-rgb)/.55),transparent 65%);animation:orb1 22s ease-in-out infinite alternate}
 #v3bg .o2{width:40vw;height:40vw;right:-14vw;top:12vh;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 35%,#5b3cff) 0%,transparent 65%);opacity:.38;animation:orb2 28s ease-in-out infinite alternate}
 #v3bg .o3{width:36vw;height:36vw;left:30vw;bottom:-22vw;background:radial-gradient(circle,color-mix(in srgb,var(--g1) 40%,#ff9a3d) 0%,transparent 65%);opacity:.3;animation:orb3 26s ease-in-out infinite alternate}
 #v3bg .grid{position:absolute;inset:-2px;background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/56px 56px,linear-gradient(90deg,var(--line) 1px,transparent 1px) 0 0/56px 56px;-webkit-mask:radial-gradient(ellipse 90% 70% at 50% 0%,#000 20%,transparent 75%);mask:radial-gradient(ellipse 90% 70% at 50% 0%,#000 20%,transparent 75%);opacity:.6}
 #v3bg canvas{position:absolute;inset:0;width:100%;height:100%}
-#v3bg .spot{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgb(var(--g-rgb)/.12),transparent 60%);left:var(--sx,50%);top:var(--sy,30%);transition:opacity .4s;opacity:0}
+#v3bg .spot{position:absolute;width:520px;height:520px;margin:-260px 0 0 -260px;border-radius:50%;background:radial-gradient(circle,rgb(var(--g-rgb)/.12),transparent 60%);left:0;top:0;transform:translate(var(--sx,50vw),var(--sy,30vh));will-change:transform;transition:opacity .4s;opacity:0}
 html.v3.mouse #v3bg .spot{opacity:1}
 html[data-theme="light"] #v3bg .orb{opacity:.22}
 @keyframes orb1{to{transform:translate(18vw,14vh) scale(1.15)}}
@@ -2765,25 +2766,34 @@ function menuResume(){
 }
 document.addEventListener("visibilitychange",menuResume);
 function renderGames(){
-  var gc=(GAMES.length+3)+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
-  var html=GAMES.map(function(g){
+  var OG=window.ONLINE_GAMES||[];if(!OG.length&&!renderGames.retry){renderGames.retry=1;setTimeout(renderGamesSoon,1500)}
+  var BIG={pcshop:1,market:1};
+  var gc=(GAMES.length+3+OG.filter(function(o){return !GAMES.some(function(g){return g.id===o.id})}).length)+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
+  function card(g){
     var lk=lkBlocks(g.id),lkA=adm.on?lkActive(g.id):null;
     return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(lkA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+(tourIs(g)?'<span class="ribbon rtour">🏆 Tournoi de la semaine</span>':'')+'<div class="art">'+gArt(g)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
       +'<div class="cardbtns"><button class="btn primary playbtn" data-id="'+g.id+'"'+(lk?' disabled':'')+'>Jouer</button><button class="btn lbgame" data-id="'+g.id+'" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
-  }).join("");
+  }
+  var small=GAMES.filter(function(g){return !BIG[g.id]}).map(card).join(""),big=GAMES.filter(function(g){return BIG[g.id]}).map(card).join(""),html="";
   /* MELEC Racing : page à part (dossier course/), ouverte dans un nouvel onglet */
   var mrL=lkBlocks("melecracing"),mrA=adm.on?lkActive("melecracing"):null;
-  html+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("melecracing")+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("melecracing")+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Unsung Vale : page à part (dossier vale/), ouverte dans un nouvel onglet */
   var uvL=lkBlocks("unsungvale"),uvA=adm.on?lkActive("unsungvale"):null;
-  html+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Ironline : page à part (dossier fps/), ouverte dans un nouvel onglet */
   var ilL=lkBlocks("ironline"),ilA=adm.on?lkActive("ironline"):null;
-  html+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+(ilA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("ironline")+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+(ilA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("ironline")+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  /* jeux en ligne (ouvrent la fenêtre « Jouer avec tes potes » sur le bon jeu) */
+  var onl=OG.map(function(o){var lk=lkBlocks(o.id),s=artIcon("on_"+o.id).replace(/(id="|url\(#)io/g,"$1ig");
+    return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button></div></div></div>'}).join("");
+  function head(t,ic,n,sub){return '<div class="gcat"><h2><span>'+ic+'</span>'+t+'</h2><b>'+n+'</b><small>'+sub+'</small></div>'}
+  html=head("Gros jeux","🎮",5,"Jeux 3D, gestion, aventure")+big+head("Petits jeux","🕹️",GAMES.length-2,"Parties rapides et records")+small+(OG.length?head("Jeux en ligne","🌍",OG.length,"À plusieurs, avec tes potes"):"")+onl;
   if(html!==GHTML){GHTML=html;$("games").innerHTML=html}
 }
 $("games").addEventListener("click",function(e){
+  var o=e.target.closest(".onlbtn");if(o){if(window.openOnlineGame)openOnlineGame(o.dataset.og);return}
   var l=e.target.closest(".lbgame");if(l){openLeaderboard(l.dataset.id);return}
   var b=e.target.closest(".playbtn");if(!b)return;
   var g=GAMES.filter(function(x){return x.id===b.dataset.id})[0];
@@ -7311,7 +7321,7 @@ document.body.insertBefore(bg,document.body.firstChild);
   function col(){var c=getComputedStyle(H).getPropertyValue("--g-rgb").trim()||"255 30 30";return c.replace(/\s+/g,",")}
   var C=col(),cc=0;
   function fr(t){requestAnimationFrame(fr);
-    if(lite()||busy()||RM)return;if(t-last<33)return;last=t;if(++cc%60===0)C=col();
+    if(lite()||busy()||RM)return;if(t-last<33)return;last=t;if(window.XMAS&&XMAS.active&&!H.classList.contains("xmasOff")){if(cv.style.display!=="none")cv.style.display="none";return}else if(cv.style.display)cv.style.display="";if(++cc%60===0)C=col();
     cx.clearRect(0,0,W,Hh);
     for(var i=0;i<P.length;i++){var p=P[i];p.y-=p.s/Hh*3;if(p.y<-.02){p.y=1.02;p.x=Math.random()}
       var tw=.5+.5*Math.sin(t/900+p.t);cx.globalAlpha=p.a*tw;cx.fillStyle=i%4?"rgb("+C+")":"#fff";cx.beginPath();cx.arc(p.x*W,p.y*Hh,p.r,0,6.3);cx.fill()}
@@ -8148,7 +8158,7 @@ html.xmasOff .xcap{display:none!important}
     for(i=1;i<n;i++){var mx=(pts[i-1][0]+pts[i][0])/2,my=(pts[i-1][1]+pts[i][1])/2;g.quadraticCurveTo(pts[i-1][0],pts[i-1][1],mx,my)}
     g.lineTo(pts[n-1][0],pts[n-1][1]);g.lineTo(w-.5,CH+dr[n-1]+.8);for(i=n-1;i>=0;i--)g.lineTo((i+.5)/n*w,CH+dr[i]+1.2);g.closePath();
     var gr=g.createLinearGradient(0,CH-12,0,CH+2);gr.addColorStop(0,"#ffffff");gr.addColorStop(.7,"#f1f6fd");gr.addColorStop(1,"#cfdcee");
-    if(!MOB){g.shadowColor="rgba(10,20,40,.35)";g.shadowBlur=4;g.shadowOffsetY=1}g.fillStyle=gr;g.fill();g.shadowColor="transparent";g.lineWidth=.7;g.strokeStyle="rgba(148,163,184,.45)";g.stroke();
+    g.fillStyle=gr;g.fill();g.lineWidth=.7;g.strokeStyle="rgba(148,163,184,.45)";g.stroke();
     for(i=0;i<c.sp.length;i++){var s=c.sp[i],q=pts[s.i];if(!q||h[s.i]<2)continue;var tw=Math.max(0,Math.sin(T*s.s*2+s.p));if(tw<.6)continue;g.globalAlpha=(tw-.6)*2.5;g.fillStyle="#fff";
       g.beginPath();g.arc(q[0],q[1]+1.2,1,0,6.283);g.fill();g.fillRect(q[0]-2.5,q[1]+1,5,.4);g.fillRect(q[0]-.2,q[1]-1.3,.4,5)}g.globalAlpha=1;c.dirty=false}
 
@@ -8156,17 +8166,17 @@ html.xmasOff .xcap{display:none!important}
   var last=performance.now(),paused=false,T=0,io=null;
   if("IntersectionObserver" in window)io=null;
   function isPaused(){return document.hidden||!!document.querySelector("#play.open,#friendsFrame.open")}
-  function frame(now){requestAnimationFrame(frame);var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  function frame(now){requestAnimationFrame(frame);if(now-last<30)return;var dt=Math.min(.07,(now-last)/1000);last=now;T+=dt;
     paused=isPaused();cx.clearRect(0,0,W,H);if(!active){cv.style.display="none";return}if(!on||paused){cv.style.display=paused?"none":"";return}cv.style.display="";
     if(scanAsk||now-lastScan>1500){scanAsk=false;lastScan=now;scan()}
-    if(now-lastLay>400){lastLay=now;relayout()}
+    if(now-lastLay>1500){lastLay=now;relayout()}
     windT-=dt;if(windT<=0){windT=4+Math.random()*6;wind=(Math.random()-.45)*26}
     /* tas visibles à l'écran : physique (+ rectangle seulement pour les collisions) */
     var vis=[];caps.forEach(function(c){var r=c.el.getBoundingClientRect();c.r=r;var v=r.bottom>-20&&r.top<H+20&&r.width>0;if(!v)return;
       if(c.vo||c.off){c.vo+=(-c.off*170-c.vo*9)*dt;c.off+=c.vo*dt;if(Math.abs(c.off)<.02&&Math.abs(c.vo)<.5){c.off=0;c.vo=0}c.dirty=true}
       var h=c.h,n=c.n,ch=false;for(var i=0;i<n-1;i++){var d=h[i]-h[i+1];if(Math.abs(d)>1.6){var m=d*.18;h[i]-=m;h[i+1]+=m;ch=true}}
-      for(i=0;i<n;i++){if(h[i]<c.mx[i]-.02){h[i]+=(c.mx[i]-h[i])*dt*.035;ch=true}if(h[i]<0)h[i]=0}
-      c.t+=dt;if(ch||c.t>(MOB?.25:.12)){c.dirty=true}if(c.dirty&&(c.t>.033||c.vo)){c.t=0;drawCap(c)}vis.push(c)});
+      for(i=0;i<n;i++){if(h[i]<c.mx[i]-.35){h[i]+=(c.mx[i]-h[i])*dt*.035;ch=true}if(h[i]<0)h[i]=0}
+      c.t+=dt;if(ch)c.dirty=true;if(c.dirty&&(c.t>.05||c.vo)){c.t=0;drawCap(c)}vis.push(c)});
     /* flocons */
     for(var i=0;i<flakes.length;i++){var f=flakes[i],py=f.y;f.ph+=dt*(.8+f.z);f.y+=f.vy*dt;f.x+=(Math.sin(f.ph)*f.sw*.6+wind*(.4+f.z))*dt;
       if(f.y>H+10||f.x<-20||f.x>W+20){newFlake(f,true);continue}
