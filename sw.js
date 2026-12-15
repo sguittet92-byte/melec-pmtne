@@ -2,8 +2,10 @@
    Le site est toujours chargé en ligne en priorité (les mises à jour arrivent tout de suite) ;
    la copie en cache ne sert que si Internet est coupé. Firebase n'est jamais mis en cache.
    v2 : une seule copie de la page est gardée (avant, chaque « ?v=… » du rechargement admin
-   ajoutait une copie complète du site, ~3 Mo à chaque fois). L'ancien cache melec-v1 est supprimé. */
-const CACHE = "melec-v2";
+   ajoutait une copie complète du site, ~3 Mo à chaque fois). L'ancien cache melec-v1 est supprimé.
+   v3 : les pages à part des jeux (vale/, fps/, pcshop/, market/, railrush/…) ne sont plus rangées à la place
+   de la page du site : seule la page d'accueil est mise en cache. */
+const CACHE = "melec-v3";
 const PAGE = "./index.html";
 const CORE = [PAGE, "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
@@ -19,6 +21,8 @@ self.addEventListener("fetch", e => {
   if (u.origin !== location.origin) return;            /* Firebase, polices… : jamais touchés */
   if (u.pathname.startsWith(new URL("course/", self.registration.scope).pathname)) return;  /* MELEC Racing a son propre cache */
   const nav = r.mode === "navigate";
+  /* pages à part (jeux dans leur dossier) : toujours en ligne, jamais confondues avec la page du site */
+  if (nav) { const sp = new URL("./", self.registration.scope).pathname; if (u.pathname !== sp && u.pathname !== sp + "index.html") return; }
   /* la page, quelle que soit l'adresse (?v=…, ?d=…), est rangée sous une seule clé ;
      les autres fichiers (icônes, manifeste) sous leur adresse sans « ?… » */
   const key = nav ? PAGE : u.origin + u.pathname;
