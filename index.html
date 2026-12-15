@@ -4278,12 +4278,12 @@ function xpbDur(ms){var m=Math.round(ms/60000),h;if(m<1)return "moins d’1 min"
 function xpbFmt(ms){var t=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sc=t%60;return (h?h+":"+(m<10?"0":"")+m:m)+":"+(sc<10?"0":"")+sc}
 /* nom court d'un jeu pour les messages : « CYBER.SNAKE » → « Snake » */
 function xpbShort(g){
-  var t=gameName(g.id).replace(/^CYBER[.\s]*/i,"")||gameName(g.id);
+  var t=(gameName(g.id).replace(/^CYBER[.\s]+/i,"")||gameName(g.id)).replace(/\./g," ");
   return t.toLowerCase().split(" ").map(function(w){return w.length<=2?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
 }
 function xpbGamesTxt(map){
   if(!map)return "tous les jeux";
-  return GAMES.filter(function(g){return map[g.id]}).map(xpbShort).join(", ")||"certains jeux";
+  return xbList().filter(function(g){return map[g.id]}).map(xpbShort).join(", ")||"certains jeux";
 }
 function xpbToastTxt(){return "⚡ Boost XP ×"+XPB.mult+" pendant "+xpbDur(XPB.until-srvNow())+" !"}
 function xpbHomeHtml(){
@@ -4405,9 +4405,16 @@ function xbRead(){
   return {m:Math.floor(+$("xbM").value),n:+$("xbN").value,u:+$("xbU").value,t:String($("xbT").value||"").trim().slice(0,60),all:$("xbAll").checked,g:xbSel()};
 }
 function xbDurOk(v){return v.n>0&&v.n*v.u>=60000&&v.n*v.u<=864e5}
+/* Tous les jeux qui rapportent de l'XP : jeux du salon, jeux en ligne et jeux ouverts dans une page à part */
+function xbList(){
+  var seen={},out=[];
+  GAMES.concat(window.ONLINE_GAMES||[],[{id:"among"},{id:"race"},{id:"roulette"},{id:"cartes"},{id:"melecracing"},{id:"unsungvale"},{id:"ironline"}])
+    .forEach(function(g){if(g&&g.id&&!seen[g.id]){seen[g.id]=1;out.push({id:g.id})}});
+  return out;
+}
 function xbBuild(){
   var g=$("xbG");if(g.__b)return;g.__b=1;
-  g.innerHTML=GAMES.map(function(x){return '<label class="xbCk"><input type="checkbox" data-g="'+esc(x.id)+'" disabled> '+esc(gameName(x.id))+'</label>'}).join("");
+  g.innerHTML=xbList().map(function(x){return '<label class="xbCk"><input type="checkbox" data-g="'+esc(x.id)+'" disabled> '+esc(gameName(x.id))+'</label>'}).join("");
 }
 function xbAllUi(){
   var all=$("xbAll").checked;
@@ -8268,5 +8275,40 @@ html.xmasOff .xcap{display:none!important}
 #admDlg .admChipBtn.on{background:rgb(255 200 60/.22);border-color:rgb(255 200 60/.8);color:var(--text)}
 #admDlg .admPrem{display:inline-block;margin-left:8px;font-size:11px;font-weight:800;line-height:1.5;padding:0 8px;border-radius:999px;background:rgb(255 200 60/.18);border:1px solid rgb(255 200 60/.65);color:var(--text);white-space:nowrap;vertical-align:1px}
 </style>
+<script>
+/* ============ XP des jeux ouverts dans une page à part (MELEC Racing, Unsung Vale, Ironline) ============
+   Le salon ouvre le jeu dans un nouvel onglet et garde la main dessus : XP d'ouverture (même délai
+   anti-abus que les autres jeux) puis XP chaque minute de jeu réelle (onglet du jeu visible et
+   clavier/souris utilisés dedans), avec le boost XP de ce jeu et le plafond quotidien habituel. */
+(function(){
+  var PG={melecracing:1,unsungvale:1,ironline:1},wins=[],tm=null,last=0;
+  function attach(){
+    wins=wins.filter(function(o){try{return o.w&&!o.w.closed}catch(e){return false}});
+    wins.forEach(function(o){try{if(!o.w.__melecAct&&o.w.document&&o.w.document.readyState!=="loading"){trackAct(o.w);o.w.__melecAct=1}}catch(e){}});
+  }
+  function tick(){
+    attach();
+    if(!wins.length){clearInterval(tm);tm=null;return}
+    var now=Date.now();if(now-last<59000)return;
+    var vis=null;
+    for(var i=0;i<wins.length;i++){try{if(!wins[i].w.document.hidden){vis=wins[i];break}}catch(e){}}
+    if(!vis)return;
+    last=now;
+    if(minuteOk())addResult(vis.g,"minute").then(function(){try{flashXp(xpbMsg(XP_GAIN.minute,vis.g))}catch(e){}});
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest&&e.target.closest('.game[data-gid] a.btn[href]');if(!a)return;
+    var gid=a.closest(".game").getAttribute("data-gid");
+    if(!PG[gid]||typeof me==="undefined"||!me||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    var w=null;try{w=window.open(a.href,"_blank")}catch(x){}
+    if(!w)return; /* fenêtre refusée : le lien s'ouvre normalement, sans XP */
+    e.preventDefault();
+    wins.push({g:gid,w:w});last=Date.now();
+    try{addResult(gid,"play",!sessionXpOk())}catch(x){}
+    if(!tm)tm=setInterval(tick,5000);
+  },true);
+  window.__pgXp={tick:tick,wins:function(){return wins}};
+})();
+</script>
 </body>
 </html>
