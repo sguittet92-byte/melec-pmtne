@@ -1100,7 +1100,7 @@ var hookedEv=false;
 function hookEvents(g){if(hookedEv)return;hookedEv=true;g.on(function(e,t){t=t||{};
   if(e==="parry"){addPts(15);stat("parry")}else if(e==="player"&&t.type==="evade"){addPts(3)}else if(e==="tuned"){addPts(400);stat("spires")}else if(e==="bell"&&t.done)addPts(150);else if(e==="levelUp")addPts(40+10*(t.lvl||t.level||1));
   else if(e==="grant")addPts(100);else if(e==="people"&&t.type==="wake"){addPts(40);stat("people")}else if(e==="note"){addPts(5);stat("notes")}else if(e==="charm"||e==="geode")addPts(30);else if(e==="ending")addPts(3000)})}
-window.UVA={ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now();addPts(2);stat("casts")}},pts:function(n){addPts(n)},stat:function(k,n){stat(k,n);save()},stats:function(){return D.st||{}},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
+window.UVA={toggleTrk:function(){if(ui){ui.min=!ui.min;renderTrack()}},ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now();addPts(2);stat("casts")}},pts:function(n){addPts(n)},stat:function(k,n){stat(k,n);save()},stats:function(){return D.st||{}},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
 var lastCast=0,seen=new Set(),spellHit=new WeakMap();
 
 /* =================================================================== */
@@ -1140,7 +1140,7 @@ function buildUi(){if(ui)return;
 function renderTrack(){if(!ui)return;ui.trk.classList.toggle("min",ui.min);
   ui.trk.innerHTML='<h4>Défis · <em'+(ptsBump?' class="bump"':'')+'>'+pts().toLocaleString("fr-FR")+' pts</em></h4>'+D.defis.map(function(d){var pc=Math.min(100,d.p/d.n*100);
     return '<div class="d'+(d.p>=d.n?' ok':'')+'"><div class="t"><span>'+txtD(d)+'</span><i>'+(d.id==="gallop"?Math.floor(d.p)+"/"+d.n:d.p+"/"+d.n)+'</i></div><div class="b"><span style="width:'+pc.toFixed(1)+'%"></span></div></div>'}).join("")+
-  '<div class="hk">U · '+(ui.min?'afficher':'masquer')+' les défis</div>';ptsBump=false}
+  '<div class="hk">U · journal de quêtes</div>';ptsBump=false}
 function renderBook(){renderTrack()}
 function card(t,s,col){var o=document.getElementById("uvaCard");if(o)o.remove();var d=document.createElement("div");d.id="uvaCard";d.style.setProperty("--g",col||"#ffe08a");d.innerHTML="<b>"+t+"</b><span>"+s+"</span>";document.body.appendChild(d);setTimeout(function(){d.remove()},5100)}
 function banner(t){var o=document.getElementById("uvaBan");if(o)o.remove();var d=document.createElement("div");d.id="uvaBan";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2300)}
@@ -1176,7 +1176,6 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||n
 addEventListener("keydown",function(e){
   if(e.repeat||busy())return;var g=G();if(!g||g.state!=="playing"||g.cine)return;
   if(e.code==="KeyN"){if(H.on)dismount(g);else mount(g);e.preventDefault()}
-  else if(e.code==="KeyU"){if(ui){ui.min=!ui.min;renderTrack()}e.preventDefault()}
 },true);
 requestAnimationFrame(tick);
 })();
@@ -1663,7 +1662,7 @@ var PAGES=[
  {n:"L'histoire",ch:"Le début",h:"La Vallée s'est tue",b:'<p>Autrefois, toute la Vallée chantait. Chaque pierre, chaque arbre, chaque rivière avait sa note, et c\'est ce chant qui lui donnait ses couleurs.</p><p>Puis le <b>Silence</b> est tombé. Il a volé les voix des habitants et les couleurs du monde : la Vallée est devenue <b>noire et blanche</b>. Le Silence a pris forme : les <b>Muets</b>, des créatures d\'éclats, et les <b>Élémentaires</b>, des esprits de pierre, de bois, de glace ou de feu qu\'il a corrompus.</p><p>Toi, tu es le dernier à porter encore une note. Là où tu passes, un peu de couleur tient bon. C\'est à toi de rendre son chant à la Vallée.</p>'},
  {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b> (chaque ennemi abattu ajoute aussi une petite tache de couleur). Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
  {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Le raid a <b>5 paliers</b> d\'ennemis qui sortent du sol ; le dernier contient un <b>Chef de raid</b>. <b>Reste dans le cercle doré.</b></li><li>Tu as <b>3 vies</b> par raid : si tu tombes (ou restes trop longtemps hors du cercle), tu perds une vie et tu reprends au palier où tu étais.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Pendant le raid, <b>chaque monstre abattu ramène une tache de couleur</b>. Si tu perds tes 3 vies, toute cette couleur repart dans le gris. Si tu gagnes, tu la gardes et une <b>grosse explosion de couleurs</b> libère toute la zone.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li><li>Chaque ennemi que tu abats ailleurs laisse une <b>tache de couleur</b> qui reste pour toujours. S\'il tombe dans une zone déjà colorée, sa couleur file vers le gris le plus proche et agrandit la zone. Des monstres apparaissent régulièrement autour de toi, de préférence dans les coins encore gris.</li><li>La barre en haut montre le <b>pourcentage réel de la Vallée colorée</b>. Quand les 12 raids sont faits, la flèche te guide vers les <b>dernières zones grises</b>. À 97 %, une grande vague de couleur repeint toute la carte : 100 %.</li><li><b>Les zones violettes</b> entourent les flèches pas encore accordées : le Silence y bloque la couleur. Tes taches y sont posées, mais restent cachées sous le violet tant que la flèche n\'est pas accordée.</li><li>Les grandes tours rondes avec un haut poteau sont les <b>flèches</b> : approche-toi, appuie sur <kbd>T</kbd> pour réveiller leurs gardiens, abats-les, puis maintiens <kbd>E</kbd> près de la flèche pour l\'accorder.</li></ul>'},
- {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li><li><kbd>Y</kbd> mode spectateur (quand la Vallée est colorée à 100 %)</li></ul>'},
+ {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> journal de quêtes : choisis une quête et « Guider » affiche une flèche et une colonne de lumière vers l\'endroit où aller, avec ce qu\'il faut faire · défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li><li><kbd>Y</kbd> mode spectateur (quand la Vallée est colorée à 100 %)</li></ul>'},
  {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout rapporte des points et ils sont envoyés au <b>classement du site</b> : chaque monstre (élite +150, boss +1000), chaque raid (+650 à +950), chaque <b>% de Vallée colorée (+80)</b>, chaque tache de couleur, flèche accordée (+400), sort lancé, parade, objet ramassé, faille, course, défi, niveau, et même les galops sur ton destrier.</li><li><b>Statistiques</b> : touche <kbd>Y</kbd> pour voir tes points, ton % de couleur, tes raids, tes monstres abattus et le reste.</li></ul>'}
 ];
 var gd=null,gi=0,gIntro=false,gWas=false;
@@ -1921,6 +1920,189 @@ addEventListener("keyup",function(e){if(SP){keys[e.code]=false;e.stopImmediatePr
 var last=0;function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||now))/1000);last=now;var g=G();if(SP&&g)specStep(g,dt)}
 requestAnimationFrame(tick);
 window.UVS={open:openP};
+})();
+
+/* =====================================================================
+   UNSUNG VALE — JOURNAL DE QUÊTES, GUIDAGE ET TUTORIEL (ajout MELEC-MTNE)
+   Touche U : le journal. Chaque quête a son explication et un bouton
+   « Guider » : une flèche en haut de l'écran et une colonne de lumière
+   dorée dans le monde montrent où aller, avec ce qu'il faut faire.
+   Premier lancement : un tutoriel pas à pas (déplacement, combat, magie,
+   première quête, destrier, premier raid).
+   ===================================================================== */
+(function(){
+"use strict";
+function G(){return window.__story&&window.__story.game}
+function A(n,o){try{var a=window.__audio;if(!a)return;var m=a.manifest&&a.manifest.sfx;if(m&&!m[n])n={crystal:"pickup",wake:"pulse",bell:"spire_tune",hit_light:"hit"}[n]||n;a.sfx(n,o||{})}catch(e){}}
+function camYaw(g){try{var c=g.pipe.camera,v=new c.position.constructor();c.getWorldDirection(v);return Math.atan2(v.x,v.z)}catch(e){return g.player.yaw||0}}
+var FV={petal:"la Cour des Pétales",cantor:"Cantor's Rise",choir:"la Cour du Chœur",east:"la Cour des Lanternes",south3:"la Cour des Roseaux",aurel:"la Cour d'Aurel",south1:"la Cour du Verger",crown:"la Couronne"};
+var TK="uv-tuto-v1",QK="uv-qtrack-v1";
+var TU={step:0,done:false};try{var v=JSON.parse(localStorage.getItem(TK)||"null");if(v)TU=v}catch(e){}
+function saveT(){try{localStorage.setItem(TK,JSON.stringify(TU))}catch(e){}}
+var track=null;try{track=JSON.parse(localStorage.getItem(QK)||"null")}catch(e){}
+function setTrack(t){track=t;try{localStorage.setItem(QK,JSON.stringify(t))}catch(e){}}
+
+/* ---------- explication par type de quête ---------- */
+var HOW={
+ gather:function(q){return "Ramasse les "+(q.thing||"objets")+" qui brillent : approche-toi de chacun pour le prendre. La flèche te mène au plus proche."},
+ slay:function(){return "Abats la meute de Muets indiquée. Ils sont marqués par la flèche."},
+ chimes:function(){return "Trouve un carillon (3 cloches) sur une mesa et frappe-les dans l'ordre : la grosse (grave), la moyenne, puis la petite (aiguë)."},
+ crystals:function(){return "Brise les grappes d'ambre qui poussent dans les prairies des mesas : frappe-les à l'épée."},
+ relics:function(){return "Trouve un reliquaire sur une mesa et ouvre-le (E). Attention : un gardien le protège."},
+ bells:function(){return "Trouve les cloches des Cours et fais-les sonner en les frappant."},
+ trials:function(){return "Approche-toi d'un socle d'épreuve et lance-la (E), puis réussis le défi."},
+ notes:function(){return "Ramasse les notes perdues : de petites lumières dorées un peu partout dans la Vallée."},
+ elites:function(){return "Abats des Muets d'élite : ils sont plus grands et plus solides que les autres."},
+ echoes:function(){return "Trouve les échos cachés de la Vallée et écoute-les."}
+};
+function questTarget(g,q){var p=g.player.pos,qs=g.quests,st=qs.state[q.id]||{},best=null,bd=1e9;
+  function cand(x,y,z,name){var d=Math.hypot(x-p.x,z-p.z);if(d<bd){bd=d;best={x:x,y:y,z:z,name:name}}}
+  if(st.s==="ready"){try{var pe=g.people.get(q.giver);return{x:pe.x,y:pe.y+2.4,z:pe.z,name:pe.def.name}}catch(e){return null}}
+  try{var m=qs._mark(q);if(m)return m}catch(e){}
+  try{if(q.kind==="chimes")g.chimes.list.forEach(function(c){if(!c.done)cand(c.x,c.y+2,c.z,"Carillon")});
+    else if(q.kind==="crystals")g.geodes.list.forEach(function(c){if(!c.gone)cand(c.x,c.y+1.5,c.z,"Ambre")});
+    else if(q.kind==="relics")g.reliquaries.list.forEach(function(c){if(!c.open)cand(c.x,c.y+2,c.z,"Reliquaire")});
+    else if(q.kind==="bells")g.bells.list.forEach(function(c){if(!c.rung)cand(c.x,c.y+3,c.z,"Cloche")});
+    else if(q.kind==="trials")g.trials.list.forEach(function(c){if(!c.done)cand(c.x,c.y+2,c.z,"Épreuve")});
+    else if(q.kind==="notes")g.notes.list.forEach(function(c){if(!c.taken)cand(c.x,c.y+1,c.z,"Note perdue")});
+    else if(q.kind==="elites")g.enemies.list.forEach(function(e){if(e.alive&&(e.elite||e.miniBoss))cand(e.pos.x,e.pos.y+3,e.pos.z,"Élite")})}catch(e){}
+  return best}
+function mainHow(g){var o=g.objective||"";
+  if(/cloches/.test(o))return "Fais sonner les 3 cloches de la Cour en les frappant. Des Muets les gardent.";
+  if(/fils/.test(o))return "Monte sur un fil de lumière (approche-toi et saute dessus) : il t'emmène vers la Cour suivante.";
+  if(/chemin/.test(o))return "Suis le chemin balisé jusqu'à la prochaine Cour.";
+  if(/Brise le silence/.test(o))return "Arrivé à la flèche, appuie sur T pour réveiller ses gardiens, abats-les tous, puis maintiens E près de la flèche.";
+  if(/Accorde/.test(o))return "Approche-toi de la flèche et maintiens E pour l'accorder : la Cour se réveille.";
+  return "Suis l'objectif principal de l'histoire."}
+/* liste de tout ce qu'on peut suivre */
+function entries(g){var L=[];
+  if(!TU.done)L.push({k:"tuto",title:"Tutoriel — "+(TSTEPS[TU.step]?TSTEPS[TU.step].t:"Fin"),how:TSTEPS[TU.step]?TSTEPS[TU.step].h:"",prog:(TU.step+1)+" / "+TSTEPS.length});
+  if(g.objective)L.push({k:"main",title:"Histoire — "+g.objective,how:mainHow(g)});
+  try{var S=UVR.sites()||[],p=g.player.pos,b=null,bd=1e9;S.forEach(function(s){if(s.done)return;var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;b=s}});
+    if(b)L.push({k:"raid",title:"Raid — "+b.name+" "+"★".repeat(b.tier),how:"Va au cercle du raid et appuie sur T. 5 paliers, 3 vies : chaque monstre abattu ramène de la couleur, et la victoire colore toute la zone.",prog:S.filter(function(s){return s.done}).length+" / "+S.length+" raids"})}catch(e){}
+  try{g.quests.active.forEach(function(q){var st=g.quests.state[q.id],pr=g.quests.progress(q);
+    L.push({k:"q:"+q.id,title:q.title,how:st.s==="ready"?"Quête terminée : retourne voir "+(function(){try{return g.people.get(q.giver).def.name}catch(e){return "la personne qui te l'a donnée"}})()+" et parle-lui (E) pour ta récompense.":(q.verb?q.verb+". ":"")+(HOW[q.kind]?HOW[q.kind](q):""),prog:st.s==="ready"?"à rendre":pr[0]+" / "+pr[1]})})}catch(e){}
+  return L}
+function targetOf(g,k){var p=g.player.pos;
+  if(k==="tuto"){var s=TSTEPS[TU.step];return s&&s.target?s.target(g):null}
+  if(k==="main")return g.marker||null;
+  if(k==="raid"){try{var S=UVR.sites()||[],b=null,bd=1e9;S.forEach(function(s){if(s.done)return;var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;b=s}});return b?{x:b.x,y:b.y+3,z:b.z,name:b.name}:null}catch(e){return null}}
+  if(k.indexOf("q:")===0){var q=g.quests.def(k.slice(2));if(!q||!g.quests.state[q.id]||g.quests.state[q.id].s==="done")return false;return questTarget(g,q)}
+  return null}
+
+/* ---------- tutoriel ---------- */
+var tmp={};
+function seedSpots(g){var p=g.player.pos,out=[];for(var i=0;i<3;i++){var a=g.player.yaw+(i-1)*1.1,d=16+i*6,x=p.x+Math.sin(a)*d,z=p.z+Math.cos(a)*d,y=p.y;try{y=g.world.groundHeight(x,z);if(!isFinite(y)||Number.isFinite(g.world.waterLevel(x,z))){x=p.x+(i-1)*5;z=p.z+8;y=p.y}}catch(e){}out.push({x:x,y:y,z:z,got:false})}return out}
+var TSTEPS=[
+ {t:"Se déplacer",h:"Avance avec Z Q S D (ou W A S D) et tourne la caméra à la souris. Maj pour courir. Rejoins la colonne de lumière dorée.",
+  init:function(g){var p=g.player.pos,a=g.player.yaw;tmp.goal={x:p.x+Math.sin(a)*22,z:p.z+Math.cos(a)*22};try{tmp.goal.y=g.world.groundHeight(tmp.goal.x,tmp.goal.z)}catch(e){tmp.goal.y=p.y}if(!isFinite(tmp.goal.y))tmp.goal.y=p.y},
+  target:function(){return tmp.goal?{x:tmp.goal.x,y:tmp.goal.y+2,z:tmp.goal.z,name:"Ici"}:null},
+  check:function(g){var p=g.player.pos;return tmp.goal&&Math.hypot(p.x-tmp.goal.x,p.z-tmp.goal.z)<4}},
+ {t:"Ton premier combat",h:"Deux petits Élémentaires arrivent. Frappe avec le clic gauche (clic droit : coup lourd, C : roulade pour esquiver). Regarde : chaque monstre abattu laisse une tache de couleur !",
+  init:function(g){var p=g.player.pos,a=g.player.yaw;tmp.foes=[];for(var i=0;i<2;i++){var x=p.x+Math.sin(a+(i?.5:-.5))*10,z=p.z+Math.cos(a+(i?.5:-.5))*10,y=p.y;try{y=g.world.groundHeight(x,z)}catch(e){}try{var e=UVE.spawn("sylve",x,z,"ambient",isFinite(y)?y:p.y,{hp:.55,dmg:.5});e.state="rise";e.t=0;tmp.foes.push(e)}catch(er){}}},
+  target:function(){var f=(tmp.foes||[]).filter(function(e){return e.alive})[0];return f?{x:f.pos.x,y:f.pos.y+3,z:f.pos.z,name:"Élémentaire"}:null},
+  check:function(){return tmp.foes&&tmp.foes.length&&tmp.foes.every(function(e){return !e.alive})}},
+ {t:"Ta première magie",h:"Appuie sur 1 pour lancer le Trait d'étoile. Les sorts utilisent ta magie (barre en bas à droite) et se rechargent. B ouvre le Grimoire pour en débloquer et en améliorer.",
+  init:function(){try{tmp.c0=UVM.casts}catch(e){tmp.c0=0}},check:function(){try{return UVM.casts>tmp.c0}catch(e){return true}}},
+ {t:"Ta première quête : les graines de lumière",h:"Trois graines de lumière sont tombées tout près. Ramasse-les en marchant dessus. Suis la flèche dorée en haut de l'écran.",
+  init:function(g){tmp.seeds=seedSpots(g)},
+  target:function(g){var p=g.player.pos,b=null,bd=1e9;(tmp.seeds||[]).forEach(function(s){if(s.got)return;var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;b=s}});return b?{x:b.x,y:b.y+1.4,z:b.z,name:"Graine de lumière"}:null},
+  tick:function(g){var p=g.player.pos,P=g.particles;(tmp.seeds||[]).forEach(function(s){if(s.got)return;var t=performance.now()/1000;P.spawn(s.x,s.y+.9+Math.sin(t*3)*.15,s.z,{life:.08,size:.45,color:[4.5,3.6,1.2],alpha:.9});P.spawn(s.x,s.y+.9,s.z,{life:.06,size:.14,color:[9,8,5]});
+    if(Math.hypot(p.x-s.x,p.z-s.z)<1.8){s.got=true;P.burst(s.x,s.y+1,s.z,24,{speed:3,life:.6,size:.06,color:[4.5,3.6,1.2],drag:2});A("crystal",{volume:.5,pitch:1.3,spread:0,wet:.4});try{UVA.pts(20)}catch(e){}}})},
+  check:function(){return tmp.seeds&&tmp.seeds.every(function(s){return s.got})},
+  done:function(g){try{UVM.addShards(6)}catch(e){}try{UVA.card("Quête accomplie !","Les graines de lumière · +6 éclats · +60 points","#e7c27d");UVA.pts(60)}catch(e){}}},
+ {t:"Ton destrier",h:"Appuie sur N pour appeler le Destrier d'aube. Il galope bien plus vite (Maj pour accélérer). N à nouveau pour descendre.",
+  check:function(){try{return !!(window.__uvaH&&__uvaH.on)}catch(e){return false}}},
+ {t:"Ton premier raid",h:"Suis la flèche jusqu'au raid le plus proche (colonne de lumière blanche) et appuie sur T pour le lancer.",
+  target:function(g){return targetOf(g,"raid")},check:function(){try{return UVR.busy()}catch(e){return false}}},
+ {t:"Gagne ton premier raid",h:"Tiens les 5 paliers dans le cercle doré. Tu as 3 vies. Chaque monstre abattu ramène de la couleur ; la victoire colore toute la zone.",
+  check:function(){try{var S=UVR.sites()||[];return S.some(function(s){return s.done})}catch(e){return false}},
+  fail:function(){try{return !UVR.busy()}catch(e){return false}}}
+];
+var stepInit=-1;
+function tutoTick(g,dt){if(TU.done)return;var s=TSTEPS[TU.step];if(!s){finishTuto(g);return}
+  if(stepInit!==TU.step){stepInit=TU.step;tmp={};if(s.init)try{s.init(g)}catch(e){}showStep(true);if(!track||track.k!=="tuto")setTrack({k:"tuto"})}
+  if(s.tick)s.tick(g,dt);
+  if(s.fail&&s.fail()&&!s.check(g)){TU.step--;saveT();return}
+  if(s.check(g)){if(s.done)s.done(g);TU.step++;saveT();A("upgrade",{volume:.5,spread:0,wet:.4});
+    if(TU.step>=TSTEPS.length)finishTuto(g);}}
+function finishTuto(g){TU.done=true;saveT();if(track&&track.k==="tuto")setTrack({k:"main"});tbox&&tbox.classList.remove("on");
+  try{UVA.card("Tutoriel terminé !","Tu connais l'essentiel. Continue les raids pour recolorer la Vallée, et ouvre le journal (U) pour être guidé.","#e7c27d");UVA.pts(200)}catch(e){}}
+
+/* ---------- interface ---------- */
+var css=document.createElement("style");
+css.textContent=
+"#uvqHud{position:fixed;left:50%;top:134px;transform:translateX(-50%);z-index:40;display:none;flex-direction:column;align-items:center;gap:3px;max-width:min(640px,80vw);font:400 13.5px var(--text,'Jost Variable',sans-serif);color:#ffffffa3;text-shadow:0 1px 3px #00000080,0 1px 14px #00000080;pointer-events:none;text-align:center;zoom:var(--s,1)}#uvqHud.on{display:flex}"+
+"#uvqHud .l1{display:flex;align-items:center;gap:8px;color:#fffffff2;font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:15px}#uvqHud .l1 svg{width:13px;height:13px;color:#e7c27d;transition:transform .12s linear}#uvqHud .l1 em{font-style:normal;color:#e7c27d;font-family:var(--text,'Jost Variable',sans-serif);font-size:13.5px}"+
+"#uvqHud .how{font-size:13px;line-height:1.4}"+
+"#uvqT{position:fixed;left:40px;top:30%;z-index:41;width:320px;display:none;font-family:var(--text,'Jost Variable',sans-serif);color:#fffffff2;text-shadow:0 1px 3px #00000080,0 1px 14px #00000080;pointer-events:none;border-left:1px solid #e7c27d;padding:4px 0 6px 16px;zoom:var(--s,1)}#uvqT.on{display:block;animation:uvqIn .6s var(--ease,ease)}@keyframes uvqIn{from{opacity:0;transform:translateX(-10px)}}"+
+"#uvqT small{display:block;font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#e7c27d}#uvqT b{display:block;font-family:var(--display,'Josefin Sans Variable',sans-serif);font-weight:300;font-size:22px;margin:4px 0 6px}#uvqT p{margin:0;font-size:14px;line-height:1.5;color:#ffffffc8}#uvqT i{display:block;font-style:normal;margin-top:8px;font-size:12px;color:#ffffff61}"+
+"#uvqJ{position:fixed;inset:0;z-index:9300;display:none;justify-content:center;align-items:flex-start;background:#080a0ef2;font-family:var(--text,'Jost Variable',sans-serif);color:#fffffff2;padding:clamp(18px,5vh,60px) 24px;box-sizing:border-box;overflow:auto}#uvqJ.on{display:flex;animation:uvqF .4s var(--ease,ease)}@keyframes uvqF{from{opacity:0}}"+
+"#uvqJ .w{width:100%;max-width:720px}#uvqJ h2{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-weight:200;font-size:44px;margin:0;text-align:center}#uvqJ .rl{position:relative;height:1px;width:200px;margin:10px auto 6px;background:linear-gradient(90deg,#e7c27d00,#e7c27d,#e7c27d00)}#uvqJ .sub{text-align:center;color:#ffffff61;font-size:12.5px;margin-bottom:14px}"+
+"#uvqJ .sec{margin:18px 0 4px;font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#e7c27d}"+
+"#uvqJ .row{display:grid;grid-template-columns:26px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #ffffff26}#uvqJ .row .n{font-size:12px;color:#ffffff61;text-align:center}"+
+"#uvqJ .row .t{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:18px;font-weight:300}#uvqJ .row .t em{font-style:normal;font-family:var(--text,'Jost Variable',sans-serif);font-size:13px;color:#e7c27d;margin-left:10px}#uvqJ .row .h{font-size:13.5px;color:#ffffffa3;line-height:1.45;margin-top:3px}"+
+"#uvqJ button{font-family:var(--display,'Josefin Sans Variable',sans-serif);transform:none!important;background:none;border:0;cursor:pointer;color:#ffffffa3;transition:color .25s}#uvqJ button:before,#uvqJ button:after{display:none!important}"+
+"#uvqJ .row button{font-size:15px;font-weight:300;padding:6px 2px;white-space:nowrap}#uvqJ .row button:hover{color:#fff}#uvqJ .row.on button{color:#e7c27d}#uvqJ .row.on{box-shadow:inset 2px 0 0 #e7c27d}"+
+"#uvqJ .d{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #ffffff1a;font-size:14px;color:#ffffffa3}#uvqJ .d i{font-style:normal;color:#e7c27d}"+
+"#uvqJ .x{display:block;margin:20px auto 0;font-size:20px;font-weight:300}#uvqJ .x:hover{color:#fff}"+
+"@media(max-width:700px){#uvqT{left:12px;width:240px;top:auto;bottom:150px}}";
+document.head.appendChild(css);
+var hud=null,tbox=null,jn=null;
+function ui(){if(hud)return;hud=document.createElement("div");hud.id="uvqHud";document.body.appendChild(hud);tbox=document.createElement("div");tbox.id="uvqT";document.body.appendChild(tbox)}
+function showStep(anim){if(!tbox||TU.done)return;var s=TSTEPS[TU.step];if(!s)return;tbox.innerHTML='<small>Tutoriel · étape '+(TU.step+1)+' / '+TSTEPS.length+'</small><b>'+s.t+'</b><p>'+s.h+'</p><i>U : journal de quêtes · « Passer le tutoriel » dans le journal</i>';
+  if(anim){tbox.classList.remove("on");void tbox.offsetWidth}tbox.classList.add("on")}
+var lastH=0;
+function drawHud(g,dt){var now=performance.now();var show=g.state==="playing"&&!g.cine;
+  if(tbox)tbox.style.display=show&&!TU.done?"":"none";
+  if(!show||!track){hud.classList.remove("on");return}
+  var tg=targetOf(g,track.k);if(tg===false){setTrack({k:"main"});return}
+  beacon(g,tg,dt);
+  if(now-lastH<120)return;lastH=now;
+  var E=entries(g).filter(function(e){return e.k===track.k})[0];if(!E){hud.classList.remove("on");return}
+  var p=g.player.pos,html='<div class="l1">';
+  if(tg){var ang=Math.atan2(tg.x-p.x,tg.z-p.z)-camYaw(g),d=Math.hypot(tg.x-p.x,tg.z-p.z);html+='<svg viewBox="0 0 16 16" style="transform:rotate('+(-ang*57.3).toFixed(0)+'deg)"><path d="M8 1l4 8-4 6-4-6Z" fill="currentColor"/></svg>'+E.title+'<em>'+(tg.name?tg.name+' · ':'')+Math.round(d)+' m</em>'}
+  else html+=E.title+(E.prog?'<em>'+E.prog+'</em>':'');
+  html+='</div>'+(track.k==="tuto"?'':'<div class="how">'+E.how+'</div>');hud.innerHTML=html;hud.classList.add("on")}
+function beacon(g,t,dt){if(!t)return;var p=g.player.pos,d=Math.hypot(t.x-p.x,t.z-p.z);if(d<3.5||d>500)return;var P=g.particles;
+  if(Math.random()<.85){var h=Math.random()*(d<40?8:24);P.spawn(t.x+(Math.random()-.5)*.5,(t.y-2)+h,t.z+(Math.random()-.5)*.5,{vel:[0,2.4,0],life:.8,size:d<40?.1:.2,color:[4.5,3.4,1.2],drag:.4,alpha:.85})}
+  if(d<60&&Math.random()<dt*1.4)g.vfx.wave(t.x,(t.y-2)+.1,t.z,{r0:.4,r1:3.5,life:.9,strength:.8,width:.06,color:[4.5,3.4,1.2]})}
+
+/* ---------- le journal (U) ---------- */
+function jHtml(){var g=G();if(!g)return"";var L=entries(g),h='<div class="w"><h2>Journal</h2><div class="rl"></div><div class="sub">Choisis une quête à suivre : clic sur « Guider » ou touche 1 à 9</div>';
+  h+='<div class="sec">Quêtes</div>';
+  L.forEach(function(e,i){var on=track&&track.k===e.k;h+='<div class="row'+(on?' on':'')+'"><span class="n">'+(i+1)+'</span><div><div class="t">'+e.title+(e.prog?'<em>'+e.prog+'</em>':'')+'</div><div class="h">'+e.how+'</div></div><button data-k="'+e.k+'">'+(on?'Suivie':'Guider')+'</button></div>'});
+  if(!g.quests.active.length)h+='<p style="color:#ffffff61;font-size:13.5px;margin:10px 0">Pas d\'autre quête en cours : parle aux habitants réveillés (E) pour en recevoir.</p>';
+  var D=[];try{D=[].slice.call(document.querySelectorAll("#uvaTrk .d")).map(function(d){return d.innerText.split("\n")})}catch(e){}
+  if(D.length){h+='<div class="sec">Défis</div>';D.forEach(function(d){h+='<div class="d"><span>'+d[0]+'</span><i>'+(d[1]||"")+'</i></div>'})}
+  h+='<div style="display:flex;justify-content:center;gap:30px;margin-top:16px">'+(TU.done?'<button data-a="retuto" style="font-size:14px">Refaire le tutoriel</button>':'<button data-a="skip" style="font-size:14px">Passer le tutoriel</button>')+'<button data-a="trk" style="font-size:14px">'+(document.querySelector("#uvaTrk.min")?'Afficher':'Masquer')+' les défis à l\'écran</button><button data-a="off" style="font-size:14px">Ne plus guider</button></div>';
+  return h+'<button class="x" data-a="x">Fermer</button><p style="text-align:center;font-size:12.5px;color:#ffffff61">U ou Échap pour fermer</p></div>'}
+var jWas=false;
+function openJ(){var g=G();if(!g||(g.state!=="playing"&&g.state!=="paused")||g.cine)return;
+  if(!jn){jn=document.createElement("div");jn.id="uvqJ";document.body.appendChild(jn);
+    jn.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;e.stopPropagation();
+      if(b.dataset.k){setTrack({k:b.dataset.k});try{localStorage.removeItem(QK+"-off")}catch(x){}closeJ();A("crystal",{volume:.4,pitch:1.4,spread:0,wet:.4});return}
+      var a=b.dataset.a;if(a==="x"){closeJ();return}if(a==="off"){setTrack(null);try{localStorage.setItem(QK+"-off","1")}catch(x){}closeJ();return}
+      if(a==="skip"){TU.done=true;saveT();tbox&&tbox.classList.remove("on");if(track&&track.k==="tuto")setTrack({k:"main"});jn.innerHTML=jHtml();return}
+      if(a==="retuto"){TU={step:0,done:false};stepInit=-1;saveT();setTrack({k:"tuto"});closeJ();return}
+      if(a==="trk"){try{UVA.toggleTrk()}catch(x){}jn.innerHTML=jHtml();return}})}
+  jWas=g.state==="playing";if(jWas)try{g.pause()}catch(e){}try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  jn.innerHTML=jHtml();jn.classList.add("on")}
+function closeJ(){if(!jn)return;jn.classList.remove("on");var g=G();if(jWas&&g)try{g.resume()}catch(e){}jWas=false}
+function jOpen(){return jn&&jn.classList.contains("on")}
+addEventListener("keydown",function(e){
+  if(jOpen()){if(e.code==="Escape"||e.code==="KeyU")closeJ();else{var m=/^(Digit|Numpad)([1-9])$/.exec(e.code);if(m){var g=G(),L=g?entries(g):[],E=L[+m[2]-1];if(E){setTrack({k:E.k});closeJ()}}}e.stopImmediatePropagation();e.preventDefault();return}
+  if(e.repeat||document.querySelector("#uvh.on,#uvb.on,#mgBook.on,#uvg.on,#uvi.on,#uvs.on"))return;var g=G();
+  if(g&&e.code==="KeyU"&&(g.state==="playing"||g.state==="paused")&&!g.cine){openJ();e.preventDefault();e.stopImmediatePropagation()}},true);
+window.UVQ={open:openJ,tuto:function(){return TU},_t:function(){return tmp}};
+var last=0;
+function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||now))/1000);last=now;var g=G();if(!g||!g.player||!g.quests)return;ui();
+  var ready=g.state==="playing"&&!g.cine&&!document.querySelector("#uvg.on,#uvh.on,#uvi.on")&&!(window.UVI&&(UVI.active()||UVI.pending()));
+  if(ready&&!TU.done){try{tutoTick(g,dt)}catch(e){console.warn(e)}}
+  if(!track&&!TU.done)setTrack({k:"tuto"});
+  if(TU.done&&!track&&!localStorage.getItem(QK+"-off"))setTrack({k:"main"});
+  drawHud(g,dt)}
+requestAnimationFrame(tick);
 })();
 
 /* =====================================================================
