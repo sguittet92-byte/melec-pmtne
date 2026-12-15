@@ -1100,7 +1100,7 @@ var hookedEv=false;
 function hookEvents(g){if(hookedEv)return;hookedEv=true;g.on(function(e,t){t=t||{};
   if(e==="parry"){addPts(15);stat("parry")}else if(e==="player"&&t.type==="evade"){addPts(3)}else if(e==="tuned"){addPts(400);stat("spires")}else if(e==="bell"&&t.done)addPts(150);else if(e==="levelUp")addPts(40+10*(t.lvl||t.level||1));
   else if(e==="grant")addPts(100);else if(e==="people"&&t.type==="wake"){addPts(40);stat("people")}else if(e==="note"){addPts(5);stat("notes")}else if(e==="charm"||e==="geode")addPts(30);else if(e==="ending")addPts(3000)})}
-window.UVA={toggleTrk:function(){if(ui){ui.min=!ui.min;renderTrack()}},ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now();addPts(2);stat("casts")}},pts:function(n){addPts(n)},stat:function(k,n){stat(k,n);save()},stats:function(){return D.st||{}},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
+window.UVA={refresh:function(){dirty=true},defis:function(){return D.defis.map(function(d){return{id:d.id,p:d.p,n:d.n,txt:txtD(d)}})},evCur:function(){return EV.cur},forceEvent:function(t){if(EV.cur)return;var g=G();if(!g)return;try{t==="race"?startRace(g):startRift(g)}catch(e){}},toggleTrk:function(){if(ui){ui.min=!ui.min;renderTrack()}},ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now();addPts(2);stat("casts")}},pts:function(n){addPts(n)},stat:function(k,n){stat(k,n);save()},stats:function(){return D.st||{}},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
 var lastCast=0,seen=new Set(),spellHit=new WeakMap();
 
 /* =================================================================== */
@@ -1139,8 +1139,8 @@ function buildUi(){if(ui)return;
   ui={trk:t,cmp:c,ar:c.querySelector("svg"),tx:c.querySelector(".tx"),hb:h,min:false};renderTrack()}
 function renderTrack(){if(!ui)return;ui.trk.classList.toggle("min",ui.min);
   ui.trk.innerHTML='<h4>Défis · <em'+(ptsBump?' class="bump"':'')+'>'+pts().toLocaleString("fr-FR")+' pts</em></h4>'+D.defis.map(function(d){var pc=Math.min(100,d.p/d.n*100);
-    return '<div class="d'+(d.p>=d.n?' ok':'')+'"><div class="t"><span>'+txtD(d)+'</span><i>'+(d.id==="gallop"?Math.floor(d.p)+"/"+d.n:d.p+"/"+d.n)+'</i></div><div class="b"><span style="width:'+pc.toFixed(1)+'%"></span></div></div>'}).join("")+
-  '<div class="hk">U · journal de quêtes</div>';ptsBump=false}
+    var fol=false;try{fol=JSON.parse(localStorage.getItem('uv-qtrack-v1')||'null').k==='d:'+d.id}catch(e){}return '<div class="d'+(d.p>=d.n?' ok':'')+(fol?' ok':'')+'">'+(fol?'<div style="font-size:11px;color:#e7c27d;letter-spacing:.15em">◆ SUIVI</div>':'')+'<div class="t"><span>'+txtD(d)+'</span><i>'+(d.id==="gallop"?Math.floor(d.p)+"/"+d.n:d.p+"/"+d.n)+'</i></div><div class="b"><span style="width:'+pc.toFixed(1)+'%"></span></div></div>'}).join("")+
+  '<div class="hk">U · prendre en charge un défi (flèche + explications)</div>';ptsBump=false}
 function renderBook(){renderTrack()}
 function card(t,s,col){var o=document.getElementById("uvaCard");if(o)o.remove();var d=document.createElement("div");d.id="uvaCard";d.style.setProperty("--g",col||"#ffe08a");d.innerHTML="<b>"+t+"</b><span>"+s+"</span>";document.body.appendChild(d);setTimeout(function(){d.remove()},5100)}
 function banner(t){var o=document.getElementById("uvaBan");if(o)o.remove();var d=document.createElement("div");d.id="uvaBan";d.textContent=t;document.body.appendChild(d);setTimeout(function(){d.remove()},2300)}
@@ -1940,7 +1940,7 @@ var TK="uv-tuto-v1",QK="uv-qtrack-v1";
 var TU={step:0,done:false};try{var v=JSON.parse(localStorage.getItem(TK)||"null");if(v)TU=v}catch(e){}
 function saveT(){try{localStorage.setItem(TK,JSON.stringify(TU))}catch(e){}}
 var track=null;try{track=JSON.parse(localStorage.getItem(QK)||"null")}catch(e){}
-function setTrack(t){track=t;try{localStorage.setItem(QK,JSON.stringify(t))}catch(e){}}
+function setTrack(t){track=t;try{localStorage.setItem(QK,JSON.stringify(t))}catch(e){}try{UVA.refresh()}catch(e){}}
 
 /* ---------- explication par type de quête ---------- */
 var HOW={
@@ -1974,12 +1974,32 @@ function mainHow(g){var o=g.objective||"";
   if(/Brise le silence/.test(o))return "Arrivé à la flèche, appuie sur T pour réveiller ses gardiens, abats-les tous, puis maintiens E près de la flèche.";
   if(/Accorde/.test(o))return "Approche-toi de la flèche et maintiens E pour l'accorder : la Cour se réveille.";
   return "Suis l'objectif principal de l'histoire."}
+
+var DHOW={
+ kill:"Abats des Muets ou des Élémentaires. La flèche te mène au monstre le plus proche. Il en apparaît aussi régulièrement autour de toi.",
+ spellkill:"Achève des monstres avec un sortilège (touches 1 à 5) : affaiblis-les à l'épée, puis finis-les avec la magie. La flèche te mène au monstre le plus proche.",
+ cast:"Lance des sortilèges avec les touches 1 à 5 (de préférence sur des monstres). Ta magie se recharge toute seule. La flèche te mène au monstre le plus proche.",
+ gallop:"Appuie sur N pour appeler le Destrier d'aube, puis galope (Maj pour aller plus vite). Chaque mètre parcouru à cheval compte.",
+ elite:"Abats un Muet d'élite (plus grand, plus solide) ou un Chef de raid. La flèche te mène au plus proche ; sinon, lance un raid : son dernier palier a un Chef.",
+ rift:"Une Faille du silence s'ouvre : suis la flèche jusqu'à elle, entre dedans et tiens toutes les vagues pour la refermer.",
+ race:"Une luciole d'aube t'attend : suis la flèche, touche-la, puis passe dans tous les anneaux dorés avant la fin du temps (le destrier aide beaucoup).",
+ pickup:"Ramasse des orbes : ce sont les petites lumières colorées que laissent parfois les monstres abattus. La flèche te mène à l'orbe le plus proche, ou au monstre le plus proche s'il n'y en a pas."
+};
+function nearEnemy(g,f){var p=g.player.pos,b=null,bd=1e9;g.enemies.list.forEach(function(e){if(!e.alive||(f&&!f(e)))return;var d=Math.hypot(e.pos.x-p.x,e.pos.z-p.z);if(d<bd&&d<400){bd=d;b=e}});return b?{x:b.pos.x,y:b.pos.y+3,z:b.pos.z,name:b.def&&b.def.name&&!/^the |^mute /i.test(b.def.name)?b.def.name:"Monstre"}:null}
+function defiTarget(g,id){var p=g.player.pos;
+  if(id==="kill"||id==="spellkill"||id==="cast")return nearEnemy(g);
+  if(id==="elite")return nearEnemy(g,function(e){return e.elite||e.miniBoss})||targetOf(g,"raid");
+  if(id==="pickup"){var b=null,bd=1e9;try{g.prog.drops.forEach(function(d){var q=Math.hypot(d.x-p.x,d.z-p.z);if(q<bd){bd=q;b={x:d.x,y:d.y+2,z:d.z,name:"Orbe"}}})}catch(e){}return b||nearEnemy(g)}
+  if(id==="rift"||id==="race"){var c=null;try{c=UVA.evCur()}catch(e){}if(c&&c.type===id)return{x:c.x,y:(c.y||p.y)+2,z:c.z,name:id==="rift"?"Faille du silence":"Luciole"};
+    var nw=performance.now();if(!window.__uvqFE||nw-window.__uvqFE>5000){window.__uvqFE=nw;try{UVA.forceEvent(id)}catch(e){}}return null}
+  return null}
 /* liste de tout ce qu'on peut suivre */
 function entries(g){var L=[];
   if(!TU.done)L.push({k:"tuto",title:"Tutoriel — "+(TSTEPS[TU.step]?TSTEPS[TU.step].t:"Fin"),how:TSTEPS[TU.step]?TSTEPS[TU.step].h:"",prog:(TU.step+1)+" / "+TSTEPS.length});
   if(g.objective)L.push({k:"main",title:"Histoire — "+g.objective,how:mainHow(g)});
   try{var S=UVR.sites()||[],p=g.player.pos,b=null,bd=1e9;S.forEach(function(s){if(s.done)return;var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;b=s}});
     if(b)L.push({k:"raid",title:"Raid — "+b.name+" "+"★".repeat(b.tier),how:"Va au cercle du raid et appuie sur T. 5 paliers, 3 vies : chaque monstre abattu ramène de la couleur, et la victoire colore toute la zone.",prog:S.filter(function(s){return s.done}).length+" / "+S.length+" raids"})}catch(e){}
+  try{UVA.defis().forEach(function(d){if(d.p>=d.n)return;L.push({k:"d:"+d.id,defi:true,title:"Défi — "+d.txt,how:DHOW[d.id]||"",prog:(d.id==="gallop"?Math.floor(d.p):d.p)+" / "+d.n})})}catch(e){}
   try{g.quests.active.forEach(function(q){var st=g.quests.state[q.id],pr=g.quests.progress(q);
     L.push({k:"q:"+q.id,title:q.title,how:st.s==="ready"?"Quête terminée : retourne voir "+(function(){try{return g.people.get(q.giver).def.name}catch(e){return "la personne qui te l'a donnée"}})()+" et parle-lui (E) pour ta récompense.":(q.verb?q.verb+". ":"")+(HOW[q.kind]?HOW[q.kind](q):""),prog:st.s==="ready"?"à rendre":pr[0]+" / "+pr[1]})})}catch(e){}
   return L}
@@ -1987,6 +2007,7 @@ function targetOf(g,k){var p=g.player.pos;
   if(k==="tuto"){var s=TSTEPS[TU.step];return s&&s.target?s.target(g):null}
   if(k==="main")return g.marker||null;
   if(k==="raid"){try{var S=UVR.sites()||[],b=null,bd=1e9;S.forEach(function(s){if(s.done)return;var d=Math.hypot(s.x-p.x,s.z-p.z);if(d<bd){bd=d;b=s}});return b?{x:b.x,y:b.y+3,z:b.z,name:b.name}:null}catch(e){return null}}
+  if(k.indexOf("d:")===0){var id=k.slice(2),ok=false;try{ok=UVA.defis().some(function(d){return d.id===id&&d.p<d.n})}catch(e){}if(!ok)return false;return defiTarget(g,id)}
   if(k.indexOf("q:")===0){var q=g.quests.def(k.slice(2));if(!q||!g.quests.state[q.id]||g.quests.state[q.id].s==="done")return false;return questTarget(g,q)}
   return null}
 
@@ -2069,12 +2090,10 @@ function beacon(g,t,dt){if(!t)return;var p=g.player.pos,d=Math.hypot(t.x-p.x,t.z
   if(d<60&&Math.random()<dt*1.4)g.vfx.wave(t.x,(t.y-2)+.1,t.z,{r0:.4,r1:3.5,life:.9,strength:.8,width:.06,color:[4.5,3.4,1.2]})}
 
 /* ---------- le journal (U) ---------- */
-function jHtml(){var g=G();if(!g)return"";var L=entries(g),h='<div class="w"><h2>Journal</h2><div class="rl"></div><div class="sub">Choisis une quête à suivre : clic sur « Guider » ou touche 1 à 9</div>';
+function jHtml(){var g=G();if(!g)return"";var L=entries(g),h='<div class="w"><h2>Journal</h2><div class="rl"></div><div class="sub">Choisis une quête ou un défi : « Guider » / « Prendre en charge », ou touche 1 à 9. Une flèche et une colonne de lumière te montrent où aller.</div>';
   h+='<div class="sec">Quêtes</div>';
-  L.forEach(function(e,i){var on=track&&track.k===e.k;h+='<div class="row'+(on?' on':'')+'"><span class="n">'+(i+1)+'</span><div><div class="t">'+e.title+(e.prog?'<em>'+e.prog+'</em>':'')+'</div><div class="h">'+e.how+'</div></div><button data-k="'+e.k+'">'+(on?'Suivie':'Guider')+'</button></div>'});
+  var sec=false;L.forEach(function(e,i){var on=track&&track.k===e.k;if(e.defi&&!sec){sec=true;h+='<div class="sec">Défis — prends-en un en charge</div>'}h+='<div class="row'+(on?' on':'')+'"><span class="n">'+(i+1)+'</span><div><div class="t">'+e.title+(e.prog?'<em>'+e.prog+'</em>':'')+'</div><div class="h">'+e.how+'</div></div><button data-k="'+e.k+'">'+(on?(e.defi?'En charge':'Suivie'):(e.defi?'Prendre en charge':'Guider'))+'</button></div>'});
   if(!g.quests.active.length)h+='<p style="color:#ffffff61;font-size:13.5px;margin:10px 0">Pas d\'autre quête en cours : parle aux habitants réveillés (E) pour en recevoir.</p>';
-  var D=[];try{D=[].slice.call(document.querySelectorAll("#uvaTrk .d")).map(function(d){return d.innerText.split("\n")})}catch(e){}
-  if(D.length){h+='<div class="sec">Défis</div>';D.forEach(function(d){h+='<div class="d"><span>'+d[0]+'</span><i>'+(d[1]||"")+'</i></div>'})}
   h+='<div style="display:flex;justify-content:center;gap:30px;margin-top:16px">'+(TU.done?'<button data-a="retuto" style="font-size:14px">Refaire le tutoriel</button>':'<button data-a="skip" style="font-size:14px">Passer le tutoriel</button>')+'<button data-a="trk" style="font-size:14px">'+(document.querySelector("#uvaTrk.min")?'Afficher':'Masquer')+' les défis à l\'écran</button><button data-a="off" style="font-size:14px">Ne plus guider</button></div>';
   return h+'<button class="x" data-a="x">Fermer</button><p style="text-align:center;font-size:12.5px;color:#ffffff61">U ou Échap pour fermer</p></div>'}
 var jWas=false;
