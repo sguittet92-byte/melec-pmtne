@@ -6517,13 +6517,19 @@ window.SFX=SFXC;
     {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443","turn:openrelay.metered.ca:443?transport=tcp"],username:"openrelayproject",credential:"openrelayproject"}
   ]};
   if(VOICE_TURN)voiceIce.iceServers.unshift(VOICE_TURN);
+  /* MELEC : le chat vocal n'est proposé que sur Cyber Market pour l'instant */
+  var VOICE_GAMES={market:1};function voiceOk(){return !!(R&&R.code&&VOICE_GAMES[R.game])}
   function voiceFrameDoc(){try{return ifr.contentDocument}catch(e){return null}}
   function voiceFab(){
     var b=voice.button;if(!b)return;
     var on=voice.enabled,d=b.ownerDocument;
-    b.style.background=on?"linear-gradient(135deg,#16a34a,#22c55e)":"linear-gradient(135deg,#dc2626,#f97316)";
-    b.style.boxShadow=on?"0 6px 28px rgba(34,197,94,.55),0 0 0 3px #fff":"0 6px 28px rgba(239,68,68,.6),0 0 0 3px #fff";
-    b.innerHTML="";
+    b.style.background=on?"rgba(22,101,52,.88)":"rgba(15,23,42,.78)";
+    b.style.borderColor=on?"rgba(74,222,128,.9)":"rgba(255,255,255,.28)";
+    b.innerHTML="";b.title=(voice.status&&voice.status!=="Inactif"?voice.status+" · ":"")+"Touche V pour "+(on?"couper":"activer")+" le micro";
+    var dot=d.createElement("span");dot.style.cssText="width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:"+(on?"#4ade80":"#94a3b8")+(on?";box-shadow:0 0 8px #4ade80":"");b.appendChild(dot);
+    var tx=d.createElement("span");tx.textContent=(on?"🎙️ Micro":"🔇 Micro")+" · V";b.appendChild(tx);
+    if(on||voice.status&&voice.status!=="Inactif"&&voice.status!=="Vocal désactivé"){var sm=d.createElement("span");sm.style.cssText="font-size:11px;opacity:.75;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap";sm.textContent=voice.status||"";b.appendChild(sm)}
+    return;
     var t=d.createElement("span");t.style.cssText="display:block;font-size:19px;font-weight:800;letter-spacing:.2px";
     t.textContent=on?"🎙️ MICRO ACTIF":"🔇 MICRO COUPÉ";
     var k=d.createElement("span");k.style.cssText="display:inline-block;margin-left:10px;padding:2px 9px;border-radius:7px;background:rgba(0,0,0,.3);font-size:16px";k.textContent="V";
@@ -6537,8 +6543,8 @@ window.SFX=SFXC;
   /* place le bouton : dans la page, ou dans le jeu quand le jeu passe en plein écran */
   function voiceMount(){
     var b=voice.button;if(!b)return;
-    var show=!!(R&&R.code),fe=document.fullscreenElement||document.webkitFullscreenElement,doc=voiceFrameDoc();
-    b.hidden=!show;
+    var show=voiceOk(),fe=document.fullscreenElement||document.webkitFullscreenElement,doc=voiceFrameDoc();
+    b.hidden=!show;b.style.display=show?"flex":"none";
     var target=(show&&fe&&fe===ifr&&doc&&doc.body)?doc.body:$("friendsFrame");
     if(b.parentNode!==target){
       try{(target.ownerDocument||document).adoptNode(b)}catch(e){}
@@ -6546,7 +6552,7 @@ window.SFX=SFXC;
     }
   }
   function voiceKey(e){
-    if(e.code!=="KeyV"||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!R||!R.code)return;
+    if(e.code!=="KeyV"||e.repeat||e.ctrlKey||e.metaKey||e.altKey||!voiceOk())return;
     var t=e.target,tn=t&&t.tagName;
     if(tn==="INPUT"||tn==="TEXTAREA"||tn==="SELECT"||(t&&t.isContentEditable))return;
     e.preventDefault();voiceToggle();
@@ -6562,14 +6568,15 @@ window.SFX=SFXC;
   function voiceUi(){
     var bar=document.querySelector("#friendsFrame .bar");if(!bar)return;
     if(!voice.button){
-      var l=document.createElement("small");l.style.cssText="color:var(--muted);font-size:12px;margin-left:auto";l.textContent="Vocal : touche V";voice.label=l;
+      var l=document.createElement("small");l.style.cssText="color:var(--muted);font-size:12px;margin-left:auto";l.textContent="Vocal : touche V";voice.label=l;l.hidden=!voiceOk();
       bar.insertBefore(l,$("friendsPub"));
       var b=document.createElement("button");b.type="button";b.id="voiceFab";b.tabIndex=-1;
-      b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:max(18px,env(safe-area-inset-bottom));z-index:2147483000;padding:12px 26px;border:3px solid #fff;border-radius:999px;color:#fff;font-family:system-ui,Segoe UI,Arial,sans-serif;text-align:center;cursor:pointer;line-height:1.15;user-select:none;-webkit-user-select:none;touch-action:manipulation";
+      b.style.cssText="position:fixed;left:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:2147483000;display:flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;color:#fff;font:600 12.5px system-ui,Segoe UI,Arial,sans-serif;cursor:pointer;line-height:1.2;user-select:none;-webkit-user-select:none;touch-action:manipulation;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.9";
       b.addEventListener("mousedown",function(e){e.preventDefault()});
       b.onclick=function(){voiceToggle();try{ifr.contentWindow.focus()}catch(e){}};
       voice.button=b;
     }
+    if(voice.label)voice.label.hidden=!voiceOk();
     voiceMount();voiceFab();
   }
   function voiceStatus(t){voice.status=t;if(voice.label)voice.label.textContent=t;voiceFab()}
@@ -6697,7 +6704,7 @@ window.SFX=SFXC;
     }catch(e){}
   }
   function voiceWatchVox(){
-    var r=R,ref=r.ref.child("vox");voice.vox={};voice.voxSeen=false;voice.voxOk=null;voice.plist=null;
+    if(!voiceOk())return;var r=R,ref=r.ref.child("vox");voice.vox={};voice.voxSeen=false;voice.voxOk=null;voice.plist=null;
     var fn=ref.on("value",function(s){
       var n=s.val()||{},o=voice.vox||{};voice.vox=n;
       if(!voice.enabled&&voice.voxSeen)Object.keys(n).forEach(function(u){
@@ -6739,11 +6746,14 @@ window.SFX=SFXC;
     }).then(function(raw){
       /* AGC du navigateur coupé (il écrasait le volume micro de Windows au minimum) : gain réglable + limiteur à la place */
       voice.raw=raw;voice.stream=raw;voice.t0=Date.now();
-      try{var AC=window.AudioContext||window.webkitAudioContext,x=new AC();voice.ctx=x;if(x.resume)x.resume();
+      try{var AC=window.AudioContext||window.webkitAudioContext,x=voice.ctx||new AC();voice.ctx=x;if(x.resume)x.resume().catch(function(){});
         var so=x.createMediaStreamSource(raw),g=x.createGain(),k=x.createDynamicsCompressor(),d=x.createMediaStreamDestination(),an=x.createAnalyser();
         g.gain.value=voice.mg;so.connect(g);g.connect(k);k.connect(d);k.connect(an);voice.gn=g;voice.an=an;voice.stream=d.stream;
       }catch(e){voice.gn=null;voice.an=null}
-      return Promise.resolve().then(function(){
+      /* si le traitement audio reste en pause, on envoie le micro brut (sinon les autres n'entendent rien) */
+      var wait=voice.ctx&&voice.ctx.state!=="running"?new Promise(function(r){var t0=Date.now();(function ck(){if(!voice.ctx||voice.ctx.state==="running"||Date.now()-t0>900)return r();setTimeout(ck,60)})()}):Promise.resolve();
+      return wait.then(function(){
+        if(voice.ctx&&voice.ctx.state!=="running"){voice.stream=raw;voice.gn=null;voice.an=null}
         voice.enabled=true;
         var base=R.ref;
         voice.playersRef=base.child("players");
@@ -6811,6 +6821,7 @@ window.SFX=SFXC;
     if(!R)return voiceStatus("Rejoins un salon multijoueur");
     if(voice.asking)return;
     voice.asking=true;
+    try{if(!voice.ctx){var AC0=window.AudioContext||window.webkitAudioContext;voice.ctx=new AC0();if(voice.ctx.resume)voice.ctx.resume().catch(function(){})}}catch(e){voice.ctx=null}
     var fe=document.fullscreenElement||document.webkitFullscreenElement,leave=Promise.resolve();
     /* en plein écran la fenêtre d'autorisation du navigateur est masquée : on quitte le plein écran d'abord */
     if(fe){try{var x=(document.exitFullscreen||document.webkitExitFullscreen).call(document);if(x&&x.catch)x.catch(function(){})}catch(e){}
