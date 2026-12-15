@@ -875,7 +875,7 @@ requestAnimationFrame(tick);
 (function(){
 "use strict";
 var KEY="uv-aventure-v1";
-var D={defis:[],done:0,rifts:0,races:0,dist:0,horse:false,seen:{}};
+var D={defis:[],done:0,rifts:0,races:0,dist:0,horse:false,seen:{},st:{}};
 try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v)for(var k in v)D[k]=v[k]}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}}
 function G(){return window.__story&&window.__story.game}
@@ -1019,11 +1019,11 @@ function endEv(win,g){var c=EV.cur;EV.cur=null;EV.next=150+Math.random()*90;
   if(!c)return;if(c.type==="rift"){c.foes.forEach(function(e){})}
   if(!win){if(c.type==="race"&&c.phase==="run")card("Course perdue","La luciole s'éteint… elle reviendra.","#9aa3b8");return}
   var L=lvl(g),sh,x2;
-  if(c.type==="rift"){D.rifts++;sh=8+L;x2=50+18*L;addPts(200);prog("rift",1);card("Faille refermée !","+"+sh+" éclats · +"+x2+" XP","#c792ff");
+  if(c.type==="rift"){D.rifts++;sh=8+L;x2=50+18*L;addPts(200);stat("rifts");prog("rift",1);card("Faille refermée !","+"+sh+" éclats · +"+x2+" XP","#c792ff");
     try{g.prog.drop("gemme",c.x,c.y,c.z);g.prog.drop("soin",c.x+1,c.y,c.z+1)}catch(e){}
     var P=g.particles;P.burst(c.x,c.y+2,c.z,90,{speed:9,life:1.2,size:.09,color:[4.2,1.6,7.5],gravity:2,drag:1.4,up:3});g.vfx.wave(c.x,c.y+.1,c.z,{r0:.5,r1:14,life:1,strength:1.6,width:.1,color:[4.2,1.6,7.5]});g.flash=Math.max(g.flash||0,.4);
     A("spire_tune",{volume:.6,spread:0,wet:.8});}
-  else{D.races++;sh=6+Math.round(L/2);x2=35+12*L;addPts(100);prog("race",1);card("Course gagnée !","+"+sh+" éclats · +"+x2+" XP · "+Math.ceil(c.time)+" s d'avance","#ffe08a");A("upgrade",{volume:.6,spread:0,wet:.5});
+  else{D.races++;sh=6+Math.round(L/2);x2=35+12*L;addPts(100);stat("races");prog("race",1);card("Course gagnée !","+"+sh+" éclats · +"+x2+" XP · "+Math.ceil(c.time)+" s d'avance","#ffe08a");A("upgrade",{volume:.6,spread:0,wet:.5});
     try{g.prog.drop("refrain",g.player.pos.x,g.player.pos.y,g.player.pos.z)}catch(e){}}
   shards(sh);xp(g,x2);save()}
 function evTick(g,dt){
@@ -1088,18 +1088,19 @@ function mkDefi(g,avoid){var L=lvl(g),pool=DT.filter(function(d){return avoid.in
 function fillDefis(g){var ids=D.defis.map(function(d){return d.id});while(D.defis.length<3){var d=mkDefi(g,ids);D.defis.push(d);ids.push(d.id)}save();renderBook()}
 function txtD(d){var t=DT.filter(function(x){return x.id===d.id})[0];return t?t.n.replace("{n}",d.n).replace(/ (faille|course|Muet d'élite ou nommé)( |$)/,function(m,a,b){return d.n>1?" "+(a==="Muet d'élite ou nommé"?"Muets d'élite ou nommés":a+"s")+b:m}):d.id}
 function prog(id,n){var g=G();var ch=false;D.defis.forEach(function(d){if(d.id!==id||d.p>=d.n)return;d.p=Math.min(d.n,d.p+n);ch=true;
-    if(d.p>=d.n){D.done++;addPts(120);card("Défi accompli","« "+txtD(d)+" » · +"+d.r+" éclats","#9dffb8");shards(d.r);if(g)xp(g,20+10*lvl(g));A("upgrade",{volume:.55,spread:0,wet:.4});
+    if(d.p>=d.n){D.done++;addPts(120);stat("defis");card("Défi accompli","« "+txtD(d)+" » · +"+d.r+" éclats","#9dffb8");shards(d.r);if(g)xp(g,20+10*lvl(g));A("upgrade",{volume:.55,spread:0,wet:.4});
       setTimeout(function(){D.defis=D.defis.filter(function(x){return x!==d});var gg=G();if(gg)fillDefis(gg)},2500)}});
   if(ch){save();dirty=true}}
 /* ---------- POINTS : le record envoyé au classement du site (uv_pts) ---------- */
 var PK="uv_pts",ptsBump=false;
 function pts(){try{return +localStorage.getItem(PK)||0}catch(e){return 0}}
+function stat(k,n){D.st=D.st||{};D.st[k]=(D.st[k]||0)+(n||1);dirty=true}
 function addPts(n){n=Math.round(n);if(!(n>0))return;try{localStorage.setItem(PK,String(pts()+n))}catch(e){}ptsBump=true;dirty=true}
 var hookedEv=false;
 function hookEvents(g){if(hookedEv)return;hookedEv=true;g.on(function(e,t){t=t||{};
-  if(e==="tuned")addPts(400);else if(e==="bell"&&t.done)addPts(150);else if(e==="levelUp")addPts(40+10*(t.lvl||t.level||1));
-  else if(e==="grant")addPts(100);else if(e==="people"&&t.type==="wake")addPts(40);else if(e==="note")addPts(5);else if(e==="charm"||e==="geode")addPts(30);else if(e==="ending")addPts(3000)})}
-window.UVA={ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now()}},pts:function(n){addPts(n)},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
+  if(e==="parry"){addPts(15);stat("parry")}else if(e==="player"&&t.type==="evade"){addPts(3)}else if(e==="tuned"){addPts(400);stat("spires")}else if(e==="bell"&&t.done)addPts(150);else if(e==="levelUp")addPts(40+10*(t.lvl||t.level||1));
+  else if(e==="grant")addPts(100);else if(e==="people"&&t.type==="wake"){addPts(40);stat("people")}else if(e==="note"){addPts(5);stat("notes")}else if(e==="charm"||e==="geode")addPts(30);else if(e==="ending")addPts(3000)})}
+window.UVA={ev:function(t,a){if(t==="cast"){prog("cast",1);lastCast=performance.now();addPts(2);stat("casts")}},pts:function(n){addPts(n)},stat:function(k,n){stat(k,n);save()},stats:function(){return D.st||{}},prog:function(id,n){prog(id,n)},card:function(a,b,c){card(a,b,c)},banner:function(t){banner(t)}};
 var lastCast=0,seen=new Set(),spellHit=new WeakMap();
 
 /* =================================================================== */
@@ -1165,11 +1166,11 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||n
   var p=g.player;H.cool=Math.max(0,H.cool-dt);
   if(H.on){var st=p.state;if(st==="dead"||st==="swim"||st==="ride"||st==="roll"||st==="attack"||st==="hurt"||st==="down"||g.state==="home"||g.state==="menu")dismount(g,st==="dead");}
   if(!playing(g)){prevPos=null;return}
-  if(H.on){if(prevPos){var dd=Math.hypot(p.pos.x-prevPos.x,p.pos.z-prevPos.z);if(dd<5){D.dist+=dd;prog("gallop",dd)}}prevPos={x:p.pos.x,z:p.pos.z}}else prevPos=null;
+  if(H.on){if(prevPos){var dd=Math.hypot(p.pos.x-prevPos.x,p.pos.z-prevPos.z);if(dd<5){D.dist+=dd;prog("gallop",dd);D.gp=(D.gp||0)+dd;if(D.gp>=100){D.gp-=100;addPts(5)}}}prevPos={x:p.pos.x,z:p.pos.z}}else prevPos=null;
   /* morts de Muets */
   g.enemies.list.forEach(function(e){if(e.alive){if(e.state!=="dormant")seen.add(e)}else if(seen.has(e)){seen.delete(e);prog("kill",1);
-    if(e.def.boss)addPts(1000);else if(e.miniBoss||e.elite)addPts(150+(e.def.xp||20));else addPts(Math.max(5,e.def.xp||10));if(e.elite||e.miniBoss||e.def.boss)prog("elite",1);if(performance.now()-lastCast<1600||spellHit.has(e))prog("spellkill",1)}});
-  try{var dn=g.prog.drops.length;if(dn<drops)prog("pickup",drops-dn);drops=dn}catch(e){}
+    stat("kills");if(e.def.boss){addPts(1000);stat("boss")}else if(e.miniBoss||e.elite)stat("elite");if(e.def.boss);else if(e.miniBoss||e.elite)addPts(150+(e.def.xp||20));else addPts(Math.max(5,e.def.xp||10));if(e.elite||e.miniBoss||e.def.boss)prog("elite",1);if(performance.now()-lastCast<1600||spellHit.has(e))prog("spellkill",1)}});
+  try{var dn=g.prog.drops.length;if(dn<drops){prog("pickup",drops-dn);addPts(10*(drops-dn));stat("pickups",drops-dn)}drops=dn}catch(e){}
   try{evTick(g,dt)}catch(e){console.warn(e)}
 }
 addEventListener("keydown",function(e){
@@ -1504,7 +1505,7 @@ function bigFinale(g){var p=g.player;finale={x:p.pos.x,z:p.pos.z,t:0};var P=g.pa
 var kseen=new Set();
 function killSplashes(g){g.enemies.list.forEach(function(e){if(e.alive){if(e.state!=="dormant")kseen.add(e)}else if(kseen.has(e)){kseen.delete(e);var r=e.def.boss?50:(e.miniBoss||e.elite)?28:18+(e.def.radius||.5)*5;var inR=RAID&&Math.hypot(e.pos.x-RAID.s.x,e.pos.z-RAID.s.z)<RAID.s.R;var px=e.pos.x,pz=e.pos.z;
     if(!inR&&coveredAt(px,pz)){var gq=nearestGreyFrom(px,pz);if(gq){var tx=gq.x,tz=gq.z,dd=Math.hypot(tx-px,tz-pz)||1;tx-=(tx-px)/dd*r*.35;tz-=(tz-pz)/dd*r*.35;trail(g,e.pos,tx,tz);px=tx;pz=tz}}
-    var sp2=addSplash(px,pz,r,inR);if(inR)RAID.tmp.push(sp2);
+    var sp2=addSplash(px,pz,r,inR);if(inR)RAID.tmp.push(sp2);else try{UVA.pts(5)}catch(x){}
     var P=g.particles,cols=[[6,2.4,1.2],[2,6,2.2],[1.6,3.6,7],[6,5,1.4],[5,2,6]];for(var i=0;i<5;i++)P.burst(e.pos.x,e.pos.y+.6,e.pos.z,10,{speed:3+i,life:1.1,size:.08,color:cols[i],gravity:2,drag:1.6,up:1.5});
     g.vfx.wave(e.pos.x,e.pos.y+.1,e.pos.z,{r0:.5,r1:r*.8,life:1.2,strength:1.2,width:.1,color:cols[Math.floor(Math.random()*5)]})}})}
 /* ---------- le raid ---------- */
@@ -1531,7 +1532,7 @@ function endRaid(g,win,why){var R=RAID;RAID=null;if(!R)return;var s=R.s;
   R.tmp.forEach(function(o){o.tmp=false;S.kills.push([Math.round(o.x),Math.round(o.z),o.r]);if(S.kills.length>64)S.kills.shift()});coverDirty=true;
   s.done=true;s.anim=0;if(S.done.indexOf(s.id)<0)S.done.push(s.id);save();
   var L=1;try{L=g.prog.lvl||1}catch(e){}var pts=500+s.tier*150,sh=10+s.tier*5,xp=80*s.tier+20*L;
-  try{UVA.pts(pts)}catch(e){}try{UVM.addShards(sh)}catch(e){}try{g.prog.gain(xp)}catch(e){}try{g.prog.drop("gemme",s.x,s.y,s.z);g.prog.drop("soin",s.x+1.5,s.y,s.z)}catch(e){}
+  try{UVA.pts(pts);UVA.stat('raids')}catch(e){}try{UVM.addShards(sh)}catch(e){}try{g.prog.gain(xp)}catch(e){}try{g.prog.drop("gemme",s.x,s.y,s.z);g.prog.drop("soin",s.x+1.5,s.y,s.z)}catch(e){}
   var n=doneN(),tot=sites.length;
   try{UVA.card("Zone libérée — "+s.name,"La couleur revient · raids "+n+" / "+tot+" · +"+pts+" points · +"+sh+" éclats","#e7c27d")}catch(e){}
   var P=g.particles;for(var i=0;i<6;i++)g.vfx.wave(s.x,s.y+.1,s.z,{r0:2,r1:s.R*.5,life:2.2,strength:1.4,width:.14,color:[4.5,3.4,1.2],delay:i*.25});
@@ -1593,7 +1594,7 @@ function zonesNow(){var Z=[[spawnZ.x,spawnZ.z,spawnZ.R]];sites.forEach(function(
 var lastCov=0;
 function computeCover(){if(!GRID||!coverDirty)return;var now=performance.now();if(now-lastCov<800)return;lastCov=now;coverDirty=false;var Z=zonesNow(),n=GRID.length/3,ok=0;
   for(var i=0;i<n;i++){var x=GRID[i*3],z=GRID[i*3+1],c=0;for(var k=0;k<Z.length;k++){var dx=x-Z[k][0],dz=z-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2]){c=1;break}}GRID[i*3+2]=c;ok+=c}
-  cover=n?ok/n:0;if(cover>=.97&&!S.full){S.full=true;save();var g=G();if(g)setTimeout(function(){bigFinale(g)},1500)}}
+  cover=n?ok/n:0;var pc=Math.floor(cover*100);S.bp=S.bp||0;if(pc>S.bp){try{UVA.pts((pc-S.bp)*80)}catch(e){}S.bp=pc;save()}if(cover>=.97&&!S.full){S.full=true;save();var g=G();if(g)setTimeout(function(){bigFinale(g)},1500)}}
 function coveredAt(x,z){var Z=zonesNow();for(var k=0;k<Z.length;k++){var dx=x-Z[k][0],dz=z-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2])return true}return false}
 function nearestGreyFrom(x,z){var Z=zonesNow();if(!GRID)return null;var best=null,bd=1e9,n=GRID.length/3;for(var i=0;i<n;i++){var cx=GRID[i*3],cz=GRID[i*3+1],d=Math.hypot(cx-x,cz-z);if(d>=bd)continue;var cov=false;for(var k=0;k<Z.length;k++){var dx=cx-Z[k][0],dz=cz-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2]){cov=true;break}}if(!cov){bd=d;best={x:cx,z:cz,d:d}}}return best}
 function trail(g,from,tx,tz){var P=g.particles,n=24,cols=[[6,2.4,1.2],[2,6,2.2],[1.6,3.6,7],[6,5,1.4]];for(var i=0;i<n;i++){var f=i/n,x=from.x+(tx-from.x)*f,z=from.z+(tz-from.z)*f,y=from.y+1+Math.sin(f*3.14)*6;P.spawn(x,y,z,{vel:[(tx-from.x)*.25,.5,(tz-from.z)*.25],life:.5+f*.9,size:.14,color:cols[i%4],drag:1.2})}}
@@ -1642,7 +1643,7 @@ var PAGES=[
  {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b> (chaque ennemi abattu ajoute aussi une petite tache de couleur). Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
  {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Pendant le raid, la couleur revient petit à petit à chaque vague gagnée. <b>Si tu meurs ou si tu sors du cercle, le raid est perdu et cette couleur repart dans le gris</b> : il faut le gagner pour la garder. Tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li><li>Chaque ennemi que tu abats ailleurs laisse une <b>tache de couleur</b> qui reste pour toujours. S\'il tombe dans une zone déjà colorée, sa couleur file vers le gris le plus proche et agrandit la zone. Des monstres apparaissent régulièrement autour de toi, de préférence dans les coins encore gris.</li><li>La barre en haut montre le <b>pourcentage réel de la Vallée colorée</b>. Quand les 12 raids sont faits, la flèche te guide vers les <b>dernières zones grises</b>. À 97 %, une grande vague de couleur repeint toute la carte : 100 %.</li><li>Les grandes tours rondes avec un haut poteau sont les <b>flèches</b> : approche-toi, appuie sur <kbd>T</kbd> pour réveiller leurs gardiens, abats-les, puis maintiens <kbd>E</kbd> près de la flèche pour l\'accorder.</li></ul>'},
  {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li><li><kbd>Y</kbd> mode spectateur (quand la Vallée est colorée à 100 %)</li></ul>'},
- {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout ce que tu fais rapporte des points (les boss et les raids beaucoup). Ils sont envoyés au <b>classement du site</b>.</li></ul>'}
+ {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout rapporte des points et ils sont envoyés au <b>classement du site</b> : chaque monstre (élite +150, boss +1000), chaque raid (+650 à +950), chaque <b>% de Vallée colorée (+80)</b>, chaque tache de couleur, flèche accordée (+400), sort lancé, parade, objet ramassé, faille, course, défi, niveau, et même les galops sur ton destrier.</li><li><b>Statistiques</b> : touche <kbd>Y</kbd> pour voir tes points, ton % de couleur, tes raids, tes monstres abattus et le reste.</li></ul>'}
 ];
 var gd=null,gi=0,gIntro=false,gWas=false;
 function guideHtml(){var P=PAGES[gi];
@@ -1849,6 +1850,9 @@ document.head.appendChild(css);
 var pan=null,hint=null,SP=null,keys={};
 function spireName(i){return "Flèche "+(i+1)}
 function html(){var g=G(),ok=full()||admin(),A=admin(),h='<div class="w"><h2>Vallée</h2><div class="rl"></div>';
+  var st={},pts=0,pc=0,rd=0,rt=0;try{st=UVA.stats()}catch(e){}try{pts=+localStorage.getItem("uv_pts")||0}catch(e){}try{var I=UVR.info();pc=UVR.full()?100:Math.floor(I.cover*100);var S2=UVR.sites()||[];rt=S2.length;rd=S2.filter(function(x){return x.done}).length}catch(e){}
+  var row=function(a,b){return '<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ffffff1a;padding:6px 0"><span style="color:#ffffffa3">'+a+'</span><span style="color:#fff;font-variant-numeric:tabular-nums">'+b+'</span></div>'};
+  h+='<div class="sec">Statistiques</div>'+row('Points',pts.toLocaleString('fr-FR'))+row('Vallée colorée',pc+' %')+row('Raids gagnés',rd+' / '+rt)+row('Monstres abattus',st.kills||0)+row('Élites et chefs abattus',st.elite||0)+row('Boss abattus',st.boss||0)+row('Flèches accordées',st.spires||0)+row('Sortilèges lancés',st.casts||0)+row('Parades réussies',st.parry||0)+row('Failles fermées · courses gagnées',(st.rifts||0)+' · '+(st.races||0))+row('Défis accomplis',st.defis||0)+row('Objets ramassés',st.pickups||0);
   h+='<div class="sec">Mode spectateur</div><p>Vole librement au-dessus de la Vallée pour admirer tes couleurs.'+(ok?'':' <b style="color:#e7c27d;font-weight:400">Disponible quand la Vallée est colorée à 100 %.</b>')+(A&&!full()?' (accès admin)':'')+'</p><button class="big" data-a="spec"'+(ok?'':' disabled')+'>Entrer en mode spectateur</button>';
   if(A&&g){h+='<div class="sec">Téléportation · admin</div><div class="tp"><button data-tp="home">Point de départ</button>';
     var S=null;try{S=UVR.sites()}catch(e){}(S||[]).forEach(function(s,i){h+='<button data-tp="r'+i+'">'+s.name+'<small>raid '+(s.done?'✓':"★".repeat(s.tier))+'</small></button>'});
