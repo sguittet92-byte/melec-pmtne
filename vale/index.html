@@ -1470,7 +1470,7 @@ function buildSites(g){
   x0-=160;x1+=160;z0-=160;z1+=160;BND={x0:x0,x1:x1,z0:z0,z1:z1};var C=4,Rw=3,cw=(x1-x0)/C,ch=(z1-z0)/Rw,R=rnd(777),out=[];
   for(var r=0;r<Rw;r++)for(var c=0;c<C;c++){var cx=x0+(c+.5)*cw,cz=z0+(r+.5)*ch,found=null;
     for(var t=0;t<60&&!found;t++){var a=t*2.4,d=t<1?0:6+t*3.2,x=cx+Math.cos(a)*d,z=cz+Math.sin(a)*d;if(Math.abs(x-cx)>cw*.48||Math.abs(z-cz)>ch*.48)continue;var y=okSpot(g,x,z);if(y!==null&&Math.hypot(x-sp.x,z-sp.z)>70)found={x:x,y:y,z:z}}
-    if(found){found.cx=cx;found.cz=cz;found.R=Math.hypot(cw,ch)*.6+Math.hypot(found.x-cx,found.z-cz);out.push(found)}}
+    if(found){found.cx=cx;found.cz=cz;found.R=Math.hypot(cw,ch)*.74+Math.hypot(found.x-cx,found.z-cz);out.push(found)}}
   out.forEach(function(s){s.dist=Math.hypot(s.x-sp.x,s.z-sp.z)});var sorted=out.slice().sort(function(a,b){return a.dist-b.dist});
   sorted.forEach(function(s,i){s.tier=1+Math.min(2,Math.floor(i/Math.max(1,sorted.length/3)))});
   var ids=window.UVE?UVE.types:null,els=["sylve","givre","roc","fleur","neant","magma","zephyr","mousse","orage","ivoire"];
@@ -1502,7 +1502,9 @@ function bigFinale(g){var p=g.player;finale={x:p.pos.x,z:p.pos.z,t:0};var P=g.pa
   try{UVA.card("La Vallée chante à nouveau !","Toutes les zones sont libérées — toute la carte a retrouvé ses couleurs","#e7c27d")}catch(e){}try{UVA.pts(5000)}catch(e){}}
 /* chaque ennemi abattu laisse une tache de couleur */
 var kseen=new Set();
-function killSplashes(g){g.enemies.list.forEach(function(e){if(e.alive){if(e.state!=="dormant")kseen.add(e)}else if(kseen.has(e)){kseen.delete(e);var r=e.def.boss?50:(e.miniBoss||e.elite)?28:18+(e.def.radius||.5)*5;var inR=RAID&&Math.hypot(e.pos.x-RAID.s.x,e.pos.z-RAID.s.z)<RAID.s.R;var sp2=addSplash(e.pos.x,e.pos.z,r,inR);if(inR)RAID.tmp.push(sp2);
+function killSplashes(g){g.enemies.list.forEach(function(e){if(e.alive){if(e.state!=="dormant")kseen.add(e)}else if(kseen.has(e)){kseen.delete(e);var r=e.def.boss?50:(e.miniBoss||e.elite)?28:18+(e.def.radius||.5)*5;var inR=RAID&&Math.hypot(e.pos.x-RAID.s.x,e.pos.z-RAID.s.z)<RAID.s.R;var px=e.pos.x,pz=e.pos.z;
+    if(!inR&&coveredAt(px,pz)){var gq=nearestGreyFrom(px,pz);if(gq){var tx=gq.x,tz=gq.z,dd=Math.hypot(tx-px,tz-pz)||1;tx-=(tx-px)/dd*r*.35;tz-=(tz-pz)/dd*r*.35;trail(g,e.pos,tx,tz);px=tx;pz=tz}}
+    var sp2=addSplash(px,pz,r,inR);if(inR)RAID.tmp.push(sp2);
     var P=g.particles,cols=[[6,2.4,1.2],[2,6,2.2],[1.6,3.6,7],[6,5,1.4],[5,2,6]];for(var i=0;i<5;i++)P.burst(e.pos.x,e.pos.y+.6,e.pos.z,10,{speed:3+i,life:1.1,size:.08,color:cols[i],gravity:2,drag:1.6,up:1.5});
     g.vfx.wave(e.pos.x,e.pos.y+.1,e.pos.z,{r0:.5,r1:r*.8,life:1.2,strength:1.2,width:.1,color:cols[Math.floor(Math.random()*5)]})}})}
 /* ---------- le raid ---------- */
@@ -1592,6 +1594,9 @@ var lastCov=0;
 function computeCover(){if(!GRID||!coverDirty)return;var now=performance.now();if(now-lastCov<800)return;lastCov=now;coverDirty=false;var Z=zonesNow(),n=GRID.length/3,ok=0;
   for(var i=0;i<n;i++){var x=GRID[i*3],z=GRID[i*3+1],c=0;for(var k=0;k<Z.length;k++){var dx=x-Z[k][0],dz=z-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2]){c=1;break}}GRID[i*3+2]=c;ok+=c}
   cover=n?ok/n:0;if(cover>=.97&&!S.full){S.full=true;save();var g=G();if(g)setTimeout(function(){bigFinale(g)},1500)}}
+function coveredAt(x,z){var Z=zonesNow();for(var k=0;k<Z.length;k++){var dx=x-Z[k][0],dz=z-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2])return true}return false}
+function nearestGreyFrom(x,z){var Z=zonesNow();if(!GRID)return null;var best=null,bd=1e9,n=GRID.length/3;for(var i=0;i<n;i++){var cx=GRID[i*3],cz=GRID[i*3+1],d=Math.hypot(cx-x,cz-z);if(d>=bd)continue;var cov=false;for(var k=0;k<Z.length;k++){var dx=cx-Z[k][0],dz=cz-Z[k][1];if(dx*dx+dz*dz<Z[k][2]*Z[k][2]){cov=true;break}}if(!cov){bd=d;best={x:cx,z:cz,d:d}}}return best}
+function trail(g,from,tx,tz){var P=g.particles,n=24,cols=[[6,2.4,1.2],[2,6,2.2],[1.6,3.6,7],[6,5,1.4]];for(var i=0;i<n;i++){var f=i/n,x=from.x+(tx-from.x)*f,z=from.z+(tz-from.z)*f,y=from.y+1+Math.sin(f*3.14)*6;P.spawn(x,y,z,{vel:[(tx-from.x)*.25,.5,(tz-from.z)*.25],life:.5+f*.9,size:.14,color:cols[i%4],drag:1.2})}}
 function nearestGrey(p){if(!GRID)return null;var best=null,bd=1e9,n=GRID.length/3;for(var i=0;i<n;i++){if(GRID[i*3+2])continue;var d=Math.hypot(GRID[i*3]-p.x,GRID[i*3+1]-p.z);if(d<bd){bd=d;best={x:GRID[i*3],z:GRID[i*3+1],d:d}}}return best}
 
 /* ---------- monstres qui apparaissent autour de toi, surtout dans le gris ---------- */
@@ -1635,8 +1640,8 @@ function activate(g){if(near)startRaid(g,near);else if(nearSp&&nearSp.sleep>0)wa
 var PAGES=[
  {n:"L'histoire",ch:"Le début",h:"La Vallée s'est tue",b:'<p>Autrefois, toute la Vallée chantait. Chaque pierre, chaque arbre, chaque rivière avait sa note, et c\'est ce chant qui lui donnait ses couleurs.</p><p>Puis le <b>Silence</b> est tombé. Il a volé les voix des habitants et les couleurs du monde : la Vallée est devenue <b>noire et blanche</b>. Le Silence a pris forme : les <b>Muets</b>, des créatures d\'éclats, et les <b>Élémentaires</b>, des esprits de pierre, de bois, de glace ou de feu qu\'il a corrompus.</p><p>Toi, tu es le dernier à porter encore une note. Là où tu passes, un peu de couleur tient bon. C\'est à toi de rendre son chant à la Vallée.</p>'},
  {n:"Le but du jeu",ch:"Ce que tu dois faire",h:"Rends ses couleurs à la Vallée",b:'<p>Le jeu a <b>deux objectifs</b> qui avancent ensemble :</p><ul><li><b>Gagner tous les raids.</b> La carte est découpée en zones. Chaque zone a un site de raid (une colonne de lumière blanche). Gagne le raid et <b>toute la zone autour redevient colorée</b> (chaque ennemi abattu ajoute aussi une petite tache de couleur). Quand tous les raids sont gagnés, <b>toute la carte est en couleur</b>.</li><li><b>Accorder les 8 flèches.</b> Ce sont les grandes tours de la Vallée. Chaque flèche accordée réveille ses habitants et fait avancer l\'histoire jusqu\'à la fin.</li></ul><p>En haut de l\'écran, tu vois toujours <b>combien de raids</b> tu as gagnés, le <b>pourcentage de la Vallée colorée</b> et la <b>direction du raid le plus proche</b>.</p>'},
- {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Pendant le raid, la couleur revient petit à petit à chaque vague gagnée. <b>Si tu meurs ou si tu sors du cercle, le raid est perdu et cette couleur repart dans le gris</b> : il faut le gagner pour la garder. Tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li><li>Chaque ennemi que tu abats ailleurs laisse une <b>tache de couleur</b> qui reste pour toujours. Des monstres apparaissent régulièrement autour de toi, de préférence dans les coins encore gris.</li><li>La barre en haut montre le <b>pourcentage réel de la Vallée colorée</b>. Quand les 12 raids sont faits, la flèche te guide vers les <b>dernières zones grises</b>. À 97 %, une grande vague de couleur repeint toute la carte : 100 %.</li><li>Les grandes tours rondes avec un haut poteau sont les <b>flèches</b> : approche-toi, appuie sur <kbd>T</kbd> pour réveiller leurs gardiens, abats-les, puis maintiens <kbd>E</kbd> près de la flèche pour l\'accorder.</li></ul>'},
- {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li></ul>'},
+ {n:"Les raids",ch:"Pas à pas",h:"Comment faire un raid",b:'<ul><li>Suis la flèche dorée en haut de l\'écran jusqu\'au <b>raid le plus proche</b>, ou repère les colonnes de lumière blanche au loin.</li><li>Arrivé au centre, un bouton apparaît : appuie sur <kbd>T</kbd> (ou clique dessus) pour <b>lancer le raid</b>.</li><li>Des vagues d\'ennemis sortent du sol. <b>Reste dans le cercle doré</b> et abats-les toutes. La dernière vague contient un <b>Chef de raid</b>.</li><li>Gagné : la couleur revient sur une grande zone, et tu reçois des <b>points</b>, des <b>éclats</b> et de l\'<b>expérience</b>.</li><li>Pendant le raid, la couleur revient petit à petit à chaque vague gagnée. <b>Si tu meurs ou si tu sors du cercle, le raid est perdu et cette couleur repart dans le gris</b> : il faut le gagner pour la garder. Tu peux le relancer quand tu veux.</li><li>Les étoiles ★ indiquent la difficulté : commence par les raids proches du départ.</li><li>Chaque ennemi que tu abats ailleurs laisse une <b>tache de couleur</b> qui reste pour toujours. S\'il tombe dans une zone déjà colorée, sa couleur file vers le gris le plus proche et agrandit la zone. Des monstres apparaissent régulièrement autour de toi, de préférence dans les coins encore gris.</li><li>La barre en haut montre le <b>pourcentage réel de la Vallée colorée</b>. Quand les 12 raids sont faits, la flèche te guide vers les <b>dernières zones grises</b>. À 97 %, une grande vague de couleur repeint toute la carte : 100 %.</li><li>Les grandes tours rondes avec un haut poteau sont les <b>flèches</b> : approche-toi, appuie sur <kbd>T</kbd> pour réveiller leurs gardiens, abats-les, puis maintiens <kbd>E</kbd> près de la flèche pour l\'accorder.</li></ul>'},
+ {n:"Commandes",ch:"Clavier et souris",h:"Les commandes",b:'<ul><li><kbd>Z Q S D</kbd> ou <kbd>W A S D</kbd> se déplacer · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter</li><li><kbd>Clic gauche</kbd> frapper · <kbd>Clic droit</kbd> coup lourd · <kbd>C</kbd> ou <kbd>Ctrl</kbd> roulade</li><li><kbd>V</kbd> parade · <kbd>R</kbd> refrain (soin) · <kbd>E</kbd> parler, accorder, interagir</li><li><kbd>1</kbd> à <kbd>5</kbd> sortilèges · <kbd>B</kbd> le Grimoire</li><li><kbd>N</kbd> appeler le Destrier d\'aube · <kbd>T</kbd> lancer un raid</li><li><kbd>U</kbd> afficher les défis · <kbd>M</kbd> la carte · <kbd>L</kbd> le Livre de l\'histoire · <kbd>I</kbd> ce guide · <kbd>Échap</kbd> pause</li><li><kbd>Y</kbd> mode spectateur (quand la Vallée est colorée à 100 %)</li></ul>'},
  {n:"Progresser",ch:"Devenir plus fort",h:"Magie, destrier, défis",b:'<ul><li><b>Niveaux</b> : chaque ennemi abattu donne de l\'expérience. En montant de niveau, tu gagnes des points à placer (touche <kbd>K</kbd>).</li><li><b>Sortilèges</b> : 12 sorts se débloquent avec ton niveau et les flèches accordées. Améliore-les dans le Grimoire (<kbd>B</kbd>) avec les <b>éclats</b> que laissent les ennemis, et choisis lesquels emporter sur les touches 1 à 5.</li><li><b>Destrier d\'aube</b> (<kbd>N</kbd>) : un cheval de lumière pour traverser la carte vite.</li><li><b>Événements</b> : des failles et des courses de lucioles apparaissent de temps en temps.</li><li><b>Défis</b> (<kbd>U</kbd>) : 3 petits objectifs qui changent, avec des récompenses.</li><li><b>Points</b> : tout ce que tu fais rapporte des points (les boss et les raids beaucoup). Ils sont envoyés au <b>classement du site</b>.</li></ul>'}
 ];
 var gd=null,gi=0,gIntro=false,gWas=false;
@@ -1668,7 +1673,7 @@ addEventListener("keydown",function(e){
   if(e.code==="KeyT"&&g.state==="playing"&&!g.cine&&!RAID&&(near||nearSp)){activate(g);e.preventDefault()}
 },true);
 ["keyup","mousedown","pointerdown","wheel"].forEach(function(n){addEventListener(n,function(e){if(guideOpen()&&!(e.target&&e.target.closest&&e.target.closest("#uvg")))e.stopImmediatePropagation()},true)});
-window.UVR={info:function(){return{cells:GRID?GRID.length/3:-1,cover:cover}},busy:function(){return !!RAID},guide:function(){openGuide(false)},sites:function(){return sites},splash:function(x,z,r){addSplash(x,z,r)}};
+window.UVR={full:function(){return !!S.full},sites:function(){return sites},info:function(){return{cells:GRID?GRID.length/3:-1,cover:cover}},busy:function(){return !!RAID},guide:function(){openGuide(false)},sites:function(){return sites},splash:function(x,z,r){addSplash(x,z,r)}};
 
 /* ---------- boucle ---------- */
 var last=0,introShown=false,introT=0;
@@ -1811,6 +1816,86 @@ function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||n
   if(seen)return;
   if(g.state==="playing"&&!g.cine&&!document.querySelector("#uvh.on,#uvg.on,#mgBook.on")){waitT+=dt;if(waitT>1.2){waitT=0;try{start(g)}catch(e){console.warn(e);seen=true}}}else waitT=0}
 requestAnimationFrame(tick);
+})();
+
+/* =====================================================================
+   UNSUNG VALE — MODE SPECTATEUR ET TÉLÉPORTATION (ajout MELEC-MTNE)
+   Touche Y : le panneau.
+   - Mode spectateur : caméra libre au-dessus de la Vallée. Pour tout le
+     monde quand la Vallée est colorée à 100 %, et pour les admins à tout moment.
+   - Téléportation : réservée aux admins (vers un raid, une flèche, le départ,
+     ou là où regarde la caméra spectateur).
+   ===================================================================== */
+(function(){
+"use strict";
+function G(){return window.__story&&window.__story.game}
+function admin(){return window.__uvAdmin===true}
+function full(){try{return UVR.full()}catch(e){return false}}
+var css=document.createElement("style");
+css.textContent=
+"#uvs{position:fixed;inset:0;z-index:9400;display:none;justify-content:center;align-items:flex-start;background:#080a0ef2;font-family:var(--text,'Jost Variable',sans-serif);color:#fffffff2;padding:clamp(18px,5vh,60px) 24px;box-sizing:border-box;overflow:auto}"+
+"#uvs.on{display:flex;animation:uvsIn .4s var(--ease,ease)}@keyframes uvsIn{from{opacity:0}}"+
+"#uvs .w{width:100%;max-width:640px}#uvs h2{font-family:var(--display,'Josefin Sans Variable',sans-serif);font-weight:200;font-size:42px;margin:0;text-align:center}"+
+"#uvs .rl{position:relative;height:1px;width:200px;margin:10px auto 18px;background:linear-gradient(90deg,#e7c27d00,#e7c27d,#e7c27d00)}"+
+"#uvs .sec{margin:20px 0 6px;font-family:var(--display,'Josefin Sans Variable',sans-serif);font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#e7c27d}"+
+"#uvs p{color:#ffffffa3;font-size:14.5px;line-height:1.5;margin:4px 0}"+
+"#uvs button{font-family:var(--display,'Josefin Sans Variable',sans-serif);transform:none!important;background:none;border:0;cursor:pointer;color:#ffffffa3;transition:color .25s;text-align:left}#uvs button:before,#uvs button:after{display:none!important}"+
+"#uvs button.big{display:block;font-size:22px;font-weight:300;padding:8px 0}#uvs button.big:hover:not([disabled]){color:#fff}#uvs button[disabled]{color:#ffffff40;cursor:default}"+
+"#uvs .tp{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}#uvs .tp button{font-size:16px;font-weight:300;padding:7px 0 7px 14px;border-left:1px solid #ffffff26}#uvs .tp button:hover{color:#fff;border-left-color:#e7c27d}#uvs .tp small{color:#ffffff61;font-family:var(--text,'Jost Variable',sans-serif);font-size:12px;margin-left:6px}"+
+"#uvs .x{display:block;margin:24px auto 0;font-size:20px;font-weight:300;text-align:center}"+
+"#uvsHint{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:8100;display:none;font:400 13px var(--text,'Jost Variable',sans-serif);color:#ffffffa3;text-shadow:0 1px 3px #000,0 1px 12px #000;white-space:nowrap;pointer-events:none}#uvsHint.on{display:block}#uvsHint b{color:#e7c27d;font-weight:400}"+
+"@media(max-width:640px){#uvs .tp{grid-template-columns:1fr}}";
+document.head.appendChild(css);
+var pan=null,hint=null,SP=null,keys={};
+function spireName(i){return "Flèche "+(i+1)}
+function html(){var g=G(),ok=full()||admin(),A=admin(),h='<div class="w"><h2>Vallée</h2><div class="rl"></div>';
+  h+='<div class="sec">Mode spectateur</div><p>Vole librement au-dessus de la Vallée pour admirer tes couleurs.'+(ok?'':' <b style="color:#e7c27d;font-weight:400">Disponible quand la Vallée est colorée à 100 %.</b>')+(A&&!full()?' (accès admin)':'')+'</p><button class="big" data-a="spec"'+(ok?'':' disabled')+'>Entrer en mode spectateur</button>';
+  if(A&&g){h+='<div class="sec">Téléportation · admin</div><div class="tp"><button data-tp="home">Point de départ</button>';
+    var S=null;try{S=UVR.sites()}catch(e){}(S||[]).forEach(function(s,i){h+='<button data-tp="r'+i+'">'+s.name+'<small>raid '+(s.done?'✓':"★".repeat(s.tier))+'</small></button>'});
+    (g.spires||[]).forEach(function(s,i){h+='<button data-tp="s'+i+'">'+spireName(i)+'<small>'+(s.tuned?'accordée':'à accorder')+'</small></button>'});h+='</div>'}
+  return h+'<button class="x" data-a="x">Fermer</button><p style="text-align:center;font-size:12.5px;color:#ffffff61">Y ou Échap pour fermer</p></div>'}
+function openP(){var g=G();if(!g||(g.state!=="playing"&&g.state!=="paused")||g.cine)return;
+  if(!pan){pan=document.createElement("div");pan.id="uvs";document.body.appendChild(pan);
+    pan.addEventListener("click",function(e){var b=e.target.closest("button");if(!b||b.disabled)return;e.stopPropagation();var g=G();
+      if(b.dataset.a==="x"){closeP();return}if(b.dataset.a==="spec"){closeP(true);startSpec(g);return}
+      if(b.dataset.tp&&admin()){var t=b.dataset.tp,x,z;if(t==="home"){var h=JSON.parse(localStorage.getItem("uv-raids-v2")||"{}").home||g.sites.spawn;x=h.x;z=h.z}
+        else if(t[0]==="r"){var s=UVR.sites()[+t.slice(1)];x=s.x+6;z=s.z}else{var sp=g.spires[+t.slice(1)];x=sp.x+12;z=sp.z}
+        closeP();tp(g,x,z)}})}
+  pan.wasPlaying=g.state==="playing";if(pan.wasPlaying)try{g.pause()}catch(e){}
+  try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  pan.innerHTML=html();pan.classList.add("on")}
+function closeP(noResume){if(!pan)return;pan.classList.remove("on");var g=G();if(pan.wasPlaying&&!noResume&&g)try{g.resume()}catch(e){}if(noResume&&g&&g.state==="paused"){g.state="playing";g.input.enabled=true}}
+function open_(){return pan&&pan.classList.contains("on")}
+function tp(g,x,z){var y;try{g.world.stream(x,z,6)}catch(e){}try{y=g.world.floorBelow(x,g.world.groundHeight(x,z)+40,z,80)}catch(e){}if(!isFinite(y))try{y=g.world.groundHeight(x,z)}catch(e){y=g.player.pos.y}
+  var p=g.player;p.pos.set(x,y+.6,z);p.vel.set(0,0,0);p.viewY=p._viewY1=p.pos.y;p.fallStart=p.pos.y;p.invulnerable=Math.max(p.invulnerable||0,2);try{g.rig.snap(p)}catch(e){}
+  g.particles.burst(x,y+1,z,50,{speed:5,life:.8,size:.08,color:[4.5,3.4,1.2],gravity:-1,drag:2});g.vfx.wave(x,y+.1,z,{r0:.4,r1:6,life:.6,strength:1.3,width:.1,color:[4.5,3.4,1.2]});
+  try{window.__audio.sfx("pulse",{volume:.5,pitch:1.4,spread:0})}catch(e){}}
+/* ---------- caméra libre ---------- */
+function startSpec(g){var c=g.pipe.camera,p=g.player;SP={x:c.position.x,y:c.position.y+6,z:c.position.z,yaw:Math.atan2(-(p.pos.x-c.position.x),-(p.pos.z-c.position.z)),pitch:-.25,st:0};
+  g.cine=true;g.input.enabled=false;p.invulnerable=1e9;document.body.classList.add("uviOn");
+  if(!hint){hint=document.createElement("div");hint.id="uvsHint";document.body.appendChild(hint)}
+  hint.innerHTML='Mode spectateur · <b>Z Q S D</b> bouger · <b>Espace</b> / <b>Ctrl</b> monter, descendre · <b>Maj</b> vite · souris : regarder (clic pour capturer)'+(admin()?' · <b>T</b> se téléporter ici':'')+' · <b>Échap</b> quitter';hint.classList.add("on");
+  try{var cv=document.querySelector("canvas");cv&&cv.requestPointerLock&&cv.requestPointerLock()}catch(e){}}
+function stopSpec(tpHere){var g=G();if(!SP||!g)return;var s=SP;SP=null;keys={};g.cine=false;g.input.enabled=true;g.player.invulnerable=2;document.body.classList.remove("uviOn");if(hint)hint.classList.remove("on");
+  if(tpHere&&admin())tp(g,s.x,s.z);else try{g.rig.snap(g.player)}catch(e){}
+  try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}}
+function specStep(g,dt){var s=SP,c=g.pipe.camera,sp=(keys.ShiftLeft||keys.ShiftRight?70:18)*dt,fx=-Math.sin(s.yaw)*Math.cos(s.pitch),fy=Math.sin(s.pitch),fz=-Math.cos(s.yaw)*Math.cos(s.pitch),rx=Math.cos(s.yaw),rz=-Math.sin(s.yaw);
+  var mf=(keys.KeyW?1:0)-(keys.KeyS?1:0),mr=(keys.KeyD?1:0)-(keys.KeyA?1:0),mu=(keys.Space?1:0)-(keys.ControlLeft||keys.ControlRight||keys.KeyC?1:0);
+  s.x+=(fx*mf+rx*mr)*sp;s.y+=(fy*mf)*sp+mu*sp;s.z+=(fz*mf+rz*mr)*sp;
+  var gy=-1e9;try{gy=g.world.groundHeight(s.x,s.z)}catch(e){}if(isFinite(gy)&&s.y<gy+1.5)s.y=gy+1.5;
+  c.position.set(s.x,s.y,s.z);c.rotation.set(s.pitch,s.yaw,0,"YXZ");c.updateMatrixWorld(true);
+  s.st+=dt;if(s.st>.8){s.st=0;try{g.world.stream(s.x,s.z,6)}catch(e){}}}
+addEventListener("mousemove",function(e){if(!SP||!document.pointerLockElement)return;SP.yaw-=e.movementX*.0022;SP.pitch=Math.max(-1.45,Math.min(1.45,SP.pitch-e.movementY*.0022));e.stopImmediatePropagation()},true);
+addEventListener("mousedown",function(e){if(!SP)return;e.stopImmediatePropagation();if(!document.pointerLockElement)try{var cv=document.querySelector("canvas");cv&&cv.requestPointerLock()}catch(x){}},true);
+addEventListener("keydown",function(e){
+  if(SP){if(e.code==="Escape"||e.code==="KeyY"){stopSpec(false)}else if(e.code==="KeyT"){stopSpec(true)}else keys[e.code]=true;e.stopImmediatePropagation();e.preventDefault();return}
+  if(open_()){if(e.code==="Escape"||e.code==="KeyY")closeP();e.stopImmediatePropagation();e.preventDefault();return}
+  if(e.repeat||document.querySelector("#uvh.on,#uvb.on,#mgBook.on,#uvg.on,#uvi.on"))return;
+  var g=G();if(g&&e.code==="KeyY"&&(g.state==="playing"||g.state==="paused")&&!g.cine){openP();e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener("keyup",function(e){if(SP){keys[e.code]=false;e.stopImmediatePropagation()}},true);
+var last=0;function tick(now){requestAnimationFrame(tick);var dt=Math.min(.05,(now-(last||now))/1000);last=now;var g=G();if(SP&&g)specStep(g,dt)}
+requestAnimationFrame(tick);
+window.UVS={open:openP};
 })();
 
 /* =====================================================================

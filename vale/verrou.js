@@ -32,7 +32,7 @@ load("firebase-app-compat.js").then(function(){return Promise.all([load("firebas
     if(ref){ref.off();ref=null}ready=false;
     if(!u){block("Connecte-toi sur le site, puis relance le jeu.");return}
     db.ref("admin/"+u.uid).once("value").then(function(s){return s.val()===true},function(){return false}).then(function(a){
-      admin=a;ref=db.ref("locks/unsungvale");
+      admin=a;window.__uvAdmin=a===true;ref=db.ref("locks/unsungvale");
       ref.on("value",function(s){lock=s.val();ready=true;check()},function(){ready=false;block("Accès au jeu refusé.")});
     });
   });
