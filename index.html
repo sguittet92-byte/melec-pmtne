@@ -3501,6 +3501,7 @@ function tagsChanged(){
   try{plRowC={};plHtml=null;renderPlayers()}catch(e){}
   try{chatRowC={};if(chatSnap)renderChat(chatSnap)}catch(e){}
   try{tourRender()}catch(e){}
+  try{if(admBpUid)admPassHint()}catch(e){}
   bpRefresh();
 }
 function bpRefresh(){
@@ -3802,6 +3803,9 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.addEventListener("change",function(e){if(e.target&&e.target.id==="admTeSel")admTagEqFill()});
 
 /* Admin : offrir / retirer le Pass Premium d'un joueur (bp/<uid>/prem). Gratuit : aucun XP dépensé n'est touché.
+   Retirer le Premium retire aussi tout ce que la piste premium lui a donné : icônes (users/<uid>/owned),
+   tags et couleurs de pseudo (tags/<uid>/own) ; ce qu'il avait équipé parmi eux est déséquipé.
+   Les récompenses de la piste gratuite, les tags staff et les icônes de la boutique ne sont pas touchés.
    Si le joueur n'a pas encore de pass pour la saison en cours, on l'initialise comme il le ferait lui-même (x0 = son XP actuel). */
 var admBpUid="",admBpRef=null,admBpVal=undefined,admBpErr=false,admPsBusy=false;
 function admPassStop(){try{if(admBpRef)admBpRef.off()}catch(e){}admBpRef=null;admBpUid="";admBpVal=undefined;admBpErr=false}
@@ -3815,27 +3819,51 @@ function admPassFill(){
   }
   admPassHint();
 }
+/* récompenses de la piste premium qu'un joueur possède encore : {i:[icônes], t:[tags], c:[couleurs]} */
+function admPremOwned(uid,u,tg){
+  var own=(u&&u.owned)||{},town=(tg&&tg.own)||{},o={i:[],t:[],c:[]};
+  BP_REWARDS.forEach(function(x){if(!x.p)return;if(x.k==="i"?own[x.id]===true:town[x.id]===true)o[x.k].push(x.id)});
+  o.n=o.i.length+o.t.length+o.c.length;return o;
+}
+function admPremTxt(o){var a=[];if(o.i.length)a.push(o.i.length+" icône"+(o.i.length>1?"s":""));if(o.t.length)a.push(o.t.length+" tag"+(o.t.length>1?"s":""));if(o.c.length)a.push(o.c.length+" couleur"+(o.c.length>1?"s":"")+" de pseudo");return a.join(", ")}
 function admPassHint(){
   var r=admCurRow();if(!r||!$("admPsHint"))return;
   var loaded=admBpVal!==undefined,act=!!(admBpVal&&admBpVal.s===BP.id),prem=act&&admBpVal.prem===true;
+  var po=admPremOwned(r.uid,adm.users[r.uid],tagAll[r.uid]),left=!prem&&po.n>0;
   $("admPsGive").disabled=admPsBusy||!loaded||prem;
-  $("admPsRm").disabled=admPsBusy||!loaded||!prem;
+  $("admPsRm").disabled=admPsBusy||!loaded||(!prem&&!left);
+  $("admPsRm").textContent=left?"Retirer les récompenses Premium":"Retirer le Premium";
   $("admPsHint").textContent=admBpErr?"Lecture du pass impossible (règles Firebase ?).":!loaded?"Chargement…":
-    prem?"Ce joueur a le Pass Premium de la saison "+BP.num+" « "+BP.name+" ».":
-    "Pas de Premium (saison "+BP.num+" « "+BP.name+" »)."+(act?"":" Il n’a pas encore ouvert le pass cette saison : il sera activé pour lui.")+(bpOn()?"":" ⚠ La saison est terminée.");
+    prem?"Ce joueur a le Pass Premium de la saison "+BP.num+" « "+BP.name+" »."+(po.n?" Récompenses premium récupérées : "+admPremTxt(po)+".":""):
+    "Pas de Premium (saison "+BP.num+" « "+BP.name+" »)."+(left?" ⚠ Il garde encore des récompenses premium : "+admPremTxt(po)+".":"")+(act?"":" Il n’a pas encore ouvert le pass cette saison : il sera activé pour lui.")+(bpOn()?"":" ⚠ La saison est terminée.");
 }
 function admPassDo(rm){
   var r=admCurRow();if(!r||!r.exists||!db||admPsBusy)return;
-  if(rm&&!confirm("Retirer le Pass Premium de "+r.pseudo+" ?\nLes récompenses déjà récupérées restent à lui, son XP n’est pas touché."))return;
+  if(rm&&!confirm((admBpVal&&admBpVal.prem===true?"Retirer le Pass Premium de ":"Retirer les récompenses Premium de ")+r.pseudo+" ?\n\nTout ce que la piste premium lui a donné lui sera retiré : icônes, tags et couleurs de pseudo (déséquipés s’il les portait).\nLa piste gratuite, la boutique et son XP ne sont pas touchés."))return;
   admPsBusy=true;admPassHint();
-  var uid=r.uid,job;
-  if(rm)job=db.ref("bp/"+uid+"/prem").remove();
+  var uid=r.uid,job,done="",hadPrem=!!(admBpVal&&admBpVal.prem===true);
+  /* une seule écriture groupée : le Premium et toutes ses récompenses partent ensemble (ou rien du tout) */
+  if(rm)job=Promise.all([db.ref("users/"+uid).once("value"),db.ref("tags/"+uid).once("value"),db.ref("bp/"+uid).once("value")]).then(function(a){
+    var u=a[0].val(),tg=a[1].val()||{},b=a[2].val(),po=admPremOwned(uid,u,tg),up={},pi={},ptc={};
+    po.i.forEach(function(id){pi[id]=1;up["users/"+uid+"/owned/"+id]=null});
+    po.t.concat(po.c).forEach(function(id){ptc[id]=1;up["tags/"+uid+"/own/"+id]=null});
+    /* ce qu'il porte encore et qui vient de la piste premium (même s'il ne le possède plus) */
+    BP_REWARDS.forEach(function(x){if(!x.p)return;if(x.k==="i")pi[x.id]=1;else ptc[x.id]=1});
+    if(u&&u.avatar&&pi[u.avatar])up["users/"+uid+"/avatar"]=null;
+    if(tg.eq&&ptc[tg.eq])up["tags/"+uid+"/eq"]=null;
+    if(tg.col&&ptc[tg.col])up["tags/"+uid+"/col"]=null;
+    if(b&&b.prem!=null)up["bp/"+uid+"/prem"]=null;
+    if(!u)Object.keys(up).forEach(function(k){if(k.indexOf("users/")===0)delete up[k]});
+    done=po.n?" ("+admPremTxt(po)+" retiré"+(po.n>1?"s":"")+")":"";
+    if(!Object.keys(up).length)return;
+    return db.ref().update(up);
+  });
   else job=Promise.all([db.ref("bp/"+uid).once("value"),db.ref("users/"+uid+"/xp").once("value")]).then(function(a){
     var b=a[0].val(),xp=+a[1].val()||0;
     if(b&&b.s===BP.id)return db.ref("bp/"+uid+"/prem").set(true);
     return db.ref("bp/"+uid).set({s:BP.id,x0:xp,prem:true});
   });
-  job.then(function(){var m=rm?"Pass Premium retiré à "+r.pseudo+".":"👑 Pass Premium offert à "+r.pseudo+" !";admMsg(m);toast(m)})
+  job.then(function(){var m=rm?(hadPrem?"Pass Premium retiré à ":"Récompenses premium retirées à ")+r.pseudo+done+".":"👑 Pass Premium offert à "+r.pseudo+" !";admMsg(m);toast(m)})
     .catch(admFail).then(function(){admPsBusy=false;admPassHint()});
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("#admPsGive,#admPsRm");if(b&&!b.disabled)admPassDo(b.id==="admPsRm")});
@@ -5146,7 +5174,7 @@ function admListenX(path,key){
 function admListen(path){
   var r=db.ref(path),k=path==="users"?"users":path==="banned"?"banned":"pres";
   adm.refs.push(r);
-  r.on("value",function(s){adm[k]=s.val()||{};admRender();try{aiAdmList()}catch(e){}try{aiAdmList()}catch(e){}},function(){
+  r.on("value",function(s){adm[k]=s.val()||{};admRender();try{if(admBpUid)admPassHint()}catch(e){}try{aiAdmList()}catch(e){}try{aiAdmList()}catch(e){}},function(){
     $("admEmpty").hidden=false;$("admEmpty").textContent="Lecture refusée sur « "+path+" » : les règles Firebase ne sont pas (ou mal) publiées.";
   });
 }
