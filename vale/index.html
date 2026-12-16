@@ -982,9 +982,9 @@ function horseFrame(g,dt){ /* appelé juste avant le rendu : la position du joue
   H.ph+=dt*(2.2+H.speed*.62);
   var air=H.on&&!p.grounded&&p.airTime>.1;
   H.bob=(gal*.13+trot*.04)*Math.abs(Math.sin(H.ph))-.02;
-  var m=H.mesh;m.position.set(H.x,H.y+H.bob,H.z);var slp=0,rl=0;try{var sw=Math.sin(H.yaw),cw=Math.cos(H.yaw),W=g.world,ah=W.groundHeight(H.x+sw*1.3,H.z+cw*1.3),bh=W.groundHeight(H.x-sw*1.3,H.z-cw*1.3),rh=W.groundHeight(H.x+cw*.6,H.z-sw*.6),lh=W.groundHeight(H.x-cw*.6,H.z+sw*.6);
-    if(isFinite(ah)&&isFinite(bh)&&!air)slp=Math.max(-1.25,Math.min(1.25,Math.atan2(ah-bh,2.6)));if(isFinite(rh)&&isFinite(lh)&&!air)rl=Math.max(-.35,Math.min(.35,Math.atan2(rh-lh,1.2)))}catch(e){}
-  H.pt=(H.pt||0)+(slp-(H.pt||0))*Math.min(1,dt*7);H.rl=(H.rl||0)+(rl-(H.rl||0))*Math.min(1,dt*7);m.rotation.order="YXZ";
+  var m=H.mesh;m.position.set(H.x,H.y+H.bob,H.z);var slp=0,rl=0;try{var sw=Math.sin(H.yaw),cw=Math.cos(H.yaw),W=g.world,fh=function(x,z){var v=NaN;try{v=W.floorBelow(x,H.y+1.4,z,3.5)}catch(e){}if(!isFinite(v)||Math.abs(v-H.y)>2.2)v=H.y;return v},ah=fh(H.x+sw*1.3,H.z+cw*1.3),bh=fh(H.x-sw*1.3,H.z-cw*1.3),rh=fh(H.x+cw*.6,H.z-sw*.6),lh=fh(H.x-cw*.6,H.z+sw*.6);
+    if(!air)slp=Math.max(-.42,Math.min(.42,Math.atan2(ah-bh,2.6)));if(!air)rl=Math.max(-.18,Math.min(.18,Math.atan2(rh-lh,1.2)))}catch(e){}
+  H.pt=(H.pt||0)+(slp-(H.pt||0))*Math.min(1,dt*5);H.rl=(H.rl||0)+(rl-(H.rl||0))*Math.min(1,dt*5);m.rotation.order="YXZ";
   m.position.y+=Math.abs(Math.sin(H.pt))*.25;m.rotation.set((air?-.18:-.05*gal*Math.sin(H.ph*2))-H.pt,H.yaw,H.rl*.8);
   var off=[0,.35,3.4,3.75],amp=.18+.62*gal;
   for(var i=0;i<4;i++){var L=H.legs[i];L.rotation.x=air?(i<2?-.9:.7):Math.sin(H.ph+off[i])*amp*trot;}
