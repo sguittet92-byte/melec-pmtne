@@ -11370,5 +11370,195 @@ requestAnimationFrame(frame);
 window.UVGL={state:function(){return GL}};
 })();
 </script>
+<script>
+/* =====================================================================
+   UNSUNG VALE — ATELIER, ARSENAL ET MINI-CARTE (ajout MELEC-MTNE)
+   - Mini-carte en haut à gauche : raids, camps errants, flèches, objectif
+   - Atelier (touche O) : potions à fabriquer avec les éclats
+     (6 soin · 7 vitesse · 8 bouclier)
+   - Arsenal : armes et tenues débloquées par les raids et les boss
+   ===================================================================== */
+(function(){
+"use strict";
+var KEY="uv-atelier-v1";
+var S={pot:{soin:0,vit:0,boucl:0},w:"aube",o:"voyageur",bk:0,seen:{},map:1};
+try{var v=JSON.parse(localStorage.getItem(KEY)||"null");if(v&&v.pot){for(var k in v)S[k]=v[k];S.seen=S.seen||{}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function G(){return window.__story&&window.__story.game}
+function A(n,o){try{var a=window.__audio;if(!a)return;var m=a.manifest&&a.manifest.sfx;if(m&&!m[n])n={crystal:"pickup",wake:"pulse",bell:"spire_tune"}[n]||n;a.sfx(n,o||{})}catch(e){}}
+function card(a,b,c){try{UVA.card(a,b,c)}catch(e){}}
+function banner(t){try{UVA.banner(t)}catch(e){}}
+function shards(){try{return UVM.state.shards|0}catch(e){return 0}}
+function spend(n){try{if((UVM.state.shards|0)<n)return false;UVM.state.shards-=n;localStorage.setItem("uv-magie-v1",JSON.stringify(UVM.state));return true}catch(e){return false}}
+function raidsDone(){try{return UVR.sites().filter(function(s){return s.done}).length}catch(e){return 0}}
+function bossDone(g){var n=S.bk|0;try{n+=(g||G()).prog.bossesDown.length}catch(e){}return n}
+
+/* ---------- données ---------- */
+var POT=[
+ {id:"soin",n:"Potion de soin",ic:"✚",col:"#ff8f8f",fx:[6,1.6,1.4],d:"Rend la moitié de ta vie d'un coup.",cost:8,key:"6"},
+ {id:"vit",n:"Potion de vitesse",ic:"➤",col:"#9fe6ff",fx:[1.6,4.5,7],d:"Tu cours 30 % plus vite pendant 20 secondes.",cost:10,key:"7"},
+ {id:"boucl",n:"Potion de bouclier",ic:"◈",col:"#ffd98a",fx:[7,5,1.4],d:"Tu prends 60 % de dégâts en moins pendant 15 secondes.",cost:12,key:"8"}];
+var MAXP=5;
+var WEP=[
+ {id:"aube",n:"Lame d'aube",d:"L'épée de départ. Équilibrée en tout.",need:null,m:{dmg:1,t:1,reach:0,arc:1,cost:1,lunge:1,heavy:1}},
+ {id:"brise",n:"Brise-Silence",d:"Épée lourde : coups plus lents mais bien plus forts, et un peu plus de portée.",need:{raids:1},m:{dmg:1.45,t:1.22,reach:.5,arc:1,cost:1.25,lunge:1.1,heavy:1.35}},
+ {id:"lucioles",n:"Dagues lucioles",d:"Très rapides et peu fatigantes. Chaque coup fait moins mal, mais tu frappes sans arrêt.",need:{raids:3},m:{dmg:.72,t:.68,reach:-.3,arc:1,cost:.6,lunge:1.3,heavy:.85}},
+ {id:"givre",n:"Lance de givre",d:"Très grande portée, coups en ligne droite : garde les monstres à distance.",need:{boss:1},m:{dmg:1.1,t:1.05,reach:1.6,arc:.55,cost:1,lunge:1.4,heavy:1.1}},
+ {id:"titan",n:"Marteau du Titan",d:"Énorme et lent. Chaque coup frappe tout autour de toi.",need:{raids:6,boss:2},m:{dmg:1.9,t:1.42,reach:.7,arcAll:1,cost:1.5,lunge:.8,heavy:1.6}}];
+var OUT=[
+ {id:"voyageur",n:"Tunique du voyageur",d:"Légère et simple. Aucun bonus.",need:null,m:{hp:0,taken:1,spd:1,st:0}},
+ {id:"pierre",n:"Armure de pierre",d:"+40 vie et 20 % de dégâts en moins, mais 10 % plus lent.",need:{raids:2},m:{hp:40,taken:.8,spd:.9,st:0}},
+ {id:"vent",n:"Manteau du vent",d:"15 % plus rapide et +30 endurance, mais −10 vie.",need:{raids:4},m:{hp:-10,taken:1,spd:1.15,st:30}},
+ {id:"aurore",n:"Parure de l'aurore",d:"+60 vie, 25 % de dégâts en moins et +20 endurance.",need:{raids:5,boss:2},m:{hp:60,taken:.75,spd:1,st:20}}];
+function byId(L,id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return L[0]}
+function unlocked(it,g){var N=it.need;if(!N)return true;return raidsDone()>=(N.raids||0)&&bossDone(g)>=(N.boss||0)}
+function needTxt(it){var N=it.need,a=[];if(N.raids)a.push(N.raids+" raid"+(N.raids>1?"s":"")+" gagné"+(N.raids>1?"s":""));if(N.boss)a.push(N.boss+" boss vaincu"+(N.boss>1?"s":""));return a.join(" et ")}
+
+/* ---------- effets sur le héros ---------- */
+var BASE=null,FX={haste:0,shield:0},wrapped=false;
+function nm(){return window.__nm}
+function install(g){var M=nm();if(!M||!g||!g.prog)return false;
+  if(!BASE){var cp=function(a){return{t:a.t,hit:a.hit.slice(),dmg:a.dmg,lunge:a.lunge,cost:a.cost,arc:a.arc,reach:a.reach}};
+    BASE={combo:M.combo.map(cp),heavy:cp(M.heavy),dash:M.dash?cp(M.dash):null,walk:M.walk,run:M.run,sprint:M.sprint}}
+  if(!wrapped){wrapped=true;var oa=g.prog.apply;g.prog.apply=function(){var r=oa.apply(this,arguments);try{extra(g)}catch(e){}return r}}
+  return true}
+function setAtk(a,b,m,heavy){var k=heavy?m.heavy:m.dmg;a.dmg=b.dmg*k;a.t=b.t*m.t;a.hit[0]=b.hit[0]*m.t;a.hit[1]=b.hit[1]*m.t;a.cost=b.cost*m.cost;a.lunge=b.lunge*m.lunge;
+  a.reach=Math.max(1.6,b.reach+m.reach);a.arc=m.arcAll?6.3:Math.min(6.3,b.arc*m.arc)}
+function extra(g){var p=g.player,b=p&&p.bonus;if(!b)return;var O=byId(OUT,S.o).m,now=performance.now();
+  b.hp=(b.hp||0)+O.hp;b.st=(b.st||0)+O.st;b.taken=(b.taken!=null?b.taken:1)*O.taken*(now<FX.shield?.4:1);
+  if(p.health>p.healthMax)p.health=p.healthMax}
+function applyAll(g){g=g||G();if(!install(g))return;var M=nm(),W=byId(WEP,S.w).m,O=byId(OUT,S.o).m;
+  M.combo.forEach(function(a,i){setAtk(a,BASE.combo[i],W,false)});setAtk(M.heavy,BASE.heavy,W,true);if(M.dash&&BASE.dash)setAtk(M.dash,BASE.dash,W,true);
+  var sp=O.spd*(performance.now()<FX.haste?1.3:1);M.walk=BASE.walk*sp;M.run=BASE.run*sp;M.sprint=BASE.sprint*sp;
+  try{g.prog.apply()}catch(e){}}
+
+/* ---------- potions ---------- */
+var lastDrink=0;
+function drink(id){var g=G();if(!g||g.state!=="playing"||g.cine)return;var P=byId(POT,id),p=g.player,now=performance.now();
+  if(now-lastDrink<800)return;
+  if(!(S.pot[id]>0)){banner("Plus de "+P.n.toLowerCase()+" — fabrique-en dans l'Atelier (O)");return}
+  if(p.state==="dead")return;
+  if(id==="soin"&&p.health>=p.healthMax){banner("Ta vie est déjà pleine");return}
+  lastDrink=now;S.pot[id]--;save();
+  if(id==="soin")p.health=Math.min(p.healthMax,p.health+p.healthMax*.5);
+  if(id==="vit")FX.haste=now+20000;
+  if(id==="boucl")FX.shield=now+15000;
+  applyAll(g);
+  try{g.vfx.wave(p.pos.x,p.pos.y+.1,p.pos.z,{r0:.4,r1:5,life:.7,strength:1.3,width:.1,color:P.fx});g.particles.burst(p.pos.x,p.pos.y+1.2,p.pos.z,40,{speed:3,life:.9,size:.08,color:P.fx,gravity:-1.5,drag:1.8})}catch(e){}
+  A("pickup",{volume:.6,pitch:1.2,spread:0});drawPots(true)}
+
+/* ---------- style ---------- */
+var css=document.createElement("style");css.textContent=
+"#uvmm{position:fixed;left:18px;top:64px;width:150px;height:150px;z-index:40;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px #e7c27d99,0 0 0 4px #0a0c1066,0 4px 18px #0008;display:none}"+
+"#uvpt{position:fixed;left:18px;top:226px;z-index:40;display:none;gap:6px;pointer-events:none;font-family:var(--text,'Jost Variable',sans-serif)}"+
+"#uvpt .s{position:relative;width:40px;height:40px;border-radius:8px;background:#0a0c10b3;box-shadow:inset 0 0 0 1px #ffffff30;display:flex;align-items:center;justify-content:center;font-size:19px}"+
+"#uvpt .s.z{opacity:.38}#uvpt .s b{position:absolute;right:3px;bottom:1px;font-size:11px;color:#fff;font-weight:600}#uvpt .s i{position:absolute;left:3px;top:1px;font-size:10px;color:#ffffffa0;font-style:normal}"+
+"#uvpt .s.on{box-shadow:inset 0 0 0 2px #e7c27d}#uvpt .h{align-self:center;font-size:12px;color:#ffffffa0;margin-left:4px;letter-spacing:.04em}#uvpt .t{position:absolute;left:0;bottom:-14px;width:100%;text-align:center;font-size:10px;color:#e7c27d}"+
+"#uvx{position:fixed;inset:0;z-index:9600;display:none;background:#080a0ef2;font-family:var(--text,'Jost Variable',sans-serif);color:#fffffff2;overflow:auto}"+
+"#uvx.on{display:block}#uvx .w{max-width:980px;margin:0 auto;padding:34px 28px 50px}#uvx h2{margin:0;font-weight:400;font-size:30px;letter-spacing:.06em;color:#e7c27d}"+
+"#uvx .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}#uvx .sh{font-size:17px;color:#cfe0ff}#uvx .tabs{display:flex;gap:8px;margin:22px 0 18px}"+
+"#uvx .tabs button,#uvx .x{background:#ffffff10;border:1px solid #ffffff30;color:#fff;font:inherit;font-size:15px;padding:8px 16px;border-radius:6px;cursor:pointer}#uvx .tabs button.on{background:#e7c27d;color:#151515;border-color:#e7c27d}"+
+"#uvx .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}#uvx .c{background:#ffffff0b;border:1px solid #ffffff22;border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}"+
+"#uvx .c.eq{border-color:#e7c27d;box-shadow:0 0 0 1px #e7c27d inset}#uvx .c.lk{opacity:.5}#uvx .c h3{margin:0;font-weight:500;font-size:18px}#uvx .c p{margin:0;font-size:14px;color:#ffffffb8;line-height:1.4;flex:1}"+
+"#uvx .c .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#ffffff99}#uvx .c button{background:#e7c27d;color:#151515;border:0;font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer}"+
+"#uvx .c button:disabled{background:#ffffff22;color:#ffffff80;cursor:default}#uvx .ft{margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#ffffff90}"+
+"#uvx label{display:flex;align-items:center;gap:8px;cursor:pointer;color:#fff}";
+document.head.appendChild(css);
+
+/* ---------- HUD des potions ---------- */
+var pt=null;
+function drawPots(force){var g=G();if(!pt){pt=document.createElement("div");pt.id="uvpt";document.body.appendChild(pt)}
+  var show=g&&g.state==="playing"&&!g.cine&&!document.querySelector("#uvg.on");pt.style.display=show?"flex":"none";if(!show)return;
+  var now=performance.now(),key=POT.map(function(P){return S.pot[P.id]}).join()+"|"+Math.ceil(Math.max(0,FX.haste-now)/1000)+"|"+Math.ceil(Math.max(0,FX.shield-now)/1000);
+  if(!force&&pt.__k===key)return;pt.__k=key;
+  pt.innerHTML=POT.map(function(P){var n=S.pot[P.id]|0,tl=P.id==="vit"?FX.haste-now:P.id==="boucl"?FX.shield-now:0;
+    return '<div class="s'+(n?'':' z')+(tl>0?' on':'')+'" style="color:'+P.col+'"><i>'+P.key+'</i>'+P.ic+'<b>'+n+'</b>'+(tl>0?'<span class="t">'+Math.ceil(tl/1000)+' s</span>':'')+'</div>'}).join("")+'<div class="h">O · Atelier</div>'}
+
+/* ---------- mini-carte ---------- */
+var mm=null,ctx=null,TER=null,terJob=null,RANGE=210,EXT=1100;
+function buildTerrain(g){if(TER||terJob)return;var N=160,w=g.world,H=new Float32Array(N*N),Wt=new Uint8Array(N*N),row=0,mn=1e9,mx=-1e9;
+  terJob=function(){for(var k=0;k<12&&row<N;k++,row++){for(var c=0;c<N;c++){var x=-EXT+(c+.5)*2*EXT/N,z=-EXT+(row+.5)*2*EXT/N,h=0;try{h=w.groundHeight(x,z)}catch(e){}if(!isFinite(h))h=0;H[row*N+c]=h;
+      var wl=NaN;try{wl=w.waterLevel(x,z)}catch(e){}if(isFinite(wl)&&wl>h)Wt[row*N+c]=1;if(h<mn)mn=h;if(h>mx)mx=h}}
+    if(row<N)return;terJob=null;var cv=document.createElement("canvas");cv.width=cv.height=N;var cx=cv.getContext("2d"),im=cx.createImageData(N,N),D=im.data;
+    for(var i=0;i<N*N;i++){var r=i/N|0,c2=i%N,h2=H[i],t=(h2-mn)/Math.max(1,mx-mn),sx=H[r*N+Math.min(N-1,c2+1)]-H[r*N+Math.max(0,c2-1)],sz=H[Math.min(N-1,r+1)*N+c2]-H[Math.max(0,r-1)*N+c2],sh=Math.max(-.35,Math.min(.35,(-sx-sz)*.02)),o=i*4;
+      if(Wt[i]){D[o]=48;D[o+1]=96;D[o+2]=140}else{var R=88+t*90,Gg=112+t*60-t*t*40,B=78+t*70;D[o]=R*(1+sh);D[o+1]=Gg*(1+sh);D[o+2]=B*(1+sh)}D[o+3]=255}
+    cx.putImageData(im,0,0);TER=cv}}
+function drawMap(g){if(!mm){mm=document.createElement("canvas");mm.id="uvmm";mm.width=mm.height=300;document.body.appendChild(mm);ctx=mm.getContext("2d")}
+  var show=S.map&&g&&g.state==="playing"&&!g.cine&&g.player&&g.rig&&!document.querySelector("#uvg.on");mm.style.display=show?"block":"none";if(!show)return;
+  buildTerrain(g);if(terJob)terJob();
+  var Z=300,C=Z/2,Rr=C-4,sc=Rr/RANGE,p=g.player.pos,yaw=g.rig.yaw,cs=Math.cos(yaw-Math.PI),sn=Math.sin(yaw-Math.PI),t=performance.now()/1000;
+  function scr(x,z,clamp){var dx=(x-p.x)*sc,dz=(z-p.z)*sc,X=dx*cs-dz*sn,Y=dx*sn+dz*cs,d=Math.hypot(X,Y),out=d>Rr-10;if(out){if(!clamp)return null;X*=(Rr-10)/d;Y*=(Rr-10)/d}return{x:C+X,y:C+Y,out:out}}
+  ctx.clearRect(0,0,Z,Z);ctx.save();ctx.beginPath();ctx.arc(C,C,Rr,0,6.2832);ctx.clip();ctx.fillStyle="#1b2430";ctx.fillRect(0,0,Z,Z);
+  if(TER){ctx.save();ctx.translate(C,C);ctx.rotate(yaw-Math.PI);var px=2*EXT*sc;ctx.globalAlpha=.85;ctx.drawImage(TER,(-EXT-p.x)*sc,(-EXT-p.z)*sc,px,px);ctx.restore()}
+  ctx.fillStyle="#0a0c1040";ctx.fillRect(0,0,Z,Z);
+  function dia(q,r,fill,stroke){ctx.beginPath();ctx.moveTo(q.x,q.y-r);ctx.lineTo(q.x+r,q.y);ctx.lineTo(q.x,q.y+r);ctx.lineTo(q.x-r,q.y);ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.lineWidth=2;ctx.strokeStyle=stroke;ctx.stroke()}}
+  /* flèches à accorder */
+  try{(g.spires||[]).forEach(function(s){var q=scr(s.x,s.z,false);if(!q)return;ctx.beginPath();ctx.moveTo(q.x,q.y-9);ctx.lineTo(q.x+7,q.y+6);ctx.lineTo(q.x-7,q.y+6);ctx.closePath();ctx.fillStyle=s.tuned?"#e7c27d88":"#b9a6ff";ctx.fill()})}catch(e){}
+  /* monstres réveillés */
+  try{var nE=0;g.enemies.list.forEach(function(e){if(!e.alive||e.state==="dormant"||nE>80)return;var q=scr(e.pos.x,e.pos.z,false);if(!q)return;nE++;ctx.beginPath();ctx.arc(q.x,q.y,e.miniBoss?6:3.5,0,6.2832);ctx.fillStyle="#ff6a5a";ctx.fill()})}catch(e){}
+  /* camps errants (boss) */
+  try{g.wanderers.alive().forEach(function(w){var b=w.boss,q=scr(b.pos.x,b.pos.z,false);if(!q)return;ctx.beginPath();ctx.arc(q.x,q.y,10,0,6.2832);ctx.fillStyle="#3a0e0ecc";ctx.fill();ctx.lineWidth=3;ctx.strokeStyle="#ff6a5a";ctx.stroke();
+    ctx.fillStyle="#ff9a8a";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("!",q.x,q.y+1)})}catch(e){}
+  /* raids */
+  try{UVR.sites().forEach(function(s){var q=scr(s.x,s.z,!s.done);if(!q)return;if(s.done){ctx.beginPath();ctx.arc(q.x,q.y,5,0,6.2832);ctx.fillStyle="#7fe08a";ctx.fill();return}
+    dia(q,q.out?7:10,"#e7c27d","#3a2a0a")})}catch(e){}
+  ctx.restore();
+  /* objectif suivi */
+  var tg=window.__uvTrackMk===false?null:(window.__uvTrackMk||g.marker||null);
+  if(tg&&isFinite(tg.x)){var q=scr(tg.x,tg.z,true),pu=1+.15*Math.sin(t*5);dia(q,11*pu,"#ffffff","#e7c27d")}
+  /* joueur */
+  var fy=g.player.yaw,a=fy-yaw,fx=-Math.sin(a),fz=-Math.cos(a);ctx.save();ctx.translate(C,C);ctx.rotate(Math.atan2(fx,-fz));
+  ctx.beginPath();ctx.moveTo(0,-13);ctx.lineTo(9,10);ctx.lineTo(0,5);ctx.lineTo(-9,10);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle="#0a0c10";ctx.stroke();ctx.restore();
+  /* bord + nord */
+  ctx.beginPath();ctx.arc(C,C,Rr,0,6.2832);ctx.lineWidth=4;ctx.strokeStyle="#e7c27dcc";ctx.stroke();
+  var nx=-Math.sin(Math.PI-yaw),nz=-Math.cos(Math.PI-yaw),n=(Rr-14);ctx.beginPath();ctx.arc(C+nx*n,C+nz*n,12,0,6.2832);ctx.fillStyle="#0a0c10dd";ctx.fill();
+  ctx.fillStyle="#e7c27d";ctx.font="bold 16px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("N",C+nx*n,C+nz*n+1)}
+
+/* ---------- l'Atelier (touche O) ---------- */
+var ov=null,tab="pot",was=false;
+function html(){var g=G(),r=raidsDone(),b=bossDone(g);
+  var h='<div class="w"><div class="top"><h2>Atelier</h2><div class="sh">✦ '+shards()+' éclats · raids '+r+' · boss vaincus '+b+'</div></div>'+
+   '<div class="tabs"><button data-t="pot"'+(tab==="pot"?' class="on"':'')+'>Potions</button><button data-t="wep"'+(tab==="wep"?' class="on"':'')+'>Armes</button><button data-t="out"'+(tab==="out"?' class="on"':'')+'>Tenues</button></div><div class="g">';
+  if(tab==="pot")h+=POT.map(function(P){var n=S.pot[P.id]|0,ok=shards()>=P.cost&&n<MAXP;
+    return '<div class="c"><h3 style="color:'+P.col+'">'+P.ic+' '+P.n+'</h3><p>'+P.d+'</p><div class="r"><span>Touche '+P.key+' · tu en as '+n+' / '+MAXP+'</span><button data-mk="'+P.id+'"'+(ok?'':' disabled')+'>'+(n>=MAXP?'Plein':'Fabriquer · '+P.cost+' ✦')+'</button></div></div>'}).join("");
+  else{var L=tab==="wep"?WEP:OUT,cur=tab==="wep"?S.w:S.o;h+=L.map(function(it){var u=unlocked(it,g),eq=it.id===cur;
+    return '<div class="c'+(eq?' eq':'')+(u?'':' lk')+'"><h3>'+(u?'':'🔒 ')+it.n+'</h3><p>'+it.d+'</p><div class="r"><span>'+(u?(eq?'Équipé':'Débloqué'):'Débloque : '+needTxt(it))+'</span>'+(u&&!eq?'<button data-eq="'+it.id+'">Équiper</button>':'')+'</div></div>'}).join("")}
+  h+='</div><div class="ft"><label><input type="checkbox" data-map="1"'+(S.map?' checked':'')+'> Afficher la mini-carte</label><span>Les éclats servent aussi au Grimoire (B) · Échap ou O pour fermer</span><button class="x" data-x="1">Fermer</button></div></div>';return h}
+function render(){if(ov)ov.innerHTML=html()}
+function open(){var g=G();if(!g)return;if(!ov){ov=document.createElement("div");ov.id="uvx";document.body.appendChild(ov);
+    ov.addEventListener("click",function(e){var bt=e.target.closest("button,input");if(!bt)return;e.stopPropagation();var d=bt.dataset;
+      if(d.t){tab=d.t;render();return}
+      if(d.x){close();return}
+      if(d.map){S.map=bt.checked?1:0;save();return}
+      if(d.mk){var P=byId(POT,d.mk);if((S.pot[P.id]|0)>=MAXP)return;if(!spend(P.cost)){A("block",{volume:.4,spread:0});return}S.pot[P.id]=(S.pot[P.id]|0)+1;save();A("pickup",{volume:.5,pitch:1.3,spread:0});render();return}
+      if(d.eq){var L=tab==="wep"?WEP:OUT,it=byId(L,d.eq);if(!unlocked(it,G()))return;if(tab==="wep")S.w=it.id;else S.o=it.id;save();applyAll();A("spire_tune",{volume:.5,pitch:1.3,spread:0});render()}})}
+  was=false;if(g.state==="playing"){was=true;try{g.pause()}catch(e){}}try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}
+  render();ov.classList.add("on")}
+function close(){if(!ov)return;ov.classList.remove("on");var g=G();if(was&&g){try{g.resume()}catch(e){}}was=false;drawPots(true)}
+function isOpen(){return ov&&ov.classList.contains("on")}
+addEventListener("keydown",function(e){
+  if(isOpen()){if(e.code==="Escape"||e.code==="KeyO")close();e.stopImmediatePropagation();e.preventDefault();return}
+  if(e.repeat||document.querySelector("#uvh.on,#uvb.on,#mgBook.on,#uvg.on"))return;var g=G();if(!g||g.state!=="playing"||g.cine)return;
+  if(e.code==="KeyO"){open();e.preventDefault();e.stopImmediatePropagation();return}
+  var k={Digit6:"soin",Digit7:"vit",Digit8:"boucl",Numpad6:"soin",Numpad7:"vit",Numpad8:"boucl"}[e.code];if(k){drink(k);e.preventDefault()}
+},true);
+["keyup","mousedown","pointerdown","wheel"].forEach(function(n){addEventListener(n,function(e){if(isOpen()&&!(e.target&&e.target.closest&&e.target.closest("#uvx")))e.stopImmediatePropagation()},true)});
+
+/* ---------- boucle : boss vaincus, déblocages, fin des effets ---------- */
+var bossSeen=new Set(),lastSlow=0,fxOn={haste:false,shield:false},ready=false;
+function slow(g){var now=performance.now();
+  if(!ready&&install(g)){ready=true;applyAll(g)}
+  try{g.enemies.list.forEach(function(e){if(!e.__boss)return;if(e.alive){bossSeen.add(e)}else if(bossSeen.has(e)){bossSeen.delete(e);if(!e.__gone){S.bk=(S.bk|0)+1;save()}}})}catch(e){}
+  var h=now<FX.haste,s=now<FX.shield;if(h!==fxOn.haste||s!==fxOn.shield){if(fxOn.haste&&!h)banner("Fin de la potion de vitesse");if(fxOn.shield&&!s)banner("Fin de la potion de bouclier");fxOn.haste=h;fxOn.shield=s;applyAll(g)}
+  [WEP,OUT].forEach(function(L){L.forEach(function(it){if(!it.need||S.seen[it.id]||!unlocked(it,g))return;S.seen[it.id]=1;save();
+    card((L===WEP?"Nouvelle arme — ":"Nouvelle tenue — ")+it.n,it.d+" · touche O pour l'équiper","#e7c27d")})})}
+function loop(){requestAnimationFrame(loop);var g=G();if(!g||!g.player)return;var now=performance.now();
+  if(now-lastSlow>500){lastSlow=now;try{if(g.state==="playing")slow(g)}catch(e){console.warn(e)}}
+  if(now-lastMap>30){lastMap=now;try{drawMap(g)}catch(e){console.warn(e)}try{drawPots(false)}catch(e){}}}
+var lastMap=0;
+requestAnimationFrame(loop);
+window.UVX={scr:function(x,z){var g=G(),p=g.player.pos,yaw=g.rig.yaw,cs=Math.cos(yaw-Math.PI),sn=Math.sin(yaw-Math.PI),dx=x-p.x,dz=z-p.z;return[dx*cs-dz*sn,dx*sn+dz*cs]},state:S,drink:drink,open:open,close:close,apply:applyAll,fx:FX};
+})();
+</script>
 </body>
 </html>
