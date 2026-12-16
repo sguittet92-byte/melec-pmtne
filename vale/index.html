@@ -11558,7 +11558,10 @@ function showOutfit(g){var h=window.__hero;if(!h||!h.mats||!h.rig)return;var id=
   ["l","r"].forEach(function(sd){var bn=h.rig.bones["shoulder"+sd]||h.rig.bones["upperarm"+sd];if(!bn||!bn.bone)return;var key=sd;
     if(oParts[key]){oParts[key].visible=false}
     if(!O)return;var src=outfitPart(g,id);if(!src)return;var m=src.clone();m.material=src.material;var V=g.player.pos.constructor,ws=new V();bn.bone.getWorldScale(ws);m.scale.setScalar(1/(ws.x||1));if(sd==="r")m.scale.x*=-1;
-    if(oParts[key]&&oParts[key].parent)oParts[key].parent.remove(oParts[key]);bn.bone.add(m);oParts[key]=m});
+    if(oParts[key]&&oParts[key].parent)oParts[key].parent.remove(oParts[key]);bn.bone.add(m);oParts[key]=m;
+    /* posée au-dessus et un peu à l'extérieur de l'épaule (sinon cachée dans l'armure) */
+    try{var sp=new V(),cp=new V(),cb=(h.rig.bones.chest||h.rig.bones.spine).bone;bn.bone.updateWorldMatrix(true,false);bn.bone.getWorldPosition(sp);cb.getWorldPosition(cp);var ox=sp.x-cp.x,oz=sp.z-cp.z,ol=Math.hypot(ox,oz)||1;
+      var tg=new V(sp.x+ox/ol*.08,sp.y+.09,sp.z+oz/ol*.08);bn.bone.worldToLocal(tg);m.position.copy(tg);m.scale.multiplyScalar(1.4)}catch(x){}});
   oShown=id}
 function applyAll(g){g=g||G();if(!install(g))return;var M=nm(),W=byId(WEP,S.w).m,O=byId(OUT,S.o).m;
   M.combo.forEach(function(a,i){setAtk(a,BASE.combo[i],W,false)});setAtk(M.heavy,BASE.heavy,W,true);if(M.dash&&BASE.dash)setAtk(M.dash,BASE.dash,W,true);
