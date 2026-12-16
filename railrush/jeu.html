@@ -628,6 +628,19 @@ const mat={gravel:M(0xffffff,{map:gravelTex,roughness:1}),dirt:M(0xffffff,{map:d
   dog:M(0xc0844a,{roughness:.9}),dogW:M(0xf3ead9,{roughness:.9}),dog2:M(0x6e4221,{roughness:.9}),collar:M(0xe0262a,{roughness:.4}),nose:M(0x111111,{roughness:.2}),
   puMag:M(0xe53935,{roughness:.35,clearcoat:.8}),puMet:M(0xc9ced4,{metalness:.9,roughness:.25}),puSpring:M(0x22c55e,{metalness:.6,roughness:.3}),puX2:M(0xffffff,{map:x2Tex,roughness:.4,clearcoat:.7}),puSneak:M(0x38bdf8,{roughness:.5}),
   glow:keep(new THREE.MeshBasicMaterial({color:0xfff0a0,transparent:true,opacity:.28,depthWrite:false})),black:M(0x111111,{roughness:.6})};
+/* ---------- matériaux cartoon des obstacles : couleurs franches, brillant de jouet ---------- */
+const duckTex=ctex(512,280,(g,w,h)=>{g.fillStyle="#ffd21f";g.fillRect(0,0,w,h);
+  const rr=(x,y,W,H,r)=>{g.beginPath();g.moveTo(x+r,y);g.arcTo(x+W,y,x+W,y+H,r);g.arcTo(x+W,y+H,x,y+H,r);g.arcTo(x,y+H,x,y,r);g.arcTo(x,y,x+W,y,r);g.closePath()};
+  g.lineWidth=22;g.strokeStyle="#1b1b1f";rr(14,14,w-28,h-28,30);g.stroke();
+  /* deux gros chevrons vers le bas : « passe dessous » */
+  [w*.3,w*.7].forEach(cx=>{g.save();g.translate(cx,h*.5);g.lineJoin="round";g.lineCap="round";
+    g.beginPath();g.moveTo(-62,-58);g.lineTo(0,4);g.lineTo(62,-58);g.lineWidth=48;g.strokeStyle="#1b1b1f";g.stroke();
+    g.beginPath();g.moveTo(-62,2);g.lineTo(0,64);g.lineTo(62,2);g.stroke();
+    g.restore()});
+  g.fillStyle="rgba(255,255,255,.28)";rr(36,30,w-72,34,16);g.fill()});
+const TM=(c,o)=>M(c,Object.assign({roughness:.32,clearcoat:.7,clearcoatRoughness:.12},o||{}));
+mat.tRed=TM(0xa8000f,{envMapIntensity:.35,clearcoat:.35});mat.tWhite=TM(0xf4f4f4,{envMapIntensity:.5});mat.tYellow=TM(0xffb000,{envMapIntensity:.45});mat.tBlack=TM(0x121317,{roughness:.45,clearcoat:.4});
+mat.tLamp=keep(new THREE.MeshBasicMaterial({color:0xffa31a}));mat.tDuck=M(0xffffff,{map:duckTex,roughness:.35,clearcoat:.6,clearcoatRoughness:.12});
 /* ---------- géométries ---------- */
 const G={};function box(w,h,d){const k="b"+w+"|"+h+"|"+d;return G[k]||(G[k]=keep(new THREE.BoxGeometry(w,h,d)))}
 /* boîte aux arêtes arrondies (centrée) */
@@ -757,7 +770,7 @@ function onProps(root,city){root.updateMatrixWorld(true);
   /* pièces d'or */
   if(PROPS.coin){const B=new GB();B.geo(PROPS.coin[0],new THREE.Matrix4());if(PROPS.coin[1])B.geo(PROPS.coin[1],new THREE.Matrix4());const g=B.build();g.deleteAttribute("uv");coinMesh.geometry=keep(g);coinMesh.material=mat.coinVC}}
 mat.coinVC=keep(new THREE.MeshStandardMaterial({vertexColors:true,metalness:.55,roughness:.28,emissive:0x6b4a00,emissiveIntensity:.45}));
-const OBS_P={low:"obs_low",high:"obs_high",block:"obs_block",ramp:"ramp"};
+const OBS_P={ramp:"ramp"};/* barrière, panneau et bloc : version cartoon faite par code (makeObs) */
 function swapObs(g,t){const n=OBS_P[t];if(!n||!PROPS[n]||g.userData.glb)return;g.children.forEach(c=>c.visible=false);
   PROPS[n].forEach(geo=>{const m=new THREE.Mesh(geo,mat.vcStd);if(Q.shadows){m.castShadow=true;m.receiveShadow=true}g.add(m)});g.userData.glb=true}
 mat.vcStd=keep(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0}));
@@ -859,13 +872,30 @@ function styleWagon(w,c,isFront,id,i){const V=w.userData.v2;w.userData.sty=[c,is
 const rampGeo=(()=>{const L=C.rampL,H=C.trainH,W=2.2;const g=new THREE.BufferGeometry();
   const v=[ -W/2,0,0, W/2,0,0, W/2,H,-L,  -W/2,0,0, W/2,H,-L, -W/2,H,-L,  -W/2,0,0, -W/2,H,-L, -W/2,0,-L,  W/2,0,0, W/2,0,-L, W/2,H,-L, -W/2,0,-L, -W/2,H,-L, W/2,H,-L, -W/2,0,-L, W/2,H,-L, W/2,0,-L];
   g.setAttribute("position",new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();const uv=[];for(let i=0;i<v.length/3;i++)uv.push(v[i*3]>0?1:0,v[i*3+2]<0?3:0);g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));return keep(g)})();
+/* ---------- obstacles cartoon (barrière, panneau « baisse-toi », heurtoir) : formes rondes de jouet ---------- */
+const OBSG={};
+function obsGeo(t){if(OBSG[t])return OBSG[t];const L={};
+  const add=(k,geo,x,y,z,rx,rz)=>{const g=geo.clone();if(rx)g.rotateX(rx);if(rz)g.rotateZ(rz);g.translate(x,y,z);(L[k]||(L[k]=[])).push(g)};
+  if(t==="low"){/* grosse poutre rayée rouge/blanc, pieds jaunes, gyrophares */
+    for(let k=0;k<7;k++)add(k%2?"tWhite":"tRed",cyl(.2,.2,2.06/7,20),-1.03+(k+.5)*2.06/7,.72,0,0,Math.PI/2);
+    [-1,1].forEach(s=>{add("tRed",sph(.2,20,14),s*1.03,.72,0);add("tYellow",rbox(.2,.78,.2,.08),s*.86,.39,0);
+      add("tBlack",rbox(.56,.12,.5,.05),s*.86,.06,0);add("tBlack",cyl(.09,.11,.07,14),s*.86,.955,0);add("tLamp",sph(.105,16,12),s*.86,1.0,0)})}
+  else if(t==="high"){/* grand panneau sur poteaux rayés */
+    add("tWhite",rbox(2.62,1.58,.16,.16),0,2.2,-.02);add("tYellow",rbox(2.44,1.4,.2,.12),0,2.2,0);
+    [-1,1].forEach(s=>{for(let k=0;k<6;k++)add(k%2?"tWhite":"tRed",cyl(.1,.1,.5,16),s*1.2,.25+k*.5,0);
+      add("tRed",sph(.14,16,12),s*1.2,3.06,0);add("tBlack",cyl(.3,.36,.14,20),s*1.2,.07,0);add("tYellow",cyl(.31,.31,.05,20),s*1.2,.16,0)})}
+  else{/* gros heurtoir rouge : tampons, bande blanche, cône sur le dessus */
+    add("tBlack",rbox(2.14,.24,1.36,.1),0,.12,-.72);add("tRed",rbox(2.04,1.36,1.24,.24),0,.86,-.74);add("tWhite",rbox(2.08,.2,1.28,.08),0,1.3,-.74);
+    [-1,1].forEach(s=>{add("tBlack",cyl(.13,.13,.2,16),s*.66,.92,-.06,Math.PI/2);add("tYellow",cyl(.25,.25,.08,22),s*.66,.92,.04,Math.PI/2);add("tBlack",cyl(.13,.13,.02,18),s*.66,.92,.085,Math.PI/2)});
+    add("cone",rbox(.62,.08,.62,.03),.48,1.56,-.7);add("cone",cyl(.06,.27,.7,20),.48,1.94,-.7);add("tWhite",cyl(.17,.215,.13,20),.48,1.86,-.7);add("cone",sph(.06,12,8),.48,2.29,-.7)}
+  return OBSG[t]=Object.keys(L).map(k=>[k,merge(L[k])])}
 function makeObs(t){const g=new THREE.Group();
   if(t==="ramp"){const m=mesh(rampGeo,mat.ramp);if(Q.shadows)m.receiveShadow=true;g.add(m);for(let i=1;i<10;i++){const k=i/10,b=mesh(box(2.1,.05,.08),mat.post,0,C.trainH*k+.03,-C.rampL*k);b.rotation.x=Math.atan2(C.trainH,C.rampL);g.add(b)}
     g.add(mesh(box(2.3,.06,.3),mat.haz,0,.03,-.1));[-1,1].forEach(s=>{const rail=mesh(box(.06,.06,Math.hypot(C.rampL,C.trainH)),mat.post,s*1.1,C.trainH/2+.5,-C.rampL/2);rail.rotation.x=Math.atan2(C.trainH,C.rampL);g.add(rail)})}
-  else if(t==="low"){g.add(mesh(rbox(2.2,.5,.16,.07),mat.stripe,0,.72,0,true));[-1,1].forEach(s=>{g.add(mesh(rbox(.14,.75,.14,.04),mat.post,s*.92,.38,0,true));g.add(mesh(rbox(.36,.06,.36,.03),mat.post,s*.92,.03,0));g.add(mesh(sph(.1),mat.lamp,s*.92,1.05,0))})}
-  else if(t==="high"){g.add(mesh(rbox(2.4,1.45,.14,.08),mat.sign,0,2.22,0,true));[-1,1].forEach(s=>{g.add(mesh(cyl(.07,.08,3.1,10),mat.post,s*1.15,1.55,0,true));g.add(mesh(cyl(.2,.24,.12,12),mat.post,s*1.15,.06,0));g.add(mesh(sph(.1),mat.post,s*1.15,3.12,0))})}
-  else{const b=mesh(rbox(2.15,1.6,1.3,.18),mat.block,0,.8,-.65,true);if(Q.shadows)b.receiveShadow=true;g.add(b);g.add(mesh(box(2.17,.34,1.32),mat.haz,0,1.15,-.65));
-    const c=new THREE.Group();c.position.set(.62,1.6,-.45);c.add(mesh(cyl(.04,.22,.62,16),mat.cone,0,.31,0,true));c.add(mesh(cyl(.105,.15,.1,16),mat.coneW,0,.3,0));c.add(mesh(rbox(.5,.05,.5,.02),mat.cone,0,.025,0));g.add(c)}
+  else{/* barrière, panneau, heurtoir : pièces fusionnées par matière (peu d'appels de dessin) */
+    obsGeo(t).forEach(p=>{const m=mesh(p[1],mat[p[0]],0,0,0,true);if(Q.shadows)m.receiveShadow=true;g.add(m)});
+    if(t==="high")g.add(mesh(keep(new THREE.PlaneGeometry(2.3,1.26)),mat.tDuck,0,2.2,.104));
+    else if(t==="block")g.add(mesh(keep(new THREE.PlaneGeometry(1.7,.34)),mat.haz,0,.62,-.115))}
   scene.add(g);return g}
 const obsPool={};function getObs(t){const p=obsPool[t]||(obsPool[t]=[]);for(const g of p)if(!g.userData.used){g.userData.used=true;g.visible=true;g.rotation.set(0,0,0);return g}const g=makeObs(t);g.userData.used=true;p.push(g);swapObs(g,t);return g}
 function freeObs(g){g.userData.used=false;g.visible=false}
@@ -936,12 +966,12 @@ const dLegs=[[-.12,-.24],[.12,-.24],[-.12,.24],[.12,.24]].map(p=>{const l=joint(
    ===================================================================== */
 const MODEL_URLS={
   props:"railrush/props.glb",train:"railrush/train.glb",
-  runner:"railrush/runner2.glb",guard:"railrush/guard2.glb",dog:"railrush/dog2.glb",
+  runner:"railrush/runner3.glb",guard:"railrush/guard3.glb",dog:"railrush/dog3.glb",
   magnet:"https://cdn.3dassets.dev/assets/19892/v1/model.glb",   /* CC0 — 3dassets.dev « Magnet orb » */
   sneak:"https://cdn.3dassets.dev/assets/19894/v1/model.glb"     /* CC0 — 3dassets.dev « Winged speed boots » */
 };
 /* réglages par modèle : hauteur visée (m), rotation (rad), dalle à retirer sous les pieds */
-const MODEL_CFG={runner:{h:1.8,yaw:Math.PI,strip:0},guard:{h:1.95,yaw:Math.PI,strip:0},dog:{h:.8,yaw:Math.PI,strip:0},magnet:{h:.85,yaw:0,strip:0},sneak:{h:.75,yaw:Math.PI/2,strip:0}};
+const MODEL_CFG={runner:{h:2.0,yaw:Math.PI,strip:0},guard:{h:2.06,yaw:Math.PI,strip:0},dog:{h:.86,yaw:Math.PI,strip:0},magnet:{h:.85,yaw:0,strip:0},sneak:{h:.75,yaw:Math.PI/2,strip:0}};
 const MODELS={};
 /* retire les triangles d'une fine dalle horizontale au pied du modèle (artefact de génération) */
 function stripPlate(root,frac){if(!frac)return;const box=new THREE.Box3().setFromObject(root),cut=box.min.y+(box.max.y-box.min.y)*frac;
@@ -987,7 +1017,15 @@ function driveChaser(gp,r,dt,t){
   if(G)rigDrive(G,grab?{chase:1}:{run:1},{run:gp/TAU,chase:gp/TAU},Math.max(dt,.016));
   if(D)rigDrive(D,{run:1},{run:gp*1.4/TAU},Math.max(dt,.016))}
 
+/* personnages : peinture brillante de jouet + liseré clair sur les bords (comme un dessin animé) */
+function toonChar(m){m.traverse(o=>{if(!o.isMesh||!o.material)return;
+  const nm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.42,metalness:0,envMapIntensity:.75});
+  nm.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <output_fragment>",
+    "{float rim=1.0-clamp(dot(normalize(normal),normalize(vViewPosition)),0.0,1.0);rim=smoothstep(.55,1.0,rim);outgoingLight+=diffuseColor.rgb*rim*.55+vec3(rim*.06);}\n#include <output_fragment>")};
+  nm.customProgramCacheKey=()=>"rrToonChar";
+  const old=o.material;o.material=keep(nm);try{(Array.isArray(old)?old:[old]).forEach(x=>x.dispose())}catch(e){}})}
 function onModel(k,m){
+  if(k==="runner"||k==="guard"||k==="dog")toonChar(m);
   if(m.userData.clips&&m.userData.clips.length)m.userData.rig=makeRig(m);
   if(k==="runner"){MOD.runner=m;Pb.add(m);Pb.children.forEach(c=>{if(c!==m&&c!==jetPack)c.visible=false})}
   else if(k==="guard"){MOD.guard=m;gBody.add(m);gBody.children.forEach(c=>{if(c!==m)c.visible=false})}
