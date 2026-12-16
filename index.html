@@ -4619,6 +4619,7 @@ function aiApply(){
 }
 function aiHide(){
   ai.cur=null;var d=$("aiDlg");if(d&&d.open){try{d.close()}catch(e){}}
+  aiSync();
 }
 function aiShow(d){
   var dlg=$("aiDlg"),img=$("aiImg"),same=ai.cur&&ai.cur.ts===d.ts&&ai.cur.url===d.url;
@@ -4630,12 +4631,74 @@ function aiShow(d){
     img.referrerPolicy="no-referrer";img.src=d.url;
   }
   if(!dlg.open){try{dlg.showModal()}catch(e){dlg.setAttribute("open","")}}
+  aiSync();
 }
 function aiClose(){var d=ai.cur;if(d){ai.dis[d.ts]=true;try{sessionStorage.setItem("aiDis",JSON.stringify(ai.dis))}catch(e){}}aiHide()}
 $("aiX").onclick=aiClose;
 $("aiDlg").addEventListener("cancel",function(e){var d=ai.cur;if(!d||(d.cl===false&&!adm.on))e.preventDefault();else{e.preventDefault();aiClose()}});
 /* image non fermable : si le dialogue est fermé quand même (Échap…), on le rouvre */
 $("aiDlg").addEventListener("close",function(){var d=ai.cur;if(d&&d.cl===false&&!adm.on&&!(typeof banUI!=="undefined"&&banUI.on))setTimeout(function(){if(ai.cur===d)aiApply()},50)});
+
+/* ---- la même image dans les onglets de jeu ouverts à part (gros jeux, Unsung Vale, Ironline…) ----
+   Le joueur qui joue dans un autre onglet ne voit pas le salon : on y recopie l'image (même fermeture, mêmes règles). */
+var AI_CSS='#melecAi{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:16px!important;border:0!important;border-radius:0!important;background:rgba(4,4,9,.92)!important;box-shadow:none!important;color:#fff!important;overflow:hidden!important;display:none;box-sizing:border-box!important;font:600 15px system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);z-index:2147483647!important;cursor:default!important}'
+ +'#melecAi[open]{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:14px!important}'
+ +'#melecAi::backdrop{background:transparent!important}'
+ +'#melecAi img{display:block!important;max-width:96vw!important;max-height:calc(100vh - 92px)!important;width:auto!important;height:auto!important;object-fit:contain!important;border-radius:14px!important;box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 0 1px rgba(255,255,255,.12)!important}'
+ +'#melecAi .aiE{color:#ffb4bc!important;font-weight:700!important;text-align:center!important}'
+ +'#melecAi button{appearance:none!important;margin:0!important;padding:10px 20px!important;border:1px solid rgba(255,255,255,.25)!important;border-radius:12px!important;background:rgba(255,255,255,.12)!important;color:#fff!important;font:700 15px system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;cursor:pointer!important;pointer-events:auto!important}'
+ +'#melecAi button:hover{background:rgba(255,255,255,.22)!important}'
+ +'#melecAi [hidden]{display:none!important}';
+function aiWins(){
+  var a=[];
+  try{var s=window.MELEC_EXT&&MELEC_EXT.cur();if(s&&s.w)a.push(s.w)}catch(e){}
+  try{(window.__pgWins?__pgWins():[]).forEach(function(o){if(o&&o.w&&a.indexOf(o.w)<0)a.push(o.w)})}catch(e){}
+  return a.filter(function(w){try{return w&&w!==window&&!w.closed&&w.location.href!=="about:blank"&&w.document&&w.document.body&&w.document.readyState!=="loading"}catch(e){return false}});
+}
+function aiKey(d){return d?d.ts+"|"+d.url+"|"+(d.cl!==false||adm.on):""}
+function aiExtOpen(W,dl){
+  /* souris libérée pour pouvoir cliquer sur « Fermer » (jeux en vue souris) */
+  try{var D=W.document;if(D.pointerLockElement)D.exitPointerLock();[].forEach.call(D.querySelectorAll("iframe"),function(f){try{var c=f.contentDocument;if(c&&c.pointerLockElement)c.exitPointerLock()}catch(e){}})}catch(e){}
+  try{if(dl.open)dl.close()}catch(e){}
+  try{dl.showModal()}catch(e){dl.setAttribute("open","")}
+}
+function aiExtShow(W,d){
+  var D=W.document,dl=D.getElementById("melecAi"),k=aiKey(d);
+  if(!D.getElementById("melecAiCss")){var st=D.createElement("style");st.id="melecAiCss";st.textContent=AI_CSS;(D.head||D.documentElement).appendChild(st)}
+  if(!dl){
+    dl=D.createElement("dialog");dl.id="melecAi";dl.setAttribute("aria-label","Image de l’administrateur");
+    dl.innerHTML='<img alt="" referrerpolicy="no-referrer"><div class="aiE" hidden>Image introuvable.</div><button type="button" hidden>✕ Fermer</button>';
+    D.body.appendChild(dl);
+    dl.querySelector("button").addEventListener("click",function(){try{aiClose()}catch(e){}});
+    dl.addEventListener("cancel",function(e){e.preventDefault();try{var c=ai.cur;if(c&&(c.cl!==false||adm.on))aiClose()}catch(x){}});
+    /* image non fermable fermée quand même (Échap…) : on la rouvre */
+    dl.addEventListener("close",function(){if(dl.__k)W.setTimeout(function(){try{if(dl.__k&&!dl.open&&ai.cur&&aiKey(ai.cur)===dl.__k)aiExtOpen(W,dl)}catch(e){}},50)});
+    /* plein écran lancé après l'image : on la remet par-dessus */
+    D.addEventListener("fullscreenchange",function(){try{if(dl.__k&&dl.open)aiExtOpen(W,dl)}catch(e){}});
+  }
+  if(dl.__k===k&&dl.open)return;
+  var img=dl.querySelector("img"),er=dl.querySelector(".aiE");
+  if(!dl.__k||dl.__k.split("|").slice(0,2).join("|")!==d.ts+"|"+d.url){
+    er.hidden=true;img.hidden=false;
+    img.onerror=function(){img.hidden=true;er.hidden=false};
+    img.src=d.url;
+  }
+  dl.querySelector("button").hidden=!(d.cl!==false||adm.on);
+  dl.__k=k;
+  if(!dl.open)aiExtOpen(W,dl);
+}
+function aiExtHide(W){
+  var dl=W.document.getElementById("melecAi");if(!dl)return;
+  dl.__k=null;try{if(dl.open)dl.close()}catch(e){}dl.remove();
+}
+function aiSync(){
+  var d=ai.cur;
+  aiWins().forEach(function(W){try{if(d)aiExtShow(W,d);else aiExtHide(W)}catch(e){}});
+}
+/* onglet de jeu ouvert ou rechargé pendant que l'image est affichée */
+setInterval(function(){if(ai.cur)aiSync()},1500);
+/* salon fermé ou rechargé : l'image ne doit pas rester bloquée dans l'onglet du jeu */
+window.addEventListener("pagehide",function(){aiWins().forEach(function(W){try{aiExtHide(W)}catch(e){}})});
 
 /* ---- côté admin ---- */
 var aiA=null,aiSel={},aiWho="all";
