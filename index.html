@@ -182,7 +182,7 @@ dialog::backdrop{background:var(--backdrop)}
 .lbTabs button:hover{border-color:var(--line2)}
 .lbTabs button.on{border-color:var(--accent);background:var(--tint2);color:var(--text);font-weight:700}
 .cardbtns{display:flex;gap:8px;margin-top:8px}
-.cardbtns .btn{margin-top:0}.cardbtns .playbtn{flex:1}
+.cardbtns .btn{margin-top:0}.cardbtns .playbtn,.cardbtns .pgplay{flex:1}
 #pxp{margin-left:auto;font-size:14px;font-weight:700;color:var(--accent);opacity:0;transition:opacity .3s}
 #pxp.on{opacity:1}
 #chatList{list-style:none;margin:0 0 12px;padding:0;height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;font-size:14px}
@@ -1373,8 +1373,8 @@ html.v3 .gtag{background:rgb(var(--g-rgb)/.15);border:1px solid rgb(var(--g-rgb)
 html.v3 .meta{color:var(--muted);font-size:12px}
 html.v3 .meta b{color:var(--gold);font-family:var(--disp)}
 html.v3 .cardbtns{gap:8px}
-html.v3 .playbtn{flex:1;padding:12px;font-size:15px}
-html.v3 .playbtn:before{content:"▶ ";font-size:.8em}
+html.v3 .playbtn,html.v3 .pgplay{flex:1;padding:12px;font-size:15px}
+html.v3 .playbtn:before,html.v3 .pgplay:before{content:"▶ ";font-size:.8em}
 html.v3 .ribbon{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#2a1600;font-weight:900;box-shadow:0 6px 18px rgba(255,150,0,.45);animation:v3wig 2.6s ease-in-out infinite}
 @keyframes v3wig{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-5deg) scale(1.06)}92%{transform:rotate(4deg)}}
 html.v3 .game.daily{border-color:rgba(255,200,61,.5)}
@@ -2552,7 +2552,7 @@ var GAMES = [
 ];
 
 /* Jeux ouverts dans une page à part qui envoient aussi un record (même stockage du navigateur) */
-var PGAMES=[{id:"unsungvale",name:"UNSUNG <span>VALE</span>",rec:"uv_pts",unit:"pts"},{id:"uvarene",name:"VALE <span>ARÈNE</span>",rec:"uv_arene",unit:"pts"}];
+var PGAMES=[{id:"unsungvale",name:"UNSUNG <span>VALE</span>",rec:"uv_pts",unit:"pts"}];
 function RGAMES(){return GAMES.concat(PGAMES)}
 /* XP gagnés selon le résultat d’une partie, et XP par niveau */
 /* minute = XP gagnés chaque minute passée dans un jeu : plus tu joues, plus tu montes */
@@ -2693,7 +2693,7 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var toastTimer;
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2400)}
-function gameName(id){var g=GAMES.filter(function(x){return x.id===id})[0];return g?g.name.replace(/<[^>]+>/g,""):(id==="ironline"?"IRONLINE":id==="unsungvale"?"UNSUNG.VALE":id==="uvarene"?"VALE.ARÈNE":id==="melecracing"?"MELEC.RACING":id==="among"?"CYBERGUS":id==="race"?"CYBER.RACE":id==="roulette"?"CYBER.ROULETTE":id==="cartes"?"CYBER.CARTES":id)}
+function gameName(id){var g=GAMES.filter(function(x){return x.id===id})[0];return g?g.name.replace(/<[^>]+>/g,""):(id==="ironline"?"IRONLINE":id==="unsungvale"?"UNSUNG.VALE":id==="melecracing"?"MELEC.RACING":id==="among"?"CYBERGUS":id==="race"?"CYBER.RACE":id==="roulette"?"CYBER.ROULETTE":id==="cartes"?"CYBER.CARTES":id)}
 function dec(b){var s=atob(b),n=s.length,u=new Uint8Array(n);for(var i=0;i<n;i++)u[i]=s.charCodeAt(i);return new TextDecoder().decode(u)}
 var GSRC={};
 function gameSrc(g){if(GSRC[g.id])return GSRC[g.id];var b=g.b64;if(b.charAt(0)==="@")b=document.getElementById("gb-"+b.slice(1)).textContent;return GSRC[g.id]=dec(b)}
@@ -2827,13 +2827,13 @@ function renderGames(){
   var small=GAMES.filter(function(g){return !BIG[g.id]}).map(card).join(""),big=GAMES.filter(function(g){return BIG[g.id]}).map(card).join(""),html="";
   /* MELEC Racing : page à part (dossier course/), ouverte dans un nouvel onglet */
   var mrL=lkBlocks("melecracing"),mrA=adm.on?lkActive("melecracing"):null;
-  big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("melecracing")+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+(mrA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("melecracing")+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Unsung Vale : page à part (dossier vale/), ouverte dans un nouvel onglet */
   var uvL=lkBlocks("unsungvale"),uvA=adm.on?lkActive("unsungvale"):null;
-  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'<button class="btn lbgame" data-id="unsungvale" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button><button class="btn lbgame" data-id="uvarene" title="Classement de l’arène des boss" aria-label="Classement de l’arène des boss">⚔️</button></div></div></div>';
+  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+(uvA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("unsungvale")+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'<button class="btn lbgame" data-id="unsungvale" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   /* Ironline : page à part (dossier fps/), ouverte dans un nouvel onglet */
   var ilL=lkBlocks("ironline"),ilA=adm.on?lkActive("ironline"):null;
-  big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+(ilA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("ironline")+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary" disabled>Jouer</button>':'<a class="btn primary" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+(ilA?'<span class="lkadm">🔒 Bloqué · accessible aux admins</span>':'')+'<div class="art">'+artIcon("ironline")+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* jeux en ligne (ouvrent la fenêtre « Jouer avec tes potes » sur le bon jeu) */
   var onl=OG.map(function(o){var lk=lkBlocks(o.id),s=artIcon("on_"+o.id).replace(/(id="|url\(#)io/g,"$1ig");
     return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button></div></div></div>'}).join("");
