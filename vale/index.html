@@ -11480,11 +11480,42 @@ function trimFoes(g){var p=g.player.pos,cap=capFor(g),near=[];
     if(d<90)near.push([d,e,FREE[gr]?1:0])});
   var extra=near.length-cap;if(extra<=0)return;
   near.filter(function(a){return a[2]&&a[0]>14}).sort(function(a,b){return b[0]-a[0]}).slice(0,extra).forEach(function(a){var e=a[1];e.__gone=true;e.alive=false;e.state="dead";e.t=99})}
+/* ---------- modèles 3D des armes (même kit que le destrier : facettes, or, éclats lumineux) ----------
+   repère de l'épée d'origine : la lame monte le long de +y depuis la main (y≈0), largeur en x, épaisseur en z */
+function wBox(b,x0,y0,z0,x1,y1,z1,col,gl){var P=[[x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],F=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
+  F.forEach(function(f){b.tri(P[f[0]],P[f[1]],P[f[2]],col,gl,0);b.tri(P[f[0]],P[f[2]],P[f[3]],col,gl,0)})}
+/* lame ou manche : sections [y, demi-largeur, demi-épaisseur], section en losange */
+function wBlade(b,S,col,gl){function ring(s){return[[s[1],s[0],0],[0,s[0],s[2]],[-s[1],s[0],0],[0,s[0],-s[2]]]}
+  for(var i=0;i<S.length-1;i++){var A=ring(S[i]),C=ring(S[i+1]);for(var k=0;k<4;k++){var k2=(k+1)%4;b.tri(A[k],A[k2],C[k2],col,gl,0);b.tri(A[k],C[k2],C[k],col,gl,0)}}
+  var a=ring(S[0]),m=[0,S[0][0],0];for(var k=0;k<4;k++)b.tri(a[k],a[(k+1)%4],m,col,gl,0)}
+function wRod(b,y0,y1,r,col,gl){wBlade(b,[[y0,r,r],[y1,r,r],[y1+.0001,0,0]],col,gl)}
+var WMOD={
+ brise:{core:[2.2,3.4,6.5],build:function(b,L){var st=L("#c9ced8"),dk=L("#3b2c24"),gd=L("#e3bf78"),bl=L("#9fc4ff");
+   wRod(b,-.32,.02,.024,dk,0);b.tri([0,-.38,0],[.045,-.33,0],[0,-.33,.045],gd,1,0);wBox(b,-.045,-.37,-.03,.045,-.31,.03,gd,1);
+   wBox(b,-.23,.02,-.035,.23,.075,.035,gd,0);wBox(b,-.26,.03,-.02,-.2,.065,.02,gd,1);wBox(b,.2,.03,-.02,.26,.065,.02,gd,1);
+   wBlade(b,[[.07,.08,.02],[1.02,.072,.02],[1.28,.05,.016],[1.46,0,.008]],st,0);wBlade(b,[[.09,.012,.022],[1.15,.01,.022],[1.2,0,.022]],bl,1)}},
+ lucioles:{core:[2,6,6.5],build:function(b,L){var cr=L("#bdf2ff"),dk=L("#2e3a40"),gd=L("#e3bf78");
+   wRod(b,-.13,.02,.02,dk,0);wBox(b,-.03,-.16,-.03,.03,-.12,.03,gd,1);wBox(b,-.09,.02,-.022,.09,.05,.022,gd,0);
+   wBlade(b,[[.05,.045,.013],[.3,.04,.011],[.44,.018,.008],[.56,0,.004]],cr,1)}},
+ givre:{core:[2.4,4.6,8],build:function(b,L){var sh=L("#a9bdd4"),ic=L("#d6ecff"),gd=L("#e3bf78");
+   wRod(b,-.95,1.3,.022,sh,0);wBox(b,-.035,1.26,-.035,.035,1.32,.035,gd,1);wBox(b,-.03,-.99,-.03,.03,-.93,.03,gd,0);
+   wBlade(b,[[1.32,.07,.016],[1.45,.06,.014],[1.62,.025,.008],[1.74,0,.004]],ic,1);wBlade(b,[[1.3,.11,.008],[1.36,.02,.006],[1.37,0,.004]],ic,1)}},
+ titan:{core:[5,3.6,1.6],build:function(b,L){var wd=L("#5a4636"),sto=L("#d8d0bf"),gd=L("#e3bf78");
+   wRod(b,-.3,.98,.03,wd,0);wBox(b,-.045,-.34,-.045,.045,-.28,.045,gd,1);
+   wBox(b,-.26,.96,-.13,.26,1.2,.13,sto,0);wBox(b,-.27,1.04,-.14,.27,1.12,.14,gd,1);wBox(b,-.3,.99,-.11,-.25,1.17,.11,gd,0);wBox(b,.25,.99,-.11,.3,1.17,.11,gd,0);
+   b.tri([0,1.2,-.13],[0,1.2,.13],[0,1.34,0],gd,1,0)}}};
+var wCache={},wShown=null;
+function weaponModel(g,id){if(wCache[id]!==undefined)return wCache[id];var k=window.UVE&&UVE.kit,M=WMOD[id];if(!k||!M){return null}
+  var b=new k.B();M.build(b,k.L);var m=null;try{m=k.mesh(g,b,M.core,M.core)}catch(e){}if(m){m.frustumCulled=false;m.name="uvWeapon_"+id}wCache[id]=m;return m}
+function showWeapon(g){var h=window.__hero,sw=h&&h.sword;if(!sw||!g)return;var id=S.w;if(wShown===id&&sw.__uvw===id)return;
+  var m=id!=="aube"?weaponModel(g,id):null;if(id!=="aube"&&!m&&window.UVE&&UVE.kit)return;
+  sw.children.forEach(function(c){if(c.name&&c.name.indexOf("uvWeapon_")===0){c.visible=false}else c.visible=!m});
+  if(m){if(m.parent!==sw)sw.add(m);m.visible=true}wShown=id;sw.__uvw=id}
 function applyAll(g){g=g||G();if(!install(g))return;var M=nm(),W=byId(WEP,S.w).m,O=byId(OUT,S.o).m;
   M.combo.forEach(function(a,i){setAtk(a,BASE.combo[i],W,false)});setAtk(M.heavy,BASE.heavy,W,true);if(M.dash&&BASE.dash)setAtk(M.dash,BASE.dash,W,true);
   /* à cheval, c'est le destrier qui règle les vitesses : on n'y touche pas (sinon il ralentit d'un coup) */
   if(!(window.__uvaH&&window.__uvaH.on)){var sp=O.spd*(performance.now()<FX.haste?1.3:1);M.walk=BASE.walk*sp;M.run=BASE.run*sp;M.sprint=BASE.sprint*sp}
-  try{g.prog.apply()}catch(e){}}
+  try{g.prog.apply()}catch(e){}try{showWeapon(g)}catch(e){}}
 
 /* ---------- potions ---------- */
 var lastDrink=0;
@@ -11699,6 +11730,7 @@ var wasRide=false;
 function slow(g){var now=performance.now();var ride=!!(window.__uvaH&&window.__uvaH.on);if(wasRide&&!ride&&ready)applyAll(g);wasRide=ride;
   var L0=0;try{L0=g.prog.lvl||1}catch(e){}if(ready&&L0!==lastLvl){lastLvl=L0;applyAll(g)}
   try{if(!AR&&!(window.UVR&&UVR.busy()))trimFoes(g)}catch(e){}
+  try{showWeapon(g)}catch(e){}
   if(!ready&&install(g)){ready=true;applyAll(g);if(!S.intro){S.intro=1;save();card("L'Atelier","Touche O : potions, armes, tenues et arène des boss.","#e7c27d")}}
   try{g.enemies.list.forEach(function(e){if(!e.__boss)return;if(e.alive){bossSeen.add(e)}else if(bossSeen.has(e)){bossSeen.delete(e);if(!e.__gone){S.bk=(S.bk|0)+1;save()}}})}catch(e){}
   var h=now<FX.haste,s=now<FX.shield;if(h!==fxOn.haste||s!==fxOn.shield){if(fxOn.haste&&!h)banner("Fin de la potion de vitesse");if(fxOn.shield&&!s)banner("Fin de la potion de bouclier");fxOn.haste=h;fxOn.shield=s;applyAll(g)}
