@@ -1,0 +1,207 @@
+# 🎮 MELEC-MTNE
+
+**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
+
+👉 **Jouer maintenant : https://sguittet92-byte.github.io/melec-pmtne/**
+
+Le site marche directement dans le navigateur, sans rien télécharger. Il est réglé pour tourner sur les **Chromebooks** et les petits PC.
+
+---
+
+## 📖 Sommaire
+
+1. [Commencer à jouer](#-commencer-à-jouer)
+2. [Les jeux](#-les-jeux)
+3. [Progresser : XP, classements et récompenses](#-progresser--xp-classements-et-récompenses)
+4. [Jouer avec les autres](#-jouer-avec-les-autres)
+5. [Chromebooks et petits PC](#-chromebooks-et-petits-pc)
+6. [Les règles](#-les-règles)
+7. [Questions fréquentes](#-questions-fréquentes)
+8. [Pour les curieux : comment le site est fait](#-pour-les-curieux--comment-le-site-est-fait)
+9. [Crédits et licences](#-crédits-et-licences)
+10. [🎁 Code promo](#-code-promo)
+
+---
+
+## 🚀 Commencer à jouer
+
+1. **Ouvre le site** : https://sguittet92-byte.github.io/melec-pmtne/
+2. **Crée ton compte** avec un pseudo et un mot de passe. Le pseudo fait de 3 à 16 caractères : lettres minuscules, chiffres, `_` ou `-`.
+3. **Lis et accepte les règles** (elles s'affichent à la première connexion).
+4. **Choisis un jeu** et clique sur **Jouer**.
+
+💡 **Astuce :** tu peux installer le site comme une appli (bouton « Installer » du navigateur). Il s'ouvre alors dans sa propre fenêtre, comme un vrai jeu.
+
+⚠️ **Un seul appareil à la fois :** si tu te connectes ailleurs avec le même compte, la première session est fermée. C'est normal, ça protège ton compte.
+
+---
+
+## 🕹️ Les jeux
+
+### Jeux d'arcade (dans le site)
+
+Ils se lancent directement sur la page, en un clic.
+
+| Jeu | Genre | En bref |
+|---|---|---|
+| **CYBER.STRIKE** | Arena shooter | Survis aux vagues, ouvre des loots aléatoires et complète ton index. |
+| **CYBER.BREAKER** | Casse-briques | Niveaux infinis, bonus, multi-balles et combos. |
+| **CYBER.DEFENSE** | Tower defense | Place 4 types de tourelles, améliore-les et résiste aux boss. |
+| **CYBER.DRIFT** | Course | 4 tours contre 3 bots sur des circuits aléatoires. |
+| **CYBER.SNAKE** | Snake néon | Mange les paquets de données, esquive les virus, attrape les bonus. |
+| **CYBER.MEMORY** | Réflexes | Retiens des séquences lumineuses de plus en plus longues. |
+| **CYBER.RUNNER** | Runner infini | Saute, double-saute et glisse sous les lasers. |
+| **CYBER.CASINO** | Casino (faux argent) | Fusée, machine à sous et blackjack pour franchir les paliers. |
+| **CYBER.ASTEROIDS** | Arcade spatiale | Brise les astéroïdes et abats les drones. |
+| **CYBER.PUZZLE** | Puzzle | Fais pivoter les câbles pour relier la source au noyau. |
+| **CYBER.FLAPPY** | Flap runner | Passe les pare-feux avec le GLITCH-BIRD. |
+| **CYBER.TOWER** | Empilement | Un seul bouton : empile les blocs le plus haut possible. |
+| **CYBER.BLAST** | Blocs | Complète des lignes sur une grille 8×8 pour les faire exploser. |
+
+> Le casino utilise uniquement de l'argent fictif du jeu. Rien n'est réel.
+
+### 🧱 Gros jeux (s'ouvrent dans un nouvel onglet)
+
+Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** pour mieux tourner. Garde l'onglet du site ouvert à côté : c'est lui qui compte ton XP, tes records et ton défi du jour.
+
+| Jeu | Genre | En bref |
+|---|---|---|
+| **RAIL.RUSH** | Runner 3D | Cours sur les voies, esquive les trains, saute, glisse et ramasse les pièces. Style cartoon, power-ups et missions. |
+| **CYBER PC SHOP** | Gestion | Tiens ta boutique : commande les pièces et monte chaque PC à la main. |
+| **CYBER MARKET** | Gestion 3D | Remplis les rayons, fixe tes prix et encaisse les clients. En solo ou en coop. |
+| **MELEC RACING** | Simulation de course 3D | Une vraie simulation : piste d'essai, Pontiac de 1958, contre la montre ou contre l'IA. |
+| **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
+| **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
+
+Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
+
+### 👥 Jeux à plusieurs (bouton « Jouer avec tes potes »)
+
+| Jeu | Joueurs | En bref |
+|---|---|---|
+| **CYBER.RACE** | 2 à 5 | Course en ligne : drift, nitro, 6 voitures à acheter avec tes pièces. |
+| **CYBERGUS** | 2 à 10 | Le jeu de l'imposteur : missions, sabotages, réunions et votes. |
+| **CYBER MARKET** | 2 à 4 (coop) | Gérez ensemble le même supermarché, sauvegardé pour votre groupe. |
+| **CYBER.ROULETTE** | 1 contre 1 | Cartouches réelles et vides dans un ordre secret : bluff et objets. |
+| **CYBER.CARTES** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
+
+Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
+
+---
+
+## 📈 Progresser : XP, classements et récompenses
+
+- **XP et niveaux** : tu gagnes de l'XP en lançant un jeu, puis à chaque minute de vraie partie. Il y a un plafond par jour pour que ça reste équitable. Ton XP te fait monter de niveau.
+- **Records** : chaque jeu garde ton meilleur score.
+- **Classements** : le classement général (XP) et un classement par jeu (bouton 🏆 sur chaque carte).
+- **🔥 Défi du jour** : chaque jour, un jeu est mis en avant (le même pour tous). Joues-y 3 minutes pour valider le défi, gagner de l'XP en plus et allonger ta série de jours.
+- **🏆 Tournoi de la semaine** : un jeu par semaine. Le meilleur score de la semaine gagne.
+- **🎡 Roue de la Fortune** : un tour gratuit toutes les 24 heures pour gagner de l'XP en plus.
+- **🛍️ Boutique d'icônes** : utilise tes points pour acheter des icônes de profil (animaux, héros, monstres, objets…). C'est aussi là que tu entres les **codes promo**.
+- **🎟️ Pass de combat** : à chaque saison, des récompenses à débloquer en jouant (icônes, tags, couleurs de pseudo). Le **Pass Premium** débloque les récompenses exclusives.
+- **⚡ Événements** : les admins lancent parfois des boosts d'XP, des soldes dans la boutique ou des annonces.
+
+---
+
+## 💬 Jouer avec les autres
+
+- **Chat général** : discute avec tout le monde (un message toutes les 20 secondes, pour éviter le spam).
+- **En ligne maintenant** : vois qui est connecté.
+- **Salons** : crée une partie **publique** (visible par tous) ou **privée** (avec un code de 5 caractères à donner à tes potes).
+- **⚔️ Duels** : défie un joueur en ligne sur un jeu d'arcade. Le meilleur score dans le temps imparti gagne.
+- **💡 Idées** : propose des idées de jeux ou d'améliorations pour le site.
+
+---
+
+## 💻 Chromebooks et petits PC
+
+Le site est pensé pour les ordinateurs de l'école :
+
+- Un **mode léger** s'active tout seul sur les machines peu puissantes ou quand le site rame : moins d'effets, plus de fluidité. Tu peux aussi le choisir dans les réglages de performance.
+- Les gros jeux 3D adaptent leurs graphismes automatiquement. Ils baissent un peu la qualité si l'ordinateur rame, pour garder une image nette et un jeu fluide.
+- Les jeux à la souris (comme IRON LINE) se jouent mieux avec une vraie souris, mais restent jouables au pavé tactile.
+
+---
+
+## 📜 Les règles
+
+Les règles complètes sont sur le site (elles s'affichent à l'inscription). En résumé :
+
+1. **Respect** : pas d'insultes, de harcèlement, de propos discriminants, de spam ni de pub dans le chat. Ne partage jamais d'infos personnelles.
+2. **Fair-play** : pas de « farm » d'XP, pas de parties perdues exprès, pas d'arrangement pour faire gagner quelqu'un. L'AFK est limité à 24 heures et un seul appareil à la fois.
+3. **Pas de triche** : pas de console, de scripts, d'auto-clickers ni de bugs exploités. **Si tu trouves une faille, signale-la à un admin** sans l'utiliser ni l'expliquer aux autres.
+4. **Ton compte** : un seul compte par personne, et tu ne le prêtes pas.
+5. **Sanctions** : selon la gravité, avertissement, retrait d'XP ou de records, ban temporaire ou ban définitif.
+
+---
+
+## ❓ Questions fréquentes
+
+**Le gros jeu ne s'ouvre pas.**
+Ton navigateur a peut-être bloqué la nouvelle fenêtre. Autorise les « fenêtres pop-up » pour ce site, puis relance le jeu.
+
+**Je ne gagne pas d'XP dans un gros jeu.**
+Garde l'onglet du site principal ouvert pendant que tu joues. C'est lui qui envoie ton XP et tes records.
+
+**Un jeu est marqué « 🔒 Bloqué ».**
+Un admin l'a bloqué pour un moment (maintenance, événement…). Il sera rouvert plus tard.
+
+**Le jeu rame.**
+Ferme les autres onglets lourds. Les jeux 3D baissent leur qualité tout seuls au bout de quelques secondes si l'ordinateur a du mal.
+
+**« Ton compte est ouvert ailleurs ».**
+Tu es connecté sur un autre appareil ou onglet. Ferme l'autre, puis recharge la page.
+
+---
+
+## 🔧 Pour les curieux : comment le site est fait
+
+Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans serveur à nous.
+
+- **Hébergement :** GitHub Pages sert les fichiers de ce dépôt.
+- **Comptes et données en direct :** Firebase (connexion et base de données en temps réel). Ça gère l'XP, les classements, le chat, les salons, les duels et les sauvegardes.
+- **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
+- **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
+- **Sécurité :** ce qui compte (XP, achats, records, bannissements…) est vérifié par les **règles de sécurité Firebase**, côté serveur. Modifier le code dans son navigateur ne permet pas de tricher, et c'est interdit par les règles.
+
+### Organisation du dépôt
+
+| Fichier / dossier | Rôle |
+|---|---|
+| `index.html` | Le site principal : accueil, comptes, jeux d'arcade, chat, boutique, pass, panel admin… |
+| `gros-jeu.js` | La page commune qui ouvre un gros jeu dans un nouvel onglet et le relie au site (XP, records, défi du jour). |
+| `railrush/` | RAIL.RUSH : le jeu (`jeu.html`) et ses modèles 3D (`.glb`). |
+| `pcshop/` | CYBER PC SHOP. |
+| `market/` | CYBER MARKET. |
+| `course/` | MELEC RACING (basé sur LibreCorsa, voir les crédits). |
+| `vale/` | UNSUNG VALE. |
+| `fps/` | IRON LINE. |
+| `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
+| `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
+
+---
+
+## 🙏 Crédits et licences
+
+- **MELEC RACING** est basé sur **LibreCorsa**, un simulateur de course open source. Powered by [LibreCorsa](https://librecorsa.org). Son code est sous licence **GNU AGPL v3.0 ou ultérieure** (avec des conditions en plus), et une partie plus ancienne est sous licence MIT. Les détails sont dans [`course/LICENSE`](course/LICENSE), [`course/ADDITIONAL-TERMS.md`](course/ADDITIONAL-TERMS.md), [`course/CREDITS.md`](course/CREDITS.md) et [`course/THIRD_PARTY_NOTICES.md`](course/THIRD_PARTY_NOTICES.md).
+- **three.js** : bibliothèque 3D sous licence MIT.
+- **Firebase** (Google) pour les comptes et la base de données.
+- Les personnages, décors et jeux MELEC sont des créations originales. Toute ressemblance avec des jeux existants est une inspiration, pas une copie.
+
+Merci à tous les joueurs qui testent, signalent les bugs et proposent des idées ! 💜
+
+---
+
+## 🎁 Code promo
+
+Bravo, tu as lu le README jusqu'au bout ! 🎉 Voici ta récompense :
+
+<p align="center"><b>CODE PROMO :</b></p>
+
+```
+README
+```
+
+👉 Va dans la **🛍️ Boutique d'icônes**, entre le code **`README`** dans la zone « code promo », puis valide.
+
+*Chaque joueur ne peut utiliser le code qu'une seule fois. Il peut s'arrêter après un certain nombre d'utilisations ou à une date fixée par les admins : ne tarde pas !*
