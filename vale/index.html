@@ -11462,6 +11462,8 @@ var css=document.createElement("style");css.textContent=
 "#uvx .c.eq{border-color:#e7c27d;box-shadow:0 0 0 1px #e7c27d inset}#uvx .c.lk{opacity:.5}#uvx .c h3{margin:0;font-weight:500;font-size:18px}#uvx .c p{margin:0;font-size:14px;color:#ffffffb8;line-height:1.4;flex:1}"+
 "#uvx .c .r{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#ffffff99}#uvx .c button{background:#e7c27d;color:#151515;border:0;font:inherit;font-size:14px;font-weight:600;padding:7px 12px;border-radius:6px;cursor:pointer}"+
 "#uvx .c button:disabled{background:#ffffff22;color:#ffffff80;cursor:default}#uvx .ft{margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;color:#ffffff90}"+
+"#uvar{position:fixed;left:18px;top:284px;z-index:40;display:none;pointer-events:none;background:#0a0c10c4;box-shadow:inset 0 0 0 1px #e7c27d88;border-radius:8px;padding:8px 12px;font-family:var(--text,'Jost Variable',sans-serif);font-size:13px;color:#ffffffd0;line-height:1.5;max-width:260px}"+
+"#uvar b{color:#e7c27d;font-weight:500;letter-spacing:.05em;font-size:14px}#uvar em{color:#fff;font-style:normal;font-weight:600}"+
 "#uvx label{display:flex;align-items:center;gap:8px;cursor:pointer;color:#fff}";
 document.head.appendChild(css);
 
@@ -11518,9 +11520,10 @@ function drawMap(g){if(!mm){mm=document.createElement("canvas");mm.id="uvmm";mm.
 var ov=null,tab="pot",was=false;
 function html(){var g=G(),r=raidsDone(),b=bossDone(g);
   var h='<div class="w"><div class="top"><h2>Atelier</h2><div class="sh">✦ '+shards()+' éclats · raids '+r+' · boss vaincus '+b+'</div></div>'+
-   '<div class="tabs"><button data-t="pot"'+(tab==="pot"?' class="on"':'')+'>Potions</button><button data-t="wep"'+(tab==="wep"?' class="on"':'')+'>Armes</button><button data-t="out"'+(tab==="out"?' class="on"':'')+'>Tenues</button></div><div class="g">';
+   '<div class="tabs"><button data-t="pot"'+(tab==="pot"?' class="on"':'')+'>Potions</button><button data-t="wep"'+(tab==="wep"?' class="on"':'')+'>Armes</button><button data-t="out"'+(tab==="out"?' class="on"':'')+'>Tenues</button><button data-t="ar"'+(tab==="ar"?' class="on"':'')+'>Arène</button></div><div class="g">';
   if(tab==="pot")h+=POT.map(function(P){var n=S.pot[P.id]|0,ok=shards()>=P.cost&&n<MAXP;
     return '<div class="c"><h3 style="color:'+P.col+'">'+P.ic+' '+P.n+'</h3><p>'+P.d+'</p><div class="r"><span>Touche '+P.key+' · tu en as '+n+' / '+MAXP+'</span><button data-mk="'+P.id+'"'+(ok?'':' disabled')+'>'+(n>=MAXP?'Plein':'Fabriquer · '+P.cost+' ✦')+'</button></div></div>'}).join("");
+  else if(tab==="ar")h+=arenaCard();
   else{var L=tab==="wep"?WEP:OUT,cur=tab==="wep"?S.w:S.o;h+=L.map(function(it){var u=unlocked(it,g),eq=it.id===cur;
     return '<div class="c'+(eq?' eq':'')+(u?'':' lk')+'"><h3>'+(u?'':'🔒 ')+it.n+'</h3><p>'+it.d+'</p><div class="r"><span>'+(u?(eq?'Équipé':'Débloqué'):'Débloque : '+needTxt(it))+'</span>'+(u&&!eq?'<button data-eq="'+it.id+'">Équiper</button>':'')+'</div></div>'}).join("")}
   h+='</div><div class="ft"><label><input type="checkbox" data-map="1"'+(S.map?' checked':'')+'> Afficher la mini-carte</label><span>Les éclats servent aussi au Grimoire (B) · Échap ou O pour fermer</span><button class="x" data-x="1">Fermer</button></div></div>';return h}
@@ -11529,6 +11532,7 @@ function open(){var g=G();if(!g)return;if(!ov){ov=document.createElement("div");
     ov.addEventListener("click",function(e){var bt=e.target.closest("button,input");if(!bt)return;e.stopPropagation();var d=bt.dataset;
       if(d.t){tab=d.t;render();return}
       if(d.x){close();return}
+      if(d.ar){if(d.ar==="go")arenaStart();else{arenaEnd(G(),false,"Abandon.");render()}return}
       if(d.map){S.map=bt.checked?1:0;save();return}
       if(d.mk){var P=byId(POT,d.mk);if((S.pot[P.id]|0)>=MAXP)return;if(!spend(P.cost)){A("block",{volume:.4,spread:0});return}S.pot[P.id]=(S.pot[P.id]|0)+1;save();A("pickup",{volume:.5,pitch:1.3,spread:0});render();return}
       if(d.eq){var L=tab==="wep"?WEP:OUT,it=byId(L,d.eq);if(!unlocked(it,G()))return;if(tab==="wep")S.w=it.id;else S.o=it.id;save();applyAll();A("spire_tune",{volume:.5,pitch:1.3,spread:0});render()}})}
@@ -11552,12 +11556,60 @@ function slow(g){var now=performance.now();
   var h=now<FX.haste,s=now<FX.shield;if(h!==fxOn.haste||s!==fxOn.shield){if(fxOn.haste&&!h)banner("Fin de la potion de vitesse");if(fxOn.shield&&!s)banner("Fin de la potion de bouclier");fxOn.haste=h;fxOn.shield=s;applyAll(g)}
   [WEP,OUT].forEach(function(L){L.forEach(function(it){if(!it.need||S.seen[it.id]||!unlocked(it,g))return;S.seen[it.id]=1;save();
     card((L===WEP?"Nouvelle arme — ":"Nouvelle tenue — ")+it.n,it.d+" · touche O pour l'équiper","#e7c27d")})})}
-function loop(){requestAnimationFrame(loop);var g=G();if(!g||!g.player)return;var now=performance.now();
+var lastF=0;
+function loop(){requestAnimationFrame(loop);var g=G();if(!g||!g.player)return;var now=performance.now(),dt=Math.min(.1,(now-(lastF||now))/1000);lastF=now;
+  try{arenaTick(g,dt)}catch(e){console.warn(e)}
   if(now-lastSlow>500){lastSlow=now;try{if(g.state==="playing")slow(g)}catch(e){console.warn(e)}}
-  if(now-lastMap>30){lastMap=now;try{drawMap(g)}catch(e){console.warn(e)}try{drawPots(false)}catch(e){}}}
+  if(now-lastMap>30){lastMap=now;try{drawMap(g)}catch(e){console.warn(e)}try{drawPots(false)}catch(e){}try{arenaHud(g)}catch(e){}}}
 var lastMap=0;
 requestAnimationFrame(loop);
-window.UVX={scr:function(x,z){var g=G(),p=g.player.pos,yaw=g.rig.yaw,cs=Math.cos(yaw-Math.PI),sn=Math.sin(yaw-Math.PI),dx=x-p.x,dz=z-p.z;return[dx*cs-dz*sn,dx*sn+dz*cs]},state:S,drink:drink,open:open,close:close,apply:applyAll,fx:FX};
+/* ---------- Arène des boss : 10 boss à la suite, classement dédié (uv_arene) ---------- */
+var AK="uv_arene",AR=null,arHud=null,ALAST=null;try{ALAST=JSON.parse(localStorage.getItem("uv-arene-last")||"null")}catch(e){}
+function aBest(){try{return +localStorage.getItem(AK)||0}catch(e){return 0}}
+function aSave(sc){sc=Math.round(sc);if(sc>aBest())try{localStorage.setItem(AK,String(sc))}catch(e){}}
+function aRank(i){return i<4?0:i<7?1:2}
+function fmtT(t){t=Math.max(0,Math.floor(t));return Math.floor(t/60)+":"+("0"+t%60).slice(-2)}
+function flatSpot(g,x0,z0){var w=g.world;
+  function ok(x,z){var h;try{h=w.groundHeight(x,z)}catch(e){return null}if(!isFinite(h))return null;try{if(isFinite(w.waterLevel(x,z)))return null;if(Math.abs(w.floorBelow(x,h+16,z,20)-h)>.7)return null}catch(e){return null}
+    for(var r=7;r<=21;r+=7)for(var a=0;a<8;a++){var xx=x+Math.cos(a*.785)*r,zz=z+Math.sin(a*.785)*r,hh;try{hh=w.groundHeight(xx,zz);if(!isFinite(hh)||Math.abs(hh-h)>2.4||isFinite(w.waterLevel(xx,zz))||Math.abs(w.floorBelow(xx,hh+16,zz,20)-hh)>.7)return null}catch(e){return null}}
+    try{if(g.enemies.list.some(function(e){return e.alive&&e.state!=="dormant"&&Math.hypot(e.pos.x-x,e.pos.z-z)<45}))return null}catch(e){}
+    return h}
+  for(var R=0;R<=240;R+=20)for(var k=0;k<(R?16:1);k++){var a2=k/16*6.2832,x=x0+Math.cos(a2)*R,z=z0+Math.sin(a2)*R,y=ok(x,z);if(y!==null)return{x:x,y:y,z:z}}
+  return null}
+function arenaStart(){var g=G();if(!g||!window.UVB||AR)return;
+  try{if(UVR.busy()){banner("Termine d'abord ton raid");return}}catch(e){}
+  var p=g.player,sp=flatSpot(g,p.pos.x,p.pos.z);if(!sp){banner("Pas assez de place ici pour l'arène — va dans une grande plaine");return}
+  close();
+  AR={x:sp.x,y:sp.y,z:sp.z,i:0,ids:UVB.ids.slice(),score:0,el:0,tb:0,boss:null,wait:3,dmg:0,h0:p.health};
+  p.pos.set(sp.x,sp.y+.4,sp.z+14);p.vel.set(0,0,0);p.viewY=p._viewY1=p.pos.y;try{g.rig.snap(p)}catch(e){}p.health=p.healthMax;p.invulnerable=2;
+  try{g.vfx.wave(sp.x,sp.y+.1,sp.z,{r0:1,r1:26,life:1.2,strength:1.5,width:.14,color:[5,3.6,1.4]})}catch(e){}A("wake",{volume:.6,pitch:.6,spread:0,wet:.7});
+  card("Arène des boss","Enchaîne les "+AR.ids.length+" boss sans mourir. Plus tu vas vite, plus tu marques de points. Ne quitte pas l'arène !","#e7c27d")}
+function arenaNext(g){var id=AR.ids[AR.i],rk=aRank(AR.i),e=null;try{e=UVB.spawn(id,AR.x,AR.z-6,"arena-run",AR.y,rk,{ax:AR.x,az:AR.z})}catch(er){console.warn(er)}
+  if(!e){arenaEnd(g,false,"Le boss n'a pas pu apparaître.");return}
+  /* au début, les boss de l'arène sont adoucis comme ceux des raids (normaux dès le niveau 8) */
+  try{var PL=g.prog.lvl||1,ez=Math.min(1,.35+.65*(PL-1)/7),ed=Math.min(1,.45+.55*(PL-1)/7);if(ez<1){e.hp*=ez;e.poise*=ez;if(e.def){e.def.hp*=ez;e.def.damage*=ed}}}catch(er){}
+  AR.boss=e;AR.tb=AR.el;AR.dmg=0;var T=UVB.types[id];banner("Boss "+(AR.i+1)+" / "+AR.ids.length+" — "+(T?T.n:id)+" · rang "+["I","II","III"][rk])}
+function arenaEnd(g,win,why){if(!AR)return;var e=AR.boss;if(e&&e.alive){e.__gone=true;e.alive=false;e.state="dead";e.t=99}
+  if(win)AR.score+=5000;aSave(AR.score);var best=aBest(),n=AR.i;
+  ALAST={n:n,tot:AR.ids.length,s:Math.round(AR.score),t:Math.round(AR.el),win:!!win};try{localStorage.setItem("uv-arene-last",JSON.stringify(ALAST))}catch(x){}
+  card(win?"Arène vaincue !":"Fin de l'arène",(why?why+" ":"")+n+" boss vaincu"+(n>1?"s":"")+" · "+Math.round(AR.score)+" points en "+fmtT(AR.el)+" · record "+best+(win?" · +5000 de bonus":""),win?"#e7c27d":"#f0b6a8");
+  A(win?"spire_tune":"block",{volume:.7,pitch:win?1:.6,spread:0,wet:.8});AR=null;if(arHud)arHud.style.display="none"}
+function arenaTick(g,dt){if(!AR)return;var p=g.player;if(g.state!=="playing"||g.cine)return;AR.el+=dt;
+  if(p.state==="dead"||p.health<=0){arenaEnd(g,false,"Tu es tombé.");return}
+  if(Math.hypot(p.pos.x-AR.x,p.pos.z-AR.z)>75){arenaEnd(g,false,"Tu as quitté l'arène.");return}
+  if(!AR.boss){AR.wait-=dt;if(AR.wait<=0)arenaNext(g);return}
+  if(!AR.boss.alive){var t=AR.el-AR.tb,rk=aRank(AR.i),pts=1000+500*rk+Math.max(0,150-t)*10;AR.score+=pts;AR.i++;AR.boss=null;aSave(AR.score);
+    p.health=Math.min(p.healthMax,p.health+p.healthMax*.4);
+    if(AR.i>=AR.ids.length){arenaEnd(g,true);return}
+    banner("Boss vaincu en "+fmtT(t)+" · +"+Math.round(pts)+" · le suivant arrive…");AR.wait=5}}
+function arenaHud(g){if(!arHud){arHud=document.createElement("div");arHud.id="uvar";document.body.appendChild(arHud)}
+  if(!AR||!g||g.state!=="playing"||g.cine){arHud.style.display="none";return}arHud.style.display="block";
+  var T=AR.boss&&UVB.types[AR.ids[AR.i]],e=AR.boss,hp=e&&e.def?Math.max(0,Math.round(e.hp/e.def.hp*100)):0;
+  arHud.innerHTML='<b>Arène des boss</b><div>Boss '+Math.min(AR.i+1,AR.ids.length)+' / '+AR.ids.length+(T?' · '+T.n+' '+hp+' %':' · prochain boss…')+'</div><div>Score <em>'+Math.round(AR.score)+'</em> · '+fmtT(AR.el)+' · record '+aBest()+'</div>'}
+function arenaCard(){var r=aBest(),L=ALAST;
+  return '<div class="c" style="grid-column:1/-1"><h3>⚔ Arène des boss</h3><p>Affronte les '+((window.UVB&&UVB.ids.length)||10)+' boss de la Vallée à la suite : 4 de rang I, 3 de rang II puis 3 de rang III. Tu récupères 40 % de vie entre deux boss et tu peux boire tes potions. Si tu tombes ou si tu quittes l\'arène, c\'est fini.<br>Chaque boss rapporte 1000 à 2000 points, plus un bonus si tu le bats vite, et 5000 de bonus si tu les bats tous. Ton record va dans le <b>classement « VALE ARÈNE »</b> du site.</p>'+
+   '<div class="r"><span>Record : <b style="color:#e7c27d">'+r+'</b>'+(L?' · dernière : '+L.n+' / '+L.tot+' boss, '+L.s+' pts':'')+'</span>'+(AR?'<button data-ar="stop">Abandonner</button>':'<button data-ar="go">Entrer dans l\'arène</button>')+'</div></div>'}
+window.UVX={arena:function(){return AR},arenaStart:arenaStart,arenaEnd:function(){arenaEnd(G(),false,"Abandon.")},scr:function(x,z){var g=G(),p=g.player.pos,yaw=g.rig.yaw,cs=Math.cos(yaw-Math.PI),sn=Math.sin(yaw-Math.PI),dx=x-p.x,dz=z-p.z;return[dx*cs-dz*sn,dx*sn+dz*cs]},state:S,drink:drink,open:open,close:close,apply:applyAll,fx:FX};
 })();
 </script>
 </body>
