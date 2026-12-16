@@ -989,7 +989,7 @@ function horseFrame(g,dt){ /* appelé juste avant le rendu : la position du joue
   var m=H.mesh;m.position.set(H.x,H.y+H.bob,H.z);var slp=0,rl=0;try{var sw=Math.sin(H.yaw),cw=Math.cos(H.yaw),W=g.world,fh=function(x,z){var v=NaN;try{v=W.floorBelow(x,H.y+1.4,z,3.5)}catch(e){}if(!isFinite(v)||Math.abs(v-H.y)>2.2)v=H.y;return v},ah=fh(H.x+sw*1.3,H.z+cw*1.3),bh=fh(H.x-sw*1.3,H.z-cw*1.3),rh=fh(H.x+cw*.6,H.z-sw*.6),lh=fh(H.x-cw*.6,H.z+sw*.6);
     if(!air)slp=Math.max(-.42,Math.min(.42,Math.atan2(ah-bh,2.6)));if(!air)rl=Math.max(-.18,Math.min(.18,Math.atan2(rh-lh,1.2)))}catch(e){}
   H.pt=(H.pt||0)+(slp-(H.pt||0))*Math.min(1,dt*5);H.rl=(H.rl||0)+(rl-(H.rl||0))*Math.min(1,dt*5);m.rotation.order="YXZ";
-  m.position.y+=Math.abs(Math.sin(H.pt))*.25;var rx0=(air?-.18:-.05*gal*Math.sin(H.ph*2))-H.pt,rz0=H.rl*.8;var rx1=rx0+(H.gp-rx0)*gl,CLs=window.UVGL&&UVGL.climb?UVGL.climb():null,lp=CLs&&CLs.ph==="leap"?Math.sin((CLs.u||0)*Math.PI):0;m.rotation.set(rx1+(-1.3+lp*.25-rx1)*cl,H.yaw,(rz0+(H.bk-rz0)*gl)*(1-cl));if(cl>0){m.position.y+=cl*.2;m.position.x-=Math.sin(H.yaw)*cl*.45;m.position.z-=Math.cos(H.yaw)*cl*.45}
+  m.position.y+=Math.abs(Math.sin(H.pt))*.25;var rx0=(air?-.18:-.05*gal*Math.sin(H.ph*2))-H.pt,rz0=H.rl*.8;var rx1=rx0+(H.gp-rx0)*gl,CLs=window.UVGL&&UVGL.climb?UVGL.climb():null,lp=CLs&&CLs.ph==="leap"?Math.sin((CLs.u||0)*Math.PI):0;m.rotation.set(rx1+(-1.3+lp*.25-rx1)*cl,H.yaw,(rz0+(H.bk-rz0)*gl)*(1-cl));if(cl>0){m.position.y+=cl*.35;m.position.x+=Math.sin(H.yaw)*cl*.3;m.position.z+=Math.cos(H.yaw)*cl*.3}
   var off=[0,.35,3.4,3.75],amp=.18+.62*gal;
   for(var i=0;i<4;i++){var L=H.legs[i],lx=air?(i<2?-.9:.7):Math.sin(H.ph+off[i])*amp*trot;L.rotation.x=lx+((i<2?-1.15:1.0)-lx)*gl;if(cl>0){var cg=lp>0?(i<2?-1.7:1.1)*lp+(i<2?-.6:.2)*(1-lp):(i<2?-.6:.2)+Math.sin(performance.now()/1000*2.4+i)*.06;L.rotation.x+=(cg-L.rotation.x)*cl}}
   m.updateMatrixWorld(true);
@@ -11346,37 +11346,53 @@ function buildWing(g){var k=window.UVE&&UVE.kit;if(!k)return null;var b=new k.B(
 /* ---------- le vol plané (appliqué juste avant la physique du joueur) ---------- */
 function inDir(g){var inp=g.input,n=g.rig.yaw,si=Math.sin(n),co=Math.cos(n),mx=inp.move.x,my=inp.move.y;return[si*my-co*mx,co*my+si*mx]}
 function wallAhead(g,x,y,z,dx,dz){var W=g.world,h;try{h=W.groundHeight(x+dx*1.3,z+dz*1.3)}catch(e){return 0}return isFinite(h)?h-y:0}
+/* distance à la vraie paroi (terrain + rochers / constructions) dans la direction (dx,dz), à la hauteur y */
+var RV=null;
+function wdist(g,x,y,z,dx,dz,max){var W=g.world,best=max;
+  for(var s=0;s<=max;s+=.1){var h=W.groundHeight(x+dx*s,z+dz*s);if(isFinite(h)&&h>y){best=s;break}}
+  try{if(!RV){var C=g.player.pos.constructor;RV=[new C(),new C()]}RV[0].set(x,y,z);RV[1].set(dx,0,dz);var cp=W.caps;W.caps=[];var d;try{d=W.raycast(RV[0],RV[1],best)}finally{W.caps=cp}if(isFinite(d)&&d<best)best=d}catch(e){}
+  return best}
+function floorAt(g,x,y,z){var v=-1e9;try{v=g.world.floorBelow(x,y,z,8)}catch(e){}return isFinite(v)?v:-1e9}
+/* oriente le destrier face à la paroi : deux rayons de part et d'autre donnent la direction du mur */
+function faceWall(g,x,y,z){var dx=CL.dx,dz=CL.dz,tx=-dz,tz=dx,a=wdist(g,x+tx*.45,y,z+tz*.45,dx,dz,2.6),b=wdist(g,x-tx*.45,y,z-tz*.45,dx,dz,2.6);
+  if(a<2.6&&b<2.6){var ax=x+tx*.45+dx*a,az=z+tz*.45+dz*a,bx=x-tx*.45+dx*b,bz=z-tz*.45+dz*b,ux=ax-bx,uz=az-bz,l=Math.hypot(ux,uz);if(l>.1){var nx=uz/l,nz=-ux/l;if(nx*dx+nz*dz<0){nx=-nx;nz=-nz}
+    var k=.15;CL.dx+=(nx-CL.dx)*k;CL.dz+=(nz-CL.dz)*k;var m=Math.hypot(CL.dx,CL.dz)||1;CL.dx/=m;CL.dz/=m}}}
 function climbPhys(p,e){var g=G(),H=window.__uvaH;if(!g)return false;CL.cool=Math.max(0,CL.cool-e);
   if(!H||!H.on||p.state==="dead"||p.state==="swim"||g.state!=="playing"){CL.on=false;return false}
-  var W=g.world,gh=function(x,z){var v=W.groundHeight(x,z);return isFinite(v)?v:-1e9},d=inDir(g),dl=Math.hypot(d[0],d[1]);
-  if(!CL.on){if(CL.cool>0||dl<.3)return false;var ux=d[0]/dl,uz=d[1]/dl;
-    var tall=wallAhead(g,p.pos.x,p.pos.y,p.pos.z,ux,uz)>2.2&&wallAhead(g,p.pos.x,p.pos.y+2,p.pos.z,ux,uz)>.4;
-    /* au sol, il faut pousser bien en face du mur un court instant ; en l'air (vol, saut), ça s'accroche tout de suite */
-    var face=Math.hypot(p.vel.x,p.vel.z)<2.5||((p.vel.x*ux+p.vel.z*uz)/(Math.hypot(p.vel.x,p.vel.z)||1))>.8;CL.push=tall&&face?(CL.push||0)+e:0;
-    if(!(tall&&(!p.grounded||CL.push>.35)))return false;
-    CL.push=0;CL.on=true;CL.dx=ux;CL.dz=uz;CL.t=0;CL.lost=0;GL.on=false;A("land",{volume:.5,pitch:.7,spread:0});
+  var d=inDir(g),dl=Math.hypot(d[0],d[1]),P=g.particles;
+  if(!CL.on){if(CL.cool>0)return false;var ux,uz,hs=Math.hypot(p.vel.x,p.vel.z);
+    if(dl>=.3){ux=d[0]/dl;uz=d[1]/dl}else if(!p.grounded&&hs>4){ux=p.vel.x/hs;uz=p.vel.z/hs}else{CL.push=0;return false}
+    /* une vraie paroi : proche, haute et presque verticale (une simple pente ne compte pas) */
+    var d0=wdist(g,p.pos.x,p.pos.y+.7,p.pos.z,ux,uz,2),d1=wdist(g,p.pos.x,p.pos.y+2.6,p.pos.z,ux,uz,2.6);
+    var wall=d0<1.5&&d1<2.2&&d1-d0<.8;
+    var face=!p.grounded||hs<2.5||((p.vel.x*ux+p.vel.z*uz)/(hs||1))>.8;CL.push=wall&&face?(CL.push||0)+e:0;
+    if(!(wall&&(!p.grounded||CL.push>.3)))return false;
+    CL.push=0;CL.on=true;CL.dx=ux;CL.dz=uz;CL.t=0;CL.lost=0;CL.ph="hold";CL.hold=.15;GL.on=false;A("land",{volume:.5,pitch:.7,spread:0});
     if(!CL.told){CL.told=true;try{localStorage.setItem("uv-climb-told","1")}catch(x){}try{window.__story.say("uvCl","Le destrier s'accroche à la paroi ! Avance pour bondir vers le haut, gauche/droite pour bondir de côté, Espace pour sauter.",7)}catch(x){}}}
   CL.t+=e;
-  /* sauter en arrière : on repart en vol */
   if(g.input.pressed&&g.input.pressed.has("jump")){CL.on=false;CL.cool=.8;CL.ph="hold";p.vel.set(-CL.dx*7,7,-CL.dz*7);p.yaw=Math.atan2(-CL.dx,-CL.dz);return false}
-  var f=d[0]*CL.dx+d[1]*CL.dz,sd=d[0]*-CL.dz+d[1]*CL.dx,y=p.pos.y,x=p.pos.x,z=p.pos.z,P=g.particles;
-  /* escalade par bonds : accroché -> petite pause -> grand saut -> accroché... */
-  if(!CL.ph){CL.ph="hold";CL.hold=0}
-  if(CL.ph==="hold"){CL.hold+=e;
+  /* sur la paroi : avant = monter, arrière = descendre, gauche/droite = de côté (quelle que soit la caméra) */var f=g.input.move.y,sd=-g.input.move.x,y=p.pos.y,x=p.pos.x,z=p.pos.z;
+  if(CL.ph==="hold"){CL.hold+=e;faceWall(g,x,y+1,z);
     if(CL.hold>.35&&(f>.2||f<-.2||Math.abs(sd)>.3)){var up=f>.2?3.4:f<-.2?-2.6:0,side=Math.abs(sd)>.3?(sd>0?1.8:-1.8):0;if(f>.2&&side)up=2.6;
       CL.ph="leap";CL.u=0;CL.y0=y;CL.y1=y+up;CL.x0=x;CL.z0=z;CL.sx=-CL.dz*side;CL.sz=CL.dx*side;A("whoosh",{volume:.45,pitch:1.1,spread:0});
       try{P.burst(x+CL.dx*.6,y+.6,z+CL.dz*.6,14,{speed:3,life:.6,size:.07,color:[1.6,1.4,1.2],gravity:8,drag:1.5})}catch(q){}}}
   if(CL.ph==="leap"){CL.u=Math.min(1,CL.u+e/.42);var k=1-Math.pow(1-CL.u,2.2);y=CL.y0+(CL.y1-CL.y0)*k;var out=Math.sin(CL.u*Math.PI)*.35;
     x=CL.x0+CL.sx*k-CL.dx*out;z=CL.z0+CL.sz*k-CL.dz*out;
     if(CL.u>=1){CL.ph="hold";CL.hold=0;A("land",{volume:.4,pitch:1.3,spread:0});try{P.burst(x+CL.dx*.6,y+.8,z+CL.dz*.6,12,{speed:2.5,life:.5,size:.06,color:[1.5,1.3,1.1],gravity:9,drag:1.4})}catch(q){}}}
-  /* en haut : on se hisse sur le rebord */
-  var top=gh(x+CL.dx*1.2,z+CL.dz*1.2);
-  if(top<=y+.6){var nx=x+CL.dx*1.6,nz=z+CL.dz*1.6,ny=Math.max(gh(nx,nz),top);p.pos.set(nx,ny+.05,nz);p.vel.set(CL.dx*5,2,CL.dz*5);p.fallStart=p.pos.y;p.viewY=p._viewY1=p.pos.y;CL.on=false;CL.ph="hold";CL.cool=.7;A("land",{volume:.5,spread:0});return false}
-  /* rester collé à la paroi (sauf pendant le saut) */
-  var hit=-1;for(var s2=0;s2<=2.4;s2+=.15){if(gh(x+CL.dx*s2,z+CL.dz*s2)>y+.2){hit=s2;break}}
-  if(hit<0){CL.lost+=e;if(CL.lost>.4){CL.on=false;CL.ph="hold";CL.cool=.6;return false}}else{CL.lost=0;if(CL.ph==="hold"){var kk=Math.min(1,e*10),want=hit-.7;x+=CL.dx*want*kk;z+=CL.dz*want*kk}}
-  /* la roche sous nous (pied du mur) : on lâche en bas */
-  var under=gh(x,z);if(y<under){y=under;if(CL.ph==="leap"&&CL.y1<CL.y0||CL.ph==="hold"&&f<-.2){CL.on=false;CL.ph="hold";CL.cool=.8}}
+  /* en haut : plus de roche devant le poitrail -> on se hisse sur le rebord (vrai sol, rochers compris) */
+  var chest=wdist(g,x,y+1.3,z,CL.dx,CL.dz,2.4);
+  if(chest>=2.4){var nx,nz,ny=-1e9;for(var st=.5;st<=1.7;st+=.4){nx=x+CL.dx*st;nz=z+CL.dz*st;ny=floorAt(g,nx,y+4,nz);if(ny>y-4&&ny<y+2.5)break}
+    if(ny>y-4&&ny<y+2.5){p.pos.set(nx,ny+.05,nz);p.vel.set(CL.dx*5,2,CL.dz*5);p.fallStart=p.pos.y;p.viewY=p._viewY1=p.pos.y;CL.on=false;CL.ph="hold";CL.cool=.7;A("land",{volume:.5,spread:0});return false}}
+  /* rester collé à la roche (sauf pendant le saut) */
+  var wd=wdist(g,x,y+.8,z,CL.dx,CL.dz,2.6);
+  if(wd>=2.6&&chest>=2.4){var bd=9,ba=0,a0=Math.atan2(CL.dx,CL.dz);for(var q=1;q<16;q++){var an=a0+(q%2?1:-1)*Math.ceil(q/2)*.39,dd=wdist(g,x,y+.8,z,Math.sin(an),Math.cos(an),2.4);if(dd<bd){bd=dd;ba=an}}
+    if(bd<2.4){CL.dx=Math.sin(ba);CL.dz=Math.cos(ba);wd=bd}
+    else{var by=-1e9,bx=0,bz=0;for(var q2=0;q2<12;q2++){var an2=q2*.5236,fx=x+Math.sin(an2)*1.2,fz=z+Math.cos(an2)*1.2,fy=floorAt(g,fx,y+3,fz);if(fy>by){by=fy;bx=fx;bz=fz}}
+      if(by>y-4){p.pos.set(bx,by+.05,bz);p.vel.set(0,0,0);p.fallStart=p.pos.y;p.viewY=p._viewY1=p.pos.y;CL.on=false;CL.ph="hold";CL.cool=.7;A("land",{volume:.5,spread:0});return false}}}
+  if(wd>=2.6&&chest>=2.4){CL.lost+=e;if(CL.lost>.3){CL.on=false;CL.ph="hold";CL.cool=.6;p.vel.set(CL.dx*3,0,CL.dz*3);return false}}
+  else{CL.lost=0;if(CL.ph==="hold"){var kk=Math.min(1,e*12),want=wd-.45;x+=CL.dx*want*kk;z+=CL.dz*want*kk}}
+  /* en bas : on se pose et on lâche si on descend */
+  var under=floorAt(g,x,y+.6,z);if(y<under){y=under;if((CL.ph==="leap"&&CL.y1<CL.y0)||(CL.ph==="hold"&&f<-.2)){CL.on=false;CL.ph="hold";CL.cool=.8}}
   p.pos.set(x,y,z);p.vel.set(0,0,0);p.yaw=Math.atan2(CL.dx,CL.dz);p.fallStart=y;p.airTime=0;p.grounded=false;p.viewY=p._viewY1=y;
   return true}
 function glidePhys(p,e){var g=G();if(!g)return;var H=window.__uvaH;if(CL.on)return;
