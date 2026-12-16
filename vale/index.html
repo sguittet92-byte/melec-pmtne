@@ -11439,15 +11439,15 @@ var POT=[
 var MAXP=5;
 var WEP=[
  {id:"aube",n:"Lame d'aube",d:"L'épée de départ. Équilibrée en tout.",need:null,m:{dmg:1,t:1,reach:0,arc:1,cost:1,lunge:1,heavy:1}},
- {id:"brise",n:"Brise-Silence",d:"Épée lourde : coups plus lents mais bien plus forts, et un peu plus de portée.",need:{raids:1},m:{dmg:1.45,t:1.22,reach:.5,arc:1,cost:1.25,lunge:1.1,heavy:1.35}},
- {id:"lucioles",n:"Dagues lucioles",d:"Très rapides et peu fatigantes. Chaque coup fait moins mal, mais tu frappes sans arrêt.",need:{raids:3},m:{dmg:.72,t:.68,reach:-.3,arc:1,cost:.6,lunge:1.3,heavy:.85}},
- {id:"givre",n:"Lance de givre",d:"Très grande portée, coups en ligne droite : garde les monstres à distance.",need:{boss:1},m:{dmg:1.1,t:1.05,reach:1.6,arc:.55,cost:1,lunge:1.4,heavy:1.1}},
- {id:"titan",n:"Marteau du Titan",d:"Énorme et lent. Chaque coup frappe tout autour de toi.",need:{raids:6,boss:2},m:{dmg:1.9,t:1.42,reach:.7,arcAll:1,cost:1.5,lunge:.8,heavy:1.6}}];
+ {id:"brise",n:"Brise-Silence",d:"Épée lourde : coups plus lents mais bien plus forts. Pouvoir : brise la garde et passe à travers les boucliers.",need:{raids:1},m:{dmg:1.45,t:1.22,reach:.5,arc:1,cost:1.25,lunge:1.1,heavy:1.35}},
+ {id:"lucioles",n:"Dagues lucioles",d:"Très rapides et peu fatigantes. Pouvoir : chaque coup fait saigner pendant 4 s (jusqu'à 3 fois).",need:{raids:3},m:{dmg:.72,t:.68,reach:-.3,arc:1,cost:.6,lunge:1.3,heavy:.85}},
+ {id:"givre",n:"Lance de givre",d:"Très grande portée. Pouvoir : gèle les monstres (1 fois sur 3, à coup sûr au coup lourd).",need:{boss:1},m:{dmg:1.1,t:1.05,reach:1.6,arc:.55,cost:1,lunge:1.4,heavy:1.1}},
+ {id:"titan",n:"Marteau du Titan",d:"Énorme et lent, frappe tout autour. Pouvoir : le coup lourd et le final font une onde de choc.",need:{raids:6,boss:2},m:{dmg:1.9,t:1.42,reach:.7,arcAll:1,cost:1.5,lunge:.8,heavy:1.6}}];
 var OUT=[
  {id:"voyageur",n:"Tunique du voyageur",d:"Légère et simple. Aucun bonus.",need:null,m:{hp:0,taken:1,spd:1,st:0}},
- {id:"pierre",n:"Armure de pierre",d:"+40 vie et 20 % de dégâts en moins, mais 10 % plus lent.",need:{raids:2},m:{hp:40,taken:.8,spd:.9,st:0}},
- {id:"vent",n:"Manteau du vent",d:"15 % plus rapide et +30 endurance, mais −10 vie.",need:{raids:4},m:{hp:-10,taken:1,spd:1.15,st:30}},
- {id:"aurore",n:"Parure de l'aurore",d:"+60 vie, 25 % de dégâts en moins et +20 endurance.",need:{raids:5,boss:2},m:{hp:60,taken:.75,spd:1,st:20}}];
+ {id:"pierre",n:"Armure de pierre",d:"Armure grise et épaulières de roche. +40 vie et 20 % de dégâts en moins, mais 10 % plus lent.",need:{raids:2},m:{hp:40,taken:.8,spd:.9,st:0}},
+ {id:"vent",n:"Manteau du vent",d:"Cape bleu-vert et cristaux aux épaules. 15 % plus rapide et +30 endurance, mais −10 vie.",need:{raids:4},m:{hp:-10,taken:1,spd:1.15,st:30}},
+ {id:"aurore",n:"Parure de l'aurore",d:"Armure blanc et or, joyaux d'or aux épaules. +60 vie, 25 % de dégâts en moins et +20 endurance.",need:{raids:5,boss:2},m:{hp:60,taken:.75,spd:1,st:20}}];
 function byId(L,id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return L[0]}
 function unlocked(it,g){var N=it.need;if(!N)return true;return raidsDone()>=(N.raids||0)&&bossDone(g)>=(N.boss||0)}
 function needTxt(it){var N=it.need,a=[];if(N.raids)a.push(N.raids+" raid"+(N.raids>1?"s":"")+" gagné"+(N.raids>1?"s":""));if(N.boss)a.push(N.boss+" boss vaincu"+(N.boss>1?"s":""));return a.join(" et ")}
@@ -11520,11 +11520,51 @@ function showWeapon(g){var h=window.__hero,sw=h&&h.sword;if(!sw||!g)return;var i
   var m=id!=="aube"?weaponModel(g,id):null;if(id!=="aube"&&!m&&window.UVE&&UVE.kit)return;
   sw.children.forEach(function(c){if(c.name&&c.name.indexOf("uvWeapon_")===0){c.visible=false}else c.visible=!m});
   if(m){if(m.parent!==sw)sw.add(m);m.visible=true}wShown=id;sw.__uvw=id}
+/* ---------- pouvoirs spéciaux des armes ---------- */
+var hitHooked=false,oHit=null,BLEED=[],ICE=[];
+function hookHits(g){if(hitHooked||!g.enemies||!g.enemies.hit)return;hitHooked=true;oHit=g.enemies.hit;
+  g.enemies.hit=function(e,t,n,r){var p=g.player,melee=!!(p&&p.attackActive&&n&&Math.abs(n.x-p.pos.x)<.01&&Math.abs(n.z-p.pos.z)<.01),w=S.w;
+    if(melee&&w==="brise"&&e&&e.alive){if(e.def&&e.def.shield)r=true;e.poise-=t*1.5}
+    var ok=oHit.call(this,e,t,n,r);if(ok&&melee)try{weaponFx(g,e,t,r)}catch(x){}return ok}}
+function weaponFx(g,e,t,r){var w=S.w,P=g.particles,V=g.vfx,c=e.center||e.pos,p=g.player;
+  if(w==="givre"&&(r||Math.random()<.33)&&e.alive&&!e.def.boss){e.state="stagger";e.t=0;ICE.push({e:e,t:1.5});
+    P.burst(c.x,c.y,c.z,24,{speed:4,life:.7,size:.09,color:[2.4,4.6,8],gravity:2,drag:1.6});V.wave(e.pos.x,e.pos.y+.1,e.pos.z,{r0:.3,r1:2.4,life:.5,strength:1,width:.1,color:[2.4,4.6,8]});A("shatter",{volume:.35,pitch:1.6,spread:0})}
+  if(w==="titan"&&(r||p.comboStep>=2)){var R=5,dm=Math.round(t*.55);V.wave(p.pos.x,p.pos.y+.1,p.pos.z,{r0:.6,r1:R+1,life:.55,strength:1.6,width:.16,color:[6,4,1.6]});
+    P.burst(p.pos.x,p.pos.y+.3,p.pos.z,50,{speed:9,life:.6,size:.1,color:[5,3.6,1.5],gravity:12,drag:1.2,up:3});try{g.rig.addShake(.6)}catch(x){}A("slam",{volume:.6,pitch:.8,spread:0});
+    g.enemies.list.forEach(function(o){if(o===e||!o.alive||o.state==="dormant")return;var dx=o.pos.x-p.pos.x,dz=o.pos.z-p.pos.z,d=Math.hypot(dx,dz);if(d>R)return;try{oHit.call(g.enemies,o,dm,p.pos,true)}catch(x){}if(!o.def.boss&&d>.1){o.vel.x+=dx/d*8;o.vel.z+=dz/d*8}})}
+  if(w==="lucioles"&&e.alive){var b=null;for(var i=0;i<BLEED.length;i++)if(BLEED[i].e===e)b=BLEED[i];if(!b){b={e:e,n:0,t:0,k:0};BLEED.push(b)}b.n=Math.min(3,b.n+1);b.t=4;b.d=Math.max(2,t*.12)}}
+function weaponTick(g,dt){var P=g.particles;
+  for(var i=BLEED.length-1;i>=0;i--){var b=BLEED[i],e=b.e;b.t-=dt;b.k+=dt;if(!e.alive||b.t<=0){BLEED.splice(i,1);continue}
+    if(Math.random()<.5){var c=e.center||e.pos;P.spawn(c.x+(Math.random()-.5)*.6,c.y+(Math.random()-.5)*.6,c.z+(Math.random()-.5)*.6,{vel:[0,-1.5,0],life:.5,size:.06,color:[5,.6,.5],drag:.5})}
+    if(b.k>=.5){b.k=0;var hp0=e.hp;e.hp-=b.d*b.n*.5;e.glow=Math.max(e.glow||0,.6);if(e.hp<=0&&hp0>0){e.hp=.01;try{oHit.call(g.enemies,e,1,e.pos,false)}catch(x){}}}}
+  for(i=ICE.length-1;i>=0;i--){var c2=ICE[i],e2=c2.e;c2.t-=dt;if(!e2.alive||c2.t<=0){ICE.splice(i,1);continue}if(e2.state!=="stagger"){e2.state="stagger";e2.t=0}e2.vel.x*=.5;e2.vel.z*=.5;
+    if(Math.random()<.6){var c3=e2.center||e2.pos;P.spawn(c3.x+(Math.random()-.5)*1.2,c3.y+(Math.random()-.5)*1.4,c3.z+(Math.random()-.5)*1.2,{vel:[0,.4,0],life:.6,size:.07,color:[2.4,4.6,8],drag:.5,alpha:.8})}}}
+
+/* ---------- apparence des tenues : couleurs de l'armure et de la cape, pièces d'épaule ---------- */
+var OUTV={pierre:{pal:{armor:[.5,.48,.44],gold:[.5,.46,.38],cloth:[.08,.075,.07],cape:[.14,.13,.12],leather:[.06,.055,.05]},kind:"rock",col:"#b9b1a3",core:[3,2.2,1]},
+ vent:{pal:{armor:[.82,.88,.95],gold:[.62,.82,1],cloth:[.1,.16,.2],cape:[.03,.17,.22],leather:[.09,.1,.12]},kind:"crys",col:"#cfefff",core:[2,5,7]},
+ aurore:{pal:{armor:[.95,.88,.7],gold:[1,.78,.3],cloth:[.34,.05,.08],cape:[.55,.26,.03],leather:[.12,.07,.04]},kind:"gold",col:"#f0c870",core:[6,4,1.5]}};
+function lockVec(v){if(v.__uvl)return v;var st={x:v.x,y:v.y,z:v.z};v.__uvl={ov:null};["x","y","z"].forEach(function(k,i){Object.defineProperty(v,k,{get:function(){var o=v.__uvl.ov;return o?o[i]:st[k]},set:function(a){st[k]=a},configurable:true})});return v}
+var oCache={},oShown=null;
+function outfitPart(g,id){if(oCache[id]!==undefined)return oCache[id];var k=window.UVE&&UVE.kit,O=OUTV[id];if(!k||!O)return null;var b=new k.B(),R=k.rnd(77),c=k.L(O.col),gd=k.L("#e3bf78");
+  if(O.kind==="rock"){k.rock(b,0,.03,0,.15,.11,.15,c,0,{},R);k.rock(b,0,.1,0,.08,.06,.08,c,0,{},R)}
+  else if(O.kind==="crys"){k.gem(b,0,.06,0,.07,.2,.07,c,0);k.gem(b,.06,.02,.04,.05,.13,.05,c,0);k.gem(b,-.05,.03,-.04,.05,.12,.05,c,0)}
+  else{k.rock(b,0,.03,0,.13,.09,.13,gd,0,{},R);k.gem(b,0,.12,0,.06,.14,.06,c,0)}
+  var m=null;try{m=k.mesh(g,b,O.core,O.core)}catch(e){}if(m)m.frustumCulled=false;oCache[id]=m;return m}
+var oParts={};
+function showOutfit(g){var h=window.__hero;if(!h||!h.mats||!h.rig)return;var id=S.o,O=OUTV[id]||null;
+  ["armor","gold","cloth","cape","leather"].forEach(function(k){var m=h.mats[k];if(!m||!m.uniforms||!m.uniforms.uAlbedo)return;lockVec(m.uniforms.uAlbedo.value).__uvl.ov=O&&O.pal[k]?O.pal[k]:null});
+  if(oShown===id)return;
+  ["l","r"].forEach(function(sd){var bn=h.rig.bones["shoulder"+sd]||h.rig.bones["upperarm"+sd];if(!bn||!bn.bone)return;var key=sd;
+    if(oParts[key]){oParts[key].visible=false}
+    if(!O)return;var src=outfitPart(g,id);if(!src)return;var m=src.clone();m.material=src.material;var V=g.player.pos.constructor,ws=new V();bn.bone.getWorldScale(ws);m.scale.setScalar(1/(ws.x||1));if(sd==="r")m.scale.x*=-1;
+    if(oParts[key]&&oParts[key].parent)oParts[key].parent.remove(oParts[key]);bn.bone.add(m);oParts[key]=m});
+  oShown=id}
 function applyAll(g){g=g||G();if(!install(g))return;var M=nm(),W=byId(WEP,S.w).m,O=byId(OUT,S.o).m;
   M.combo.forEach(function(a,i){setAtk(a,BASE.combo[i],W,false)});setAtk(M.heavy,BASE.heavy,W,true);if(M.dash&&BASE.dash)setAtk(M.dash,BASE.dash,W,true);
   /* à cheval, c'est le destrier qui règle les vitesses : on n'y touche pas (sinon il ralentit d'un coup) */
   if(!(window.__uvaH&&window.__uvaH.on)){var sp=O.spd*(performance.now()<FX.haste?1.3:1);M.walk=BASE.walk*sp;M.run=BASE.run*sp;M.sprint=BASE.sprint*sp}
-  try{g.prog.apply()}catch(e){}try{showWeapon(g)}catch(e){}}
+  try{g.prog.apply()}catch(e){}try{showWeapon(g)}catch(e){}try{showOutfit(g)}catch(e){}}
 
 /* ---------- potions ---------- */
 var lastDrink=0;
@@ -11739,7 +11779,7 @@ var wasRide=false;
 function slow(g){var now=performance.now();var ride=!!(window.__uvaH&&window.__uvaH.on);if(wasRide&&!ride&&ready)applyAll(g);wasRide=ride;
   var L0=0;try{L0=g.prog.lvl||1}catch(e){}if(ready&&L0!==lastLvl){lastLvl=L0;applyAll(g)}
   try{if(!AR&&!(window.UVR&&UVR.busy()))trimFoes(g)}catch(e){}
-  try{showWeapon(g)}catch(e){}
+  try{showWeapon(g)}catch(e){}try{showOutfit(g)}catch(e){}try{hookHits(g)}catch(e){}
   if(!ready&&install(g)){ready=true;applyAll(g);if(!S.intro){S.intro=1;save();card("L'Atelier","Touche O : potions, armes, tenues et arène des boss.","#e7c27d")}}
   try{g.enemies.list.forEach(function(e){if(!e.__boss)return;if(e.alive){bossSeen.add(e)}else if(bossSeen.has(e)){bossSeen.delete(e);if(!e.__gone){S.bk=(S.bk|0)+1;save()}}})}catch(e){}
   var h=now<FX.haste,s=now<FX.shield;if(h!==fxOn.haste||s!==fxOn.shield){if(fxOn.haste&&!h)banner("Fin de la potion de vitesse");if(fxOn.shield&&!s)banner("Fin de la potion de bouclier");fxOn.haste=h;fxOn.shield=s;applyAll(g)}
@@ -11747,7 +11787,7 @@ function slow(g){var now=performance.now();var ride=!!(window.__uvaH&&window.__u
     card((L===WEP?"Nouvelle arme — ":"Nouvelle tenue — ")+it.n,it.d+" · touche O pour l'équiper","#e7c27d")})})}
 var lastF=0;
 function loop(){requestAnimationFrame(loop);var g=G();if(!g||!g.player)return;var now=performance.now(),dt=Math.min(.1,(now-(lastF||now))/1000);lastF=now;
-  try{arenaTick(g,dt)}catch(e){console.warn(e)}
+  try{arenaTick(g,dt)}catch(e){console.warn(e)}try{if(g.state==="playing")weaponTick(g,dt)}catch(e){}
   if(now-lastSlow>500){lastSlow=now;try{if(g.state==="playing")slow(g)}catch(e){console.warn(e)}}
   if(now-lastSlow<40){try{fixHints()}catch(e){}try{if(mm)placeLeft()}catch(e){}}
   if(now-lastMap>30){lastMap=now;try{drawMap(g)}catch(e){console.warn(e)}try{drawPots(false)}catch(e){}try{arenaHud(g)}catch(e){}}}
