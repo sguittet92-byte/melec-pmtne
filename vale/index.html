@@ -1038,7 +1038,7 @@ function endEv(win,g){var c=EV.cur;EV.cur=null;EV.next=150+Math.random()*90;
   shards(sh);xp(g,x2);save()}
 function evTick(g,dt){
   var p=g.player,P=g.particles,V=g.vfx,c=EV.cur;
-  if(!c){EV.next-=dt;if(EV.next<=0){EV.next=20;if(!inCombat(g)&&p.state!=="dead"&&!(window.UVR&&UVR.busy())){var ok=lvl(g)<3?startRace(g):Math.random()<.55?startRift(g)||startRace(g):startRace(g)||startRift(g);}}return}
+  if(!c){EV.next-=dt;if(EV.next<=0){EV.next=20;if(!inCombat(g)&&p.state!=="dead"&&!(window.UVR&&UVR.busy())&&!(window.UVX&&UVX.arena&&UVX.arena())){var ok=lvl(g)<3?startRace(g):Math.random()<.55?startRift(g)||startRace(g):startRace(g)||startRift(g);}}return}
   c.t+=dt;var dx=c.x-p.pos.x,dz=c.z-p.pos.z,dist=Math.hypot(dx,dz);
   if(c.type==="rift"){
     var col=[4.2,1.6,7.5];
@@ -1666,7 +1666,7 @@ function nearestGrey(p){if(!GRID)return null;var best=null,bd=1e9,n=GRID.length/
 
 /* ---------- monstres qui apparaissent autour de toi, surtout dans le gris ---------- */
 var spawnT=6;
-function ambientSpawn(g,dt){if(RAID||S.full)return;spawnT-=dt;if(spawnT>0)return;var LVs=1;try{LVs=g.prog.lvl||1}catch(er){}spawnT=(15+Math.random()*10)*Math.max(1,2.2-LVs*.1);
+function ambientSpawn(g,dt){if(RAID||S.full||(window.UVX&&UVX.arena&&UVX.arena()))return;spawnT-=dt;if(spawnT>0)return;var LVs=1;try{LVs=g.prog.lvl||1}catch(er){}spawnT=(15+Math.random()*10)*Math.max(1,2.2-LVs*.1);
   var p=g.player.pos,awake=0;g.enemies.list.forEach(function(e){if(e.alive&&e.state!=="dormant"&&Math.hypot(e.pos.x-p.x,e.pos.z-p.z)<45)awake++});var PFn=1;try{PFn=__uvPF().n}catch(er){}var CAP=Math.round(5*PFn);try{if(window.__uvCap)CAP=Math.min(CAP,__uvCap())}catch(er){}if(awake>=CAP)return;
   var target=nearestGrey(p),ax,az;if(target&&target.d<140){ax=target.x;az=target.z}else{var a=Math.random()*6.283;ax=p.x+Math.cos(a)*30;az=p.z+Math.sin(a)*30}
   var dx=ax-p.x,dz=az-p.z,dl=Math.hypot(dx,dz)||1;if(dl<22){ax=p.x+dx/dl*24;az=p.z+dz/dl*24}if(dl>60){ax=p.x+dx/dl*55;az=p.z+dz/dl*55}
@@ -11272,7 +11272,7 @@ function wild(now){requestAnimationFrame(wild);var dt=Math.min(.2,(now-(lastT||n
   if(window.UVI&&(UVI.active()||UVI.pending()))return;var busy=false;try{busy=window.UVR&&UVR.busy()}catch(e){}
   var b=wildAlive(),p=g.player.pos;
   if(b){var d=Math.hypot(b.pos.x-p.x,b.pos.z-p.z);if(d>320){far+=dt;if(far>60){b.__gone=true;b.alive=false;far=0}}else far=0;return}
-  if(busy||lvl(g)<3)return;S.wt-=dt;if(Math.random()<dt/10)save();if(S.wt>0)return;
+  if(busy||lvl(g)<3||(window.UVX&&UVX.arena&&UVX.arena()))return;S.wt-=dt;if(Math.random()<dt/10)save();if(S.wt>0)return;
   for(var t=0;t<30;t++){var a=Math.random()*6.283,rr=60+Math.random()*40,x=p.x+Math.cos(a)*rr,z=p.z+Math.sin(a)*rr,y=okSpot(g,x,z);if(y===null)continue;
     var L=lvl(g),kills=0;for(var k in S.k)kills+=S.k[k];var rk=Math.random(),rank=L>=12&&rk<.25+kills*.01?2:L>=6&&rk<.45?1:0;
     var id=IDS[Math.floor(Math.random()*IDS.length)],e=spawn(id,x,z,"boss",y,rank);
@@ -11295,7 +11295,7 @@ function arenaTick(){var g=G();near=null;if(!g||!g.player||g.state!=="playing"||
   if(!near){promptUi(null);return}var a=S.arena[near.id]||{w:0},rank=Math.min(2,a.w),id=near.el&&BT[near.el]?near.el:IDS[near.id%IDS.length],cd=a.cd&&a.cd>Date.now()?Math.ceil((a.cd-Date.now())/1000):0;
   promptUi(cd?'<b>Arène des Titans — '+near.name+'</b><small>Le Titan se repose encore '+Math.floor(cd/60)+' min '+(cd%60)+' s</small>':'<b><i>T</i>Arène des Titans — défier '+BT[id].n+'</b><small>Rang '+["I","II","III"][rank]+' · '+RANK[rank].n+' · victoires ici : '+a.w+' · ne sors pas de l\'arène pendant le combat</small>')}
 setInterval(arenaTick,250);
-addEventListener("keydown",function(e){if(e.code!=="KeyT"||e.repeat||!near||arenaE)return;var g=G();if(!g||g.state!=="playing")return;var a=S.arena[near.id]||{w:0};if(a.cd&&a.cd>Date.now())return;
+addEventListener("keydown",function(e){if(e.code!=="KeyT"||e.repeat||!near||arenaE||(window.UVX&&UVX.arena&&UVX.arena()))return;var g=G();if(!g||g.state!=="playing")return;var a=S.arena[near.id]||{w:0};if(a.cd&&a.cd>Date.now())return;
   var id=near.el&&BT[near.el]?near.el:IDS[near.id%IDS.length],x=near.x+(Math.random()-.5)*4,z=near.z+12,y=null;try{y=g.world.groundHeight(x,z)}catch(er){}if(y==null||!isFinite(y)){x=near.x;z=near.z;y=near.y}
   var bE=spawn(id,x,z,"arena",y,Math.min(2,a.w),{arena:near.id,ax:near.x,az:near.z});if(bE){arenaE=bE;S.arena[near.id]=a;save();try{UVA.banner("Arène des Titans — "+BT[id].n)}catch(er){}promptUi(null)}
   e.preventDefault();e.stopImmediatePropagation()},true);
@@ -11858,11 +11858,21 @@ function flatSpot(g,x0,z0){var w=g.world;
     return h}
   for(var R=0;R<=240;R+=20)for(var k=0;k<(R?16:1);k++){var a2=k/16*6.2832,x=x0+Math.cos(a2)*R,z=z0+Math.sin(a2)*R,y=ok(x,z);if(y!==null)return{x:x,y:y,z:z}}
   return null}
+/* pendant l'arène : seul le boss de l'arène reste dans la Vallée. Les autres monstres sont mis de côté (comme le fait le mode arène d'origine) et rendus à la fin */
+function arenaIso(g,first){var l=g.enemies.list,keep=[],i,e;if(!AR.stash)AR.stash=[];
+  for(i=0;i<l.length;i++){e=l[i];
+    if(e.group==="arena-run"||!e.alive){keep.push(e);continue}
+    if(e.__boss){e.__gone=true;e.alive=false;keep.push(e);continue}
+    e.far=true;AR.stash.push(e)}
+  if(keep.length!==l.length)g.enemies.list=keep;
+  if(first){g.enemies.projectiles.length=0;g.enemies.blasts.length=0;g.enemies.rings.length=0;
+    if(g.player.lockTarget){g.player.lockTarget=null;try{g.emit("lock",{target:null})}catch(er){}}
+    if(g.boss){g.boss=null;try{g.emit("boss",{enemy:null})}catch(er){}}}}
 function arenaStart(){var g=G();if(!g||!window.UVB||AR)return;
   try{if(UVR.busy()){banner("Termine d'abord ton raid");return}}catch(e){}
   var p=g.player,sp=flatSpot(g,p.pos.x,p.pos.z);if(!sp){banner("Pas assez de place ici pour l'arène — va dans une grande plaine");return}
   close();
-  AR={b0:aBest(),x:sp.x,y:sp.y,z:sp.z,i:0,ids:UVB.ids.slice(),score:0,el:0,tb:0,boss:null,wait:3,dmg:0,h0:p.health};
+  AR={b0:aBest(),x:sp.x,y:sp.y,z:sp.z,i:0,ids:UVB.ids.slice(),score:0,el:0,tb:0,boss:null,wait:3,dmg:0,h0:p.health,stash:[]};try{arenaIso(g,true)}catch(er){console.warn(er)}
   p.pos.set(sp.x,sp.y+.4,sp.z+14);p.vel.set(0,0,0);p.viewY=p._viewY1=p.pos.y;try{g.rig.snap(p)}catch(e){}p.health=p.healthMax;p.invulnerable=2;
   try{g.vfx.wave(sp.x,sp.y+.1,sp.z,{r0:1,r1:26,life:1.2,strength:1.5,width:.14,color:[5,3.6,1.4]})}catch(e){}A("wake",{volume:.6,pitch:.6,spread:0,wet:.7});
   card("Arène des boss","Enchaîne les "+AR.ids.length+" boss sans mourir. Plus tu vas vite, plus tu marques de points. Ne quitte pas l'arène !","#e7c27d")}
@@ -11872,13 +11882,14 @@ function arenaNext(g){var id=AR.ids[AR.i],rk=aRank(AR.i),e=null;try{e=UVB.spawn(
   try{var PL=g.prog.lvl||1,ez=Math.min(1,.35+.65*(PL-1)/7),ed=Math.min(1,.45+.55*(PL-1)/7);if(ez<1){e.hp*=ez;e.poise*=ez;if(e.def){e.def.hp*=ez;e.def.damage*=ed}}}catch(er){}
   AR.boss=e;AR.tb=AR.el;AR.dmg=0;var T=UVB.types[id];banner("Boss "+(AR.i+1)+" / "+AR.ids.length+" — "+(T?T.n:id)+" · rang "+["I","II","III"][rk])}
 function arenaEnd(g,win,why){if(!AR)return;var e=AR.boss;if(e&&e.alive){e.__gone=true;e.alive=false;e.state="dead";e.t=99}
+  try{var gg=g||G();if(gg&&AR.stash&&AR.stash.length)gg.enemies.list=gg.enemies.list.concat(AR.stash.filter(function(m){return m.alive}))}catch(er){console.warn(er)}AR.stash=null;
   if(win)AR.score+=5000;aSave(AR.score);var best=aBest(),n=AR.i,gain=Math.round(Math.max(0,AR.score-(AR.b0||0))/2);
   /* une seule source de points pour le classement Unsung Vale : seulement ce que tu gagnes en battant ton record */
   if(gain>0)try{UVA.pts(gain)}catch(x){}
   ALAST={n:n,tot:AR.ids.length,s:Math.round(AR.score),t:Math.round(AR.el),win:!!win};try{localStorage.setItem("uv-arene-last",JSON.stringify(ALAST))}catch(x){}
   card(win?"Arène vaincue !":"Fin de l'arène",(why?why+" ":"")+n+" boss vaincu"+(n>1?"s":"")+" · "+Math.round(AR.score)+" points en "+fmtT(AR.el)+" · record "+best+(win?" · +5000 de bonus":"")+(gain>0?" · nouveau record : +"+gain+" points au classement":" · bats ton record pour gagner des points"),win?"#e7c27d":"#f0b6a8");
   A(win?"spire_tune":"block",{volume:.7,pitch:win?1:.6,spread:0,wet:.8});AR=null;if(arHud)arHud.style.display="none"}
-function arenaTick(g,dt){if(!AR)return;var p=g.player;if(g.state!=="playing"||g.cine)return;AR.el+=dt;
+function arenaTick(g,dt){if(!AR)return;var p=g.player;try{arenaIso(g)}catch(er){}if(g.state!=="playing"||g.cine)return;AR.el+=dt;
   if(p.state==="dead"||p.health<=0){arenaEnd(g,false,"Tu es tombé.");return}
   if(Math.hypot(p.pos.x-AR.x,p.pos.z-AR.z)>75){arenaEnd(g,false,"Tu as quitté l'arène.");return}
   if(!AR.boss){AR.wait-=dt;if(AR.wait<=0)arenaNext(g);return}
