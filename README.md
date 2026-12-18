@@ -66,7 +66,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 
 | Jeu | Genre | En bref |
 |---|---|---|
-| **RAIL.RUSH** | Runner 3D | Cours sur les voies, esquive les trains, saute, glisse et ramasse les pièces. Style cartoon, power-ups et missions. |
+| **RAIL.RUSH** | Runner 3D | Cours sur les voies, esquive les trains, saute, glisse et ramasse les pièces. Style cartoon, power-ups et missions. Sur téléphone : on glisse le doigt comme dans Subway Surfers. |
 | **CYBER PC SHOP** | Gestion | Tiens ta boutique : commande les pièces et monte chaque PC à la main. |
 | **CYBER MARKET** | Gestion 3D | Remplis les rayons, fixe tes prix et encaisse les clients. En solo ou en coop. |
 | **MELEC RACING** | Simulation de course 3D | Une vraie simulation : piste d'essai, Pontiac de 1958, contre la montre ou contre l'IA. |
