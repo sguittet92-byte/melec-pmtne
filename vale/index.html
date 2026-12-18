@@ -12397,7 +12397,7 @@ function openMenu(){var g=G();if(!g||MENU||F)return;ui();MENU=true;var s=heroSta
    '<p style="font-size:13px;color:#ffffff99">Esquive (C) au dernier moment pour remplir la <b style="color:#e7c27d">Brèche</b> : trois esquives parfaites le mettent à genoux. Ses coups au sol laissent l\'épée plantée : frappe à ce moment-là. Maintiens Retour arrière pour abandonner.</p>'+
    '<div class="bt"><button class="go" data-a="go">Affronter '+NAME+'</button><button class="no" data-a="no">Fermer</button></div></div></div>';
   UI.menu.classList.add("on");inputWas=g.input.enabled;g.input.enabled=false;try{g.input.unlockPointer()}catch(e){}snd("wake",.5,.7,.8);snd("spire_tune",.35,.5,.9)}
-function closeMenu(go){var g=G();if(!MENU)return;MENU=false;UI.menu.classList.remove("on");if(g&&g.state==="playing"){g.input.enabled=true;try{g.input.lockPointer()}catch(e){}}if(go)startFight()}
+function closeMenu(go){var g=G();if(!MENU)return;MENU=false;UI.menu.classList.remove("on");if(g&&g.state==="paused"){try{g.resume()}catch(e){}}if(g&&g.state==="playing"){g.input.enabled=true;try{g.input.lockPointer()}catch(e){}}if(go)startFight()}
 document.addEventListener("click",function(e){if(DEAD)return;var b=e.target&&e.target.closest&&e.target.closest("#vgMenu [data-a]");if(!b)return;e.preventDefault();e.stopPropagation();closeMenu(b.getAttribute("data-a")==="go")},true);
 
 /* =====================================================================
