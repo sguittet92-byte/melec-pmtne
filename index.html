@@ -3670,7 +3670,10 @@ function bpBuy(){
     if(a[1].val()===true){had=true;return}
     if((+u.xp||0)-sp<BP.price){lack=true;return}
     var up={};up["users/"+uid+"/spent"]=sp+BP.price;up["bp/"+uid+"/prem"]=true;
-    return db.ref().update(up).then(function(){bpBuyMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);bpPremFx=true;try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
+    /* La règle Firebase du Premium lit l'ancien « spent » sans prévoir qu'il n'existe pas encore : un joueur qui n'a jamais rien acheté
+       (pas de champ « spent ») était refusé. On crée donc d'abord spent = 0 (autorisé), puis on fait l'achat. */
+    var pre=u.spent==null?db.ref("users/"+uid+"/spent").set(0):Promise.resolve();
+    return pre.then(function(){return db.ref().update(up)}).then(function(){bpBuyMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);bpPremFx=true;try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
   }).then(function(){if(had)bpBuyMsg("Tu as déjà le Pass Premium !",2);else if(lack)bpBuyMsg("Pas assez d’XP : recharge la page pour voir ton XP à jour.",1)})
     .catch(function(e){return bpWhy().then(function(w){bpBuyMsg(w||"Achat refusé par le serveur"+(e&&e.code?" ("+e.code+")":"")+" : réessaie dans un instant. Si ça recommence, préviens un admin."+(typeof adm!=="undefined"&&adm.on?" (Admin : les règles Firebase du pass sont à republier, voir firebase-regles-pass.txt.)":""),1)})})
     .then(function(){clearTimeout(slow);bpBusy=false;bpRender();
