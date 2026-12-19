@@ -1,0 +1,36 @@
+RÈGLES FIREBASE — Anti-triche économie (publiées le 19/12/2026)
+Modifs ciblées, le reste des règles est inchangé. Rappel : sur l'offre gratuite (Spark),
+sans code serveur, on BORNE et on durcit la triche de score, on ne peut pas l'empêcher à 100 %.
+
+1) users/$uid/best/$g  — records / classement
+   Avant : juste un nombre >= 0 (n'importe quelle valeur, et pouvait baisser).
+   Après : plafond par jeu (arcade 1 000 000 ; pcshop/market/railrush/unsungvale 100 000 000 ; race 100 000)
+           + un record ne peut plus baisser. Admin non limité.
+
+2) tourney/s/$w/$uid/v  — score du tournoi de la semaine (bug des 99 999 999)
+   Avant : plafond à 99 999 999.  Après : plafond à 1 000 000 (les jeux du tournoi sont des jeux d'arcade).
+   Les 13 scores gonflés de la semaine en cours ont aussi été supprimés (semaine passée déjà propre).
+
+3) users/$uid/race/coins  — pièces de CYBER.RACE
+   Avant : +200 par écriture, sans plafond total.  Après : +200 par écriture ET plafond total 1 000 000.
+
+4) devices/$uid/$did  — appareils (anti-contournement de ban)
+   Avant : le joueur pouvait SUPPRIMER ses propres appareils (pour effacer la trace avant un ban).
+   Après : le joueur ne peut qu'AJOUTER un appareil, jamais le supprimer. Seul un admin peut le faire.
+
+Duels : laissés tels quels — chaque victoire ne peut ajouter que +1 au compteur, et l'XP d'une victoire
+passe désormais par le plafond d'XP (horloge xt), donc le farm de duels est déjà borné.
+
+Blocs des règles ci-dessous :
+
+users/$uid/best/$g  (.validate) :
+$g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/) && newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || (newData.val() <= ($g === 'pcshop' || $g === 'market' || $g === 'railrush' || $g === 'unsungvale' ? 100000000 : $g === 'race' ? 100000 : 1000000) && (!data.exists() || newData.val() >= data.val())))
+
+tourney/s/$w/$uid/v  (.validate) :
+newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000 && (root.child('admin').child(auth.uid).val() === true || !data.exists() || newData.val() >= data.val())
+
+users/$uid/race/coins  (.validate) :
+newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || (newData.val() <= 1000000 && newData.val() <= (data.exists() ? data.val() : 0) + 200))
+
+devices/$uid/$did  (.write) :
+auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.val() === true))
