@@ -6313,7 +6313,7 @@ function pick(){var t=0,r;P.forEach(function(p){t+=p.w});r=Math.random()*t;for(v
    que ce gain-là, une seule fois par tour (wheelClaim/<uid> = heure du tour réclamé). Choisir le jackpot n'est plus possible.
    Étape 1 : on enregistre le tour (wheel/<uid>) ; étape 2 : on réclame le gain. Si la page se ferme entre les deux,
    le gain est réclamé automatiquement à la prochaine ouverture de la roue. */
-var W_T0=__WHEEL_T0__;
+var W_T0=1797711858000;
 function wIdx(ts){var r=((Math.floor(+ts)||0)%100+100)%100,c=0;for(var i=0;i<N;i++){c+=P[i].w;if(r<c)return i}return 0}
 function wClaim(uid,ts,tries){
  if(!(ts>W_T0))return Promise.reject(new Error("tour trop ancien"));

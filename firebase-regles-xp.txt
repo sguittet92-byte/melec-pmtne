@@ -1,0 +1,32 @@
+RÈGLES FIREBASE — XP (publiées le 19/12/2026)
+Seuls ces trois blocs ont changé dans les règles en ligne ; tout le reste est identique.
+
+1) users > $uid > "xp"  (remplace l'ancienne règle « +15 par écriture »)
+2) users > $uid > "xt"  (nouveau : horloge de crédit d'XP, juste après "xp")
+3) "wheelClaim"          (nouveau nœud à la racine, à côté de "wheel")
+
+Principe : chaque XP gagnée avance users/<uid>/xt de 4 s (÷ le multiplicateur du boost en cours).
+xt ne peut ni reculer ni dépasser l'heure du serveur, et le crédit d'avance est plafonné à 20 min (300 XP).
+=> 900 XP/h maximum (×boost), même avec un script. Les admins ne sont pas limités.
+Roue : le gain est calculé par le serveur à partir de l'heure du tour (wheel/<uid> % 100) et
+ne peut être réclamé qu'une fois (wheelClaim/<uid>). Tours enregistrés après 1797711858000 (ms) uniquement.
+
+users/$uid/xp :
+{
+  ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || newData.val() === (data.exists() ? data.val() : 0) || (newData.val() > (data.exists() ? data.val() : 0) && ((data.exists() && data.parent().child('xt').isNumber() && newData.parent().child('xt').isNumber() && newData.parent().child('xt').val() <= now && newData.parent().child('xt').val() >= (data.parent().child('xt').val() > now - 1200000 ? data.parent().child('xt').val() : now - 1200000) + (newData.val() - data.val()) * 4000 / (root.child('xpBoost').child('until').val() > now && root.child('xpBoost').child('mult').val() >= 2 && root.child('xpBoost').child('mult').val() <= 10 ? root.child('xpBoost').child('mult').val() : 1)) || (data.exists() && root.child('wheel').child($uid).val() > 1797711858000 && newData.parent().parent().parent().child('wheelClaim').child($uid).val() === root.child('wheel').child($uid).val() && root.child('wheelClaim').child($uid).val() !== root.child('wheel').child($uid).val() && newData.val() - data.val() === (root.child('wheel').child($uid).val() % 100 < 22 ? 50 : root.child('wheel').child($uid).val() % 100 < 36 ? 125 : root.child('wheel').child($uid).val() % 100 < 39 ? 300 : root.child('wheel').child($uid).val() % 100 < 59 ? 75 : root.child('wheel').child($uid).val() % 100 < 64 ? 200 : root.child('wheel').child($uid).val() % 100 < 80 ? 100 : root.child('wheel').child($uid).val() % 100 < 92 ? 150 : 175)))))"
+}
+
+users/$uid/xt :
+{
+  ".validate": "newData.isNumber() && (root.child('admin').child(auth.uid).val() === true || (newData.val() <= now && (data.exists() ? newData.val() >= data.val() : newData.val() === now)))"
+}
+
+wheelClaim :
+{
+  "$uid": {
+    ".read": "auth != null && (root.child('admin').child(auth.uid).val() === true || auth.uid === $uid)",
+    ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && newData.exists() && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)))",
+    ".validate": "newData.isNumber() && newData.val() === root.child('wheel').child($uid).val() && newData.val() !== data.val()"
+  }
+}
+
