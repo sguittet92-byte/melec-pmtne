@@ -571,6 +571,7 @@ html.lite #bpDlg .bpCard.rd,html.lite #bpDlg .bpCS.go,html.lite #bpDlg .bpAct.go
 #bpDlg .bpVC{font-weight:900;font-size:15px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 #bpDlg .bpVC.bpVCb{font-size:34px}
 #bpDlg #bpMsg{min-height:20px;margin:8px 0 0;font-size:13px;font-weight:700}#bpDlg #bpMsg.ok{color:#4ade80}#bpDlg #bpMsg.bad{color:#ff8a8a}
+#bpDlg .bpBuy small.bpBuyMsg{font-size:13px;font-weight:800;color:#ffe9a8;max-width:340px;text-align:right}#bpDlg .bpBuy small.bpBuyMsg:empty{display:none}#bpDlg .bpBuy small.bpBuyMsg.ok{color:#4ade80}#bpDlg .bpBuy small.bpBuyMsg.bad{color:#ff8a8a}#bpDlg .bpBuyB.arm{background:linear-gradient(90deg,#4ade80,#ffd24d 60%,#ffb21f)}
 /* collection */
 #bpDlg .bpColl{margin-top:16px}
 #bpDlg .bpColl h3{margin:18px 0 8px;font-size:17px;font-weight:900}#bpDlg .bpColl h3 small{font-size:12px;color:rgba(220,228,255,.55);font-weight:700;margin-left:6px}
@@ -3419,7 +3420,11 @@ function bpStop(){try{if(bpRef)bpRef.off()}catch(e){}try{if(tagRef)tagRef.off()}
 function bpInit(){
   if(!me||!db||!bpLoaded||bpErr==="read"||!meData||meData.xp==null||!bpOn()||bpActive())return;
   var k=me.uid+"|"+BP.id;if(bpInitKey===k)return;bpInitKey=k;
-  db.ref("bp/"+me.uid).set({s:BP.id,x0:+meData.xp||0}).catch(function(){bpErr="init";bpRefresh()});
+  var iu=me.uid;
+  /* si l'XP a bougé entre-temps (le serveur exige x0 ≥ XP), on réessaie une fois avec l'XP à jour */
+  db.ref("bp/"+iu).set({s:BP.id,x0:+meData.xp||0}).catch(function(){
+    return db.ref("users/"+iu+"/xp").once("value").then(function(x){return db.ref("bp/"+iu).set({s:BP.id,x0:+x.val()||0})});
+  }).catch(function(){bpErr="init";bpRefresh()});
 }
 function bpUser(){bpInit();bpTierCheck();bpRefresh()}
 /* nouveau palier atteint pendant que la page est ouverte : grosse notification */
@@ -3547,7 +3552,7 @@ function bpDlgEl(){var d=$("bpDlg");if(d)return d;d=document.createElement("dial
   });return d}
 function bpOpen(){
   if(!me){toast("Connecte-toi pour ouvrir le pass de combat.");openAuth("login");return}
-  var d=bpDlgEl();bpScrolled=false;bpTab="rw";bpSel=bpDefSel();bpShownSel=-1;bpMsg("");bpRender();
+  var d=bpDlgEl();bpScrolled=false;bpTab="rw";bpSel=bpDefSel();bpShownSel=-1;bpMsg("");bpArm=0;bpBuyT="";bpBuyK=0;bpRender();
   d.classList.remove("intro");void d.offsetWidth;if(!bpLite())d.classList.add("intro");clearTimeout(bpOpen.t);bpOpen.t=setTimeout(function(){d.classList.remove("intro")},1600);
   try{d.showModal()}catch(e){d.setAttribute("open","")}
   try{if(document.activeElement&&d.contains(document.activeElement))document.activeElement.blur()}catch(e){}
@@ -3598,7 +3603,7 @@ function bpRender(){
       +(prem?'<div class="bpPrem on"><b>👑 PASS PREMIUM ACTIF</b><span>Les '+nP+' récompenses premium se débloquent avec tes paliers.</span></div>'
         :'<div class="bpPrem"><div class="bpPremTx"><b>👑 PASS PREMIUM</b><span>'+nP+' récompenses en plus, une à <u>chaque</u> palier : '+BP_REWARDS.filter(function(r){return r.p&&r.k==="i"}).length+' icônes, '+BP_REWARDS.filter(function(r){return r.p&&r.k==="t"}).length+' tags et '+BP_REWARDS.filter(function(r){return r.p&&r.k==="c"}).length+' couleurs de pseudo. Les paliers déjà atteints se débloquent tout de suite.</span>'
         +'<div class="bpPremArt">'+["bproi","bpdragonlave","bproinuit","bpdragon"].map(function(id){return avatarSvg(id,40)}).join("")+'</div></div>'
-        +'<div class="bpBuy"><button type="button" class="btn bpBuyB" data-a="buy"'+(free<BP.price||!bpActive()||!on||bpBusy?' disabled':'')+'>Débloquer · '+BP.price+' XP</button><small>'+free+' XP à dépenser'+(free<BP.price?' · il t’en manque '+(BP.price-free):'')+'</small></div></div>')
+        +'<div class="bpBuy"><button type="button" class="btn bpBuyB'+(bpArmed()?' arm':'')+'" data-a="buy"'+(free<BP.price||!bpActive()||!on||bpBusy?' disabled':'')+'>'+(bpArmed()?'Confirmer · ':'Débloquer · ')+BP.price+' XP</button><small>'+free+' XP à dépenser'+(free<BP.price?' · il t’en manque '+(BP.price-free)+((u.xp||0)>=BP.price?' (tu as '+(u.xp||0)+' XP au total, dont '+(u.spent||0)+' déjà dépensés en boutique)':''):'')+'</small><small id="bpBuyMsg" class="bpBuyMsg"></small></div></div>')
       +'<div class="bpActs">'+(claim.length?'<button type="button" class="btn bpAll" data-a="all">🎁 Tout récupérer ('+claim.length+')</button>':'<span class="muted">Rien à récupérer pour l’instant : joue pour monter de palier !</span>')+'</div>'
       +'</div></div>';
     h+='<div class="bpTrackW"><button type="button" class="bpNav l" data-a="nav" data-id="-1" aria-label="Paliers précédents">‹</button><div class="bpTrack" id="bpTrack"><div class="bpLab"><span>GRATUIT</span><span></span><span class="g">👑 PREMIUM</span></div>';
@@ -3615,7 +3620,7 @@ function bpRender(){
   }
   h+='<p id="bpMsg"></p>';
   var tr=$("bpTrack"),sl=tr?tr.scrollLeft:0;
-  d.querySelector(".bpIn").innerHTML=h;bpMsg(bpMsgT,bpMsgK);
+  d.querySelector(".bpIn").innerHTML=h;bpMsg(bpMsgT,bpMsgK);var bq=$("bpBuyMsg");if(bq){bq.textContent=bpBuyT;bq.className="bpBuyMsg "+(bpBuyK===2?"ok":bpBuyK?"bad":"")}
   tr=$("bpTrack");if(tr&&bpScrolled)tr.scrollLeft=sl;
 }
 function bpCollection(){
@@ -3630,21 +3635,45 @@ function bpCollection(){
     +(ic.length?'<div class="bpGrid ic">'+ic.map(function(a){var on=u.avatar===a.id;return '<div class="bpIt'+(on?' on':'')+'">'+avatarSvg(a.id,64)+'<small>'+esc(a.name)+'</small>'+(on?'<span class="bpOk">Équipée</span>':'<button type="button" class="bpB go" data-a="eqi" data-id="'+a.id+'">Équiper</button>')+'</div>'}).join("")+'</div>':'<p class="muted">Pas encore d’icône du pass.</p>');
   return h+'</div>';
 }
+/* Achat du Pass Premium. Confirmation dans la page (le confirm() du navigateur peut être bloqué : page dans un cadre, appli, onglet en arrière-plan…),
+   message affiché juste sous le bouton (avant il était tout en bas de la fenêtre, hors de l'écran sur un petit écran), et raison précise si le serveur refuse. */
+var bpArm=0,bpBuyT="",bpBuyK=0;
+function bpArmed(){return Date.now()-bpArm<8000}
+function bpBuyMsg(t,k){bpBuyT=t||"";bpBuyK=k||0;bpMsg(t,k);var q=$("bpBuyMsg");if(q){q.textContent=bpBuyT;q.className="bpBuyMsg "+(bpBuyK===2?"ok":bpBuyK?"bad":"")}}
+/* après un refus : on relit la config du pass, le pass du joueur et ses XP pour dire pourquoi */
+function bpWhy(){
+  var uid=me&&me.uid;if(!db||!uid)return Promise.resolve(null);
+  return Promise.all([db.ref("bpCfg").once("value"),db.ref("bp/"+uid).once("value"),db.ref("users/"+uid).once("value")]).then(function(a){
+    var c=a[0].val(),b=a[1].val(),u=a[2].val()||{};
+    if(!c||c.s!==BP.id||+c.price!==BP.price){
+      if(typeof adm!=="undefined"&&adm.on){try{bpSync()}catch(e){}return "La config du pass n’était pas à jour sur le serveur : elle vient d’être synchronisée. Réessaie."}
+      return "Le pass n’est pas encore configuré sur le serveur"+(c&&+c.price!==BP.price?" (prix "+c.price+" XP au lieu de "+BP.price+")":"")+" : un admin doit ouvrir le site une fois, puis recharge la page."}
+    if(!b||b.s!==BP.id)return "Ton pass n’est pas encore activé sur le serveur : recharge la page.";
+    if(b.prem===true)return "Tu as déjà le Pass Premium !";
+    var fr=(+u.xp||0)-(+u.spent||0);if(fr<BP.price)return "Pas assez d’XP à dépenser : "+fr+" XP disponibles ("+(+u.xp||0)+" au total, "+(+u.spent||0)+" déjà dépensés).";
+    return null;
+  }).catch(function(){return null});
+}
 function bpBuy(){
   if(!me||!db||bpBusy||bpPrem())return;
-  if(!bpOn()){bpMsg("La saison est terminée.",1);return}
-  if(!bpActive()){bpMsg("Ton pass n’est pas encore activé : réessaie dans un instant.",1);return}
-  if(xpFree(meData)<BP.price){bpMsg("Pas assez d’XP : il te faut "+BP.price+" XP à dépenser.",1);return}
-  if(!confirm("Débloquer le Pass Premium pour "+BP.price+" XP ?\n(Ton rang au classement ne baisse pas : il utilise ton XP total.)"))return;
-  bpBusy=true;bpMsg("Achat en cours…");var uid=me.uid,lack=false;
-  db.ref("users/"+uid).once("value").then(function(s){
-    var u=s.val()||{},sp=+u.spent||0;
+  if(!bpOn()){bpBuyMsg("La saison est terminée.",1);return}
+  if(!bpActive()){bpBuyMsg("Ton pass n’est pas encore activé : recharge la page ou réessaie dans un instant.",1);return}
+  if(xpFree(meData)<BP.price){bpBuyMsg("Pas assez d’XP : il te faut "+BP.price+" XP à dépenser.",1);return}
+  if(!bpArmed()){
+    bpArm=Date.now();bpBuyMsg("Clique encore une fois pour confirmer : "+BP.price+" XP seront dépensés (ton rang au classement ne baisse pas).",0);bpRender();
+    clearTimeout(bpBuy.t);bpBuy.t=setTimeout(function(){bpArm=0;if($("bpDlg")&&$("bpDlg").open&&!bpBusy){bpBuyMsg("");bpRender()}},8100);return}
+  bpArm=0;clearTimeout(bpBuy.t);
+  bpBusy=true;bpBuyMsg("Achat en cours…");bpRender();var uid=me.uid,lack=false,had=false;
+  var slow=setTimeout(function(){if(bpBusy)bpBuyMsg("Ça prend du temps… vérifie ta connexion, l’achat se termine dès que le serveur répond.")},12000);
+  Promise.all([db.ref("users/"+uid).once("value"),db.ref("bp/"+uid+"/prem").once("value")]).then(function(a){
+    var u=a[0].val()||{},sp=+u.spent||0;
+    if(a[1].val()===true){had=true;return}
     if((+u.xp||0)-sp<BP.price){lack=true;return}
     var up={};up["users/"+uid+"/spent"]=sp+BP.price;up["bp/"+uid+"/prem"]=true;
-    return db.ref().update(up).then(function(){bpMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);bpPremFx=true;try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
-  }).then(function(){if(lack)bpMsg("Pas assez d’XP.",1)})
-    .catch(function(){bpMsg("Achat refusé : réessaie (ou règles Firebase pas encore publiées).",1)})
-    .then(function(){bpBusy=false;bpRender();
+    return db.ref().update(up).then(function(){bpBuyMsg("👑 Pass Premium débloqué ! Récupère tes récompenses.",2);bpPremFx=true;try{if(typeof SFXC!=="undefined")SFXC.play("levelup")}catch(e){}});
+  }).then(function(){if(had)bpBuyMsg("Tu as déjà le Pass Premium !",2);else if(lack)bpBuyMsg("Pas assez d’XP : recharge la page pour voir ton XP à jour.",1)})
+    .catch(function(e){return bpWhy().then(function(w){bpBuyMsg(w||"Achat refusé par le serveur"+(e&&e.code?" ("+e.code+")":"")+" : réessaie dans un instant. Si ça recommence, préviens un admin."+(typeof adm!=="undefined"&&adm.on?" (Admin : les règles Firebase du pass sont à republier, voir firebase-regles-pass.txt.)":""),1)})})
+    .then(function(){clearTimeout(slow);bpBusy=false;bpRender();
       if(bpPremFx){bpPremFx=false;var d=$("bpDlg"),g=["#ffd24d","#ffb21f","#ff6bcb","#fff7c2","#ffffff"],pc0=d&&d.querySelector(".bpPrem");if(pc0)pc0.classList.add("bpBoomC");[40,300].forEach(function(ms,k){setTimeout(function(){var pc=d&&d.querySelector(".bpPrem");if(pc){if(!k)pc.classList.add("bpBoomC");bpBurstAt(pc,g,k?60:90)}},ms)})}});
 }
 var bpPremFx=false;
