@@ -3090,7 +3090,7 @@ function submitAuth(){
   var job = mode==="signup"
     ? auth.createUserWithEmailAndPassword(toEmail(p),pw).then(function(c){
         return admDeviceGate(c.user).then(function(){
-          return db.ref("users/"+c.user.uid).set({pseudo:p,xp:0,created:firebase.database.ServerValue.TIMESTAMP});
+          return db.ref("users/"+c.user.uid).set({pseudo:p,xp:0,xt:firebase.database.ServerValue.TIMESTAMP,created:firebase.database.ServerValue.TIMESTAMP});
         });
       })
     : auth.signInWithEmailAndPassword(toEmail(p),pw);
@@ -3181,13 +3181,13 @@ function userInc(path,n){
     var base=db.ref("users/"+me.uid);
     /* NE JAMAIS écraser l'XP à 0 quand meData n'est pas encore chargé : on lit l'état RÉEL du compte,
        et on ne crée pseudo+xp que si le compte est vraiment neuf (sinon l'XP existante est préservée). */
-    var first=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():base.once("value").then(function(s){var d=s.val()||{};if(d.pseudo&&d.xp!=null)return;return base.update({pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0});}).catch(function(){});
+    var first=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():base.once("value").then(function(s){var d=s.val()||{};if(d.pseudo&&d.xp!=null)return;var up0={pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0};if(typeof d.xt!=="number")up0.xt=firebase.database.ServerValue.TIMESTAMP;return base.update(up0);}).catch(function(){});
     return first.then(function(){return base.child(path).transaction(function(v){return (+v||0)+n})}).catch(function(e){try{console.warn("MELEC: écriture refusée",path,e&&e.message)}catch(x){}});
   }catch(e){return Promise.resolve()}
 }
 /* Au login : supprime les vieilles données que les règles Firebase n'acceptent plus (anciens jeux retirés…),
    sinon elles font refuser les enregistrements du compte (achats, XP, parties jouées) */
-var USER_OK={top:/^(pseudo|xp|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
+var USER_OK={top:/^(pseudo|xp|xt|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
 function cleanUser(u){
   if(!me||!db||!u||userCleaned===me.uid)return;userCleaned=me.uid;
   var del={},k,g;
@@ -4327,12 +4327,43 @@ function xpBoostActive(){return !!(XPB&&XPB.mult>=2&&XPB.until>srvNow())}
 function xpBoostFor(gameId){return xpBoostActive()&&(!XPB.games||XPB.games[gameId])?XPB.mult:1}
 function xpbTxt(n,m){return "+"+n+" XP"+(m>1?" ⚡×"+m:"")}
 function xpbMsg(base,gameId){var m=xpBoostFor(gameId);return xpbTxt(base*m,m)}
-/* Les règles Firebase n'acceptent que +15 XP par écriture : un gain boosté part en paquets de 15 (sans boost : une seule écriture, comme avant) */
+/* ============ Gain d'XP : une seule voie d'écriture, limitée par le SERVEUR ============
+   Règle Firebase (users/<uid>/xp et xt) : chaque XP gagnée fait avancer users/<uid>/xt (« horloge de crédit »)
+   de XPR_MS ms (÷ le multiplicateur du boost global en cours). xt ne peut jamais dépasser l'heure du serveur et
+   ne peut pas reculer ; le crédit d'avance est plafonné à XPR_WIN ms (= 300 XP). Résultat : 900 XP/h maximum
+   (×boost), même avec un script — un joueur normal en gagne bien moins. Toutes les écritures d'XP passent par
+   une file (une à la fois) ; si le crédit manque, le gain attend quelques secondes au lieu d'être refusé.
+   Les plafonds anti-farm du navigateur (xpGuard, minuteOk…) restent en place en plus. */
+var XPR_MS=4000,XPR_WIN=1200000,XPR_SLACK=4000,xpQ=Promise.resolve(),xtInit="";
+function xprMult(){var m=XPB&&+XPB.mult;return (m>=2&&m<=10&&XPB.until>srvNow())?m:1}
+function xpSleep(ms){return new Promise(function(r){setTimeout(r,Math.max(250,Math.min(ms,60000)))})}
 function userIncXp(n){
-  if(n<=15)return userInc("xp",n);
-  var p=Promise.resolve();
-  while(n>0){(function(k){p=p.then(function(){return userInc("xp",k)})})(Math.min(15,n));n-=15}
-  return p;
+  n=Math.floor(+n||0);
+  if(sessDead||!me||!db||!(n>0))return Promise.resolve();
+  var uid=me.uid,job=xpQ.then(function(){return xpWrite(uid,n,0)});
+  xpQ=job.catch(function(){});
+  return job;
+}
+function xpWrite(uid,n,fails){
+  if(!me||me.uid!==uid||!db||!(n>0))return Promise.resolve();
+  var base=db.ref("users/"+uid),TS=firebase.database.ServerValue.TIMESTAMP;
+  return base.once("value").then(function(s){
+    var d=s.val()||{},now=srvNow();
+    /* compte neuf / incomplet : on crée pseudo + xp sans jamais écraser une XP existante */
+    if(!d.pseudo||d.xp==null)return base.update({pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0,xt:typeof d.xt==="number"?d.xt:TS}).then(function(){return xpWrite(uid,n,fails)});
+    /* compte d'avant la mise à jour : on démarre l'horloge de crédit (à l'heure du serveur), puis on attend un peu */
+    if(typeof d.xt!=="number")return base.child("xt").set(TS).then(function(){return xpSleep(XPR_MS+XPR_SLACK)}).then(function(){return xpWrite(uid,n,fails)});
+    var m=xprMult(),xp=+d.xp||0,full=d.xt<=now-XPR_WIN+XPR_SLACK,start=full?now-XPR_WIN+XPR_SLACK:d.xt;
+    var avail=Math.floor((now-XPR_SLACK-start)*m/XPR_MS),need=Math.ceil(start+n*XPR_MS/m)+XPR_SLACK-now;
+    /* pas assez de crédit pour tout le gain : on attend (au plus 1 min) pour l'écrire en une seule fois */
+    if(avail<n&&need<=60000)return xpSleep(need+50).then(function(){return xpWrite(uid,n,fails)});
+    if(avail<1)return xpSleep(start+Math.ceil(XPR_MS/m)+XPR_SLACK-now+50).then(function(){return xpWrite(uid,n,fails)});
+    var g=Math.min(n,avail),up={xp:xp+g,xt:Math.ceil(start+g*XPR_MS/m)};
+    return base.update(up).then(function(){if(n-g>0)return xpWrite(uid,n-g,0)},function(e){
+      if(fails>=3){try{console.warn("MELEC: XP refusée",e&&e.message)}catch(x){}return}
+      return xpSleep(1500*(fails+1)).then(function(){return xpWrite(uid,n,fails+1)});
+    });
+  });
 }
 /* barème XP vu par les jeux (MELEC.xpGain) : tient compte du boost du jeu en cours, inchangé sans boost */
 function xpbGainView(){
@@ -4948,7 +4979,7 @@ function onUser(user){
   startChat();
   startIdeas();
   saleStart();xpbStart();try{bpStart()}catch(e){}
-  userRef.on("value",function(s){meData=s.val()||{};if(meData.pseudo&&meData.pseudo!==me.pseudo&&!pseuFix){pseuFix=true;userRef.child("pseudo").set(me.pseudo).catch(function(){pseuFix=false})}cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{bpUser()}catch(e){}try{rulesCheck()}catch(e){}try{mkPtsMig()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
+  userRef.on("value",function(s){meData=s.val()||{};if(meData.pseudo&&meData.xp!=null&&typeof meData.xt!=="number"&&xtInit!==me.uid){xtInit=me.uid;userRef.child("xt").set(firebase.database.ServerValue.TIMESTAMP).catch(function(){xtInit=""})}if(meData.pseudo&&meData.pseudo!==me.pseudo&&!pseuFix){pseuFix=true;userRef.child("pseudo").set(me.pseudo).catch(function(){pseuFix=false})}cleanUser(meData);renderProgress(meData);renderAccount();refreshShop();try{bpUser()}catch(e){}try{rulesCheck()}catch(e){}try{mkPtsMig()}catch(e){}try{recClaim()}catch(e){}try{svApply()}catch(e){}
     if(presRef&&presOn)presRef.child("avatar").set(meData.avatar||AVATARS[0].id).catch(function(){})});
   presRef=db.ref("presence/"+me.uid);
   connRef=db.ref(".info/connected");
@@ -6264,7 +6295,7 @@ function wStart(){
   wStop();var u=window.MELEC.user();if(!u||typeof db==="undefined"||!db)return;
   wReady=false;wErr=false;wLast=0;
   wRef=db.ref("wheel/"+u.uid);
-  wRef.on("value",function(s){wLast=+s.val()||0;wReady=true;wErr=false;info()},function(){wErr=true;info()});
+  wRef.on("value",function(s){wLast=+s.val()||0;wReady=true;wErr=false;info();if(wLast)wPending(u.uid,wLast)},function(){wErr=true;info()});
   wT=setInterval(info,1000);
 }
 function wStop(){if(wRef){wRef.off();wRef=null}clearInterval(wT);wT=null;loopStop()}
@@ -6277,14 +6308,36 @@ function info(){var u=window.MELEC.user(),i=$w("wInfo"),b=$w("wSpin"),tm=$w("wTi
   else{tm.textContent="PRÊTE !";tm.className="wtimer ok";i.textContent="Ton tour est disponible : de 50 à 200 XP, jackpot à 300 XP !";rdy=!busy}}
  if(hb)hb.classList.toggle("rdy",rdy)}
 function pick(){var t=0,r;P.forEach(function(p){t+=p.w});r=Math.random()*t;for(var i=0;i<N;i++){r-=P[i].w;if(r<0)return i}return 0}
-function spin(){var u=window.MELEC.user();if(!u||busy||!wReady||wLeft()>0)return;
- var w=pick(),p=P[w],res=$w("wRes");busy=true;res.textContent="";$w("wSpin").disabled=true;
- /* le gain et l'heure du tour sont enregistrés ensemble, avant l'animation : fermer la page ne permet pas de rejouer */
- db.ref("users/"+u.uid+"/xp").once("value").then(function(s){
-  var up={};up["users/"+u.uid+"/xp"]=(s.val()||0)+p.x;up["wheel/"+u.uid]=firebase.database.ServerValue.TIMESTAMP;
+/* Tirage décidé par le SERVEUR : la case gagnante dépend de l'heure serveur (en ms) du tour, wheel/<uid> % 100,
+   avec les mêmes poids que P (22+14+3+20+5+16+12+8 = 100). Les règles Firebase refont ce calcul et n'acceptent
+   que ce gain-là, une seule fois par tour (wheelClaim/<uid> = heure du tour réclamé). Choisir le jackpot n'est plus possible.
+   Étape 1 : on enregistre le tour (wheel/<uid>) ; étape 2 : on réclame le gain. Si la page se ferme entre les deux,
+   le gain est réclamé automatiquement à la prochaine ouverture de la roue. */
+var W_T0=__WHEEL_T0__;
+function wIdx(ts){var r=((Math.floor(+ts)||0)%100+100)%100,c=0;for(var i=0;i<N;i++){c+=P[i].w;if(r<c)return i}return 0}
+function wClaim(uid,ts,tries){
+ if(!(ts>W_T0))return Promise.reject(new Error("tour trop ancien"));
+ return db.ref("users/"+uid+"/xp").once("value").then(function(s){
+  var up={};up["users/"+uid+"/xp"]=(+s.val()||0)+P[wIdx(ts)].x;up["wheelClaim/"+uid]=ts;
   return db.ref().update(up);
+ }).catch(function(e){if((tries||0)>=2)throw e;return new Promise(function(r){setTimeout(r,1200)}).then(function(){return wClaim(uid,ts,(tries||0)+1)})});
+}
+var wPendChk="";
+function wPending(uid,ts){
+ if(!(ts>W_T0)||busy||wPendChk===uid+":"+ts)return;wPendChk=uid+":"+ts;
+ db.ref("wheelClaim/"+uid).once("value").then(function(c){
+  if(+c.val()===ts)return;
+  return wClaim(uid,ts).then(function(){try{window.MELEC.flash("+"+P[wIdx(ts)].x+" XP")}catch(e){}try{toast("🎡 Gain de la roue récupéré : +"+P[wIdx(ts)].x+" XP")}catch(e){}});
+ }).catch(function(){wPendChk=""});
+}
+function spin(){var u=window.MELEC.user();if(!u||busy||!wReady||wLeft()>0)return;
+ var res=$w("wRes"),ref=db.ref("wheel/"+u.uid),w=-1;busy=true;res.textContent="";$w("wSpin").disabled=true;
+ /* le tour est enregistré AVANT l'animation : fermer la page ne permet pas de rejouer */
+ ref.set(firebase.database.ServerValue.TIMESTAMP).then(function(){return ref.once("value")}).then(function(s){
+  var ts=+s.val()||0;w=wIdx(ts);wPendChk=u.uid+":"+ts;return wClaim(u.uid,ts);
  }).then(function(){startSpin(w)}).catch(function(e){
   busy=false;var denied=e&&/permission/i.test(e.message||e.code||"");
+  if(w>=0){wPendChk="";res.textContent="Tour enregistré : ton gain sera récupéré automatiquement à la prochaine ouverture de la roue.";info();return}
   res.textContent=denied?"Refusé : publie les nouvelles règles Firebase (roue).":"Échec, réessaie : "+(e&&e.message||e);info()});
 }
 function startSpin(w){
