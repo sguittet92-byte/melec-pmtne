@@ -6460,7 +6460,8 @@ window.SFX=SFXC;
     {id:"among",ico:"🚀",name:"CYBERGUS",desc:"Le jeu de l’imposteur : grande station, missions, sabotages, conduits, réunions et votes. PC et mobile.",tag:"2-10 joueurs",on:1,max:10,emb:"embedded-among-melec",solo:"🎓 Entraînement solo (bots)"},
     {id:"market",ico:"🛒",name:"CYBER MARKET",desc:"Coop jusqu’à 4 : gérez ensemble le même supermarché 3D (cartons, rayons, caisse). Votre magasin est sauvegardé pour votre groupe : rejouez ensemble pour reprendre où vous en étiez. On peut rejoindre en cours de partie.",tag:"2-4 joueurs · coop",on:1,max:4,src:"market/jeu.html",solo:"🛒 Jouer seul"},
     {id:"roulette",ico:"🔫",name:"CYBER.ROULETTE",desc:"Un fusil, des cartouches réelles et vides dans un ordre secret. Tire sur ton adversaire… ou sur toi pour rejouer. Objets, bluff et 3 manches.",tag:"1 contre 1",on:1,max:2,emb:"embedded-roulette",solo:"🤖 Contre GLITCH (bot)"},
-  {id:"cartes",ico:"🃏",name:"CYBER.CARTES",desc:"Le jeu de cartes où il faut crier « UN ! » : même couleur ou même symbole, +2, +4, inversions, jokers. Ajoute des bots pour compléter la table.",tag:"2-6 joueurs",on:1,max:6,emb:"embedded-cartes",solo:"🤖 Contre des bots"}
+  {id:"cartes",ico:"🃏",name:"CYBER.CARTES",desc:"Le jeu de cartes où il faut crier « UN ! » : même couleur ou même symbole, +2, +4, inversions, jokers. Ajoute des bots pour compléter la table.",tag:"2-6 joueurs",on:1,max:6,emb:"embedded-cartes",solo:"🤖 Contre des bots"},
+  {id:"ironline",ico:"🎯",name:"IRONLINE",desc:"FPS tactique 3D jusqu’à 4 joueurs : par équipes ou chacun pour soi, avec ou sans bots. Chaque joueur choisit ses armes. Le jeu s’ouvre dans un nouvel onglet, directement sur ton salon.",tag:"1-4 joueurs · FPS",on:1,max:4,ext:"fps/",solo:"🎯 Jouer seul contre des bots"}
   ];
   function gameOf(id){return FG.filter(function(x){return x.id===id&&x.on})[0]}
   /* icône dessinée du jeu (sinon l’emoji) ; alt = 2e exemplaire affiché en même temps : identifiants des dégradés renommés */
@@ -6471,7 +6472,7 @@ window.SFX=SFXC;
   var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
   var R=null;   /* salle en cours : {code,ref,host,uid,game,pub,offs} */
   var VIEW=null;/* jeu affiché dans la fenêtre (liste des salons) */
-  var LOB={},lobRef=null,lobCb=null,offset=0,lobErr=false,pubErrShown=false;
+  var LOB={},lobRef=null,lobCb=null,offset=0,lobErr=false,pubErrShown=false,ILR={},ilQ=null,ilCb=null;
   function ctx(){var M=window.MELEC,u=M&&M.user&&M.user(),db=M&&M.db&&M.db();return u&&db?{u:u,db:db,M:M}:null}
   function isAdm(){try{return typeof adm!=="undefined"&&!!adm&&adm.on===true}catch(e){return false}}
   function msg(t,ok){var e=$(VIEW?"fgMsg":"fMsg");e.textContent=t||"";e.className="fmsg"+(ok?" ok":"")}
@@ -6487,10 +6488,21 @@ window.SFX=SFXC;
     try{c.db.ref(".info/serverTimeOffset").once("value").then(function(s){offset=+s.val()||0})}catch(e){}
     lobRef=c.db.ref("lobbies");
     lobCb=lobRef.on("value",function(s){LOB=s.val()||{};lobErr=false;renderGrid();renderView()},function(){LOB={};lobErr=true;lobRef=null;renderView()});
+    /* Ironline : ses salons publics sont dans ilRooms (déjà autorisé par les règles) */
+    try{ilQ=c.db.ref("ilRooms").orderByChild("pub").equalTo(true);ilCb=ilQ.on("value",function(s){ILR=s.val()||{};renderGrid();renderView()},function(){ILR={}})}catch(e){ilQ=null}
   }
-  function lobOff(){if(lobRef){try{lobRef.off("value",lobCb)}catch(e){}lobRef=null}}
+  function lobOff(){if(lobRef){try{lobRef.off("value",lobCb)}catch(e){}lobRef=null}if(ilQ){try{ilQ.off("value",ilCb)}catch(e){}ilQ=null}}
   function rooms(gid){var L=[],n=nowS();for(var k in LOB){var v=LOB[k];if(v&&v.game===gid&&n-(v.ts||0)<FRESH)L.push({code:k,v:v})}
+    if(gid==="ironline")for(var q in ILR){var w=ILR[q];if(w&&w.pub&&n-(w.ts||0)<FRESH)L.push({code:q,v:{game:"ironline",host:w.host,hn:w.hn,n:Object.keys(w.players||{}).length,max:4,st:w.st==="playing"?"playing":"lobby",ts:w.ts}})}
     return L.sort(function(a,b){return (a.v.st==="lobby"?0:1)-(b.v.st==="lobby"?0:1)||(b.v.n-a.v.n)})}
+  /* jeu qui vit dans sa propre page (Ironline) : on l'ouvre dans un onglet, avec le suivi d'XP des autres jeux de ce genre */
+  function openIL(G,q){
+    var u=G.ext+"?"+Object.keys(q).map(function(k){return k+"="+encodeURIComponent(q[k])}).join("&");
+    try{dlg.close()}catch(e){}
+    if(typeof window.__pgOpen==="function"&&window.__pgOpen(G.id,u))return;
+    var w=null;try{w=window.open(u,"_blank")}catch(e){}
+    if(!w)location.href=u;
+  }
 
   /* ---- écran principal : code + jeux ---- */
   function renderGrid(){
@@ -6511,8 +6523,8 @@ window.SFX=SFXC;
     if(!c)h='<li class="fgEmpty">Connecte-toi pour voir les salons publics.</li>';
     else if(lobErr)h='<li class="fgEmpty" style="color:var(--err)">⚠️ La liste des salons est bloquée par Firebase.<br>Un admin doit publier le fichier <b>regles-firebase.json</b> (Realtime Database → Règles → Publier).</li>';
     else if(!L.length)h='<li class="fgEmpty">Aucun salon public pour l’instant.<br>Crée le tien en public : tout le monde le verra ici !</li>';
-    else h=L.map(function(r){var v=r.v,full=v.n>=v.max,play=v.st!=="lobby",mine=c&&v.host===c.u.uid;
-      return '<li class="fgRow"><div class="fgI"><b>'+esc(v.hn||"?")+'</b><small>'+(play?'<span class="fgSt p">● En partie</span>':'<span class="fgSt">● Salle d’attente</span>')+' · code '+r.code+'</small></div>'
+    else h=L.map(function(r){var v=r.v,full=v.n>=v.max,busy=v.st!=="lobby",play=busy&&!(G&&G.ext),mine=c&&v.host===c.u.uid;
+      return '<li class="fgRow"><div class="fgI"><b>'+esc(v.hn||"?")+'</b><small>'+(busy?'<span class="fgSt p">● En partie</span>':'<span class="fgSt">● Salle d’attente</span>')+' · code '+r.code+'</small></div>'
         +'<div class="fgN"><b>'+v.n+'</b>/'+v.max+'</div>'
         +'<button class="btn '+(full||play?'':'primary')+'" data-join="'+r.code+'" type="button"'+((full||play)&&!mine&&!isAdm()?" disabled":"")+'>'+(mine?"Revenir":isAdm()&&(full||play)?"👑 Rejoindre":full?"Complet":play?"En cours":"Rejoindre")+'</button></li>'}).join("");
     $("fgList").innerHTML=h;
@@ -6521,6 +6533,7 @@ window.SFX=SFXC;
   /* ---- créer ---- */
   function create(gid,pub,n,cb){
     var G=gameOf(gid),c=ctx();if(!G)return;if(!c)return msg("Connecte-toi pour créer une partie.");if(locked(gid))return msg("🔒 "+G.name+" est temporairement bloqué par un admin.");
+    if(G.ext){openIL(G,{salon:"create",pub:pub?1:0});return}
     n=n||0;if(n>6)return msg("Impossible de créer la partie, réessaie.");
     var code=genCode(),pl={};pl[c.u.uid]=me(c,0);if(gid==="race")pl[c.u.uid].car="rookie";msg("Création du salon…",true);
     c.db.ref("rooms/"+code).set({host:c.u.uid,game:gid,state:"lobby",created:SV(),players:pl,cfg:G.cfg||CFG0})
@@ -6535,7 +6548,16 @@ window.SFX=SFXC;
     var ref=c.db.ref("rooms/"+code);msg("Recherche du salon…",true);
     ref.once("value").then(function(s){
       var v=s.val();
-      if(!v){c.db.ref("lobbies/"+code).remove().catch(function(){});return msg("Salon introuvable (il a peut-être été fermé).")}
+      if(!v)return c.db.ref("ilRooms/"+code).once("value").then(function(s2){
+        var w=s2.val(),IG=gameOf("ironline");
+        if(w&&IG){
+          if(!isAdm()&&locked("ironline"))return msg("🔒 "+IG.name+" est temporairement bloqué par un admin.");
+          var ks=Object.keys(w.players||{}),inside=ks.some(function(k){return k.indexOf(c.u.uid+"_")===0});
+          if(ks.length>=IG.max&&!inside)return msg("Le salon est complet ("+IG.max+" joueurs).");
+          $("fCode").value="";openIL(IG,{salon:"join",code:code});return;
+        }
+        c.db.ref("lobbies/"+code).remove().catch(function(){});msg("Salon introuvable (il a peut-être été fermé).");
+      });
       var G=gameOf(v.game);if(!G)return msg("Jeu inconnu.");var force=isAdm();if(!force&&locked(v.game))return msg("🔒 "+G.name+" est temporairement bloqué par un admin.");
       var pl=v.players||{},mine=pl[c.u.uid];
       if(!force&&v.state!=="lobby"&&!mine)return msg("La partie a déjà commencé : attends la fin de la manche.");
@@ -6980,7 +7002,7 @@ window.SFX=SFXC;
   $("fBack").onclick=closeView;
   $("fgPub").onclick=function(){create(VIEW,true,0)};
   $("fgPriv").onclick=function(){create(VIEW,false,0)};
-  $("fgSolo").onclick=function(){if(locked(VIEW))return msg("🔒 Ce jeu est temporairement bloqué par un admin.");var g=VIEW;leaveLocal();launch("solo",g)};
+  $("fgSolo").onclick=function(){if(locked(VIEW))return msg("🔒 Ce jeu est temporairement bloqué par un admin.");var g=VIEW;leaveLocal();var GG=gameOf(g);if(GG&&GG.ext){openIL(GG,{solo:1});return}launch("solo",g)};
   $("fgList").onclick=function(e){var b=e.target.closest("[data-join]");if(b&&!b.disabled)join(b.dataset.join)};
   $("fJoin").onclick=function(){join()};
   $("fCode").addEventListener("keydown",function(e){if(e.key==="Enter")join()});
@@ -8666,6 +8688,13 @@ window.premFxTest=function(){pend=true;tryPlay()}; /* pour les admins : premFxTe
     try{addResult(gid,"play",!sessionXpOk())}catch(x){}
     if(!tm)tm=setInterval(tick,5000);
   },true);
+  /* ouverture d'un de ces jeux depuis le salon « Jouer avec tes potes » : même suivi d'XP qu'un clic sur « Jouer » */
+  window.__pgOpen=function(gid,href){
+    var w=null;try{w=window.open(href,"_blank")}catch(x){}
+    if(!w)return false;
+    if(PG[gid]&&typeof me!=="undefined"&&me){wins.push({g:gid,w:w});last=Date.now();try{addResult(gid,"play",!sessionXpOk())}catch(x){}if(!tm)tm=setInterval(tick,5000)}
+    return true;
+  };
   window.__pgXp={tick:tick,wins:function(){return wins}};
 })();
 </script>
