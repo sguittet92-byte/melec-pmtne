@@ -68,6 +68,8 @@ input[type=color]{width:48px;height:36px;padding:2px;border-radius:10px;cursor:p
 .cpop .btn{width:100%;margin-top:12px;padding:8px 12px;font-size:13px}
 @keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 .games{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.gtabs{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}.gtabs .gtab{display:flex;align-items:center;gap:8px;padding:12px 18px;font-size:16px;font-weight:800;border-radius:14px}.gtabs .gtab b{font-size:12px;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.14)}.gtabs .gtab.on{box-shadow:0 0 0 2px rgb(var(--g-rgb)/.6)}
+#games[data-cat=big]>:not([data-cat=big]),#games[data-cat=small]>:not([data-cat=small]),#games[data-cat=on]>:not([data-cat=on]){display:none!important}
 .game{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,border-color .2s;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .game:hover{transform:translateY(-5px);border-color:rgb(var(--g-rgb)/.5);box-shadow:0 16px 36px rgba(0,0,0,.5),0 0 0 1px rgb(var(--g-rgb)/.2)}
 .art{--red:var(--g1);--amber:#fbbf24;height:140px;position:relative;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 115%,rgb(var(--g-rgb)/.28),transparent 68%),#0b121b;border-bottom:1px solid var(--line);overflow:hidden}
@@ -1929,6 +1931,7 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
           </div>
         </div>
       </div>
+      <div class="gtabs" id="gtabs" role="tablist" aria-label="Catégories de jeux"></div>
       <div class="games" id="games"></div>
     </section>
     <div class="side">
@@ -2780,8 +2783,28 @@ function renderGames(){
     return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button></div></div></div>'}).join("");
   function head(t,ic,n,sub){return '<div class="gcat"><h2><span>'+ic+'</span>'+t+'</h2><b>'+n+'</b><small>'+sub+'</small></div>'}
   html=head("Gros jeux","🎮",6,"Jeux 3D, gestion, aventure")+big+head("Petits jeux","🕹️",GAMES.length-3,"Parties rapides et records")+small+(OG.length?head("Jeux en ligne","🌍",OG.length,"À plusieurs, avec tes potes"):"")+onl;
-  if(html!==GHTML){GHTML=html;$("games").innerHTML=html}
+  if(html!==GHTML){GHTML=html;$("games").innerHTML=html;gTag()}
+  gTabs(OG.length,GAMES.length-3);
 }
+/* boutons de catégories : on n'affiche qu'une partie à la fois (gros jeux / petits jeux / jeux en ligne) */
+var GCAT=(function(){try{return localStorage.getItem("melec.gcat")}catch(e){return null}})()||"big",GTH="";
+function gTag(){
+  var c=$("games").children,keys=["big","small","on"],n=-1;
+  for(var i=0;i<c.length;i++){if(c[i].classList.contains("gcat"))n++;c[i].setAttribute("data-cat",keys[Math.max(0,Math.min(2,n))])}
+}
+function gTabs(nOn,nSmall){
+  gTabs.on=nOn;gTabs.small=nSmall;
+  var cur=(!nOn&&GCAT==="on")?"big":GCAT; /* les jeux en ligne arrivent un peu après : on garde le choix mémorisé */
+  var T=[["big","🎮","Gros jeux · solo",6],["small","🕹️","Petits jeux",nSmall]];if(nOn)T.push(["on","🌍","Jeux en ligne",nOn]);
+  var h=T.map(function(t){return '<button type="button" role="tab" class="btn gtab'+(t[0]===cur?' primary on':'')+'" data-gc="'+t[0]+'" aria-selected="'+(t[0]===cur)+'"><span>'+t[1]+'</span>'+t[2]+' <b>'+t[3]+'</b></button>'}).join("");
+  if(h!==GTH){GTH=h;$("gtabs").innerHTML=h}
+  $("games").setAttribute("data-cat",cur);
+}
+$("gtabs").addEventListener("click",function(e){
+  var b=e.target.closest("[data-gc]");if(!b)return;
+  GCAT=b.getAttribute("data-gc");try{localStorage.setItem("melec.gcat",GCAT)}catch(x){}
+  gTabs(gTabs.on||0,gTabs.small||0);
+});
 $("games").addEventListener("click",function(e){
   var o=e.target.closest(".onlbtn");if(o){if(window.openOnlineGame)openOnlineGame(o.dataset.og);return}
   var l=e.target.closest(".lbgame");if(l){openLeaderboard(l.dataset.id);return}
