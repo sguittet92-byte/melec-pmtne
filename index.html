@@ -292,6 +292,12 @@ label.admCk input{width:auto}
 .admDet{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin:0}
 .admDet dt{color:var(--muted)}
 .admDet dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.admAC{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;font-size:12.5px}
+.admAC .acR{display:flex;gap:8px;align-items:baseline;background:var(--inset);border:1px solid var(--line2);border-radius:10px;padding:6px 9px}
+.admAC .acR.warn{border-color:#c2410c}
+.admAC .acT{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.admAC .acM{min-width:0;overflow-wrap:anywhere}
+.admAC .acNone{color:var(--muted)}
 .admIcons{display:flex;flex-wrap:wrap;gap:6px}
 .admIcons .av{border-radius:8px}
 .admHint{font-size:12px;color:var(--muted);margin-top:6px}
@@ -2307,6 +2313,12 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
     <h4>Détail du joueur</h4>
     <dl class="admDet" id="admDet"></dl>
   </div>
+  <div class="admSec" id="admSAC">
+    <h4>Anti-triche</h4>
+    <div class="admAC" id="admACList"></div>
+    <div class="admRow" style="margin-top:8px"><button class="btn sm danger" id="admACClear" type="button">Effacer le journal anti-triche</button></div>
+    <div class="admHint" id="admACHint"></div>
+  </div>
   <div class="admSec" id="admSPoints">
     <h4>Ajouter des points à un jeu</h4>
     <div class="admRow">
@@ -3158,6 +3170,68 @@ function xpGuard(gid,kind,amount){var o=xpgLoad(),now=Date.now(),k=gid+":"+kind,
 function minuteOk(){if(Date.now()-lastAct>120000)return false;var o=xpgLoad();if((o.m||0)>=XPG_DAYMIN)return false;o.m=(o.m||0)+1;xpgSave(o);return true}
 function trackAct(w){try{["pointerdown","keydown","touchstart","wheel","pointermove"].forEach(function(ev){w.addEventListener(ev,function(){lastAct=Date.now()},{passive:true,capture:true})})}catch(e){}}
 trackAct(window);
+
+/* ============ XP par jeu (pour l'admin) ============
+   users/<uid>/xpg/<jeu> = total d'XP gagné sur ce jeu. Sert uniquement aux statistiques admin ; les règles
+   Firebase n'autorisent que l'augmentation (jamais la baisse), donc un joueur ne peut pas effacer cette trace. */
+function xpgGame(gameId,amount){
+  amount=Math.floor(+amount||0);
+  if(sessDead||!me||!db||!gameId||!(amount>0))return;
+  try{db.ref("users/"+me.uid+"/xpg/"+gameId).transaction(function(v){return (+v||0)+amount}).catch(function(){})}catch(e){}
+}
+
+/* ============ Anti-triche ============
+   Tout est écrit dans anticheat/<uid>/<id> = {t, r (raison), m (détail)}. Les règles Firebase ne laissent le joueur
+   QU'AJOUTER des lignes (jamais les modifier ni les effacer) : seul un admin peut les lire toutes et les supprimer.
+   NB : ces détecteurs tournent dans le navigateur du joueur. Un tricheur qui écrit directement dans Firebase sans
+   ouvrir le site n'est donc pas vu ici — ça repère surtout les auto-clics, les macros et le farm en étant absent. */
+var AC_IDLE=600000,/* 10 min */ ac={flag:false,start:0,logT:0,done:{},buf:[],last:0,lastXY:"",xyN:0,xpT:0};
+function acLog(reason,msg){
+  if(sessDead||!me||!db)return;
+  try{db.ref("anticheat/"+me.uid).push({t:firebase.database.ServerValue.TIMESTAMP,r:String(reason).slice(0,40),m:String(msg||"").slice(0,120)}).catch(function(){})}catch(e){}
+}
+function acDur(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+" h ":"")+(h||m?m+" min ":"")+r+" s"}
+/* inactivité souris + clavier */
+function acIdleTick(){
+  if(sessDead||!me||!db)return;
+  var now=Date.now(),idle=now-lastAct;
+  if(idle>=AC_IDLE){
+    if(!ac.flag){ac.flag=true;ac.start=lastAct;acLog("inactif","Inactif (souris + clavier) depuis au moins "+acDur(idle)+" — en cours")}
+  }else if(ac.flag){
+    ac.flag=false;acLog("inactif_fin","Inactivité terminée : "+acDur(now-ac.start)+" sans bouger ni la souris ni le clavier")
+  }
+}
+function acIdleFlush(){
+  if(ac.flag&&me&&db){ac.flag=false;acLog("inactif_fin","Inactivité d'au moins "+acDur(Date.now()-ac.start)+" (page quittée pendant l'inactivité)")}
+}
+/* XP gagnée alors que le joueur est inactif depuis longtemps : suspect */
+function acXpWatch(gameId,amount){
+  if(sessDead||!me||!db||!(amount>0))return;
+  var idle=Date.now()-lastAct;if(idle<AC_IDLE)return;
+  if(Date.now()-ac.xpT<60000)return;ac.xpT=Date.now();
+  acLog("xp_inactif","+"+Math.floor(amount)+" XP ("+gameId+") gagné alors qu'inactif depuis "+acDur(idle));
+}
+/* clics / touches : intervalle trop régulier (auto-clic / macro) ou position identique répétée */
+function acMove(x,y){
+  var now=Date.now(),xy=x+","+y;
+  if(xy===ac.lastXY){if(++ac.xyN===40){acLog("repete","Même position ("+xy+") répétée 40 fois : mouvements rejoués (script ?)")}}
+  else{ac.lastXY=xy;ac.xyN=1}
+  if(ac.last){var dt=now-ac.last;if(dt>10&&dt<5000){ac.buf.push(dt);if(ac.buf.length>24)ac.buf.shift();acReg()}}
+  ac.last=now;
+}
+function acReg(){
+  if(ac.buf.length<16)return;if(Date.now()-ac.logT<300000)return;
+  var n=ac.buf.length,mean=ac.buf.reduce(function(s,x){return s+x},0)/n;
+  if(mean<20||mean>3000)return;
+  var v=ac.buf.reduce(function(s,x){return s+(x-mean)*(x-mean)},0)/n,cv=Math.sqrt(v)/mean;
+  if(cv<0.06){ac.logT=Date.now();ac.buf=[];acLog("macro","Clics/touches à intervalle très régulier : ~"+Math.round(mean)+" ms (écart "+(cv*100).toFixed(1)+" %) — auto-clic / macro probable")}
+}
+function acStart(){
+  try{["pointerdown","keydown"].forEach(function(ev){window.addEventListener(ev,function(e){acMove(e.clientX|0,e.clientY|0)},{passive:true,capture:true})})}catch(e){}
+  setInterval(acIdleTick,30000);
+  try{window.addEventListener("pagehide",acIdleFlush);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")acIdleFlush()})}catch(e){}
+}
+acStart();
 function addResult(gameId,result,noXp){
   if(sessDead||!me||!db||!XP_GAIN[result])return Promise.resolve();
   if(!noXp&&(result==="win"||result==="loss"||result==="draw")&&!xpGuard(gameId,result,XP_GAIN[result]))noXp=true;
@@ -3166,7 +3240,7 @@ function addResult(gameId,result,noXp){
   else if(result==="win"||result==="draw"||result==="loss"){cnt=!PLAY_SESS[gameId];PLAY_SESS[gameId]=false}
   /* écritures ciblées (XP, compteurs) : une vieille donnée invalide ailleurs dans le compte ne peut plus tout bloquer */
   var ps=[];
-  if(!noXp)ps.push(userIncXp(XP_GAIN[result]*xpBoostFor(gameId)));
+  if(!noXp){var gx=XP_GAIN[result]*xpBoostFor(gameId);acXpWatch(gameId,gx);ps.push(userIncXp(gx));xpgGame(gameId,gx);}
   var gp="games/"+gameId+"/";
   if(result==="minute")ps.push(userInc(gp+"minutes",1));
   else if(result!=="quit"){
@@ -3187,7 +3261,7 @@ function userInc(path,n){
 }
 /* Au login : supprime les vieilles données que les règles Firebase n'acceptent plus (anciens jeux retirés…),
    sinon elles font refuser les enregistrements du compte (achats, XP, parties jouées) */
-var USER_OK={top:/^(pseudo|xp|xt|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
+var USER_OK={top:/^(pseudo|xp|xt|xpg|created|avatar|spent|owned|games|best|daily|race|saves|rulesOk|duel)$/,games:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|market|railrush)$/,best:/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/,gf:/^(played|wins|draws|losses|minutes)$/,daily:/^(d|sec|days)$/,race:/^(coins|races|wins|sel|paint|cars)$/},userCleaned="";
 function cleanUser(u){
   if(!me||!db||!u||userCleaned===me.uid)return;userCleaned=me.uid;
   var del={},k,g;
@@ -3208,7 +3282,7 @@ function addXp(gameId,amount,asWin){
 function addXpRaw(gameId,amount,asWin,noBoost){
   amount=Math.min(15,Math.floor(+amount||0));
   if(sessDead||!me||!db||!(amount>0))return Promise.resolve();
-  var m=noBoost?1:xpBoostFor(gameId),ps=[userIncXp(amount*m)];if(asWin)ps.push(userInc("games/"+gameId+"/wins",1));
+  var m=noBoost?1:xpBoostFor(gameId),gx=amount*m;acXpWatch(gameId,gx);var ps=[userIncXp(gx)];xpgGame(gameId,gx);if(asWin)ps.push(userInc("games/"+gameId+"/wins",1));
   return Promise.all(ps).then(function(){flashXp(xpbTxt(amount*m,m))});
 }
 window.MELEC={user:function(){return me},db:function(){return db},addResult:addResult,addXp:addXp,
@@ -4999,7 +5073,7 @@ function onUser(user){
 /* ============ Admin : visible seulement si admin/<uid> === true ============ */
 /* Ce n'est qu'un confort d'affichage : la vraie sécurité, ce sont les règles Firebase. */
 var adm={uid:null,on:false,banRef:null,refs:[],users:{},banned:{},pres:{},bdev:{},cur:null,devs:null,cref:null,sk:"xp",sd:-1,bp:{},bpOk:false,bpErr:false,premOnly:false};
-function admStopData(){try{admPassStop()}catch(e){}adm.bp={};adm.bpOk=false;adm.bpErr=false;adm.premOnly=false;adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
+function admStopData(){try{admPassStop()}catch(e){}if(adm.acRef){adm.acRef.off();adm.acRef=null}adm.ac=null;adm.bp={};adm.bpOk=false;adm.bpErr=false;adm.premOnly=false;adm.refs.forEach(function(r){r.off()});adm.refs=[];adm.users={};adm.banned={};adm.pres={};adm.bdev={};adm.devs=null;adm.cref=null;adm.cur=null}
 function admStop(){
   var wasOn=adm.on;
   admStopData();
@@ -5075,6 +5149,29 @@ function admBlockedOf(uid){return Object.keys(adm.bdev).filter(function(d){retur
 function admLoadDevs(uid){
   adm.devs=null;
   admDevList(uid).then(function(d){adm.devs={uid:uid,all:d.all}}).catch(function(){adm.devs={uid:uid,all:null}}).then(function(){if(adm.cur===uid)admFill()});
+}
+/* Journal anti-triche d'un joueur : lu à l'ouverture de sa fiche (comme les appareils) */
+function admLoadAc(uid){
+  adm.ac={uid:uid,list:null,err:false};
+  if(adm.acRef){adm.acRef.off();adm.acRef=null}
+  var r=db.ref("anticheat/"+uid).limitToLast(60);adm.acRef=r;
+  r.on("value",function(s){
+    if(adm.cur!==uid)return;
+    var list=[];s.forEach(function(c){var v=c.val()||{};list.push({t:+v.t||0,r:v.r||"",m:v.m||""})});
+    list.sort(function(a,b){return b.t-a.t});adm.ac={uid:uid,list:list,err:false};admACRender();
+  },function(){if(adm.cur===uid){adm.ac={uid:uid,list:null,err:true};admACRender()}});
+}
+function admACRender(){
+  var box=$("admACList"),r=admCurRow();if(!box)return;
+  var a=adm.ac&&adm.cur&&adm.ac.uid===adm.cur?adm.ac:null;
+  $("admACClear").disabled=!(a&&a.list&&a.list.length);
+  if(!r||!r.exists){box.innerHTML='<div class="acNone">—</div>';$("admACHint").textContent="";return}
+  if(!a){box.innerHTML='<div class="acNone">Lecture…</div>';return}
+  if(a.err){box.innerHTML='<div class="acNone">Lecture refusée : publie les règles Firebase (section anticheat).</div>';return}
+  if(!a.list.length){box.innerHTML='<div class="acNone">Rien à signaler.</div>';$("admACHint").textContent="Les détecteurs tournent dans le navigateur du joueur (inactivité, auto-clic, mouvements rejoués).";return}
+  var warn={macro:1,repete:1,xp_inactif:1};
+  box.innerHTML=a.list.map(function(e){return '<div class="acR'+(warn[e.r]?' warn':'')+'"><span class="acT">'+admDate(e.t)+'</span><span class="acM">'+esc(e.m||e.r)+'</span></div>'}).join("");
+  $("admACHint").textContent=a.list.length+" ligne"+(a.list.length>1?"s":"")+" (60 dernières).";
 }
 /* listener supplémentaire, sans toucher à l'affichage de la liste si la lecture est refusée */
 function admListenX(path,key){
@@ -5213,10 +5310,16 @@ document.querySelector("#admDlg thead").addEventListener("click",function(e){
 });
 $("admTb").addEventListener("click",function(e){
   var b=e.target.closest("button[data-uid]");if(!b)return;
-  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();admEKey="";$("admGEq").checked=false;admLoadDevs(adm.cur);admFill();
+  adm.cur=b.getAttribute("data-uid");admMsg("");$("admXAmt").value="";$("admLvl").value="";$("admPAmt").value="";admPointOpts();admGiftOpts();admEKey="";$("admGEq").checked=false;admLoadDevs(adm.cur);admLoadAc(adm.cur);admFill();
   try{$("admPDlg").showModal()}catch(x){$("admPDlg").setAttribute("open","")}
 });
-$("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null;try{admPassStop()}catch(e){}};
+$("admPClose").onclick=function(){$("admPDlg").close();adm.cur=null;try{admPassStop()}catch(e){}if(adm.acRef){adm.acRef.off();adm.acRef=null}adm.ac=null};
+$("admACClear").onclick=function(){
+  var r=admCurRow();if(!r)return;
+  if(!confirm("Effacer tout le journal anti-triche de "+r.pseudo+" ?\nCette action est définitive."))return;
+  $("admACClear").disabled=true;
+  db.ref("anticheat/"+r.uid).remove().then(function(){admMsg("Journal anti-triche de "+r.pseudo+" effacé.")}).catch(admFail);
+};
 
 
 /* ---- Messages privés entre admins ---- */
@@ -5425,6 +5528,8 @@ function admDetail(r){
   var g=u.games||{},gi=Object.keys(g);
   add("Parties",gi.length?gi.map(function(id){var x=g[id]||{};
     return esc(gameName(id))+" : "+(x.played||0)+" jouée"+((x.played||0)>1?"s":"")+", "+(x.wins||0)+" V / "+(x.draws||0)+" N / "+(x.losses||0)+" D"+(x.minutes?", "+x.minutes+" min":"")}).join("<br>"):"Aucune");
+  var xg=u.xpg||{},xgi=Object.keys(xg).filter(function(id){return +xg[id]>0}).sort(function(a,b){return xg[b]-xg[a]}),xgt=xgi.reduce(function(s,id){return s+(+xg[id]||0)},0);
+  add("XP par jeu",xgi.length?xgi.map(function(id){return esc(gameName(id))+" : "+Math.floor(xg[id])+" XP"}).join("<br>")+'<br><span class="muted">Total suivi : '+xgt+" XP</span>":"Aucune (rien gagné depuis la mise à jour)");
   var be=u.best||{},bi=Object.keys(be).filter(function(id){return be[id]>0});
   add("Records",bi.length?bi.map(function(id){var gm=GAMES.filter(function(x){return x.id===id})[0];return esc(gameName(id))+" : "+be[id]+" "+esc((gm&&gm.unit)||"pts")}).join("<br>"):"Aucun");
   var nb=admBlockedOf(r.uid).length;
@@ -5523,6 +5628,7 @@ function admFill(){
   $("admBDelete").hidden=!r.exists;
   $("admDet").innerHTML=admDetail(r);
   $("admSGift").hidden=!r.exists;admGiftHint();$("admSEquip").hidden=!r.exists;admEquipFill();try{bpAdmFill()}catch(e){}try{admTagEqFill()}catch(e){}try{admPassFill()}catch(e){}try{admLvlHint()}catch(e){}try{admSpHint()}catch(e){}
+  $("admSAC").hidden=!r.exists;try{admACRender()}catch(e){}
   $("admBDevGo").hidden=!(r.ban&&adm.devs&&adm.devs.uid===r.uid&&adm.devs.all&&adm.devs.all.some(function(d){return !adm.bdev[d]}));
   ["admRGo","admBBan","admBDelete"].forEach(function(id){$(id).disabled=self});
   if(self&&!$("admMsg").textContent)admMsg("C’est ton propre compte : actions sensibles désactivées (sauf l’XP).");
@@ -5637,7 +5743,7 @@ $("admMkWipe").onclick=function(){
 $("admRGo").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Réinitialiser "+r.pseudo+" ?\nXP à 0, stats et records effacés."+($("admRIcons").checked?"\nIcônes achetées retirées.":"")))return;
-  var up={xp:0,games:null,best:null,spent:null};
+  var up={xp:0,games:null,best:null,spent:null,xpg:null};
   if($("admRIcons").checked){up.owned=null;up.avatar="gelee"}
   db.ref("users/"+r.uid).update(up).then(function(){admMsg("Joueur réinitialisé.");toast(r.pseudo+" réinitialisé")}).catch(admFail);
 };

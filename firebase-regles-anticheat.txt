@@ -1,0 +1,33 @@
+RÈGLES FIREBASE — Suivi XP par jeu + Anti-triche (ajout du 19/12/2026)
+Ces deux blocs s'AJOUTENT aux règles ; ils ne modifient rien d'existant.
+
+1) users > $uid > "xpg"  (nouveau, à placer juste après "xt")
+   XP gagné par jeu (stat admin). Le joueur ne peut qu'augmenter chaque total, jamais le baisser.
+
+2) "anticheat"  (nouveau nœud à la racine, à côté de "wheelClaim")
+   Journal anti-triche. Le joueur ne peut qu'AJOUTER des lignes (ni modifier, ni supprimer).
+   Seul un admin peut tout lire et effacer le journal.
+
+users/$uid/xpg :
+{
+  ".validate": "newData.hasChildren() || root.child('admin').child(auth.uid).val() === true",
+  "$g": {
+    ".validate": "newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || !data.exists() || newData.val() >= data.val())"
+  }
+}
+
+anticheat :
+{
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$uid": {
+    ".read": "auth != null && (root.child('admin').child(auth.uid).val() === true || auth.uid === $uid)",
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    "$id": {
+      ".write": "auth != null && auth.uid === $uid && !data.exists() && newData.exists()",
+      ".validate": "root.child('admin').child(auth.uid).val() === true || (newData.hasChildren(['t','r']) && newData.child('t').isNumber() && newData.child('t').val() <= now && newData.child('t').val() > now - 300000 && newData.child('r').isString() && newData.child('r').val().length <= 40 && (!newData.child('m').exists() || (newData.child('m').isString() && newData.child('m').val().length <= 160)))",
+      "$f": {
+        ".validate": "$f === 't' || $f === 'r' || $f === 'm'"
+      }
+    }
+  }
+}
