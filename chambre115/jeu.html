@@ -919,7 +919,7 @@ function afterCatch(){if(NET.live){NET.afterCatch();return}
 /* =================================================== CACHETTES */
 function enterHide(h){P.hidden=h;P.hx=P.x;P.hz=P.z;
   const cx=(h.x+.5)*T,cz=(h.z+.5)*T,ex=(h.ex+.5)*T,ez=(h.ez+.5)*T;
-  P.x=cx;P.z=cz;P.yaw=Math.atan2(-(ex-cx),-(ez-cz));P.pitch=h.type==="lit"?-.02:0;
+  P.x=cx;P.z=cz;P.yaw=P.hy=Math.atan2(-(ex-cx),-(ez-cz));P.pitch=h.type==="lit"?-.02:0;
   $("hideov").className="fx "+h.type;SND.step(true);
   if(J.state==="chase"&&J.lastSeen&&playT-J.lastSeen.t<.5&&canSeeRaw())J.sawHide=true,J.hideCheck=h;
   hint(h.type==="lit"?"Caché sous le lit. [E] pour sortir":"Caché. [E] pour sortir")}
@@ -928,7 +928,7 @@ function leaveHide(force){const h=P.hidden;if(!h)return;P.hidden=null;$("hideov"
 
 /* =================================================== OBJETS EN MAIN */
 function pickItem(it){if(NET.live){const e={k:"pick",i:it.id};if(P.held){const fx=-Math.sin(P.yaw)*.5,fz=-Math.cos(P.yaw)*.5;let x=P.x+fx,z=P.z+fz;if(solidAt(P,x,z)||boxHit(P.l,x,z,.12))x=P.x,z=P.z;Object.assign(e,{h:P.held,l:P.l,x:r2(x),y:r2(P.y+.01),z:r2(z)})}NET.act(e);return}if(P.held)dropHeld();P.held=it.item;removeItem(it);SND.pick();updHeld();msg(ITEMS[it.item].n+" ramassé(e)",1.6)}
-function dropHeld(silent){if(!P.held)return;const fx=-Math.sin(P.yaw)*.5,fz=-Math.cos(P.yaw)*.5;let x=P.x+fx,z=P.z+fz;if(solidAt(P,x,z)||boxHit(P.l,x,z,.12))x=P.x,z=P.z;
+function dropHeld(silent){if(!P.held)return;if(P.hidden&&!silent){msg("Pas ici : tu es caché(e)",1.4);return}const fx=-Math.sin(P.yaw)*.5,fz=-Math.cos(P.yaw)*.5;let x=P.x+fx,z=P.z+fz;if(solidAt(P,x,z)||boxHit(P.l,x,z,.12))x=P.x,z=P.z;
   if(NET.live){const h=P.held;P.held=null;updHeld();if(!silent)SND.drop();NET.act({k:"drop",h,l:P.l,x:r2(x),y:r2(P.y+.01),z:r2(z),q:silent?1:0});return}
   placeItem(P.held,P.l,x,P.y+.01,z);P.held=null;updHeld();if(TUTO)TUTO.dropped=true;if(!silent){SND.drop();makeNoise(P.x,P.z,P.l,9)}}
 function updHeld(){const h=$("held");if(P.held){h.style.display="block";h.textContent="En main : "+ITEMS[P.held].n+(isTouch?"":"   [G] lâcher")}else h.style.display="none"}
@@ -969,14 +969,14 @@ function interact(){
         if(d.lock.main){mainInteract();return}
         if(d.lock.night){SND.deny();return}
         if(d===garageDoor())discover("minibus");
-        if(P.held===d.lock.item&&NET.live){NET.act({k:"unlock",d:doors.indexOf(d)});return}if(P.held===d.lock.item){useHeld();d.lock=null;SND.lock();msg("Déverrouillé",1.5);setDoor(d,true);return}
+        if(P.held===d.lock.item&&NET.live){NET.act({k:"unlock",d:doors.indexOf(d)});return}if(P.held===d.lock.item){useHeld();d.lock=null;xpStep("door");SND.lock();msg("Déverrouillé",1.5);setDoor(d,true);return}
         SND.deny();msg("C’est fermé à clé. Il faut : "+ITEMS[d.lock.item].n,2.2);return}
       if(NET.live){NET.act({k:"door",d:doors.indexOf(d),o:d.target<.5?1:0});break}setDoor(d,d.target<.5);break}
     default:if(it.act)it.act()}}
 function mainInteract(){const L=mainDoor.locks;if(NET.live){if(P.held==="cle_cadenas"&&L.cadenas){NET.act({k:"main",w:"cadenas"});return}if(P.held==="pince"&&L.chaine){NET.act({k:"main",w:"chaine"});return}if(L.code){openPad(CODE.main,()=>NET.act({k:"main",w:"code"}));return}if(!L.cadenas&&!L.chaine){if(mainDoor.lock)NET.act({k:"main",w:"open"});return}SND.deny();msg("La porte est bloquée par : "+[L.cadenas&&"un cadenas",L.chaine&&"une chaîne"].filter(Boolean).join(" et "),2.2);return}
-  if(P.held==="cle_cadenas"&&L.cadenas){useHeld();L.cadenas=false;mainDoor.padM.visible=false;SND.lock();makeNoise(P.x,P.z,P.l,6);msg("Cadenas ouvert",1.6);return}
-  if(P.held==="pince"&&L.chaine){useHeld();L.chaine=false;mainDoor.chainM.visible=false;SND.lock();SND.drop();makeNoise(P.x,P.z,P.l,10);msg("Chaîne coupée !",1.6);return}
-  if(L.code){openPad(CODE.main,()=>{L.code=false;mainDoor.kpM.material.emissive.setHex(0x30ff60);SND.ok();msg("Code accepté",1.6)});return}
+  if(P.held==="cle_cadenas"&&L.cadenas){useHeld();L.cadenas=false;xpStep("cadenas");mainDoor.padM.visible=false;SND.lock();makeNoise(P.x,P.z,P.l,6);msg("Cadenas ouvert",1.6);return}
+  if(P.held==="pince"&&L.chaine){useHeld();L.chaine=false;xpStep("chaine");mainDoor.chainM.visible=false;SND.lock();SND.drop();makeNoise(P.x,P.z,P.l,10);msg("Chaîne coupée !",1.6);return}
+  if(L.code){openPad(CODE.main,()=>{L.code=false;xpStep("code");mainDoor.kpM.material.emissive.setHex(0x30ff60);SND.ok();msg("Code accepté",1.6)});return}
   if(!L.cadenas&&!L.chaine&&!L.code){mainDoor.lock=null;mainDoor.target=1;SND.creak(mainDoor.pivot.position,Gd);makeNoise(P.x,P.z,P.l,14);return}
   SND.deny();msg("La porte est bloquée par : "+[L.cadenas&&"un cadenas",L.chaine&&"une chaîne"].filter(Boolean).join(" et "),2.2)}
 
@@ -986,7 +986,7 @@ function readNote(it){noteOpen=it;
   if(/^Post-it/.test(it.title))KN.post.add(it);if(/^Registre/.test(it.title))KN.reg=true;if(/^Affiche/.test(it.title))setTimeout(()=>discover("courant"),400);if(/^Planches/.test(it.title))setTimeout(()=>discover("tunnel"),400);
   const n=$("note");n.innerHTML="<h3>"+it.title+"</h3>"+it.text+"<small>"+(isTouch?"Touche pour fermer":"[E] ou clic pour fermer")+"</small>";n.style.display="block";SND.tone(300,.1,"triangle",.03);
   if(it.spark){LVG[it.l].remove(it.spark);it.spark=null}
-  if(it.page&&!it.got&&NET.live){NET.act({k:"page",n:notes.indexOf(it)})}else if(it.page&&!it.got){it.got=true;pages++;LVG[it.l].remove(it.m);const i=INTER.indexOf(it.m);if(i>=0)INTER.splice(i,1);
+  if(it.page&&!it.got&&NET.live){NET.act({k:"page",n:notes.indexOf(it)})}else if(it.page&&!it.got){it.got=true;xpStep("page");pages++;LVG[it.l].remove(it.m);const i=INTER.indexOf(it.m);if(i>=0)INTER.splice(i,1);
     msg(pages<5?"Page du journal "+pages+" / 5 — il en reste "+(5-pages)+".<br><small>Le miroir de la chambre 115 peut t’indiquer où chercher.</small>":"Les 5 pages ! Rapporte-les sur le lit de la chambre 115.",4)}
   if(it.digit&&!noteGot[it.digit])noteGot[it.digit]=1;
   if(it.reg&&!noteGot.reg)noteGot.reg=1;
@@ -1014,7 +1014,7 @@ function padKey(k){if(!padCb)return;if(k==="C"){padVal="";}else if(k==="OK"){if(
 
 /* =================================================== MISE EN PLACE D'UNE PARTIE */
 const SPOTS=[
-  [U,3,16],[U,9,18],[U,15,16],[U,21,12],[U,27,18],[U,3,25],[U,15,27],[U,21,30],[U,10,21],[U,28,13],[U,23,22],[U,17,25],
+  [U,3,16],[U,9,18],[U,15,16],[U,21,15],[U,27,18],[U,3,25],[U,15,27],[U,21,30],[U,10,21],[U,28,13],[U,23,22],[U,17,25],
   [Gd,7,18],[Gd,9,12],[Gd,13,12],[Gd,20,19],[Gd,28,15],[Gd,24,16],[Gd,2,30,"bureau"],[Gd,4,25,"bureau"],[Gd,11,31],[Gd,7,24],[Gd,20,31],[Gd,24,28],[Gd,2,2,"garage"],[Gd,8,7,"garage"],[Gd,28,9],[Gd,12,3],[Gd,16,12],
   [B,6,16],[B,13,23],[B,10,16],[B,18,23],[B,22,15],[B,28,23],[B,29,16],[B,27,22],[B,12,13],[B,25,12],[B,7,12]];
 const PAGES=[
@@ -1034,13 +1034,13 @@ function setupGame0(){
   resetCarnet();makeCodes();pages=0;power=false;planks=true;grille=true;minibus={batterie:false,jerrican:false,cle_contact:false};tableau={fus:0,lever:false};
   for(const k in noteGot)delete noteGot[k];
   P.held=null;P.batt=1;updHeld();
-  setPower(false);gateMesh.position.x=0;plankG.visible=true;grilleG.position.y=0;tableauM.lever.rotation.x=.6;tableauM.fuses.forEach(f=>f.visible=false);
+  setPower(false);gateMesh.position.x=0;plankG.visible=true;plankG.children.forEach(m=>{if(!INTER.includes(m))INTER.push(m)});if(grilleG.userData.pad)grilleG.userData.pad.material.emissive.setHex(0x300a0a);grilleG.position.y=0;tableauM.lever.rotation.x=.6;tableauM.fuses.forEach(f=>f.visible=false);
   minibusParts.forEach(m=>m.visible=false);
   // objets aléatoires
   const spots=SPOTS.map(s=>s.slice()).sort(()=>rnd()-.5);
-  const take=(avoid)=>{const i=spots.findIndex(s=>!avoid||s[3]!==avoid);return i<0?spots.pop():spots.splice(i,1)[0]};
+  const take=(avoid)=>{const i=spots.findIndex(s=>!avoid||!s[3]||(avoid==="cles"?false:s[3]!==avoid));return i<0?spots.pop():spots.splice(i,1)[0]};
   const put=(kind,avoid)=>{const s=take(avoid);const yy=LY[s[0]]+.01;placeItem(kind,s[0],(s[1]+.3+rnd()*.4)*T,yy,(s[2]+.3+rnd()*.4)*T)};
-  put("cle_bureau","bureau");put("cle_garage","garage");
+  put("cle_bureau","cles");put("cle_garage","cles");
   ["cle_cadenas","pince","batterie","jerrican","cle_contact","pied_biche","fusible","fusible","fusible"].forEach(k=>put(k));
   if(diff===2){put("piles");put("piles")}
   // chiffres du code de la porte
@@ -1083,11 +1083,11 @@ function buildSpecial(){
   // planches devant le tunnel
   plankG=new THREE.Group();const pm=new THREE.MeshLambertMaterial({color:0x5a4330});
   for(let i=0;i<5;i++){const p=new THREE.Mesh(new THREE.BoxGeometry(1.25,.22,.06),pm);p.position.set(20.5*T,LY[B]+.3+i*.45,25.85*T);p.rotation.z=(rnd()-.5)*.25;plankG.add(p)}
-  LVG[B].add(plankG);plankG.children.forEach(m=>interMesh(m,{kind:"x",label:()=>P.held==="pied_biche"?"Arracher les planches":"Planches clouées (il faut un pied-de-biche)",act:()=>{if(P.held!=="pied_biche"){SND.deny();msg("Il faut un pied-de-biche",1.8);return}if(NET.live){NET.act({k:"planks"});return}useHeld();planks=false;plankG.visible=false;plankG.children.forEach(m=>{const i=INTER.indexOf(m);if(i>=0)INTER.splice(i,1)});SND.drop();SND.noise(.6,"lowpass",900,1,.6);makeNoise(P.x,P.z,P.l,13);msg("Les planches cèdent… un tunnel !",2)}}));
+  LVG[B].add(plankG);plankG.children.forEach(m=>interMesh(m,{kind:"x",label:()=>P.held==="pied_biche"?"Arracher les planches":"Planches clouées (il faut un pied-de-biche)",act:()=>{if(P.held!=="pied_biche"){SND.deny();msg("Il faut un pied-de-biche",1.8);return}if(NET.live){NET.act({k:"planks"});return}useHeld();planks=false;xpStep("planks");plankG.visible=false;plankG.children.forEach(m=>{const i=INTER.indexOf(m);if(i>=0)INTER.splice(i,1)});SND.drop();SND.noise(.6,"lowpass",900,1,.6);makeNoise(P.x,P.z,P.l,13);msg("Les planches cèdent… un tunnel !",2)}}));
   // grille du tunnel (digicode)
   grilleG=new THREE.Group();for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.04,2.3,.04),bars);b.position.set(20*T+.1+i*.2,LY[B]+1.15,30.5*T);grilleG.add(b)}
   const gpad=new THREE.Mesh(new THREE.BoxGeometry(.14,.2,.05),new THREE.MeshLambertMaterial({color:0x222426,emissive:0x300a0a}));gpad.position.set(20*T+.08,LY[B]+1.3,30.35*T);
-  LVG[B].add(grilleG);LVG[B].add(gpad);grilleG.userData.pad=gpad;interMesh(gpad,{kind:"x",label:()=>grille?"Taper le code de la grille":"",act:()=>{if(!grille)return;openPad(CODE.tunnel,()=>{if(NET.live){NET.act({k:"grille"});return}grille=false;grilleG.position.y=2.2;gpad.material.emissive.setHex(0x30ff60);SND.ok();SND.creak(grilleG.position,B);msg("La grille se lève…",2)})}});
+  LVG[B].add(grilleG);LVG[B].add(gpad);grilleG.userData.pad=gpad;interMesh(gpad,{kind:"x",label:()=>grille?"Taper le code de la grille":"",act:()=>{if(!grille)return;openPad(CODE.tunnel,()=>{if(NET.live){NET.act({k:"grille"});return}grille=false;xpStep("grille");grilleG.position.y=2.2;gpad.material.emissive.setHex(0x30ff60);SND.ok();SND.creak(grilleG.position,B);msg("La grille se lève…",2)})}});
   // tableau électrique (chaufferie)
   const tb=new THREE.Group(),bx=new THREE.Mesh(new THREE.BoxGeometry(.08,1,.8),new THREE.MeshLambertMaterial({color:0x5a5f62}));tb.add(bx);
   tableauM.fuses=[];for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.1,8),new THREE.MeshLambertMaterial({color:0xd8c070}));f.rotation.z=Math.PI/2;f.position.set(-.06,.15,-.22+i*.22);f.visible=false;tb.add(f);tableauM.fuses.push(f)}
@@ -1121,14 +1121,14 @@ function buildSpecial(){
   addFix(U,9.5,28,0xff2010);
 }
 function tableauLabel(){if(power)return"Le courant est rétabli";if(P.held==="fusible")return"Installer le fusible ("+tableau.fus+"/3)";if(tableau.fus<3)return"Tableau électrique : "+tableau.fus+"/3 fusibles";return"Relever le levier principal"}
-function tableauAct(){if(power)return;if(NET.live){if(P.held==="fusible"&&tableau.fus<3){NET.act({k:"fuse"});return}if(tableau.fus<3){SND.deny();msg("Il manque des fusibles ("+tableau.fus+"/3)",1.8);return}NET.act({k:"power"});return}if(P.held==="fusible"){useHeld();tableauM.fuses[tableau.fus].visible=true;tableau.fus++;SND.lock();msg("Fusible installé ("+tableau.fus+"/3)",1.6);return}
+function tableauAct(){if(power)return;if(NET.live){if(P.held==="fusible"&&tableau.fus<3){NET.act({k:"fuse"});return}if(tableau.fus<3){SND.deny();msg("Il manque des fusibles ("+tableau.fus+"/3)",1.8);return}NET.act({k:"power"});return}if(P.held==="fusible"){useHeld();xpStep("fuse");tableauM.fuses[tableau.fus].visible=true;tableau.fus++;SND.lock();msg("Fusible installé ("+tableau.fus+"/3)",1.6);return}
   if(tableau.fus<3){SND.deny();msg("Il manque des fusibles ("+tableau.fus+"/3)",1.8);return}
-  tableauM.lever.rotation.x=-.6;setPower(true);SND.power();makeNoise(J.x,J.z,J.l,99);J.state="investigate";J.target={l:B,x:10,z:18};J.repath=0;
+  tableauM.lever.rotation.x=-.6;setPower(true);xpStep("power");SND.power();makeNoise(J.x,J.z,J.l,99);J.state="investigate";J.target={l:B,x:10,z:18};J.repath=0;
   sayJ(VL.power);msg("Le courant revient… le portail de la cour s’ouvre !",3)}
 function setPower(on){power=on;amb.intensity=HD?(on?AMB_HD*1.6:AMB_HD):(on?.36:.22);LMMATS.forEach(m=>{m.lightMapIntensity=on?LMI*1.6:LMI;if(m.userData.nm==="neon_off"){m.emissive.setHex(on?0xc8f0dc:0);m.emissiveIntensity=2}});if(gateMesh){gateMesh.userData.lamp.material.color.setHex(on?0x00aa30:0x550000)}}
 function minibusLabel(){const m=minibus,need=[];if(!m.batterie)need.push("batterie");if(!m.jerrican)need.push("essence");if(!m.cle_contact)need.push("clé");
   if(P.held&&P.held in m&&!m[P.held])return"Installer : "+ITEMS[P.held].n;if(!need.length)return"Démarrer le minibus et foncer !";return"Minibus — il manque : "+need.join(", ")}
-function minibusAct(){const m=minibus;if(NET.live){if(P.held&&P.held in m&&!m[P.held]){NET.act({k:"mb",p:P.held});return}if(m.batterie&&m.jerrican&&m.cle_contact){SND.engine();NET.act({k:"end",n:2});return}SND.deny();return}if(P.held&&P.held in m&&!m[P.held]){const k=useHeld();m[k]=true;minibusParts[["batterie","jerrican","cle_contact"].indexOf(k)].visible=true;SND.lock();makeNoise(P.x,P.z,P.l,6);msg(ITEMS[k].n+" installé(e)",1.6);return}
+function minibusAct(){const m=minibus;if(NET.live){if(P.held&&P.held in m&&!m[P.held]){NET.act({k:"mb",p:P.held});return}if(m.batterie&&m.jerrican&&m.cle_contact){SND.engine();NET.act({k:"end",n:2});return}SND.deny();return}if(P.held&&P.held in m&&!m[P.held]){const k=useHeld();m[k]=true;xpStep("mb");minibusParts[["batterie","jerrican","cle_contact"].indexOf(k)].visible=true;SND.lock();makeNoise(P.x,P.z,P.l,6);msg(ITEMS[k].n+" installé(e)",1.6);return}
   if(m.batterie&&m.jerrican&&m.cle_contact){SND.engine();makeNoise(P.x,P.z,P.l,99);ending(2);return}SND.deny()}
 const MIRROR=["Dans le miroir, la chambre est propre, les lits sont faits. Sur le bureau : « Saint-Aubin, rentrée 2025 ».","Un instant, tu vois quelqu’un assis sur le lit derrière toi. Tu te retournes. Personne.","Sur la buée du miroir, un doigt invisible écrit : « 5 PAGES ».","Le miroir montre le couloir. Tout au bout, une silhouette très grande, immobile. Elle te regarde.","« Rapporte-les ici. Ligne 115. »"];
 let mirrorI=0;
@@ -1151,9 +1151,9 @@ function startNight(){NET.world=true;
   $("black").style.transition="opacity 2.5s";$("black").style.opacity=0;
   SND.ambLevel(1);SND.chase(0);
   setTimeout(()=>{if(state!=="play")return;SND.bell(null);setTimeout(()=>say(VL.night,.9,false,{x:9.5*T,y:LY[U]+1.6,z:22*T,l:U}),1300)},1500);
-  setTimeout(()=>{if(state!=="play")return;d115.lock=null;SND.lock();msg("Clic… la porte de la chambre 115 s’est déverrouillée.",3)},night===1?9000:6000);
+  const tok=startNight.tok=(startNight.tok||0)+1;setTimeout(()=>{if(tok!==startNight.tok||state==="menu"||state==="end"||TUTO)return;d115.lock=null;if(state==="play"||state==="pause"||state==="carnet"){SND.lock();msg("Clic… la porte de la chambre 115 s’est déverrouillée.",3)}},night===1?9000:6000);
   updTL();lockPointer()}
-function updTL(){$("tl").innerHTML="NUIT <b>"+night+"</b> / "+maxN+"<br>Pages : "+pages+" / 5"+(power?"<br>⚡ Courant rétabli":"")+"<div class='ctl"+(KN.new?" nw":"")+"'>"+(isTouch?"CARNET":"[Tab] Carnet")+" · "+PISTES.filter(p=>KN[p.id]).length+"/5 pistes</div>"+(NET.live?NET.teamHTML():"")}
+function updTL(){const _h="NUIT <b>"+night+"</b> / "+maxN+"<br>Pages : "+pages+" / 5"+(power?"<br>⚡ Courant rétabli":"")+"<div class='ctl"+(KN.new?" nw":"")+"'>"+(isTouch?"CARNET":"[Tab] Carnet")+" · "+PISTES.filter(p=>KN[p.id]).length+"/5 pistes</div>"+(NET.live?NET.teamHTML():"");if(_h!==updTL.h){updTL.h=_h;$("tl").innerHTML=_h}}
 
 /* =================================================== CARNET (pistes de sortie) */
 const KN={post:new Set(),reg:false,new:0};
@@ -1225,7 +1225,7 @@ function startTuto(){TUTO={carnet:false,step:0,t:0,look:0,move:0,lamp:0,read:fal
   J.x=28.5*T;J.z=14*T;J.l=B;J.y=LY[B];J.state="tuto";J.path=[];if(julie)julie.visible=false;
   clock=21*60+40;night=0;$("black").style.transition="opacity 2s";$("black").style.opacity=0;SND.ambLevel(1);SND.chase(0);
   $("hud").style.display="block";if(isTouch)$("touch").style.display="block";$("menu").style.display="none";tutoPanel();lockPointer();
-  $("tl").innerHTML="NUIT <b>0</b> · entraînement"}
+  updTL.h="";$("tl").innerHTML="NUIT <b>0</b> · entraînement"}
 function tutoUpdate(dt){if(!TUTO)return;const S=TUTO,st=TSTEPS[S.step];S.t+=dt;tutoMarker(dt);
   let dy=Math.abs(P.yaw-S.lastYaw);S.lastYaw=P.yaw;if(S.step===1)S.look+=Math.min(dy,.3);
   if(S.step===8&&P.crouch>.6)S.crouch+=dt;if(S.step===9&&P.run)S.run+=dt;
@@ -1275,7 +1275,7 @@ function ending(n){if(NET.live&&!NET.applying){NET.act({k:"end",n});return}if(st
   if(win){score=1000+pages*150+(maxN-night+1)*250+[0,400,900][diff]+(n===5?1000:0);}else score=pages*100;
   const best=+(LS.get(REC)||0);if(score>best)LS.set(REC,score);
   const got=finsGot()|(1<<n);LS.set(FINS_KEY,got);
-  const M=PM();try{if(M&&M.user&&M.user()&&playT>=60)M.addResult(ID,win?"win":"loss")}catch(e){}
+  const M=PM();try{if(M&&M.user&&M.user()&&playT>=60){M.addResult(ID,win?"win":"loss");if(win)xpGain([5,10,15][diff],true)}}catch(e){}
   if(n===6){SND.bell(null);setTimeout(()=>say(VL.toujours,1),900)}
   if(n===5){setTimeout(()=>say(VL.present,.8,true),700)}
   const e=$("end"),f=FINS[n];e.innerHTML="<div class='fin'>FIN "+n+" / 6</div><h2>"+f.t.toUpperCase()+"</h2><p>"+f.x+"</p><div class='sc'>Score : "+score.toLocaleString("fr-FR")+(score>best?" — nouveau record !":"")+"<br>Fins découvertes : "+countBits(got)+" / 6</div><button class='btn' id='bEnd'>"+(NET.live?"Retour au salon":"Retour au menu")+"</button>";
@@ -1285,13 +1285,13 @@ function countBits(v){let c=0;for(let i=1;i<=6;i++)if(v&(1<<i))c++;return c}
 
 /* =================================================== MENU */
 let selDiff=+(LS.get("c115_diff")||1);
-function toMenu(){if(TUTO){TUTO=null;const t=$("tuto");if(t)t.style.display="none";$("msg").style.top="";if(TMARK)TMARK.visible=false;const ar=$("tarrow");if(ar)ar.style.display="none"}state="menu";$("coop").style.display="none";$("menu").classList.remove("cl");$("cspec").style.display="none";$("menu").style.display="flex";$("hud").style.display="none";$("touch").style.display="none";$("pause").style.display="none";$("panel").style.display="none";$("mainb").style.display="flex";if(julie)julie.visible=false;SND.ambLevel(.25);SND.chase(0);$("black").style.opacity=.6}
+function toMenu(){$("red").style.opacity=0;$("hideov").className="fx";P.hidden=null;if(state==="scare")camera.position.set(0,0,0);if(TUTO){TUTO=null;const t=$("tuto");if(t)t.style.display="none";$("msg").style.top="";if(TMARK)TMARK.visible=false;const ar=$("tarrow");if(ar)ar.style.display="none"}state="menu";$("coop").style.display="none";$("menu").classList.remove("cl");$("cspec").style.display="none";$("menu").style.display="flex";$("hud").style.display="none";$("touch").style.display="none";$("pause").style.display="none";$("panel").style.display="none";$("mainb").style.display="flex";if(julie)julie.visible=false;SND.ambLevel(.25);SND.chase(0);$("black").style.opacity=.6}
 document.querySelectorAll("#diff .btn").forEach(b=>{b.classList.toggle("sel",+b.dataset.d===selDiff);b.onclick=()=>{selDiff=+b.dataset.d;LS.set("c115_diff",selDiff);document.querySelectorAll("#diff .btn").forEach(x=>x.classList.toggle("sel",x===b))}});
 $("bQual").textContent="Graphismes : "+(Q.hi?"Haute qualité":"Chromebook");
 $("bQual").onclick=()=>{Q.hi=!Q.hi;LS.set("c115_q",Q.hi?1:0);$("bQual").textContent="Graphismes : "+(Q.hi?"Haute qualité":"Chromebook");applyQuality()};
 function panel(html){const p=$("panel");p.innerHTML=html+"<br><button class='btn' id='bBack'>Retour</button>";p.style.display="block";$("mainb").style.display="none";$("bBack").onclick=()=>{p.style.display="none";$("mainb").style.display="flex"}}
 $("bHow").onclick=()=>panel("<h2>COMMENT JOUER</h2>Tu te réveilles dans la <b>chambre 115</b> de l’internat Saint-Aubin. Julie, la CPE, fait sa ronde : tout élève hors de sa chambre après <b>21h45</b> sera puni.<br><br>"+
-  "<b>Clavier :</b> ZQSD / WASD ou flèches pour bouger · souris pour regarder · <b>Maj</b> courir · <b>Ctrl / C</b> s’accroupir · <b>E</b> ou clic interagir · <b>F</b> lampe · <b>G</b> lâcher l’objet · <b>Échap</b> pause.<br>"+
+  "<b>Clavier :</b> ZQSD / WASD ou flèches pour bouger · souris pour regarder · <b>Maj</b> courir · <b>C</b> (ou Ctrl) s’accroupir · <b>E</b> ou clic interagir · <b>F</b> lampe · <b>G</b> lâcher l’objet · <b>Échap</b> pause.<br>"+
   "<b>Tactile :</b> joystick à gauche, glisse à droite pour regarder, boutons pour agir.<br><br>"+
   "• Tu ne tiens qu’<b>un objet à la fois</b>.<br>• Julie <b>entend</b> : courir, faire tomber un objet, marcher sur du verre, les portes.<br>• Tu l’entends arriver au <b>cliquetis de ses clés</b>.<br>• Cache-toi sous les lits, dans les casiers ou les armoires. Si elle te voit entrer, elle viendra vérifier…<br>• Chaque fois qu’elle t’attrape, une nuit passe. Après la dernière nuit… tu restes ici pour toujours.<br><br><b>6 fins</b> à découvrir : la porte d’entrée, le minibus, le tunnel, le courant… et la vérité sur la chambre 115.");
 $("bFins").onclick=()=>{const g=finsGot();let h="<h2>FINS DÉCOUVERTES ("+countBits(g)+"/6)</h2>";for(let i=1;i<=6;i++)h+=(g&(1<<i)?"✅ <b>"+FINS[i].t+"</b>":"❔ ???")+"<br>";h+="<br>Record : "+(+(LS.get(REC)||0)).toLocaleString("fr-FR")+" pts";panel(h)};
@@ -1304,6 +1304,7 @@ $("bPlay").onclick=()=>{SND.init();if(AC&&AC.state==="suspended")AC.resume();dif
   if(LS.get("c115_tuto")!=="1"){playT=0;startTuto();return}
   startGameNight1()};
 $("bTuto").onclick=()=>{SND.init();if(AC&&AC.state==="suspended")AC.resume();diff=selDiff;maxN=[7,5,3][diff];playT=0;startTuto()};
+let actT=0;["pointerdown","keydown","touchstart"].forEach(n=>addEventListener(n,()=>{if(AC&&AC.state==="suspended")try{AC.resume()}catch(e){}},true));
 $("bResume").onclick=()=>{$("pause").style.display="none";state="play";lockPointer()};
 $("bQuit").onclick=()=>{$("pause").style.display="none";if(NET.on){NET.leave();return}toMenu()};
 $("bCoop").onclick=()=>{SND.init();if(AC&&AC.state==="suspended")AC.resume();NET.menu()};
@@ -1325,7 +1326,7 @@ addEventListener("keydown",e=>{const k=e.code;keys[k]=true;
   else if(k==="KeyF"){P.lamp=!P.lamp;SND.tone(1800,.03,"square",.04);if(TUTO)TUTO.lamp++}
   else if(k==="KeyG")dropHeld();
   else if(k==="Escape"&&!document.pointerLockElement)pauseGame();
-  if(/Arrow|Space/.test(k))e.preventDefault()});
+  if(/Arrow|Space/.test(k)||((e.ctrlKey||e.metaKey)&&/^Key/.test(k)))e.preventDefault()});
 addEventListener("keyup",e=>{keys[e.code]=false});
 document.addEventListener("pointerlockchange",()=>{if(!document.pointerLockElement&&state==="play"&&!noteOpen&&!padCb&&!isTouch&&!(TUTO&&TUTO.step===TSTEPS.length-1))pauseGame()});
 function pauseGame(){if(state!=="play")return;state="pause";$("pnote").style.display=NET.live?"block":"none";$("bQuit").textContent=NET.live?"Quitter la partie":"Menu principal";$("pause").style.display="flex"}
@@ -1344,7 +1345,7 @@ if(isTouch){
   tbtn("LAMPE",104,120,()=>{P.lamp=!P.lamp;if(TUTO)TUTO.lamp++});
   tbtn("LÂCHER",184,40,()=>dropHeld());
   tbtn("CARNET",184,120,()=>{state==="carnet"?closeCarnet():openCarnet()});
-  tbtn("❚❚",24,window.innerHeight-160,()=>pauseGame());
+  {const pb=tbtn("❚❚",24,0,()=>pauseGame());pb.style.bottom="";pb.style.top="90px"}
   const st=$("stick"),kn=$("knob");
   st.addEventListener("touchstart",e=>{e.preventDefault();TS.stick=e.changedTouches[0].identifier},{passive:false});
   addEventListener("touchmove",e=>{for(const t of e.changedTouches){
@@ -1361,7 +1362,7 @@ const gctx=$("grain").getContext("2d"),gimg=gctx.createImageData(320,200);
 function grain(){const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=(Math.random()*255)|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gctx.putImageData(gimg,0,0)}
 function playerUpdate(dt){
   if(P.lock)return;
-  if(P.hidden){P.yaw=clamp(P.yaw,P.yaw-1,P.yaw+1);return}
+  if(P.hidden){P.yaw=clamp(P.yaw,P.hy-1.1,P.hy+1.1);P.stam=Math.min(1,P.stam+dt/5);return}
   let fx=0,fz=0;
   if(keys.KeyW||keys.KeyZ||keys.ArrowUp)fz-=1;if(keys.KeyS||keys.ArrowDown)fz+=1;if(keys.KeyA||keys.KeyQ||keys.ArrowLeft)fx-=1;if(keys.KeyD||keys.ArrowRight)fx+=1;
   if(isTouch){fx+=TS.mx;fz+=TS.mz}
@@ -1430,7 +1431,7 @@ function loop(now){requestAnimationFrame(loop);
   let dt=(now-last)/1000;last=now;if(dt>.1)dt=.1;
   // (grain VHS désactivé : image propre)
   if(NET.live){NET.frame(dt)}else{
-  if(state==="play"){playT+=dt;playerUpdate(dt);if(TUTO){tutoJulie(dt);tutoUpdate(dt)}else{julieUpdate(dt);discoverUpdate(dt)}doorsUpdate(dt)}
+  if(state==="play"){playT+=dt;actT+=dt;playerUpdate(dt);if(TUTO){tutoJulie(dt);tutoUpdate(dt)}else{julieUpdate(dt);discoverUpdate(dt)}doorsUpdate(dt)}
   else if(state==="scare"){scareUpdate(dt)}
   if(mixer&&(state==="play"||state==="scare"))mixer.update(dt);}
   if(state!=="menu"&&state!=="end"){camUpdate(dt);fixtures(dt);hudUpdate(dt);audioUpdate(dt);ambienceUpdate(dt,now/1000);glowUpdate(now/1000)}
@@ -1449,6 +1450,12 @@ function menuCam(t){P.l=U;for(let l=0;l<NL;l++)LVG[l].visible=l===U;camera.posit
      (au plus tard au bout de 90 s). Tout le monde attrapé = la nuit est perdue. */
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 let NID=0;
+/* XP de progression (en plus des 5 XP/min du site) : multipliée par la difficulté (×0,75 / ×1 / ×1,5).
+   Envoyée une à une (le site accepte un bonus toutes les 4 s par jeu) ; en coop, toute l'équipe la reçoit. */
+const XPS={page:3,door:2,cadenas:3,chaine:3,code:3,planks:3,grille:4,fuse:2,power:4,mb:3},xpQ=[];let xpBusy=0;
+function xpGain(n,raw){if(TUTO)return;const M=PM();if(!M||!M.addXp||!M.user||!M.user())return;n=raw?n:Math.max(1,Math.round(n*[.75,1,1.5][diff]));xpQ.push(Math.min(15,n))}
+function xpStep(k){if(TUTO||(typeof NET!=="undefined"&&NET.replaying))return;if(XPS[k])xpGain(XPS[k])}
+setInterval(()=>{if(!xpQ.length||Date.now()<xpBusy)return;const M=PM();if(!M||!M.addXp){xpQ.length=0;return}const n=xpQ.shift();try{M.addXp(ID,n,false)}catch(e){}xpBusy=Date.now()+4600},400);
 const r2=v=>Math.round(v*100)/100;
 function angL(a,b,k){let d=b-a;d=((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k}
 function jTargets(){if(!NET.on||!NET.live)return [{id:"me",me:true,x:P.x,z:P.z,y:P.y,l:P.l,hidden:P.hidden,crouch:P.crouch,lamp:P.lamp,lock:P.lock,play:state==="play"}];return NET.targets()}
@@ -1459,7 +1466,7 @@ const NET=(function(){
   const N={on:false,host:false,live:false,world:false,over:false,applying:false,replaying:false,uid:null,name:"",code:null,slot:0,pub:false,hostUid:null,m:null,d:1,vk:""};
   let db=null,fb=null,off=0,offs=[],gid=null,seen=new Set(),evRef=null,evCb=null,rqRef=null,rqCb=null,pRef=null,pCbs=[],jRef=null,jCb=null,listRef=null,listCb=null,LIST={},hbT=null,spIdx=0,endT=null;
   const RP={},H={},CAUGHT={},JB=[];
-  let lastSend=0,lastSent=null,lastJ=0,lastJs="",vn=0,jvn=-1,lastNoise=0,lastNoiseR=0,jPrev="patrol",jTgPrev="",teamT=0;
+  let pend=null,lastSend=0,lastSent=null,lastJ=0,lastJs="",vn=0,jvn=-1,lastNoise=0,lastNoiseR=0,jPrev="patrol",jTgPrev="",teamT=0;
 
   /* ---------- outils ---------- */
   function ctx(){const M=PM();let u=null,d=null;try{u=M&&M.user&&M.user();d=M&&M.db&&M.db()}catch(e){}if(!u||!d)return null;db=d;try{fb=window.parent.firebase}catch(e){fb=null}return {u,db:d}}
@@ -1643,6 +1650,7 @@ const NET=(function(){
   function act(e){
     if(!N.live||N.over)return;e.u=N.uid;
     if(e.k==="end"){if(N.endSent)return;N.endSent=true;setTimeout(()=>{N.endSent=false},2500)}
+    if(e.k==="pick"||e.k==="take")pend={i:e.i,t:performance.now()};
     if(e.x==null){e.x=r2(P.x);e.z=r2(P.z);e.l=P.l}
     clean(e);
     if(N.host)hostReq(e);else R("rq").push(e).catch(()=>{});
@@ -1654,17 +1662,17 @@ const NET=(function(){
     if(!N.host||!N.live||N.over||!v||!v.u||!N.m||!N.m[v.u])return;
     switch(v.k){
       case"nz":if(N.world)makeNoise(+v.x||0,+v.z||0,v.l|0,Math.min(+v.r||0,16));return;
-      case"pick":if(!itemById(v.i))return;break;
+      case"pick":if(!itemById(v.i)||(v.h&&H[v.u]!==v.h))return;break;
       case"take":if(!itemById(v.i))return;break;
-      case"drop":if(!ITEMS[v.h])return;break;
+      case"drop":if(!ITEMS[v.h]||H[v.u]!==v.h)return;break;
       case"door":{const d=doors[v.d];if(!d||d.lock)return;break}
-      case"unlock":{const d=doors[v.d];if(!d||!d.lock||d.lock.main||d.lock.night)return;break}
-      case"main":{const L=mainDoor&&mainDoor.locks;if(!L)return;if(v.w==="open"){if(L.cadenas||L.chaine||L.code||!mainDoor.lock)return}else if(!(v.w in L)||!L[v.w])return;break}
-      case"planks":if(!planks)return;break;
+      case"unlock":{const d=doors[v.d];if(!d||!d.lock||d.lock.main||d.lock.night||H[v.u]!==d.lock.item)return;break}
+      case"main":{const L=mainDoor&&mainDoor.locks;if(!L)return;if(v.w==="open"){if(L.cadenas||L.chaine||L.code||!mainDoor.lock)return}else if(!(v.w in L)||!L[v.w]||(v.w==="cadenas"&&H[v.u]!=="cle_cadenas")||(v.w==="chaine"&&H[v.u]!=="pince"))return;break}
+      case"planks":if(!planks||H[v.u]!=="pied_biche")return;break;
       case"grille":if(!grille)return;break;
-      case"fuse":if(tableau.fus>=3)return;break;
+      case"fuse":if(tableau.fus>=3||H[v.u]!=="fusible")return;break;
       case"power":if(power||tableau.fus<3)return;break;
-      case"mb":if(!(v.p in minibus)||minibus[v.p])return;break;
+      case"mb":if(!(v.p in minibus)||minibus[v.p]||H[v.u]!==v.p)return;break;
       case"page":{const n=notes[v.n];if(!n||!n.page||n.got)return;break}
       case"end":if(!endOk(v.n))return;break;
       default:return}
@@ -1679,29 +1687,29 @@ const NET=(function(){
   function noiseAt(e,r){if(N.host&&!N.replaying&&r)makeNoise(e.x,e.z,e.l|0,r)}
   const FX={
     pick(e,s,me){if(e.h&&ITEMS[e.h]){placeItem(e.h,e.l|0,e.x,e.y,e.z);if(!s)noiseAt(e,9)}H[e.u]=null;
-      const it=itemById(e.i);if(!it)return;removeItem(it);H[e.u]=it.item;
+      const it=itemById(e.i);if(!it)return;removeItem(it);H[e.u]=it.item;if(!me&&!s&&pend&&pend.i===e.i&&performance.now()-pend.t<3000){pend=null;msg("Trop tard : "+who(e.u)+" l’a pris",1.8)}
       if(me){P.held=it.item;updHeld();if(e.h)SND.drop();SND.pick();msg(ITEMS[it.item].n+" ramassé(e)",1.6)}},
-    take(e,s,me){const it=itemById(e.i);if(it)removeItem(it);if(me){P.batt=Math.min(1,P.batt+.6);SND.pick();msg("Piles changées",1.5)}},
+    take(e,s,me){const it=itemById(e.i);if(!me&&!s&&pend&&pend.i===e.i&&performance.now()-pend.t<3000){pend=null;msg("Trop tard : "+who(e.u)+" les a prises",1.8)}if(it)removeItem(it);if(me){P.batt=Math.min(1,P.batt+.6);SND.pick();msg("Piles changées",1.5)}},
     drop(e,s,me){placeItem(e.h,e.l|0,e.x,e.y,e.z);H[e.u]=null;if(e.u===N.uid&&e.f&&!N.replaying&&P.held===e.h){P.held=null;updHeld()}if(!s&&!e.q)noiseAt(e,9)},
     door(e,s){const d=doors[e.d];if(!d)return;if(e.j||s){d.target=e.o?1:0;if(!s)SND.creak(d.pivot.position,d.l);return}setDoor(d,!!e.o)},
-    unlock(e,s,me){const d=doors[e.d];if(!d)return;d.lock=null;H[e.u]=null;if(me){useHeld();msg("Déverrouillé",1.5);SND.lock()}if(s){d.target=1;return}setDoor(d,true)},
+    unlock(e,s,me){const d=doors[e.d];if(!d)return;d.lock=null;H[e.u]=null;if(me){useHeld();msg("Déverrouillé",1.5);SND.lock()}if(s){d.target=1;return}xpStep("door");setDoor(d,true)},
     main(e,s,me){const L=mainDoor.locks;
-      if(e.w==="cadenas"){L.cadenas=false;mainDoor.padM.visible=false;H[e.u]=null;if(me){useHeld();SND.lock();msg("Cadenas ouvert",1.6)}else if(!s)msg(who(e.u)+" a ouvert le cadenas de la grande porte",2.5);if(!s)noiseAt(e,6)}
-      else if(e.w==="chaine"){L.chaine=false;mainDoor.chainM.visible=false;H[e.u]=null;if(me){useHeld();SND.lock();SND.drop();msg("Chaîne coupée !",1.6)}else if(!s)msg(who(e.u)+" a coupé la chaîne de la grande porte",2.5);if(!s)noiseAt(e,10)}
-      else if(e.w==="code"){L.code=false;mainDoor.kpM.material.emissive.setHex(0x30ff60);if(me){SND.ok();msg("Code accepté",1.6)}else if(!s)msg(who(e.u)+" a tapé le bon code de la grande porte",2.5)}
+      if(e.w==="cadenas"){L.cadenas=false;mainDoor.padM.visible=false;H[e.u]=null;if(me){useHeld();SND.lock();msg("Cadenas ouvert",1.6)}else if(!s)msg(who(e.u)+" a ouvert le cadenas de la grande porte",2.5);if(!s){noiseAt(e,6);xpStep("cadenas")}}
+      else if(e.w==="chaine"){L.chaine=false;mainDoor.chainM.visible=false;H[e.u]=null;if(me){useHeld();SND.lock();SND.drop();msg("Chaîne coupée !",1.6)}else if(!s)msg(who(e.u)+" a coupé la chaîne de la grande porte",2.5);if(!s){noiseAt(e,10);xpStep("chaine")}}
+      else if(e.w==="code"){L.code=false;mainDoor.kpM.material.emissive.setHex(0x30ff60);if(me){SND.ok();msg("Code accepté",1.6)}else if(!s)msg(who(e.u)+" a tapé le bon code de la grande porte",2.5);if(!s)xpStep("code")}
       else if(e.w==="open"){mainDoor.lock=null;mainDoor.target=1;if(!s){SND.creak(mainDoor.pivot.position,Gd);noiseAt(e,14)}}},
     planks(e,s,me){planks=false;plankG.visible=false;plankG.children.forEach(m=>{const i=INTER.indexOf(m);if(i>=0)INTER.splice(i,1)});H[e.u]=null;
-      if(me){useHeld();SND.drop();SND.noise(.6,"lowpass",900,1,.6);msg("Les planches cèdent… un tunnel !",2)}else if(!s)msg(who(e.u)+" a arraché les planches du sous-sol",2.5);if(!s)noiseAt(e,13)},
+      if(me){useHeld();SND.drop();SND.noise(.6,"lowpass",900,1,.6);msg("Les planches cèdent… un tunnel !",2)}else if(!s)msg(who(e.u)+" a arraché les planches du sous-sol",2.5);if(!s){noiseAt(e,13);xpStep("planks")}},
     grille(e,s,me){grille=false;grilleG.position.y=2.2;if(grilleG.userData.pad)grilleG.userData.pad.material.emissive.setHex(0x30ff60);
-      if(!s)SND.creak(grilleG.position,B);if(me){SND.ok();msg("La grille se lève…",2)}else if(!s)msg(who(e.u)+" a ouvert la grille du tunnel",2.5)},
+      if(!s)SND.creak(grilleG.position,B);if(me){SND.ok();msg("La grille se lève…",2)}else if(!s)msg(who(e.u)+" a ouvert la grille du tunnel",2.5);if(!s)xpStep("grille")},
     fuse(e,s,me){if(tableau.fus>=3)return;tableauM.fuses[tableau.fus].visible=true;tableau.fus++;H[e.u]=null;
-      if(me){useHeld();SND.lock();msg("Fusible installé ("+tableau.fus+"/3)",1.6)}else if(!s)msg(who(e.u)+" a installé un fusible ("+tableau.fus+"/3)",2.5)},
-    power(e,s){tableauM.lever.rotation.x=-.6;setPower(true);if(s)return;SND.power();sayJ(VL.power);msg("Le courant revient… le portail de la cour s’ouvre !",3);
+      if(me){useHeld();SND.lock();msg("Fusible installé ("+tableau.fus+"/3)",1.6)}else if(!s)msg(who(e.u)+" a installé un fusible ("+tableau.fus+"/3)",2.5);if(!s)xpStep("fuse")},
+    power(e,s){tableauM.lever.rotation.x=-.6;setPower(true);if(s)return;xpStep("power");SND.power();sayJ(VL.power);msg("Le courant revient… le portail de la cour s’ouvre !",3);
       if(N.host){makeNoise(J.x,J.z,J.l,99);J.state="investigate";J.target={l:B,x:10,z:18};J.repath=0}},
     mb(e,s,me){if(!(e.p in minibus))return;minibus[e.p]=true;minibusParts[["batterie","jerrican","cle_contact"].indexOf(e.p)].visible=true;H[e.u]=null;
-      if(me){useHeld();SND.lock();msg(ITEMS[e.p].n+" installé(e)",1.6)}else if(!s)msg(who(e.u)+" a installé : "+ITEMS[e.p].n,2.5);if(!s)noiseAt(e,6)},
+      if(me){useHeld();SND.lock();msg(ITEMS[e.p].n+" installé(e)",1.6)}else if(!s)msg(who(e.u)+" a installé : "+ITEMS[e.p].n,2.5);if(!s){noiseAt(e,6);xpStep("mb")}},
     page(e,s,me){const n=notes[e.n];if(!n||n.got)return;n.got=true;pages++;LVG[n.l].remove(n.m);const i=INTER.indexOf(n.m);if(i>=0)INTER.splice(i,1);if(n.spark){LVG[n.l].remove(n.spark);n.spark=null}
-      if(!s)msg((me?"":who(e.u)+" a trouvé une page !<br>")+(pages<5?"Pages du journal : "+pages+" / 5 — il en reste "+(5-pages)+".":"Les 5 pages ! Rapportez-les sur le lit de la chambre 115."),4);updTL()},
+      if(!s)xpStep("page");if(!s)msg((me?"":who(e.u)+" a trouvé une page !<br>")+(pages<5?"Pages du journal : "+pages+" / 5 — il en reste "+(5-pages)+".":"Les 5 pages ! Rapportez-les sur le lit de la chambre 115."),4);updTL()},
     end(e,s){N.over=true;if(s)return;ending(e.n);
       if(N.host){const id=gid;clearTimeout(endT);endT=setTimeout(()=>{if(N.code&&N.over&&gid===id)R().update({st:"lobby",g:null}).catch(()=>{})},30000)}},
     night(e,s){for(const k in CAUGHT)delete CAUGHT[k];night=e.n|0;if(s)return;prep();startNight()},
@@ -1713,6 +1721,7 @@ const NET=(function(){
     prep();state="play";P.lock=false;P.hidden=null;$("hideov").className="fx";
     P.x=9.5*T+SP[N.slot][0];P.z=27.5*T+SP[N.slot][1];P.l=U;P.y=LY[U];P.yaw=0;P.pitch=0;P.stam=1;P.lamp=true;
     $("black").style.transition="opacity 2.5s";$("black").style.opacity=0;SND.ambLevel(1);
+    if(!wake){const d115=doors.find(d=>d.l===U&&d.x===9&&d.z===23);if(d115&&d115.lock&&d115.lock.night)d115.lock=null}
     if(wake)msgBig("RÉVEIL","Tu te réveilles dans la chambre 115…");else if(clock<21*60)clock=21*60+45;
     N.world=true;updTL();lockPointer();
   }
@@ -1844,7 +1853,7 @@ const NET=(function(){
 
   /* ---------- boucle ---------- */
   function frame(dt){
-    if(state!=="menu"&&state!=="end")playT+=dt;
+    if(state!=="menu"&&state!=="end"){playT+=dt;actT+=dt}bgLast=performance.now();
     if(state==="play"){playerUpdate(dt);discoverUpdate(dt)}
     else if(state==="scare")scareUpdate(dt);
     if(state!=="spect")$("cspec").style.display="none";
@@ -1859,6 +1868,9 @@ const NET=(function(){
     if(!ctx()){menuView();return}
     menuView();if(s==="create")create(q.get("pub")!=="0");else join(q.get("code"));
   }
+  let bgLast=0;
+  setInterval(()=>{if(!N.live||!document.hidden)return;const t=performance.now();let el=Math.min(2,(t-(bgLast||t))/1000);bgLast=t;
+    while(el>1e-3){const d=Math.min(.1,el);el-=d;frame(d)}bgLast=performance.now()},250);
   addEventListener("pagehide",()=>{if(N.code&&!N.host&&db){try{const u={};u["sl/"+N.slot]=null;u["m/"+N.uid]=null;u["p/"+N.uid]=null;R().update(u)}catch(e){}}});
 
   return Object.assign(N,{menu:menuView,leave,act,targets,caught,afterCatch,afterEnd,frame,spectCam,voice,jdoor,noise,teamHTML,patrolL,boot,
@@ -1866,15 +1878,15 @@ const NET=(function(){
 })();
 
 /* =================================================== LIENS AVEC LE SITE */
-window.__quit=function(){const s=+(LS.get(REC)||0);return {score:s,played:playT>30}};
-window.__flushSave=function(){};
+window.__quit=function(){const s=+(LS.get(REC)||0);return {score:s,played:actT>30}};
+window.__flushSave=function(){const M=PM();if(M&&M.addXp)while(xpQ.length){try{M.addXp(ID,xpQ.shift(),false)}catch(e){}}};
 
 /* =================================================== DÉMARRAGE */
 try{buildCBoxes();buildWorld();buildFurniture();buildDoors();buildSpecial();buildAmbience();applyQuality()}catch(e){console.error(e);fail("Erreur au chargement du jeu : "+e.message);return}
 $("load").textContent="Chargement de l’internat…";
 loadLevels(okL=>{$("load").textContent="Chargement de Julie…";loadItems(()=>loadJulie(ok=>{$("load").style.display="none";if(ok)setTimeout(()=>NET.boot(),50);if(!ok)fail("Impossible de charger le modèle de Julie. Vérifie ta connexion puis recharge.")}))});
 toMenu();requestAnimationFrame(loop);
-window.__c115={NET,layout:{get,stairAt},CBOX,boxHit,KN,carnetHTML:()=>carnetHTML(),openCarnet:()=>openCarnet(),dbg:{get cone(){return cone},get dust(){return dust},HALOS,LMMATS,renderer,scene,camera,MAT},get TUTO(){return TUTO},startTuto,tutoUpdate,get HD(){return HD},LVG,P,J,get state(){return state},set state(v){state=v},doors,items,notes,ending,startNight,setupGame,CODE,get julie(){return julie},interact,findFocus,canSee,bfs,STAIRS,get focus(){return focus},HIDES,enterHide,minibus,tableau,catchPlayer,moveEnt,setPower};
+window.__c115={NET,INTER,get xpQ(){return xpQ},get actT(){return actT},get plankG(){return plankG},get grilleG(){return grilleG},get mainDoor(){return mainDoor},SPOTS,get pages(){return pages},get night(){return night},get power(){return power},get planks(){return planks},get grille(){return grille},get playT(){return playT},set playT(v){playT=v},toMenu,layout:{get,stairAt},CBOX,boxHit,KN,carnetHTML:()=>carnetHTML(),openCarnet:()=>openCarnet(),dbg:{get cone(){return cone},get dust(){return dust},HALOS,LMMATS,renderer,scene,camera,MAT},get TUTO(){return TUTO},startTuto,tutoUpdate,get HD(){return HD},LVG,P,J,get state(){return state},set state(v){state=v},doors,items,notes,ending,startNight,setupGame,CODE,get julie(){return julie},interact,findFocus,canSee,bfs,STAIRS,get focus(){return focus},HIDES,enterHide,minibus,tableau,catchPlayer,moveEnt,setPower};
 })();
 </script>
 </body>
