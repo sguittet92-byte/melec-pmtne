@@ -1572,12 +1572,14 @@ const NET=(function(){
     const r=RP[u];if(r){if(r.av)scene.remove(r.av);delete RP[u]}
   }
   function leave(silent){
-    const c=N.code;
-    if(c&&db){try{
-      if(N.host){R().onDisconnect().cancel();db.ref("c115List/"+c).onDisconnect().cancel();db.ref("c115List/"+c).remove().catch(()=>{});R().remove().catch(()=>{})}
-      else{R().onDisconnect().cancel();const u={};u["sl/"+N.slot]=null;u["m/"+N.uid]=null;u["p/"+N.uid]=null;R().update(u).catch(()=>{})}
+    /* on coupe d'abord les écouteurs : sinon la suppression du salon relance pubList() */
+    const c=N.code,host=N.host,slot=N.slot,uid=N.uid,ref=c&&db?db.ref("c115Rooms/"+c):null;
+    cleanup();
+    if(ref){try{
+      if(host){ref.onDisconnect().cancel();const l=db.ref("c115List/"+c);l.onDisconnect().cancel();l.remove().catch(()=>{});ref.remove().catch(()=>{})}
+      else{ref.onDisconnect().cancel();const u={};u["sl/"+slot]=null;u["m/"+uid]=null;u["p/"+uid]=null;ref.update(u).catch(()=>{})}
     }catch(e){}}
-    cleanup();toMenu();if(!silent)menuView();
+    toMenu();if(!silent)menuView();
   }
   function kicked(t){cleanup();toMenu();menuView();note(t)}
   function cleanup(){
