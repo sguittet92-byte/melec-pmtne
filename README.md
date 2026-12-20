@@ -72,6 +72,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **MELEC RACING** | Simulation de course 3D | Une vraie simulation : piste d'essai, Pontiac de 1958, contre la montre ou contre l'IA. |
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
+| **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, 21h45 : Julie, la CPE, fait sa ronde. Cache-toi, trouve les objets et échappe-toi. 6 fins. Seul ou en coop de 2 à 4. ⚠️ Jeu qui fait peur. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -84,6 +85,7 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **CYBER MARKET** | 2 à 4 (coop) | Gérez ensemble le même supermarché, sauvegardé pour votre groupe. |
 | **CYBER.ROULETTE** | 1 contre 1 | Cartouches réelles et vides dans un ordre secret : bluff et objets. |
 | **CYBER.CARTES** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
+| **CHAMBRE 115** | 2 à 4 (coop) | Échappez-vous ensemble de l’internat : objets, portes et pages sont partagés, Julie chasse le plus proche. Un joueur attrapé regarde les autres puis se réveille dans la chambre 115. Si tout le monde est attrapé, la nuit est perdue. On peut rejoindre en cours de partie. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
 
@@ -160,6 +162,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 
 - **Hébergement :** GitHub Pages sert les fichiers de ce dépôt.
 - **Comptes et données en direct :** Firebase (connexion et base de données en temps réel). Ça gère l'XP, les classements, le chat, les salons, les duels et les sauvegardes.
+- **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
 - **Sécurité :** ce qui compte (XP, achats, records, bannissements…) est vérifié par les **règles de sécurité Firebase**, côté serveur. Modifier le code dans son navigateur ne permet pas de tricher, et c'est interdit par les règles.
@@ -176,6 +179,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `course/` | MELEC RACING (basé sur LibreCorsa, voir les crédits). |
 | `vale/` | UNSUNG VALE. |
 | `fps/` | IRON LINE. |
+| `chambre115/` | CHAMBRE 115 : le jeu (`jeu.html`, modèles et sons intégrés) et son mode coop (salons `c115Rooms` dans Firebase). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 
