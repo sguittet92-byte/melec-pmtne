@@ -24,7 +24,7 @@ passe désormais par le plafond d'XP (horloge xt), donc le farm de duels est dé
 Blocs des règles ci-dessous :
 
 users/$uid/best/$g  (.validate) :
-$g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale)$/) && newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || (newData.val() <= ($g === 'pcshop' || $g === 'market' || $g === 'railrush' || $g === 'unsungvale' ? 100000000 : $g === 'race' ? 100000 : 1000000) && (!data.exists() || newData.val() >= data.val())))
+$g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|race|pcshop|market|railrush|unsungvale|chambre115)$/) && newData.isNumber() && newData.val() >= 0 && (root.child('admin').child(auth.uid).val() === true || (newData.val() <= ($g === 'pcshop' || $g === 'market' || $g === 'railrush' || $g === 'unsungvale' ? 100000000 : $g === 'race' ? 100000 : 1000000) && (!data.exists() || newData.val() >= data.val())))
 
 tourney/s/$w/$uid/v  (.validate) :
 newData.isNumber() && newData.val() >= 0 && newData.val() < 1000000 && (root.child('admin').child(auth.uid).val() === true || !data.exists() || newData.val() >= data.val())

@@ -72,6 +72,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **MELEC RACING** | Simulation de course 3D | Une vraie simulation : piste d'essai, Pontiac de 1958, contre la montre ou contre l'IA. |
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
+| **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, la nuit. Échappe à Julie, la CPE : cache-toi, fouille, trouve une sortie. 6 fins, 3 difficultés. ⚠️ Âmes sensibles s’abstenir. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
