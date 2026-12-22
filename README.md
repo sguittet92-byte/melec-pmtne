@@ -73,7 +73,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
 | **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, 21h45 : Julie, la CPE, fait sa ronde. Cache-toi, trouve les objets et échappe-toi. 6 fins. Seul ou en coop de 2 à 4. ⚠️ Jeu qui fait peur. |
-| **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. ⚠️ Violence et sang (le sang se coupe dans les options). |
+| **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. Style cartoon : pas de sang, des étoiles et des « POF ! ». |
 | **RANIQUE** | Bêtises 3D | Tu es un petit rat dans une grande pizzeria : fais des bêtises devant les clients pour faire tomber sa réputation à 0 %. Combos, cachettes, fromage et pouvoirs. |
 | **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. Étoiles, bêtises secrètes, gadgets et boss. |
 
