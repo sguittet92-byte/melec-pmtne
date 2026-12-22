@@ -1,4 +1,4 @@
-/* MELEC-MTNE : page à part des « Gros jeux » (CARTE MÈRE, SUPÉRETTE, RAIL.RUSH).
+/* MELEC-MTNE : page à part des « Gros jeux » (CYBER PC SHOP, CYBER MARKET, RAIL.RUSH).
    Le site ouvre cette page dans un nouvel onglet (comme Unsung Vale et Ironline).
    - respecte le blocage du panel admin (locks/<jeu>), même via l'adresse directe ;
    - charge le jeu (dossier/jeu.html) dans un cadre plein écran, avec la couleur, les sons
@@ -21,12 +21,12 @@ var U=null,started=false,ended=false,closed=false,admin=false,P={profile:null,xp
 
 /* ---------- écran d'attente / message ---------- */
 box.id="gjBox";
-box.style.cssText="position:fixed;inset:0;z-index:2147483646;background:#0d0e0f;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 20px system-ui,sans-serif";
+box.style.cssText="position:fixed;inset:0;z-index:2147483646;background:#06060c;color:#fff;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;text-align:center;padding:24px;font:700 20px system-ui,sans-serif";
 function show(t,link,retry){
   box.textContent="";
   var p=document.createElement("div");p.textContent=t;p.style.maxWidth="640px";p.style.lineHeight="1.4";box.appendChild(p);
-  if(retry){var b=document.createElement("button");b.type="button";b.textContent="Réessayer";b.style.cssText="font:inherit;font-size:16px;padding:10px 18px;border-radius:12px;border:1px solid #efefec;background:transparent;color:#efefec;cursor:pointer";b.onclick=function(){location.reload()};box.appendChild(b)}
-  if(link){var a=document.createElement("a");a.href=SITE;a.textContent="Retour à MELEC-MTNE";a.style.color="#efefec";
+  if(retry){var b=document.createElement("button");b.type="button";b.textContent="🔄 Réessayer";b.style.cssText="font:inherit;font-size:16px;padding:10px 18px;border-radius:12px;border:1px solid #ccff00;background:transparent;color:#ccff00;cursor:pointer";b.onclick=function(){location.reload()};box.appendChild(b)}
+  if(link){var a=document.createElement("a");a.href=SITE;a.textContent="Retour à MELEC-MTNE";a.style.color="#ccff00";
     /* onglet ouvert par le site : on y retourne et on ferme celui-ci */
     a.onclick=function(e){var o=op();if(!o)return;e.preventDefault();try{o.focus()}catch(x){}try{window.close()}catch(x){}};
     box.appendChild(a)}
@@ -40,7 +40,7 @@ function hide(){box.remove()}
 var tEl=null,tTm=null;
 function toast(t){
   if(!t)return;
-  if(!tEl){tEl=document.createElement("div");tEl.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:rgba(8,8,16,.88);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:8px 16px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .3s;white-space:nowrap"}
+  if(!tEl){tEl=document.createElement("div");tEl.style.cssText="position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483645;pointer-events:none;background:rgba(8,8,16,.88);color:#fff;border:1px solid rgba(204,255,0,.55);border-radius:999px;padding:8px 16px;font:800 15px system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);opacity:0;transition:opacity .3s;white-space:nowrap"}
   if(!tEl.isConnected)(document.body||root).appendChild(tEl);
   tEl.textContent=String(t);tEl.style.opacity="1";clearTimeout(tTm);tTm=setTimeout(function(){tEl.style.opacity="0"},2600);
 }
@@ -128,7 +128,7 @@ function build(src){
   html=injectBase(html);liteSync();
   frame=document.createElement("iframe");
   frame.id="jeu";frame.title=NOM;frame.setAttribute("allow","fullscreen; autoplay; gamepad");
-  frame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#0d0e0f";
+  frame.style.cssText="position:fixed;inset:0;width:100%;height:100%;border:0;display:block;background:#06060c";
   frame.onload=function(){hookFrame();hide()};
   document.body.appendChild(frame);
   frame.srcdoc=html;
