@@ -4,8 +4,10 @@
    v2 : une seule copie de la page est gardée (avant, chaque « ?v=… » du rechargement admin
    ajoutait une copie complète du site, ~3 Mo à chaque fois). L'ancien cache melec-v1 est supprimé.
    v3 : les pages à part des jeux (vale/, fps/, pcshop/, market/, railrush/…) ne sont plus rangées à la place
-   de la page du site : seule la page d'accueil est mise en cache. */
-const CACHE = "melec-v3";
+   de la page du site : seule la page d'accueil est mise en cache.
+   v4 : images des jeux et police (assets/) gardées sur l'appareil : elles ne sont téléchargées qu'une fois.
+   Pour remplacer une image déjà en ligne, augmente IMGV dans index.html (« ?v=2 »). */
+const CACHE = "melec-v4";
 const PAGE = "./index.html";
 const CORE = [PAGE, "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", e => {
@@ -20,6 +22,10 @@ self.addEventListener("fetch", e => {
   const u = new URL(r.url);
   if (u.origin !== location.origin) return;            /* Firebase, polices… : jamais touchés */
   if (u.pathname.startsWith(new URL("course/", self.registration.scope).pathname)) return;  /* MELEC Racing a son propre cache */
+  if (/\/assets\/(jeux|polices)\//.test(u.pathname)) {   /* images et police : copie locale d'abord */
+    e.respondWith(caches.open(CACHE).then(c => c.match(r).then(m => m || fetch(r).then(res => { if (res && res.status === 200) c.put(r, res.clone()); return res; }))));
+    return;
+  }
   const nav = r.mode === "navigate";
   /* pages à part (jeux dans leur dossier) : toujours en ligne, jamais confondues avec la page du site */
   if (nav) { const sp = new URL("./", self.registration.scope).pathname; if (u.pathname !== sp && u.pathname !== sp + "index.html") return; }

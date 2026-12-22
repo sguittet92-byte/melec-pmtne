@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CYBER PC SHOP</title>
+<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>CARTE MÈRE</title>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800;900&family=Unbounded:wght@700;900&display=swap" rel="stylesheet">
 <style>
 :root{--red:#FF1E1E;--dark:#8B0000;--ui:'Outfit',system-ui,sans-serif;--disp:'Unbounded','Outfit',sans-serif;--ok:#22c55e;--gold:#fbbf24;--bg:#0b0b16;--pan:#14142a;--line:rgba(255,255,255,.1)}
@@ -347,7 +347,7 @@ body.inbench #touch{display:none}
 </style></head><body>
 <canvas id="cv"></canvas><canvas id="bench"></canvas>
 <div id="hud">
- <div class="pill hlogo"><i class="ic">🖥️</i><div><small>CYBER</small><b>PC SHOP</b></div></div>
+ <div class="pill hlogo"><i class="ic">🖥️</i><div><small>CARTE</small><b>MÈRE</b></div></div>
  <div class="pill" id="hMoney"><i class="ic">💶</i><div><small>ARGENT</small><b id="vMoney">0 €</b></div></div>
  <div class="pill" id="hRep"><i class="ic">⭐</i><div><small>RÉPUTATION</small><b id="vRep">★★★☆☆</b></div></div>
  <div class="pill" id="hPts"><i class="ic">🏆</i><div><small>POINTS</small><b id="vPts">0</b></div></div>
@@ -4525,7 +4525,7 @@ function fixState(s){const n=newState();s=Object.assign(n,s||{});s.bench=s.bench
 /* ---------- menu de départ ---------- */
 function showMenu(saved){
  UIopen="menu";const m=$("menu");m.classList.add("on");
- let h='<div class="mlogo">🖥️</div><h1><em>BIENVENUE CHEZ</em>CYBER <span>PC SHOP</span></h1><div class="tag"><span>🧑‍💼 Clients</span><span>🚚 Livraisons</span><span>🪛 Montage à la main</span><span>💨 Test de fumée</span><span>💿 Installation de l\'OS</span><span>🎮 Salle gaming</span><span>🤝 Partenariats</span><span>🔧 Réparations</span><span>🎨 Déco</span><span>🎯 Objectifs</span></div><p>Tu tiens ta propre boutique de PC. Écoute les clients, commande les pièces, récupère les cartons livrés par le camion, monte chaque PC <b>à la main</b> à l\'établi… et fais ta marge !</p>';
+ let h='<div class="mlogo">🖥️</div><h1><em>BIENVENUE CHEZ</em>CARTE <span>MÈRE</span></h1><div class="tag"><span>🧑‍💼 Clients</span><span>🚚 Livraisons</span><span>🪛 Montage à la main</span><span>💨 Test de fumée</span><span>💿 Installation de l\'OS</span><span>🎮 Salle gaming</span><span>🤝 Partenariats</span><span>🔧 Réparations</span><span>🎨 Déco</span><span>🎯 Objectifs</span></div><p>Tu tiens ta propre boutique de PC. Écoute les clients, commande les pièces, récupère les cartons livrés par le camion, monte chaque PC <b>à la main</b> à l\'établi… et fais ta marge !</p>';
  if(saved)h+='<div class="stats"><div><b>'+fmt(saved.money)+'</b>argent</div><div><b>'+(saved.sold||0)+'</b>PC vendus</div><div><b>'+Math.max(0,Math.round((saved.profit||0)+(saved.sold||0)*50)).toLocaleString("fr-FR")+'</b>points</div></div>';
  h+='<div class="keys"><div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer</div><div><kbd>E</kbd> ou <kbd>␣</kbd> interagir</div><div><kbd>🖱️</kbd> glisser les pièces à l\'établi</div><div><kbd>🪛</kbd> maintenir le clic sur les vis</div></div>';
  h+='<div class="row">'+(saved?'<button class="btn g" id="mGo">▶ Continuer ma boutique</button><button class="btn" id="mNew">↺ Recommencer</button>':'<button class="btn g" id="mGo">▶ Ouvrir ma boutique</button>')+'</div>';
@@ -4599,7 +4599,7 @@ function render(){
  ctx.save();ctx.fillStyle="rgba(0,0,0,.35)";rr(ctx,474,818,260,36,10);ctx.fill();
  const sg=ctx.createLinearGradient(0,812,0,846);sg.addColorStop(0,"#1a1a2e");sg.addColorStop(1,"#07070f");ctx.fillStyle=sg;rr(ctx,470,812,260,34,10);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.12)";ctx.lineWidth=1;ctx.stroke();
  ctx.font="900 16px Unbounded,Outfit,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";const fl=.85+.15*Math.sin(T*7)*Math.sin(T*2.3);
- ctx.shadowColor="#FF1E1E";ctx.shadowBlur=LITE?0:16*fl;ctx.fillStyle="#FF1E1E";ctx.globalAlpha=fl;ctx.fillText("CYBER PC SHOP",600,830);ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.fillStyle="rgba(255,255,255,.3)";ctx.fillText("CYBER PC SHOP",600,829.3);ctx.textBaseline="alphabetic";ctx.restore();
+ ctx.shadowColor="#FF1E1E";ctx.shadowBlur=LITE?0:16*fl;ctx.fillStyle="#FF1E1E";ctx.globalAlpha=fl;ctx.fillText("CARTE MÈRE",600,830);ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.fillStyle="rgba(255,255,255,.3)";ctx.fillText("CARTE MÈRE",600,829.3);ctx.textBaseline="alphabetic";ctx.restore();
  /* voitures + camion */
  for(const c of cars)drawCar(ctx,c.x,c.y,c.c,c.d);
  if(truck)drawTruck(ctx,truck.x,truck.y,truck.st==="drop");

@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0d12">
-<title>Cyber Market 3D</title>
+<title>Supérette 3D</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#0b0d12;font-family:Outfit,"Segoe UI",system-ui,Arial,sans-serif;color:#eef2f7;user-select:none;-webkit-user-select:none;touch-action:none}
@@ -182,7 +182,7 @@ body.touch #touch{display:block}body.touch #keys{display:none}
 (function(){var n=0,fatal=0;
 function css(){if(document.getElementById("cmErrCss"))return;var c=document.createElement("style");c.id="cmErrCss";c.textContent="#cmErr{position:fixed;inset:0;z-index:100000;background:#0b0d12;color:#eef2f7;display:flex;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,system-ui,Arial,sans-serif}#cmErr .b{max-width:560px;background:#111827;border:1px solid #334155;border-radius:18px;padding:22px}#cmErr h2{margin:0 0 8px;font-size:22px}#cmErr p,#cmErr li{font-size:14px;line-height:1.45;color:#cbd5e1}#cmErr code{display:block;background:#020617;color:#fca5a5;padding:8px;border-radius:8px;font-size:12px;margin:10px 0;word-break:break-word;white-space:pre-wrap}#cmErr button{margin:6px 6px 0 0;padding:10px 14px;border-radius:10px;border:0;font-weight:800;cursor:pointer;background:#16a34a;color:#fff}#cmErr button.s{background:#334155}#cmErrT{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:100000;background:#7f1d1d;color:#fff;font:600 13px Segoe UI,Arial,sans-serif;padding:8px 12px;border-radius:10px;max-width:90vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}";(document.head||document.documentElement).appendChild(c)}
 window.__cmFatal=function(msg,gl){if(fatal)return;fatal=1;css();var d=document.createElement("div");d.id="cmErr";
- d.innerHTML='<div class="b"><h2>😵 Cyber Market n\'a pas pu démarrer</h2>'+(gl?'<p>Ton navigateur n\'arrive pas à afficher la 3D (WebGL). Sur Windows, ça se règle presque toujours comme ça :</p><ol><li>Chrome ou Edge → <b>Paramètres</b> → <b>Système</b> → active <b>« Utiliser l\'accélération graphique si disponible »</b>, puis <b>redémarre le navigateur</b>.</li><li>Mets à jour le navigateur (et si possible le pilote de la carte graphique).</li><li>Sinon, essaie avec Google Chrome.</li></ol>':'<p>Une erreur a bloqué le lancement. Réessaie en qualité basse ; si ça recommence, envoie une capture de ce message.</p>')+'<code></code><button id="cmR1">🔄 Réessayer</button><button class="s" id="cmR2">🐢 Réessayer en qualité basse</button></div>';
+ d.innerHTML='<div class="b"><h2>😵 Supérette n\'a pas pu démarrer</h2>'+(gl?'<p>Ton navigateur n\'arrive pas à afficher la 3D (WebGL). Sur Windows, ça se règle presque toujours comme ça :</p><ol><li>Chrome ou Edge → <b>Paramètres</b> → <b>Système</b> → active <b>« Utiliser l\'accélération graphique si disponible »</b>, puis <b>redémarre le navigateur</b>.</li><li>Mets à jour le navigateur (et si possible le pilote de la carte graphique).</li><li>Sinon, essaie avec Google Chrome.</li></ol>':'<p>Une erreur a bloqué le lancement. Réessaie en qualité basse ; si ça recommence, envoie une capture de ce message.</p>')+'<code></code><button id="cmR1">🔄 Réessayer</button><button class="s" id="cmR2">🐢 Réessayer en qualité basse</button></div>';
  d.querySelector("code").textContent=String(msg||"").slice(0,400);(document.body||document.documentElement).appendChild(d);
  d.querySelector("#cmR1").onclick=function(){location.reload()};d.querySelector("#cmR2").onclick=function(){try{localStorage.setItem("cms3d_q","low")}catch(e){}location.reload()}};
 function small(msg){if(n++>2)return;css();var t=document.createElement("div");t.id="cmErrT";t.textContent="⚠️ "+String(msg).slice(0,160);(document.body||document.documentElement).appendChild(t);setTimeout(function(){t.remove()},7000)}
@@ -219,7 +219,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 </script>
 <script>
 /* =====================================================================
-   CYBER MARKET 3D — données (montants en centimes, dimensions en mètres)
+   SUPÉRETTE 3D — données (montants en centimes, dimensions en mètres)
    ===================================================================== */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,rnd=(a,b)=>a+Math.random()*(b-a),rint=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -346,7 +346,7 @@ TX.card=canvasTex(256,256,(g,w,h)=>{g.fillStyle="#c79d6b";g.fillRect(0,0,w,h);no
 TX.tape=canvasTex(256,256,(g,w,h)=>{g.fillStyle="#c79d6b";g.fillRect(0,0,w,h);noise(g,w,h,5000,.07);g.fillStyle="rgba(214,180,120,.85)";g.fillRect(w*.4,0,w*.2,h);g.strokeStyle="rgba(120,80,40,.5)";g.lineWidth=3;g.beginPath();g.moveTo(0,h/2);g.lineTo(w,h/2);g.stroke()});
 TX.wood=canvasTex(256,256,(g,w,h)=>{g.fillStyle="#b9895a";g.fillRect(0,0,w,h);for(let y=0;y<h;y+=3){g.fillStyle=`rgba(90,55,25,${Math.random()*.25})`;g.fillRect(0,y,w,2)}});
 TX.blob=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,"rgba(0,0,0,.45)");r.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
-function signTex(a,b,bg){return canvasTex(1024,200,(g,w,h)=>{g.fillStyle=bg||"#0b1220";g.fillRect(0,0,w,h);let fs=120;g.font="900 "+fs+"px Arial Black,Arial";while(g.measureText(a+" "+b).width>w*.92&&fs>40){fs-=6;g.font="900 "+fs+"px Arial Black,Arial"}g.textBaseline="middle";const wa=g.measureText(a+" ").width,wb=g.measureText(b).width,x0=(w-wa-wb)/2;
+function signTex(a,b,bg){return canvasTex(1024,200,(g,w,h)=>{g.fillStyle=bg||"#0b1220";g.fillRect(0,0,w,h);let fs=120;g.font="900 "+fs+"px Arial Black,Arial";while(g.measureText(b?a+" "+b:a).width>w*.92&&fs>40){fs-=6;g.font="900 "+fs+"px Arial Black,Arial"}g.textBaseline="middle";const wa=g.measureText(b?a+" ":a).width,wb=g.measureText(b).width,x0=(w-wa-wb)/2;
  g.shadowColor="#22d3ee";g.shadowBlur=24;g.fillStyle="#5eead4";g.fillText(a,x0,h/2+8);g.shadowColor="#ff3b4e";g.fillStyle="#ff4d5e";g.fillText(b,x0+wa,h/2+8)})}
 
 /* ---------- géométrie du magasin ---------- */
@@ -395,8 +395,8 @@ function addCol(x0,z0,x1,z1){COL.push({x0,z0,x1,z1})}
  const bot=new THREE.Mesh(BG(12.2,.3,.16),frame);bot.position.set(0,.15,fz);S.add(bot);
  const top=new THREE.Mesh(BG(12.6,.5,.2),ext);top.position.set(0,RH-.05,fz);S.add(top);
  const head=new THREE.Mesh(BG(12.6,1.1,.3),MAT(0x0f172a,{roughness:.5}));head.position.set(0,RH+.75,fz+.05);S.add(head);
- const sg=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.25),new THREE.MeshBasicMaterial({map:signTex("CYBER","MARKET"),transparent:true}));window.SIGNS=[];SIGNS.push(sg);sg.position.set(0,RH+.75,fz+.21);S.add(sg);
- const isg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.7),new THREE.MeshBasicMaterial({map:signTex("CYBER","MARKET")}));SIGNS.push(isg);isg.position.set(0,2.95,IN.z0+.02);S.add(isg);
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(6.4,1.25),new THREE.MeshBasicMaterial({map:signTex("SUPÉRETTE",""),transparent:true}));window.SIGNS=[];SIGNS.push(sg);sg.position.set(0,RH+.75,fz+.21);S.add(sg);
+ const isg=new THREE.Mesh(new THREE.PlaneGeometry(3.6,.7),new THREE.MeshBasicMaterial({map:signTex("SUPÉRETTE","")}));SIGNS.push(isg);isg.position.set(0,2.95,IN.z0+.02);S.add(isg);
  addCol(IN.x0,fz-.08,DOOR.x0,fz+.12);addCol(DOOR.x1,fz-.08,IN.x1,fz+.12);
  /* extérieur */
  const side=new THREE.Mesh(new THREE.PlaneGeometry(40,4.4),LOW?new THREE.MeshLambertMaterial({map:TX.side}):new THREE.MeshStandardMaterial({map:TX.side,roughness:.95}));side.rotation.x=-Math.PI/2;side.position.set(0,.005,7.3);side.receiveShadow=QUAL!=="low";S.add(side);
@@ -491,7 +491,7 @@ const scrC=document.createElement("canvas");scrC.width=256;scrC.height=160;const
 var drawScreen=function(n,tot,msg){const g=scrC.getContext("2d");g.fillStyle="#04160e";g.fillRect(0,0,256,160);g.fillStyle="#4ade80";g.font="bold 22px monospace";g.fillText(msg||(n+" article"+(n>1?"s":"")),14,36);g.font="bold 20px monospace";g.fillText("TOTAL",14,96);g.font="bold 40px monospace";g.textAlign="right";g.fillText(fmt(tot).replace(" €","€"),244,140);g.textAlign="left";scrT.needsUpdate=true}
 const cdC=document.createElement("canvas");cdC.width=256;cdC.height=80;const cdT=new THREE.CanvasTexture(cdC);cdT.colorSpace=THREE.SRGBColorSpace;
 const _dsc=drawScreen;drawScreen=function(n,tot,msg){_dsc(n,tot,msg);const g=cdC.getContext("2d");g.fillStyle="#020617";g.fillRect(0,0,256,80);g.fillStyle="#38bdf8";g.font="bold 20px monospace";g.fillText(n?"A PAYER":"BIENVENUE",10,28);g.font="bold 36px monospace";g.textAlign="right";g.fillText(n?fmt(tot).replace(" €","€"):"",246,70);g.textAlign="left";cdT.needsUpdate=true};
-drawScreen(0,0,"CYBER MARKET");
+drawScreen(0,0,"SUPÉRETTE");
 const BELT={x0:COUNTER.x-COUNTER.w/2+.12,x1:COUNTER.x+.2,z:COUNTER.z-.05,y:.94};
 const SCAN={x:COUNTER.x+.42,z:COUNTER.z+.05},BAGP={x:COUNTER.x+.8,z:COUNTER.z-.08};
 let beltTex;
@@ -705,9 +705,9 @@ function furnModel(f){const D=FURN[f.k],G=new THREE.Group();const add=(geo,mat,x
  /* étiquettes de prix */
  G.labels=[];(D.sl||[]).forEach((s,i)=>{const lb=priceLabel();const fz=f.k==="fridge"?D.d/2-.093:f.k==="stand"||f.k==="promo"?D.d/2+.003:D.d/2-.001;lb.position.set(s.x,f.k==="stand"||f.k==="promo"?s.y+.06:s.y-.03,fz+.003);if(f.k==="promo")lb.position.y=.4;G.add(lb);G.labels.push(lb)});
  G.position.set(f.x,0,f.z);G.rotation.y=f.r*Math.PI/2;return G}
-function applyName(n){n=(n||"CYBER MARKET").toUpperCase().slice(0,18);const w=n.split(" ");const a=w.length>1?w[0]:n.slice(0,Math.ceil(n.length/2)),b=w.length>1?w.slice(1).join(" "):n.slice(Math.ceil(n.length/2));
+function applyName(n){if(typeof G!=="undefined"&&G&&G.name==="CYBER "+"MARKET")G.name="SUPÉRETTE";if(n==="CYBER "+"MARKET")n="";n=(n||"SUPÉRETTE").toUpperCase().slice(0,18);const w=n.split(" ");const a=w[0],b=w.slice(1).join(" ");
  SIGNS.forEach(m=>{const old=m.material.map;m.material.map=signTex(a,b);m.material.needsUpdate=true;old&&old.dispose()})}
-let SHT=null;function shelfHeadTex(){return SHT||(SHT=canvasTex(512,64,(g,W,H)=>{g.fillStyle="#e11d48";g.fillRect(0,0,W,H);g.fillStyle="#fff";g.font="900 34px Arial";g.textAlign="center";g.fillText("CYBER MARKET",W/2,45)}))}
+let SHT=null;function shelfHeadTex(){return SHT||(SHT=canvasTex(512,64,(g,W,H)=>{g.fillStyle="#e11d48";g.fillRect(0,0,W,H);g.fillStyle="#fff";g.font="900 34px Arial";g.textAlign="center";g.fillText("SUPÉRETTE",W/2,45)}))}
 </script>
 <script>
 /* =====================================================================
@@ -928,7 +928,7 @@ function findPath(ax,az,bx,bz){if(!NAVB)navBuild();let s=nearestFree(...cellOf(a
    ===================================================================== */
 let G=null,shadowSoft=0;const PL={x:3.4,z:3.9,yaw:Math.PI*.9,pitch:-.1,hold:null,vy:0};
 let custs=[],QUEUE=[],BELTI=[],van=null,spawnT=5,cid=1,UI=null,TILL={lines:[],coupon:null,couponOn:false,t0:0};
-function newState(){return{v:1,eco2:1,name:"CYBER MARKET",upg:{},money:100000,day:1,clock:DAY_OPEN,open:false,xp:0,lvl:1,rep:50,lic:{base:1},prices:{},mkt:{},
+function newState(){return{v:1,eco2:1,name:"SUPÉRETTE",upg:{},money:100000,day:1,clock:DAY_OPEN,open:false,xp:0,lvl:1,rep:50,lic:{base:1},prices:{},mkt:{},
  furn:[{id:1,k:"shelf",x:-3.2,z:-4.6,r:0},{id:2,k:"shelfS",x:0,z:-4.65,r:0}],boxes:[],deliv:[],staff:[],nid:10,goal:0,
  st:{served:0,sold:0,revenue:0,orders:0,binned:0,priced:0},D:newDay(),flags:{}}}
 function newDay(){return{rev:0,cost:0,cust:0,served:0,angry:0,expensive:0,missing:0,sold:0}}
@@ -1212,9 +1212,9 @@ function subTotal(){return TILL.lines.reduce((a,l)=>a+l.pr,0)}
 function couponOK(c){return c&&c.exp>=G.day}
 function couponValue(){const c=TILL.coupon;if(!c||!TILL.couponOn)return 0;if(c.kind==="pct")return Math.round(TILL.lines.filter(l=>!l.dup).reduce((a,l)=>a+l.pr,0)*c.v/100);return TILL.lines.some(l=>l.p===c.p)?Math.min(c.v,price(c.p)):0}
 function tillTotal(){return Math.max(0,subTotal()-couponValue())}
-function tillScreen(msg){const L=TILL.lines;drawScreen(L.length,tillTotal(),msg||(L.length?PR[L[L.length-1].p].n+" "+fmt(L[L.length-1].pr):"CYBER MARKET"))}
+function tillScreen(msg){const L=TILL.lines;drawScreen(L.length,tillTotal(),msg||(L.length?PR[L[L.length-1].p].n+" "+fmt(L[L.length-1].pr):"SUPÉRETTE"))}
 function angry(c){bubble(c.o,"😡 Trop long ! Je m'en vais",3);G.D.angry++;COMBO=0;repAdd(-3);const back=c.basket.slice();
- if(QUEUE[0]===c){BELTI.forEach(b=>{back.push({p:b.p,n:1});S.remove(b.m)});BELTI=[];BAGI.forEach(m=>S.remove(m));BAGI=[];TILL=newTill();drawScreen(0,0,"CYBER MARKET");if(UI==="pay")closeUI();if(window.DRAWER)DRAWER.open=0}
+ if(QUEUE[0]===c){BELTI.forEach(b=>{back.push({p:b.p,n:1});S.remove(b.m)});BELTI=[];BAGI.forEach(m=>S.remove(m));BAGI=[];TILL=newTill();drawScreen(0,0,"SUPÉRETTE");if(UI==="pay")closeUI();if(window.DRAWER)DRAWER.open=0}
  returnItems(back);c.basket=[];setBasket(c.o,[]);leave(c)}
 /* les articles arrivent au bout du tapis côté client puis avancent jusqu'au scanner */
 function addBelt(pid){const p=PR[pid];const m=prodMesh(pid);const hidden=Math.random()<.22&&p.sh!=="fruit";const lz=BL.z+rnd(-.1,.1),lx=BL.x0+.08,w=cw(lx,lz);
@@ -1325,7 +1325,7 @@ function renderPC(){if(UI!=="pc")return;$("pcMoney").textContent=fmt(G.money);$(
   +ps.map(p=>{const c=Math.round(boxCost(p.id)/p.box),pr=price(p.id),r=pr/mkt(p.id);return'<tr><td>'+p.e+' '+p.n+'</td><td>'+fmt(c)+'</td><td>'+fmt(mkt(p.id))+'</td><td><input class="pin" data-p="'+p.id+'" value="'+(pr/100).toFixed(2).replace(".",",")+'"></td><td style="color:'+(pr>c?"#15803d":"#dc2626")+';font-weight:800">'+fmt(pr-c)+'</td><td>'+stockOf(p.id)+(r>1.2?' <span style="color:#dc2626">⚠ cher</span>':'')+'</td></tr>'}).join("")+'</table></div>'}
  else if(pcTab==="team"){h='<div class="pmain"><div class="grid">'+Object.entries(STAFF).map(([k,s])=>{const n=G.staff.filter(x=>x.role===k).length,lock=G.lvl<s.lv;return'<div class="card'+(lock?" lock":"")+'"><div class="top"><div class="em" style="background:#dcfce7">'+s.e+'</div><div><b>'+s.n+'</b><small>'+s.d+'</small></div></div><div class="tags"><span class="tag">Embauche '+fmt(s.hire)+'</span><span class="tag">Salaire '+fmt(s.pay)+'/jour</span></div><div class="row">'+(lock?'<span class="tag">🔒 niv. '+s.lv+'</span>':n?'<span class="tag v">✔ En poste</span><button class="btn sm r" data-fire="'+k+'">Licencier</button>':'<button class="btn sm c" data-hire="'+k+'">Embaucher</button>')+'</div></div>'}).join("")+'</div></div>'}
  else if(pcTab==="stats"){const S2=G.lastSum;h='<div class="pmain"><div class="grid">'+[["📅 Jour",G.day],["🧾 Clients encaissés",G.st.served],["📦 Articles vendus",G.st.sold],["💶 Ventes totales",fmt(G.st.revenue)],["⭐ Réputation",Math.round(G.rep)+" / 100"],["🗄️ Produits en rayon",displayed().length]].map(([a,b])=>'<div class="card"><small>'+a+'</small><b style="font-size:20px">'+b+'</b></div>').join("")+'</div>'+ptsHTML()+(S2?'<h4 style="margin:14px 0 6px">Hier (jour '+S2.day+')</h4><p>Ventes '+fmt(S2.D.rev)+' · Charges '+fmt(S2.tot)+' · Clients '+S2.D.served+'</p>':'')+'</div>'}
- else if(pcTab==="shop"){const ex=G.upg.express;h='<div class="pmain"><div class="card" style="max-width:520px"><b>🏪 Nom de ton magasin</b><small>Il s\'affiche sur l\'enseigne de la façade et au fond du magasin.</small><div class="row" style="margin-top:6px"><input class="pin" id="shopN" maxlength="18" style="flex:1;width:auto;text-transform:uppercase" value="'+esc(G.name||"CYBER MARKET")+'"><button class="btn sm c" id="shopNB">Renommer</button></div></div>'
+ else if(pcTab==="shop"){const ex=G.upg.express;h='<div class="pmain"><div class="card" style="max-width:520px"><b>🏪 Nom de ton magasin</b><small>Il s\'affiche sur l\'enseigne de la façade et au fond du magasin.</small><div class="row" style="margin-top:6px"><input class="pin" id="shopN" maxlength="18" style="flex:1;width:auto;text-transform:uppercase" value="'+esc(G.name||"SUPÉRETTE")+'"><button class="btn sm c" id="shopNB">Renommer</button></div></div>'
   +'<h4 style="margin:16px 0 8px">🏗️ Agrandir le magasin</h4><div class="grid">'+EXPP.map((E,i)=>{const own=(G.exp||0)>i,next=(G.exp||0)===i,lock=G.lvl<E.lv;return'<div class="card'+(lock&&!own?" lock":"")+'"><div class="top"><div class="em" style="background:#fde68a">🏗️</div><div><b>Agrandissement '+(i+1)+'</b><small>+4 m de profondeur ('+(12*(4*(i+1)+10))+' m² au total) · loyer +25 €/jour</small></div></div><div class="row"><span class="pr">'+fmt(E.price)+'</span>'+(own?'<span class="tag v">✔ Fait</span>':lock?'<span class="tag">🔒 niv. '+E.lv+'</span>':next?'<button class="btn sm c" data-exp="1">Agrandir</button>':'<span class="tag">Après le précédent</span>')+'</div></div>'}).join("")+'</div>'
   +'<h4 style="margin:16px 0 8px">⚡ Améliorations</h4><div class="grid"><div class="card"><div class="top"><div class="em" style="background:#e0f2fe">🚚</div><div><b>Livraison express</b><small>La camionnette arrive en ~5 s au lieu de ~12 s.</small></div></div><div class="row"><span class="pr">'+fmt(15000)+'</span>'+(ex?'<span class="tag v">✔ Activée</span>':'<button class="btn sm c" id="upEx">Acheter</button>')+'</div></div></div></div>'}
  B.innerHTML=h;
@@ -1413,7 +1413,7 @@ function padKey(k){if(PAY.tpe)return;sfx("click");if(k==="C")PAY.typed=PAY.typed
 addEventListener("keydown",e=>{if(UI!=="pay")return;const c=QUEUE[0];if(!c)return;if(c.method==="card"){if(/^[0-9]$/.test(e.key))padKey(e.key);else if(e.key==="Backspace")padKey("C");else if(e.key==="Enter")padKey("OK")}else if(e.key==="Enter")payCash()});
 /* ticket imprimé à la fin */
 function showTicket(t){const d=$("ticket");const lines=t.lines.reduce((m,l)=>{const k=l.p;m[k]=m[k]||{n:0,pr:l.pr};m[k].n++;return m},{});
- d.innerHTML='<div class="tkp"><div class="tkh">'+esc(G.name||"CYBER MARKET")+'</div><div class="tks">Jour '+G.day+' · '+hhmm(G.clock)+' · Client : '+esc(t.name)+'</div>'
+ d.innerHTML='<div class="tkp"><div class="tkh">'+esc(G.name||"SUPÉRETTE")+'</div><div class="tks">Jour '+G.day+' · '+hhmm(G.clock)+' · Client : '+esc(t.name)+'</div>'
  +Object.entries(lines).map(([p,v])=>'<div class="tkl"><span>'+v.n+' × '+PR[p].n+'</span><span>'+fmt(v.pr*v.n)+'</span></div>').join("")
  +(t.coupon?'<div class="tkl"><span>Coupon</span><span>−'+fmt(t.coupon)+'</span></div>':'')+'<div class="tkl tkt"><span>TOTAL</span><span>'+fmt(t.tot)+'</span></div>'
  +'<div class="tkl"><span>'+(t.method==="cash"?"Espèces":"Carte bancaire")+'</span><span>'+(t.method==="cash"?fmt(t.given):"✔")+'</span></div>'
@@ -1444,7 +1444,7 @@ function showSummary(){const S2=G.lastSum;if(!S2)return;if(S2.pg===undefined){co
 
 /* ---------- menu ---------- */
 function showMenu(saved){UI="menu";document.body.classList.add("inmenu");$("menu").classList.add("on");
- $("menuB").innerHTML='<div style="font-size:46px">🛒</div><h1>CYBER <span>MARKET</span></h1><p class="muted" style="letter-spacing:.3em;font-weight:800;margin:6px 0 14px">SUPERMARKET SIMULATOR 3D</p>'
+ $("menuB").innerHTML='<div style="font-size:46px">🛒</div><h1>SUPÉRETTE</h1><p class="muted" style="letter-spacing:.3em;font-weight:800;margin:6px 0 14px">TON MAGASIN EN 3D</p>'
  +'<p style="margin-bottom:14px">Tu reprends un petit magasin vide. Commande, range, fixe tes prix, encaisse… et deviens le roi de la grande distribution !</p>'
  +(saved?'<button class="btn g" id="mGo" style="width:100%;padding:13px;font-size:16px;margin-bottom:8px">▶ Continuer (jour '+saved.day+', '+fmt(saved.money)+')</button><button class="btn" id="mNew" style="width:100%">Nouvelle partie</button>':'<button class="btn g" id="mNew" style="width:100%;padding:13px;font-size:16px">▶ Ouvrir mon magasin</button>')
  +'<div style="margin-top:14px"><small class="muted" style="font-weight:800;letter-spacing:.1em">QUALITÉ GRAPHIQUE</small><div class="qsel">'+[["low","Basse (mobile / PC lent)"],["normal","Normale"],["high","Haute"]].map(([k,n])=>'<button class="btn sm'+(QUAL===k?" on":"")+'" data-q="'+k+'">'+n+'</button>').join("")+'</div></div>'
@@ -1626,7 +1626,7 @@ function clearWorld(){if(TU)tutoStop(false);try{FLY.forEach(f=>S.remove(f.m));FL
 function start(saved){clearWorld();G=fixState(saved?JSON.parse(JSON.stringify(saved)):newState());if(G.pts0===undefined)G.pts0=cmsPts();$("menu").classList.remove("on");document.body.classList.remove("inmenu");UI=null;
  buildShell(G.exp||0);EXPA=null;lastDay=G.day;
  for(const k in FIXDEF){const p=(G.fix&&G.fix[k])||FIXDEF[k];applyFix(k,p.x,p.z,p.r||0)}
- G.furn.forEach(furnSpawn);G.boxes.forEach(spawnBox);refreshAll();drawSign(G.open=false);drawScreen(0,0,"CYBER MARKET");
+ G.furn.forEach(furnSpawn);G.boxes.forEach(spawnBox);refreshAll();drawSign(G.open=false);drawScreen(0,0,"SUPÉRETTE");
  if(G.p){PL.x=G.p.x;PL.z=G.p.z;PL.yaw=G.p.yaw}else{PL.x=4.3;PL.z=3.95;PL.yaw=-Math.PI/2}if(solid(PL.x,PL.z)){PL.x=4.3;PL.z=3.95}PL.pitch=-.12;delete G.p;
  heldUI();hud();shadowsDirty();applyName(G.name);lastDL=-1;dayLight();applySet();save();
  if(!saved)setTimeout(tuOffer,300)
@@ -1690,7 +1690,7 @@ function tuArrowUpd(t){if(!TU||UI){tuArrow.visible=false;return}const s=TU_STEPS
 function tuPcHook(){if(!TU||!TU_STEPS[TU.i]||!TU_STEPS[TU.i].pc||pcTab!=="order")return;const main=$("pcBody").querySelector(".pmain");if(!main)return;const cost=TU_KIT.reduce((a,p)=>a+boxCost(p),0);
  const d=document.createElement("div");d.className="tuKit";d.innerHTML='<button class="btn g" id="tuKitB" style="font-size:15px">🎁 Kit de départ</button><span>'+TU_KIT.map(p=>PR[p].e).join(" ")+' · 7 cartons · <b>'+fmt(cost)+'</b></span>';main.prepend(d);
  $("tuKitB").onclick=()=>{if(order(TU_KIT.slice())){renderPC();toast("✅ Commande passée ! Ferme l'ordinateur et sors chercher les cartons.","good")}}}
-function tuOffer(){openMod("infoMod","info");$("infoH").textContent="👋 Bienvenue dans Cyber Market !";
+function tuOffer(){openMod("infoMod","info");$("infoH").textContent="👋 Bienvenue dans Supérette !";
  $("infoB").innerHTML='<p style="line-height:1.6">Tu viens de reprendre un <b>petit magasin vide</b> avec <b>1 000 €</b> en poche. À toi de le transformer en supermarché qui cartonne !</p><p class="muted" style="margin:8px 0 14px">Un tutoriel guidé de quelques minutes t\'apprend tout, étape par étape.</p><div style="display:flex;flex-direction:column;gap:8px"><button class="btn g" id="tuGo" style="padding:12px;font-size:15px">🎓 Lancer le tutoriel (conseillé)</button><button class="btn" id="tuNo">Je connais déjà</button></div>';
  $("tuGo").onclick=()=>{closeUI();tutoStart();lockPointer()};$("tuNo").onclick=()=>{closeUI();G.tutoDone=1;save();lockPointer()}}
 </script>
@@ -1793,7 +1793,7 @@ function fxSparkle(x,y,z,n){for(let i=0;i<(n||10);i++){const m=new THREE.Sprite(
 const _pi=placeItem;placeItem=function(f,i){const b=PL.hold&&PL.hold.b,s=f.s[i];const was=s.n;_pi(f,i);if(b&&s.p===b.p&&s.n>was&&s.n>=slotCap(f,i,b.p)){const w=f.sb[i];setTimeout(()=>{fxSparkle((w.min.x+w.max.x)/2,w.min.y+.1,(w.min.z+w.max.z)/2,12);sfx("full")},220)}};
 /* --- drapeau qui flotte --- */
 const FLAG=(()=>{const pole=M(new THREE.CylinderGeometry(.05,.06,6,8),MAT(0xd1d5db,{metalness:.6,roughness:.3}),-7.6,3,5.8);S.add(pole);const ball=M(new THREE.SphereGeometry(.09,8,6),MAT(0xfacc15,{metalness:.5}),-7.6,6.05,5.8);S.add(ball);
- const geo=new THREE.PlaneGeometry(1.6,1,16,8);geo.translate(.8,0,0);const tx=canvasTex(256,160,(g,w,h)=>{g.fillStyle="#0f172a";g.fillRect(0,0,w,h);g.fillStyle="#e11d48";g.fillRect(0,h*.78,w,h*.22);g.fillStyle="#22d3ee";g.font="900 44px Arial";g.textAlign="center";g.fillText("CYBER",w/2,64);g.fillStyle="#ff4d5e";g.fillText("MARKET",w/2,112)});
+ const geo=new THREE.PlaneGeometry(1.6,1,16,8);geo.translate(.8,0,0);const tx=canvasTex(256,160,(g,w,h)=>{g.fillStyle="#0f172a";g.fillRect(0,0,w,h);g.fillStyle="#e11d48";g.fillRect(0,h*.78,w,h*.22);g.fillStyle="#22d3ee";g.font="900 44px Arial";g.textAlign="center";g.font="900 "+Math.min(44,Math.floor(w*.13))+"px Arial";g.fillText("SUPÉRETTE",w/2,88)});
  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tx,side:THREE.DoubleSide,roughness:.8}));m.position.set(-7.6,5.4,5.8);m.castShadow=QUAL==="high";S.add(m);m.base=geo.attributes.position.array.slice();return m})();
 function updFlag(t){const P=FLAG.geometry.attributes.position,B=FLAG.base;for(let i=0;i<P.count;i++){const x=B[i*3],y=B[i*3+1];P.setZ(i,Math.sin(x*3.2-t*5+y*.8)*.12*x/1.6);P.setY(i,y+Math.sin(x*2-t*3)*.03*x)}P.needsUpdate=true;FLAG.geometry.computeVertexNormals()}
 /* --- pigeons sur le trottoir (s'envolent si on approche) --- */
@@ -1976,7 +1976,7 @@ function newP2(i){return{x:3.6+(i||0)*.6,z:3.4,yaw:0,pitch:0,hold:null,av:null,t
 function lobbyUI(){let d=$("coopL");if(!d){d=document.createElement("div");d.id="coopL";document.body.appendChild(d)}
  const pl=NET.players||{},hid=NET.host?NET.uid:NET.hostId,ids=Object.keys(pl).filter(i=>i!==hid).slice(0,MAXP-1),I=NET.lobbyInfo,n=ids.length;
  const hn=NET.host?NET.name:((pl[hid]||{}).name||NET.hostName||"Hôte");
- let h='<div class="cl-card"><div style="font-size:40px">🤝</div><h1>CYBER <span>MARKET</span> · COOP</h1><p class="muted">Salon <b style="letter-spacing:.2em;color:#fff">'+esc(NET.code)+'</b> · Jusqu\'à '+MAXP+' joueurs dans le même magasin</p>'
+ let h='<div class="cl-card"><div style="font-size:40px">🤝</div><h1>SUPÉRETTE <span>· COOP</span></h1><p class="muted">Salon <b style="letter-spacing:.2em;color:#fff">'+esc(NET.code)+'</b> · Jusqu\'à '+MAXP+' joueurs dans le même magasin</p>'
   +'<div class="cl-pl"><div class="cl-p h"><b>👑 '+esc(hn)+'</b><small>Hôte'+(NET.host?' (toi)':'')+'</small></div>';
  for(const u of ids)h+='<div class="cl-p g"><b>🧑‍💼 '+esc((pl[u]||{}).name||"Joueur")+'</b><small>'+(u===NET.uid?'Toi':'Coéquipier')+'</small></div>';
  for(let i=n;i<MAXP-1;i++)h+='<div class="cl-p w"><b>⏳ Place libre</b><small>Code <b>'+esc(NET.code)+'</b></small></div>';
@@ -2146,7 +2146,7 @@ function guestD(d){G.clock=d.c;G.money=d.m;if(d.D)G.D=d.D;
  if(UI!=="pay"){if(d.t){const c=GC[d.t.id]||{o:null};Object.assign(c,{id:d.t.id,st:d.t.st,method:d.t.m,given:d.t.g,fake:!!d.t.f,cardFail:!!d.t.cf,name:d.t.n,express:!!d.t.e,coupon:d.t.co,pat:d.t.pat});QUEUE=[c];
    TILL.lines=d.t.L||[];TILL.couponOn=!!d.t.cOn;TILL.coupon=d.t.co||null;TILL.op=d.op;const sig=JSON.stringify(TILL.lines)+TILL.couponOn;if(sig!==NET.tSig){NET.tSig=sig;tillScreen()}
    if(c.st==="pay"&&d.op===2&&inTill()&&!UI&&!NET.payDone)setTimeout(()=>{if(!UI&&QUEUE[0]===c&&c.st==="pay")openPay()},200)}
-  else{if(QUEUE.length){QUEUE=[];TILL=newTill();NET.tSig="";drawScreen(0,0,"CYBER MARKET")}}if(!d.t||d.t.st!=="pay")NET.payDone=0}
+  else{if(QUEUE.length){QUEUE=[];TILL=newTill();NET.tSig="";drawScreen(0,0,"SUPÉRETTE")}}if(!d.t||d.t.st!=="pay")NET.payDone=0}
  if(d.v){if(!vanObj){vanObj=makeVan();vanObj.position.set(d.v.x,0,11.6)}if(!vanObj.visible){vanObj.visible=true;vanObj.position.x=d.v.x}if(!van)van={items:[],st:d.v.st,x:d.v.x,drop:0};van.st=d.v.st;vanObj.userData.tx=d.v.x}else if(!d.v&&vanObj){vanObj.visible=false;van=null}
  /* événements (messages) */
  for(const e of d.ev||[]){if(e.k<=NET.lastEv)continue;NET.lastEv=e.k;if(e.toast)toast(e.toast,e.kind);if(e.sum){setTimeout(()=>{try{if(!UI||UI==="info")showSummary()}catch(x){}},700)}}}

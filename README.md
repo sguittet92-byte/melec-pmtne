@@ -44,19 +44,19 @@ Ils se lancent directement sur la page, en un clic.
 
 | Jeu | Genre | En bref |
 |---|---|---|
-| **CYBER.STRIKE** | Arena shooter | Survis aux vagues, ouvre des loots aléatoires et complète ton index. |
-| **CYBER.BREAKER** | Casse-briques | Niveaux infinis, bonus, multi-balles et combos. |
-| **CYBER.DEFENSE** | Tower defense | Place 4 types de tourelles, améliore-les et résiste aux boss. |
-| **CYBER.DRIFT** | Course | 4 tours contre 3 bots sur des circuits aléatoires. |
-| **CYBER.SNAKE** | Snake néon | Mange les paquets de données, esquive les virus, attrape les bonus. |
-| **CYBER.MEMORY** | Réflexes | Retiens des séquences lumineuses de plus en plus longues. |
-| **CYBER.RUNNER** | Runner infini | Saute, double-saute et glisse sous les lasers. |
-| **CYBER.CASINO** | Casino (faux argent) | Fusée, machine à sous et blackjack pour franchir les paliers. |
-| **CYBER.ASTEROIDS** | Arcade spatiale | Brise les astéroïdes et abats les drones. |
-| **CYBER.PUZZLE** | Puzzle | Fais pivoter les câbles pour relier la source au noyau. |
-| **CYBER.FLAPPY** | Flap runner | Passe les pare-feux avec le GLITCH-BIRD. |
-| **CYBER.TOWER** | Empilement | Un seul bouton : empile les blocs le plus haut possible. |
-| **CYBER.BLAST** | Blocs | Complète des lignes sur une grille 8×8 pour les faire exploser. |
+| **SURSIS** | Arena shooter | Survis aux vagues, ouvre des loots aléatoires et complète ton index. |
+| **BRÈCHE** | Casse-briques | Niveaux infinis, bonus, multi-balles et combos. |
+| **PLACE FORTE** | Tower defense | Place 4 types de tourelles, améliore-les et résiste aux boss. |
+| **EN TRAVERS** | Course | 4 tours contre 3 bots sur des circuits aléatoires. |
+| **VIPÈRE** | Snake néon | Mange les paquets de données, esquive les virus, attrape les bonus. |
+| **PAR CŒUR** | Réflexes | Retiens des séquences lumineuses de plus en plus longues. |
+| **SUR LE FIL** | Runner infini | Saute, double-saute et glisse sous les lasers. |
+| **MARTINGALE** | Casino (faux argent) | Fusée, machine à sous et blackjack pour franchir les paliers. |
+| **DÉRIVE** | Arcade spatiale | Brise les astéroïdes et abats les drones. |
+| **COURT-CIRCUIT** | Puzzle | Fais pivoter les câbles pour relier la source au noyau. |
+| **COUP D’AILE** | Flap runner | Passe les pare-feux avec le GLITCH-BIRD. |
+| **VERTIGE** | Empilement | Un seul bouton : empile les blocs le plus haut possible. |
+| **TABLE RASE** | Blocs | Complète des lignes sur une grille 8×8 pour les faire exploser. |
 
 > Le casino utilise uniquement de l'argent fictif du jeu. Rien n'est réel.
 
@@ -67,8 +67,8 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | Jeu | Genre | En bref |
 |---|---|---|
 | **RAIL.RUSH** | Runner 3D | Cours sur les voies, esquive les trains, saute, glisse et ramasse les pièces. Style cartoon, power-ups et missions. Sur téléphone : on glisse le doigt comme dans Subway Surfers. |
-| **CYBER PC SHOP** | Gestion | Tiens ta boutique : commande les pièces et monte chaque PC à la main. |
-| **CYBER MARKET** | Gestion 3D | Remplis les rayons, fixe tes prix et encaisse les clients. En solo ou en coop. |
+| **CARTE MÈRE** | Gestion | Tiens ta boutique : commande les pièces et monte chaque PC à la main. |
+| **SUPÉRETTE** | Gestion 3D | Remplis les rayons, fixe tes prix et encaisse les clients. En solo ou en coop. |
 | **MELEC RACING** | Simulation de course 3D | Une vraie simulation : piste d'essai, Pontiac de 1958, contre la montre ou contre l'IA. |
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
@@ -76,15 +76,15 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
-### 👥 Jeux à plusieurs (bouton « Jouer avec tes potes »)
+### 👥 Jeux à plusieurs (section « Jouer en ligne »)
 
 | Jeu | Joueurs | En bref |
 |---|---|---|
-| **CYBER.RACE** | 2 à 5 | Course en ligne : drift, nitro, 6 voitures à acheter avec tes pièces. |
-| **CYBERGUS** | 2 à 10 | Le jeu de l'imposteur : missions, sabotages, réunions et votes. |
-| **CYBER MARKET** | 2 à 4 (coop) | Gérez ensemble le même supermarché, sauvegardé pour votre groupe. |
-| **CYBER.ROULETTE** | 1 contre 1 | Cartouches réelles et vides dans un ordre secret : bluff et objets. |
-| **CYBER.CARTES** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
+| **DERNIER VIRAGE** | 2 à 5 | Course en ligne : drift, nitro, 6 voitures à acheter avec tes pièces. |
+| **FAUX FRÈRE** | 2 à 10 | Le jeu de l'imposteur : missions, sabotages, réunions et votes. |
+| **SUPÉRETTE** | 2 à 4 (coop) | Gérez ensemble le même supermarché, sauvegardé pour votre groupe. |
+| **TIR À BLANC** | 1 contre 1 | Cartouches réelles et vides dans un ordre secret : bluff et objets. |
+| **PIOCHE** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
 | **CHAMBRE 115** | 2 à 4 (coop) | Échappez-vous ensemble de l’internat : objets, portes et pages sont partagés, Julie chasse le plus proche. Un joueur attrapé regarde les autres puis se réveille dans la chambre 115. Si tout le monde est attrapé, la nuit est perdue. On peut rejoindre en cours de partie. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
@@ -174,8 +174,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `index.html` | Le site principal : accueil, comptes, jeux d'arcade, chat, boutique, pass, panel admin… |
 | `gros-jeu.js` | La page commune qui ouvre un gros jeu dans un nouvel onglet et le relie au site (XP, records, défi du jour). |
 | `railrush/` | RAIL.RUSH : le jeu (`jeu.html`) et ses modèles 3D (`.glb`). |
-| `pcshop/` | CYBER PC SHOP. |
-| `market/` | CYBER MARKET. |
+| `pcshop/` | CARTE MÈRE. |
+| `market/` | SUPÉRETTE. |
 | `course/` | MELEC RACING (basé sur LibreCorsa, voir les crédits). |
 | `vale/` | UNSUNG VALE. |
 | `fps/` | IRON LINE. |
