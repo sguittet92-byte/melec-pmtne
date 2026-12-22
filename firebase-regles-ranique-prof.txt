@@ -1,0 +1,9 @@
+RÈGLES FIREBASE — RANIQUE et PROF EN PÉTARD (gros jeux 3D, solo) — publiées le 22/12/2026
+Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
+
+Les noms de jeux « ranique » et « prof » sont ajoutés aux listes de jeux autorisés :
+   - users/.indexOn          ("best/ranique" et "best/prof", pour les classements)
+   - users/$uid/games/$gid   (parties jouées / gagnées / perdues / minutes)
+   - users/$uid/best/$g      (records ; plafond « jeux d'arcade » : 1 000 000, un record ne baisse jamais)
+   - locks/$gid              (bouton « Bloquer » du panel admin)
+   - xpBoost/games/$g        (boost d'XP par jeu)

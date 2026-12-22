@@ -74,6 +74,8 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
 | **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, 21h45 : Julie, la CPE, fait sa ronde. Cache-toi, trouve les objets et échappe-toi. 6 fins. Seul ou en coop de 2 à 4. ⚠️ Jeu qui fait peur. |
 | **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. ⚠️ Violence et sang (le sang se coupe dans les options). |
+| **RANIQUE** | Bêtises 3D | Tu es un petit rat dans une grande pizzeria : fais des bêtises devant les clients pour faire tomber sa réputation à 0 %. Combos, cachettes, fromage et pouvoirs. |
+| **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. Étoiles, bêtises secrètes, gadgets et boss. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -182,6 +184,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `fps/` | IRON LINE. |
 | `chambre115/` | CHAMBRE 115 : le jeu (`jeu.html`, modèles et sons intégrés) et son mode coop (salons `c115Rooms` dans Firebase). |
 | `hitpay/` | HITPAY : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
+| `ranique/` | RANIQUE : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
+| `prof/` | PROF EN PÉTARD : le jeu (`jeu.html`, modèles et sons intégrés). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 
