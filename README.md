@@ -73,6 +73,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
 | **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, 21h45 : Julie, la CPE, fait sa ronde. Cache-toi, trouve les objets et échappe-toi. 6 fins. Seul ou en coop de 2 à 4. ⚠️ Jeu qui fait peur. |
+| **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. ⚠️ Violence et sang (le sang se coupe dans les options). |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -180,6 +181,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `vale/` | UNSUNG VALE. |
 | `fps/` | IRON LINE. |
 | `chambre115/` | CHAMBRE 115 : le jeu (`jeu.html`, modèles et sons intégrés) et son mode coop (salons `c115Rooms` dans Firebase). |
+| `hitpay/` | HITPAY : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 
