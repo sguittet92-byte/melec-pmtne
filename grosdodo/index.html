@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#231d4d">
+<title>GROS DODO · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#231d4d;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- GROS DODO : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile (insomnie comprise), 10 par % de sommeil, plus la plus longue nuit sans fin en secondes. */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,max=t.max,lire=t.lire;var s=lire("")||{},t=0;vals(s.etoiles).forEach(function(e){t+=somme(e)});return (t+somme(s.insomnie))*1000+somme(s.records)*10+max(s.sansFin)};
+</script>
+<script src="../jeu-cartoon.js" data-save="gros_dodo" data-rec="gd_best"></script>
+<script src="../gros-jeu.js" data-id="grosdodo" data-nom="GROS DODO" data-rec="gd_best"></script>
+</body>
+</html>

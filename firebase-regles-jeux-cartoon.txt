@@ -1,0 +1,10 @@
+RÈGLES FIREBASE — SAUVE QUI GLISSE, ZOO BIDON, COLO CATASTROPHE, GROS DODO, TAUPE SECRÈTE, MINI CHEF, FANTÔME À LOUER et DERNIER COLIS — préparées le 23/12/2026
+Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
+
+Les noms « sauvequiglisse », « zoobidon », « colo », « grosdodo », « taupe », « minichef », « fantome » et « derniercolis » sont ajoutés aux listes de jeux autorisés :
+   - users/$uid/games/$gid   (parties jouées / gagnées / perdues / minutes)
+   - locks/$gid              (bouton « Bloquer » du panel admin)
+   - xpBoost/games/$g        (boost d'XP par jeu)
+Les mêmes noms, sauf « sauvequiglisse » (ce jeu n'a pas de record), sont aussi ajoutés à :
+   - users/.indexOn          ("best/zoobidon", "best/colo"…, pour les classements)
+   - users/$uid/best/$g      (records ; plafond 1 000 000, un record ne baisse jamais)

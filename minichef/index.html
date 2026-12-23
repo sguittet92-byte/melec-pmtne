@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#143b38">
+<title>MINI CHEF · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#143b38;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- MINI CHEF : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile, 100 par boulon doré, plus le record du Coup de feu. */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,max=t.max,lire=t.lire;var s=lire("")||{},t=0,v=s.service||{};vals(s.recettes).forEach(function(r){r=r||{};t+=n(r.etoiles)*1000+(r.boulons||[]).length*100});return t+Math.max(n(v.meilleur),n(v.meilleurDuo))};
+</script>
+<script src="../jeu-cartoon.js" data-save="mini_chef" data-rec="mc_best"></script>
+<script src="../gros-jeu.js" data-id="minichef" data-nom="MINI CHEF" data-rec="mc_best"></script>
+</body>
+</html>

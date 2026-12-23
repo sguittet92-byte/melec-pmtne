@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#1d1f4d">
+<title>FANTÔME À LOUER · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#1d1f4d;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- FANTÔME À LOUER : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile (légende comprise), 10 par point de combo, 100 par habitant chassé dans la nuit sans fin. */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,max=t.max,lire=t.lire;var s=lire("")||{};return (somme(s.etoiles)+somme(s.legende))*1000+somme(s.combo)*10+n(s.nuit)*100};
+</script>
+<script src="../jeu-cartoon.js" data-save="fantome_a_louer" data-rec="fl_best"></script>
+<script src="../gros-jeu.js" data-id="fantome" data-nom="FANTÔME À LOUER" data-rec="fl_best"></script>
+</body>
+</html>

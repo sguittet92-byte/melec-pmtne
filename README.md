@@ -79,6 +79,14 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **AEROSTYLE** | Gestion 3D | Transforme une cabane et une piste en herbe en vrai aéroport : voyageurs bizarres, réparations au scotch, vols à piloter et inspections. |
 | **HARD DELIVERY** | Course 3D | Livre des pizzas en scooter : 5 livraisons de plus en plus folles, étoiles, boîtes dorées, garage et copains. Clavier ou manette. |
 | **SUPER NUL** | Aventure 3D | Un héros raté, des pouvoirs périmés et huit missions dans un quartier ouvert. Boss, mini-jeux et gags. |
+| **SAUVE QUI GLISSE !** | Baston 3D | Des pingouins, une banquise qui casse et une seule règle : pousse les autres à l’eau avant d’y tomber. Choisis ton arène, le nombre de manches et le niveau des bots, ou défie un pote sur le même PC. Clavier. |
+| **ZOO BIDON** | Bêtises 3D | Les animaux sont en vacances, pas toi. Enfile les costumes, fais le lion devant les visiteurs et cache que tout est bidon jusqu’à la fermeture. Mode sans fin et mode à deux. Clavier ou manette. |
+| **COLO CATASTROPHE** | Bêtises 3D | Vingt gamins, un dos. Tu es animateur à la Colo des Trois Moustiques : empile les gamins sur ton dos et ramène tout le monde sans que la tour s’écroule. Sept jours, un mode sans fin, et une tour à deux. Clavier ou manette. |
+| **GROS DODO** | Infiltration 3D | Un dragon géant dort au milieu du village. Fais taire tout ce qui fait du bruit jusqu’au matin, sinon il se réveille. Cinq nuits, des étoiles, une garde-robe et un mode sans fin. Clavier ou manette. |
+| **TAUPE SECRÈTE** | Infiltration 3D | Tu es une taupe cambrioleuse : creuse sous le château, ressors au bon endroit et vole les trésors du roi Gontran sans te faire voir. Cinq missions, un terrier à décorer et des tenues. Clavier ou manette. |
+| **MINI CHEF** | Cuisine 3D | Un robot minuscule dans une cuisine géante : traverse le plan de travail, porte les ingrédients et sers les clients à temps. Recettes de plus en plus folles, boulons dorés, chapeaux et mode Coup de feu. Clavier ou manette. |
+| **FANTÔME À LOUER** | Bêtises 3D | Tu travailles pour l’agence Bouh & Compagnie : hante la maison, enchaîne les combos et fais fuir tout le monde avant le lever du soleil. Cinq maisons, des défis, des secrets et une nuit sans fin. Clavier ou manette. |
+| **DERNIER COLIS** | Plateforme 3D | Un livreur, un colis et une tour qui s’écroule sous tes pieds : cours, saute, tire ton grappin et livre là-haut avant la chute. Cinq livraisons, des pièces cachées, un mode expert et une montée sans fin. Clavier ou manette. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -192,6 +200,15 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `aerostyle/` | AEROSTYLE : le jeu (`jeu.html`, modèles et sons intégrés). |
 | `harddelivery/` | HARD DELIVERY : le jeu (`jeu.html`, modèles et sons intégrés). |
 | `supernul/` | SUPER NUL : le jeu (`jeu.html`, modèles et voix intégrés). |
+| `sauvequiglisse/` | SAUVE QUI GLISSE ! : le jeu (`jeu.html`, tout est intégré). |
+| `zoobidon/` | ZOO BIDON : le jeu (`jeu.html`, tout est intégré). |
+| `colo/` | COLO CATASTROPHE : le jeu (`jeu.html`, tout est intégré). |
+| `grosdodo/` | GROS DODO : le jeu (`jeu.html`, tout est intégré). |
+| `taupe/` | TAUPE SECRÈTE : le jeu (`jeu.html`, tout est intégré). |
+| `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). |
+| `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
+| `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). |
+| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les huit jeux ci-dessus. |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 

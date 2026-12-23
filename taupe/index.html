@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2b1d14">
+<title>TAUPE SECRÈTE · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#2b1d14;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- TAUPE SECRÈTE : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile, plus le meilleur butin de chaque mission. */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,max=t.max,lire=t.lire;var s=lire("")||{},t=0;vals(s.records).forEach(function(r){t+=n(r&&r.valeur)});return somme(s.etoiles)*1000+t};
+</script>
+<script src="../jeu-cartoon.js" data-save="taupe_secrete" data-rec="ts_best"></script>
+<script src="../gros-jeu.js" data-id="taupe" data-nom="TAUPE SECRÈTE" data-rec="ts_best"></script>
+</body>
+</html>

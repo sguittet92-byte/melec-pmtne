@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1f30">
+<title>DERNIER COLIS · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#2a1f30;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- DERNIER COLIS : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile (expert compris), 100 par pièce, 100 par étage du mode sans fin. */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,max=t.max,lire=t.lire;var s=lire("")||{},t=0;vals(s.niveaux).forEach(function(v){v=v||{};t+=(n(v.etoiles)+n(v.expert))*1000;for(var p=n(v.pieces);p;p&=p-1)t+=100});return t+n(s.sansFin)*100};
+</script>
+<script src="../jeu-cartoon.js" data-save="dernier-colis" data-rec="dc_best"></script>
+<script src="../gros-jeu.js" data-id="derniercolis" data-nom="DERNIER COLIS" data-rec="dc_best"></script>
+</body>
+</html>
