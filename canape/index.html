@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a33">
+<title>RENDEZ LE CANAPÉ ! · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#2a1a33;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- RENDEZ LE CANAPÉ ! : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile des 7 chapitres, plus 500 pts par maison de la plus longue série du mode sans fin (seul et à deux, hors mode tranquille). */
+window.CARTOON_SCORE=function(t){var n=t.n,somme=t.somme,lire=t.lire;var p=lire("progression");p=p&&p.d||{};var r=p.records||{};return somme(p.etoiles)*1000+(n(r.classe1)+n(r.classe2))*500};
+</script>
+<script src="../jeu-cartoon.js" data-save="rendez_canape_" data-rec="rc_best"></script>
+<script src="../gros-jeu.js" data-id="canape" data-nom="RENDEZ LE CANAPÉ !" data-rec="rc_best"></script>
+</body>
+</html>

@@ -88,6 +88,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **FANTÔME À LOUER** | Bêtises 3D | Tu travailles pour l’agence Bouh & Compagnie : hante la maison, enchaîne les combos et fais fuir tout le monde avant le lever du soleil. Cinq maisons, des défis, des secrets et une nuit sans fin. Clavier ou manette. |
 | **DERNIER COLIS** | Plateforme 3D | Un livreur, un colis et une tour qui s’écroule sous tes pieds : cours, saute, tire ton grappin et livre là-haut avant la chute. Cinq livraisons, des pièces cachées, un mode expert et une montée sans fin. Clavier ou manette. |
 | **CHUT, LE MAIRE DORT** | Bêtises 3D | Le maire s’est endormi pour une semaine et toi, le stagiaire, tu dois lui faire faire sa journée : porte-le, bouge ses bras, cache ses ronflements et invente des excuses. Sept jours, un mode sans fin, et deux joueurs pour un seul maire. Clavier ou manette. |
+| **RENDEZ LE CANAPÉ !** | Bêtises 3D | Momo et Gigi ont cambriolé la mauvaise maison : celle de leur mamie. Remets les meubles à leur place avant son retour et bricole des faux au scotch quand il en manque. Sept chapitres, un mode sans fin et un duel. Clavier ou manette. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -210,6 +211,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
+| `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les neuf jeux ci-dessus. |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
