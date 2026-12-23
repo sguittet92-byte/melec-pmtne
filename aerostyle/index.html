@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#8fc7e8">
+<title>AEROSTYLE · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#8fc7e8;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- AEROSTYLE : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (fichier d'origine, non modifié). -->
+<script>
+/* Lien record / sauvegarde (à charger AVANT gros-jeu.js) :
+   - le jeu garde tout dans « as_save » et écrit lui-même son record dans « as_best », là où le site le lit ;
+   - plusieurs comptes sur le même appareil : chaque compte garde sa propre partie (sinon le record passerait de l'un à l'autre). */
+(function(){
+  var SAVE="as_save",OWN="as_owner",uid=null;
+  function get(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function set(k,v){try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}}
+  function owner(){
+    var u=null;try{u=window.MELEC&&MELEC.user()}catch(e){}
+    if(!u)return;clearInterval(tm);uid=u.uid;
+    var o=get(OWN);
+    if(o&&o!==uid){set(SAVE+"_"+o,get(SAVE));set(SAVE,get(SAVE+"_"+uid));set(SAVE+"_"+uid,null)}
+    set(OWN,uid);
+  }
+  var tm=setInterval(owner,20);
+})();
+</script>
+<script src="../gros-jeu.js" data-id="aerostyle" data-nom="AEROSTYLE" data-rec="as_best"></script>
+</body>
+</html>

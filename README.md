@@ -76,6 +76,9 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. Style cartoon : pas de sang, des étoiles et des « POF ! ». |
 | **RANIQUE** | Bêtises 3D | Tu es un petit rat dans une grande pizzeria : fais des bêtises devant les clients pour faire tomber sa réputation à 0 %. Combos, cachettes, fromage et pouvoirs. |
 | **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. Étoiles, bêtises secrètes, gadgets et boss. |
+| **AEROSTYLE** | Gestion 3D | Transforme une cabane et une piste en herbe en vrai aéroport : voyageurs bizarres, réparations au scotch, vols à piloter et inspections. |
+| **HARD DELIVERY** | Course 3D | Livre des pizzas en scooter : 5 livraisons de plus en plus folles, étoiles, boîtes dorées, garage et copains. Clavier ou manette. |
+| **SUPER NUL** | Aventure 3D | Un héros raté, des pouvoirs périmés et huit missions dans un quartier ouvert. Boss, mini-jeux et gags. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -186,6 +189,9 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `hitpay/` | HITPAY : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
 | `ranique/` | RANIQUE : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
 | `prof/` | PROF EN PÉTARD : le jeu (`jeu.html`, modèles et sons intégrés). |
+| `aerostyle/` | AEROSTYLE : le jeu (`jeu.html`, modèles et sons intégrés). |
+| `harddelivery/` | HARD DELIVERY : le jeu (`jeu.html`, modèles et sons intégrés). |
+| `supernul/` | SUPER NUL : le jeu (`jeu.html`, modèles et voix intégrés). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 
