@@ -87,6 +87,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **MINI CHEF** | Cuisine 3D | Un robot minuscule dans une cuisine géante : traverse le plan de travail, porte les ingrédients et sers les clients à temps. Recettes de plus en plus folles, boulons dorés, chapeaux et mode Coup de feu. Clavier ou manette. |
 | **FANTÔME À LOUER** | Bêtises 3D | Tu travailles pour l’agence Bouh & Compagnie : hante la maison, enchaîne les combos et fais fuir tout le monde avant le lever du soleil. Cinq maisons, des défis, des secrets et une nuit sans fin. Clavier ou manette. |
 | **DERNIER COLIS** | Plateforme 3D | Un livreur, un colis et une tour qui s’écroule sous tes pieds : cours, saute, tire ton grappin et livre là-haut avant la chute. Cinq livraisons, des pièces cachées, un mode expert et une montée sans fin. Clavier ou manette. |
+| **CHUT, LE MAIRE DORT** | Bêtises 3D | Le maire s’est endormi pour une semaine et toi, le stagiaire, tu dois lui faire faire sa journée : porte-le, bouge ses bras, cache ses ronflements et invente des excuses. Sept jours, un mode sans fin, et deux joueurs pour un seul maire. Clavier ou manette. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -208,7 +209,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). |
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). |
-| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les huit jeux ci-dessus. |
+| `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
+| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les neuf jeux ci-dessus. |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 

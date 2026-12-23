@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a33">
+<title>CHUT, LE MAIRE DORT · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#2a1a33;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- CHUT, LE MAIRE DORT : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (le même fichier que sur Cartoon Base). -->
+<script>
+/* Record : 1000 pts par étoile des 7 journées, plus le meilleur score du mode sans fin (seul et à deux). */
+window.CARTOON_SCORE=function(t){var n=t.n,vals=t.vals,somme=t.somme,lire=t.lire;var p=lire("progres"),s=0;p=p&&p.d||{};vals(p.etoiles).forEach(function(e){s+=somme(e)});var r=p.records||{};return s*1000+n(r.score)+n(r.score_duo)};
+</script>
+<script src="../jeu-cartoon.js" data-save="maire_dort_" data-rec="md_best"></script>
+<script src="../gros-jeu.js" data-id="maire" data-nom="CHUT, LE MAIRE DORT" data-rec="md_best"></script>
+</body>
+</html>

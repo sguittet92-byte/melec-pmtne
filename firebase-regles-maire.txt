@@ -1,0 +1,10 @@
+RÈGLES FIREBASE — CHUT, LE MAIRE DORT — préparées le 23/12/2026
+Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
+
+Le nom « maire » est à ajouter aux listes de jeux autorisés, juste après « derniercolis » :
+   - users/$uid/games/$gid   (parties jouées / gagnées / perdues / minutes)
+   - locks/$gid              (bouton « Bloquer » du panel admin)
+   - xpBoost/games/$g        (boost d'XP par jeu)
+   - users/$uid/best/$g      (records ; plafond 1 000 000, un record ne baisse jamais)
+et "best/maire" est à ajouter à :
+   - users/.indexOn          (pour le classement)
