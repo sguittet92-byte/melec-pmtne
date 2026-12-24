@@ -136,7 +136,7 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 - **En ligne maintenant** : vois qui est connecté.
 - **Salons** : crée une partie **publique** (visible par tous) ou **privée** (avec un code de 5 caractères à donner à tes potes).
 - **⚔️ Duels** : défie un joueur en ligne sur un jeu d'arcade. Le meilleur score dans le temps imparti gagne.
-- **💡 Idées** : propose des idées et **vote 👍** pour celles des autres. Les admins indiquent où ça en est : 📌 Prévu, 🛠️ En cours ou ✅ Ajouté.
+- **💡 Idées** : propose des idées et **vote 👍** pour celles des autres. Les admins indiquent où ça en est : 📌 Prévu, 🛠️ En cours, ✅ Ajouté ou ❌ Refusée. Si ton idée, ou une idée que tu as likée, reçoit un statut, tu es prévenu à ta prochaine visite.
 
 ---
 
@@ -193,7 +193,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
-- **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là.
+- **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là. Un événement peut aussi partir **au déblocage d'un jeu** : si la date de déblocage change, il suit.
 - **Statistiques :** chaque joueur envoie une petite fiche par jour (temps de jeu, parties). Les jours passés sont résumés, puis les fiches sont effacées.
 - **Sécurité :** ce qui compte (XP, achats, records, bannissements…) est vérifié par les **règles de sécurité Firebase**, côté serveur. Modifier le code dans son navigateur ne permet pas de tricher, et c'est interdit par les règles.
 

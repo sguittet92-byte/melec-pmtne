@@ -1973,6 +1973,12 @@ html.v3 .gearwrap{flex:none}
 .lv{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:270px;overflow:auto}.lv li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}.lv li:last-child{border:0}.lv li>span:nth-child(2){flex:1;min-width:0}.lv b{display:block;font-size:13.5px;font-weight:800}.lv small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.lv em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 #admDlg #dGT .admTw,#admDlg #dTb .admTw{max-height:430px;overflow:auto}#admDlg #dGT th,#admDlg #dTb th{position:sticky;top:0;background:var(--aB);z-index:1}
 .lkG{display:flex;gap:10px;align-items:center}
+/* petites fenêtres : déblocage, refus d'une idée, notification */
+.qDlg{width:min(520px,94vw)}.qDlg h2{margin:0 0 10px;font-size:22px!important;line-height:1.2;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:-.01em}.qDlg p{margin:0 0 12px}.qDlg ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.qDlg li{padding:11px 13px;border:1px solid var(--line2);border-radius:14px;background:var(--tint)}.qDlg li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.qDlg textarea{width:100%;resize:vertical;min-height:84px;padding:11px 13px;border:1px solid var(--line2);border-radius:12px;background:var(--inset);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
+#admVG .lkrow{grid-template-columns:minmax(0,1fr) auto}#admVG .lkrow>div{min-width:0}#admVG .lkrow.lk>div{grid-column:1/-1}#admVG .lkUn{width:100%}#admVG .lkrow .lkAlP{min-width:0;flex:1 1 90px;width:0}#admVG .lkrow .btn{white-space:nowrap;padding-left:11px;padding-right:11px}
+.qBt{display:grid;gap:8px}.idH{display:flex;align-items:center;justify-content:space-between;gap:10px}.idH b{min-width:0;overflow-wrap:anywhere}.idH .iSt{flex:none}
+.iSt.no{border-color:#e0524d;background:rgba(224,82,77,.18)}.iWhy{display:block;margin:7px 0 0;font-size:13px;line-height:1.45;color:var(--text);overflow-wrap:anywhere}.iUp:disabled{opacity:.45;cursor:not-allowed}
+.aSeg.wr{flex-wrap:wrap}.aSeg.wr button{flex:1 1 40%}.lkChip.ev{padding:4px 10px;background:var(--tint2);border-color:var(--line2)}#admVG .lkEv{flex-wrap:wrap;gap:6px}
 /* alertes anti-triche */
 .acTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13.5px}.acTop span{flex:1;min-width:200px;color:var(--muted)}.acTop span b{color:var(--text)}
 .acP{border-top:1px solid var(--line)}.acP summary{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer;list-style:none}.acP summary::-webkit-details-marker{display:none}.acP summary:before{content:"▸";color:var(--muted);transition:transform .15s}.acP[open] summary:before{transform:rotate(90deg)}
@@ -2092,7 +2098,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.2</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.3</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -2267,7 +2273,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
 <dialog id="ideasDlg">
   <div class="ideaHead"><h2>💡 Idées <small id="ideaCount"></small></h2><button class="btn primary" id="ideaNew" type="button">✏️ Proposer une idée</button></div>
   <p class="muted">Toutes les idées des joueurs. Vote 👍 pour celles que tu veux voir arriver, et clique sur une idée pour la lire en entier.</p>
-  <div class="iTools" id="iTools"><button type="button" data-is="top">🔥 Les plus votées</button><button type="button" data-is="new">🕒 Les plus récentes</button><i></i><button type="button" data-if="all">Toutes</button><button type="button" data-if="plan">📌 Prévues</button><button type="button" data-if="wip">🛠️ En cours</button><button type="button" data-if="done">✅ Ajoutées</button></div>
+  <div class="iTools" id="iTools"><button type="button" data-is="top">🔥 Les plus votées</button><button type="button" data-is="new">🕒 Les plus récentes</button><i></i><button type="button" data-if="all">Toutes</button><button type="button" data-if="plan">📌 Prévues</button><button type="button" data-if="wip">🛠️ En cours</button><button type="button" data-if="done">✅ Ajoutées</button><button type="button" data-if="no">❌ Refusées</button></div>
   <ul id="ideaList"><li class="empty">Connecte-toi pour voir les idées.</li></ul>
   <div class="row">
     <button class="btn" id="ideasClose" type="button">Fermer</button>
@@ -2293,6 +2299,24 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <ul id="dmList"><li class="empty">Chargement…</li></ul>
   <input id="dmIn" type="text" maxlength="500" placeholder="Écris un message privé…" autocomplete="off">
   <div class="admRow" style="justify-content:flex-end;gap:8px"><button class="btn primary" id="dmSend" type="button">Envoyer</button><button class="btn" id="dmClose" type="button">Fermer</button></div>
+</dialog>
+<dialog id="lkAsk" class="qDlg" aria-labelledby="lkAskT">
+  <h2 id="lkAskT"></h2>
+  <p>Un événement est prévu au déblocage de ce jeu. On le lance ?</p>
+  <ul id="lkAskL"></ul>
+  <div class="qBt"><button class="btn primary" id="lkAskGo" type="button">🚀 Débloquer et lancer l’événement</button><button class="btn" id="lkAskNo" type="button">🔓 Débloquer sans le lancer</button><button class="btn" id="lkAskX" type="button">Retour</button></div>
+</dialog>
+<dialog id="iNoDlg" class="qDlg" aria-labelledby="iNoT">
+  <h2 id="iNoT"></h2>
+  <p id="iNoS"></p>
+  <div class="field"><label for="iNoW">Raison (facultatif)</label><textarea id="iNoW" maxlength="200" rows="3" placeholder="Ex. Trop long à faire pour l’instant"></textarea></div>
+  <p class="muted">Elle s’affiche sur l’idée et dans la notification du créateur et de ceux qui l’ont likée.</p>
+  <div class="row"><button class="btn" id="iNoX" type="button">Annuler</button><button class="btn primary" id="iNoGo" type="button"></button></div>
+</dialog>
+<dialog id="idnDlg" class="qDlg" aria-labelledby="idnT">
+  <h2 id="idnT">💡 Du nouveau dans les idées</h2>
+  <ul id="idnL"></ul>
+  <div class="row"><button class="btn" id="idnGo" type="button">Voir les idées</button><button class="btn primary" id="idnX" type="button">OK</button></div>
 </dialog>
 <dialog id="admDlg" aria-label="Panel admin">
   <aside class="aSide">
@@ -6150,7 +6174,7 @@ function renderIdeas(snap){
   rows.sort(function(a,b){return (iSort==="top"?(+b.up||0)-(+a.up||0):0)||(b.ts||0)-(a.ts||0)});
   setH(list,rows.length?rows.map(function(r){
     var d=r.ts?new Date(r.ts).toLocaleDateString("fr-FR",{day:"2-digit",month:"short"}):"",mine=r.uid===me.uid,v=!!IV[r.k],n=+r.up||0;
-    return '<li><button class="iUp'+(v?' on':'')+'" type="button" data-up="'+esc(r.k)+'" aria-pressed="'+v+'" aria-label="'+(v?'Retirer mon vote':'Voter pour cette idée')+' ('+n+' vote'+(n>1?'s':'')+')">👍<b>'+n+'</b></button><button class="ideaCard'+(mine?' mine':'')+'" type="button" data-k="'+esc(r.k)+'"><span class="iTop"><b>'+esc(r.title||"Sans titre")+'</b>'+ideaChip(r.st)+'</span>'+(r.text?'<p>'+esc(String(r.text).replace(/\s+/g," ").slice(0,140))+(String(r.text).length>140?"…":"")+'</p>':'')+'<small>💬 '+esc(r.pseudo||"?")+(d?' · '+d:'')+'</small>'+(mine?'<em>Ton idée</em>':'')+'</button></li>';
+    return '<li><button class="iUp'+(v?' on':'')+'" type="button"'+(r.st==="no"?' disabled title="Idée refusée : les votes sont fermés"':'')+' data-up="'+esc(r.k)+'" aria-pressed="'+v+'" aria-label="'+(v?'Retirer mon vote':'Voter pour cette idée')+' ('+n+' vote'+(n>1?'s':'')+')">👍<b>'+n+'</b></button><button class="ideaCard'+(mine?' mine':'')+'" type="button" data-k="'+esc(r.k)+'"><span class="iTop"><b>'+esc(r.title||"Sans titre")+'</b>'+ideaChip(r.st)+'</span>'+(r.text?'<p>'+esc(String(r.text).replace(/\s+/g," ").slice(0,140))+(String(r.text).length>140?"…":"")+'</p>':'')+ideaWhy(r)+'<small>💬 '+esc(r.pseudo||"?")+(d?' · '+d:'')+'</small>'+(mine?'<em>Ton idée</em>':'')+'</button></li>';
   }).join(""):'<li class="empty">'+(iFilt==="all"?"Aucune idée pour l’instant. Sois le premier !":"Aucune idée avec ce statut.")+'</li>');
   try{aIdeas()}catch(e){}
 }
@@ -6160,6 +6184,11 @@ function startIdeas(){
   ideasRef=db.ref("ideas").limitToLast(100);
   ideasRef.on("value",renderIdeas,function(){$("ideaList").innerHTML='<li class="empty">Idées indisponibles : vérifie les règles de la base Firebase.</li>'});
 }
+function ideaMeta(k,r){
+  $("ideaMeta").innerHTML=r?'<span class="iSt">👍 '+(+r.up||0)+' vote'+((+r.up||0)>1?'s':'')+'</span>'+(adm.on?'<select class="admSel" id="ideaSt" aria-label="Statut">'+[["","Sans statut"],["plan","📌 Prévu"],["wip","🛠️ En cours"],["done","✅ Ajouté"],["no","❌ Refusée"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(r.st||"")?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>':ideaChip(r.st))+ideaWhy(r)+(adm.on&&r.st==="no"?'<button class="btn sm" id="ideaWhyE" type="button">✏️ '+(r.why?'Modifier la raison':'Ajouter une raison')+'</button>':''):"";
+  if($("ideaSt"))$("ideaSt").onchange=function(){ideaSetSt(k,this.value)};
+  if($("ideaWhyE"))$("ideaWhyE").onclick=function(){ideaNoAsk(k)};
+}
 function openIdea(k){
   if(!me||!db){toast("Connecte-toi pour proposer une idée");try{$("authDlg").showModal()}catch(e){$("authDlg").setAttribute("open","")}return}
   var r=k?ideasData[k]:null;
@@ -6168,8 +6197,7 @@ function openIdea(k){
   var mine=!r||r.uid===me.uid;
   $("ideaH").textContent=r?"💡 "+(r.title||"Idée"):"💡 Nouvelle idée";
   $("ideaBy").textContent=r?"Par "+(r.pseudo||"?")+(mine?" (toi)":"")+(mine?"":" · lecture seule"):"";
-  $("ideaMeta").innerHTML=r?'<span class="iSt">👍 '+(+r.up||0)+' vote'+((+r.up||0)>1?'s':'')+'</span>'+(adm.on?'<select class="admSel" id="ideaSt" aria-label="Statut">'+[["","Sans statut"],["plan","📌 Prévu"],["wip","🛠️ En cours"],["done","✅ Ajouté"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(r.st||"")?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select>':ideaChip(r.st)):"";
-  if($("ideaSt"))$("ideaSt").onchange=function(){ideaSetSt(k,this.value)};
+  ideaMeta(k,r);
   $("ideaTitle").value=r?(r.title||""):"";
   $("ideaText").value=r?(r.text||""):"";
   $("ideaTitle").readOnly=!mine;$("ideaText").readOnly=!mine;
@@ -6452,7 +6480,7 @@ function lkTickFn(){
   if(expired){
     renderGames();lkAdmRender();
     if(adm.on){ /* un admin connecté nettoie les blocages expirés */
-      Object.keys(LK).forEach(function(id){var l=LK[id];if(l&&l.until&&l.until<=lkNow())gRelease(id,l.until).then(function(){return db.ref("locks/"+id).remove()}).catch(function(){})});
+      Object.keys(LK).forEach(function(id){var l=LK[id];if(l&&l.until&&l.until<=lkNow())gRelease(id,l.until).then(function(){var up={};schLinks(id).forEach(function(k){if((+SCHED[k].ts||0)<lkU(l))schSetAt(up,k,lkU(l))});up["locks/"+id]=null;return db.ref().update(up)}).catch(function(){})});
     }
   }
 }
@@ -6466,6 +6494,7 @@ function lkAdmRender(){
       +'<div>'+(l?'<button class="btn sm lkUn" type="button">🔓 Débloquer</button>':'<button class="btn sm lkNw" type="button" data-n="'+(gIsNew(g.id)?0:1)+'">'+(gIsNew(g.id)?'✕ Badge NOUVEAU':'✨ Badge NOUVEAU')+'</button>')+'</div>'
       +(l?'<div class="admRow lkAl">'+lkAllowed(l).map(function(u){return '<span class="lkChip">✅ '+esc(lkPseudo(u))+' <button type="button" class="lkAlX" data-u="'+esc(u)+'" title="Retirer">✕</button></span>'}).join("")
         +'<input type="text" class="lkAlP" placeholder="pseudo du joueur" aria-label="Pseudo à autoriser"><button class="btn sm lkAlGo" type="button">👤 Débloquer pour lui</button></div>':'')
+      +(l?'<div class="admRow lkEv">'+schLinks(g.id).map(function(k){var e=SCHED[k];return '<span class="lkChip ev">'+(e.t==="xp"?"⚡":"🏷️")+' '+esc(schWhat(e))+' pendant '+schDur(e)+' au déblocage</span>'}).join("")+'<button class="btn sm lkEvGo" type="button">⏰ Programmer au déblocage</button></div>':'')
       +'<div class="admRow"><input type="number" class="lkN" min="1" value="30" aria-label="Durée">'
       +'<select class="admSel lkU"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000">jours</option><option value="0">jusqu’au déblocage</option></select>'
       +'<button class="btn sm danger lkGo" type="button">🔒 '+(l?'Modifier':'Bloquer')+'</button></div></div>';
@@ -6486,18 +6515,37 @@ $("lkList").addEventListener("click",function(e){
   }
   var nb=e.target.closest(".lkNw");
   if(nb){var nv=nb.dataset.n==="1";db.ref("gameNew/"+id).set(nv?firebase.database.ServerValue.TIMESTAMP:1).then(function(){lkMsg(gameName(id)+(nv?" : badge NOUVEAU pendant 3 jours.":" : badge NOUVEAU retiré."))}).catch(lkFail);return}
+  if(e.target.closest(".lkEvGo")){schFor(id);return}
   if(e.target.closest(".lkUn")){
-    gRelease(id).then(function(){return db.ref("locks/"+id).remove()}).then(function(){lkMsg(gameName(id)+" débloqué."+(gIsNew(id)?" Il porte le badge NOUVEAU pendant 3 jours.":""));toast("🔓 Jeu débloqué")}).catch(lkFail);
+    var LL=schLinks(id);if(LL.length)lkAskOpen(id,LL);else lkFree(id,[],false);
   }else if(e.target.closest(".lkGo")){
     var unit=+row.querySelector(".lkU").value,n=Math.floor(+row.querySelector(".lkN").value),until=0;
     if(unit){
       if(!(n>0)){lkMsg("Entre une durée valide.",true);return}
       until=lkNow()+n*unit;
     }
-    db.ref("locks/"+id).update({until:until,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP})
-      .then(function(){lkMsg(gameName(id)+" bloqué"+(until?" pour "+n+" "+row.querySelector(".lkU").selectedOptions[0].text:" jusqu’au déblocage")+".")}).catch(lkFail);
+    until=Math.round(until);var up={},LN=schLinks(id),un=row.querySelector(".lkU").selectedOptions[0].text;
+    up["locks/"+id+"/until"]=until;up["locks/"+id+"/by"]=adm.uid;up["locks/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP;
+    LN.forEach(function(k){schSetAt(up,k,until)}); /* les événements liés suivent la nouvelle date */
+    db.ref().update(up)
+      .then(function(){lkMsg(gameName(id)+" bloqué"+(until?" pour "+n+" "+un:" jusqu’au déblocage")+"."+(LN.length?" "+(LN.length>1?"Les événements liés suivent":"L’événement lié suit")+" : "+(until?parisFmt(until):"il attend le déblocage")+".":""))}).catch(lkFail);
   }
 });
+/* débloque un jeu à la main ; L = événements liés, go = les lancer maintenant ou les mettre en pause */
+function lkFree(id,L,go){
+  return gRelease(id).then(function(){
+    var up={},at=Math.floor(lkNow());up["locks/"+id]=null;
+    L.forEach(function(k){if(!SCHED[k])return;schSetAt(up,k,go?at:0);if(!go)up["sched/"+k+"/on"]=false});
+    return db.ref().update(up);
+  }).then(function(){lkMsg(gameName(id)+" débloqué."+(L.length?go?" L’événement lié démarre.":" L’événement lié est en pause.":"")+(gIsNew(id)?" Il porte le badge NOUVEAU pendant 3 jours.":""));toast("🔓 Jeu débloqué")}).catch(lkFail);
+}
+function lkAskOpen(id,L){
+  $("lkAskT").textContent="🔓 Débloquer "+gameName(id);
+  $("lkAskL").innerHTML=L.map(function(k){var e=SCHED[k];return '<li><b>'+(e.t==="xp"?"⚡ ":"🏷️ ")+esc(schWhat(e))+(e.title?' « '+esc(e.title)+' »':'')+'</b><small>pendant '+schDur(e)+' · '+(e.games?esc(xpbGamesTxt(e.games)):e.t==="xp"?"tous les jeux":"toutes les icônes")+'</small></li>'}).join("");
+  function done(go){$("lkAsk").close();lkFree(id,L,go)}
+  $("lkAskGo").onclick=function(){done(true)};$("lkAskNo").onclick=function(){done(false)};$("lkAskX").onclick=function(){$("lkAsk").close()};
+  try{$("lkAsk").showModal()}catch(e){$("lkAsk").setAttribute("open","")}
+}
 function lkFail(e){
   var denied=e&&/permission/i.test(e.message||e.code||"");
   lkMsg(denied?"Refusé par les règles Firebase : ajoute la règle « locks » (voir les explications).":"Échec : "+(e&&e.message||e),true);
@@ -6566,7 +6614,7 @@ function prefLoad(){
 function prefLocal(){try{localStorage.setItem(prefKey(),JSON.stringify({fav:PREF.fav,last:PREF.last,wait:!!PREF.tm}))}catch(e){}}
 function prefSave(){
   clearTimeout(PREF.tm);var u=me&&me.uid;
-  PREF.tm=setTimeout(function(){PREF.tm=null;if(me&&me.uid===u&&db)db.ref("prefs/"+u).set({fav:PREF.fav.join(","),last:PREF.last.join(",")}).then(prefLocal,function(){})},1500);
+  PREF.tm=setTimeout(function(){PREF.tm=null;if(me&&me.uid===u&&db)db.ref("prefs/"+u).update({fav:PREF.fav.join(","),last:PREF.last.join(",")}).then(prefLocal,function(){})},1500);
   prefLocal(); /* « wait » : changement pas encore envoyé, il sera renvoyé à la prochaine visite */
 }
 function favToggle(id){
@@ -6661,7 +6709,7 @@ function muteStart(uid){
 function muteStop(){if(muteRef){muteRef.off();muteRef=null}MUTE=null}
 
 /* ---- Idées : votes 👍 et statut. Chargées seulement quand on ouvre la fenêtre (économie de données) ---- */
-var IST={plan:{t:"Prévu",i:"📌"},wip:{t:"En cours",i:"🛠️"},done:{t:"Ajouté",i:"✅"}},IV={},ivRef=null,ivBusy={},iSort="top",iFilt="all";
+var IST={plan:{t:"Prévu",i:"📌"},wip:{t:"En cours",i:"🛠️"},done:{t:"Ajouté",i:"✅"},no:{t:"Refusée",i:"❌"}},IV={},ivRef=null,ivBusy={},iSort="top",iFilt="all";
 function ideaChip(st){var s=IST[st];return s?'<span class="iSt '+st+'">'+s.i+' '+s.t+'</span>':''}
 function ideasEnsure(){
   if(!me||!db||ideasRef)return;
@@ -6671,6 +6719,7 @@ function ideasEnsure(){
 function ideasStop(){if(ivRef){ivRef.off();ivRef=null}IV={};ivBusy={}}
 function ideaVote(k,again){
   if(!me||!db||(ivBusy[k]&&!again))return;var r=ideasData[k];if(!r)return;ivBusy[k]=1;
+  if(r.st==="no"){ivBusy[k]=0;toast("Cette idée a été refusée : on ne peut plus voter.");return}
   var on=!IV[k],up={};up["ideaVotes/"+me.uid+"/"+k]=on?true:null;up["ideas/"+k+"/up"]=Math.max(0,(+r.up||0)+(on?1:-1));
   db.ref().update(up).then(function(){ivBusy[k]=0},function(e){
     if(again){ivBusy[k]=0;toast("Vote impossible : réessaie dans un instant.");return}
@@ -6678,7 +6727,55 @@ function ideaVote(k,again){
     db.ref("ideas/"+k+"/up").once("value").then(function(s){if(ideasData[k])ideasData[k].up=+s.val()||0;ideaVote(k,true)},function(){ivBusy[k]=0});
   });
 }
-function ideaSetSt(k,st){if(!adm.on)return Promise.resolve();return db.ref("ideas/"+k+"/st").set(st||null).then(function(){toast(st?"Statut : "+IST[st].t:"Statut retiré")},function(){toast("Statut refusé par Firebase.")})}
+/* « sts » = date du statut : c'est elle qui prévient le créateur et les votants à leur prochaine arrivée */
+function ideaSetSt(k,st,why){
+  if(!adm.on)return Promise.resolve();
+  if(st==="no"&&why==null){ideaNoAsk(k);return Promise.resolve()}
+  var up={},b="ideas/"+k+"/";up[b+"st"]=st||null;up[b+"why"]=st==="no"&&why||null;up[b+"sts"]=st?firebase.database.ServerValue.TIMESTAMP:null;
+  return db.ref().update(up).then(function(){toast(st?"Statut : "+IST[st].t+". Le créateur et les votants seront prévenus.":"Statut retiré");ideaMetaAgain(k)},function(){toast("Statut refusé par Firebase.");ideaStBack(k)});
+}
+function ideaWhy(r){return r&&r.st==="no"&&r.why?'<span class="iWhy"><b>Raison :</b> '+esc(r.why)+'</span>':''}
+function ideaStBack(k){var v=(ideasData[k]||{}).st||"";[].forEach.call(document.querySelectorAll("[data-ist]"),function(e){if(e.dataset.ist===k)e.value=v});if($("ideaSt")&&ideaCur===k)$("ideaSt").value=v}
+function ideaMetaAgain(k){if(ideaCur===k&&$("ideaDlg").open&&ideasData[k])ideaMeta(k,ideasData[k])}
+/* fenêtre « Refuser l'idée » : raison facultative (sert aussi à la modifier après coup, sans renvoyer de notification) */
+function ideaNoAsk(k){
+  var r=ideasData[k]||{},ed=r.st==="no",ok=false,d=$("iNoDlg");
+  $("iNoT").textContent=ed?"✏️ Raison du refus":"❌ Refuser l’idée";$("iNoS").textContent="« "+(r.title||"Sans titre")+" » de "+(r.pseudo||"?");$("iNoW").value=ed&&r.why||"";$("iNoGo").textContent=ed?"Enregistrer":"Refuser l’idée";
+  $("iNoGo").onclick=function(){
+    var w=$("iNoW").value.replace(/\s+/g," ").trim().slice(0,200);ok=true;d.close();
+    if(ed)db.ref("ideas/"+k+"/why").set(w||null).then(function(){toast("Raison enregistrée");ideaMetaAgain(k)},function(){toast("Refusé par Firebase.")});else ideaSetSt(k,"no",w);
+  };
+  $("iNoX").onclick=function(){d.close()};d.onclose=function(){if(!ok)ideaStBack(k)};
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+}
+
+/* ---- Notification à l'arrivée : idées (les miennes ou likées) qui ont reçu un statut depuis ma dernière visite ----
+   On ne lit que les idées dont le statut est plus récent que prefs/<uid>/idn : en général, rien du tout. */
+var idnT=null;
+function idnKey(u){return "melec_idn_"+u}
+function idnSeen(u,ts){try{localStorage.setItem(idnKey(u),String(ts))}catch(e){}if(db&&me&&me.uid===u)db.ref("prefs/"+u+"/idn").set(ts).catch(function(){})}
+function idnStop(){clearTimeout(idnT);idnT=null;if($("idnDlg").open){$("idnDlg").onclose=null;$("idnDlg").close()}}
+function idnCheck(u){
+  var seen=0;try{seen=+localStorage.getItem(idnKey(u))||0}catch(e){}
+  function gone(){return !me||me.uid!==u}
+  db.ref("prefs/"+u+"/idn").once("value").then(function(s){
+    seen=Math.max(seen,+s.val()||0);return db.ref("ideas").orderByChild("sts").startAt(seen+1).limitToLast(30).once("value");
+  }).then(function(s){
+    var L=[],mx=0;s.forEach(function(c){var v=c.val()||{};v.k=c.key;mx=Math.max(mx,+v.sts||0);if(IST[v.st])L.push(v)});if(!mx||gone())return;
+    return db.ref("ideaVotes/"+u).once("value").then(function(q){
+      var V=q.val()||{};if(gone())return;L=L.filter(function(r){return r.uid===u||V[r.k]===true}).sort(function(a,b){return (b.uid===u?1:0)-(a.uid===u?1:0)||b.sts-a.sts});
+      if(L.length)idnShow(u,L,mx);else idnSeen(u,mx);
+    });
+  }).catch(function(){});
+}
+function idnShow(u,L,mx){
+  clearTimeout(idnT);if(!me||me.uid!==u)return;
+  /* on attend que l'accueil soit libre : pas par-dessus un jeu, les règles ou un boost */
+  if(menuBusy()||sessDead||document.querySelector("dialog[open]")){idnT=setTimeout(function(){idnShow(u,L,mx)},1500);return}
+  $("idnL").innerHTML=L.map(function(r){return '<li><div class="idH"><b>'+esc(r.title||"Sans titre")+'</b>'+ideaChip(r.st)+'</div><small>'+(r.uid===u?"💬 Ton idée":"👍 Tu as liké cette idée")+'</small>'+ideaWhy(r)+'</li>'}).join("");
+  var d=$("idnDlg");d.onclose=function(){idnSeen(u,mx)};$("idnX").onclick=function(){d.close()};$("idnGo").onclick=function(){d.close();$("ideaBtn").click()};
+  try{d.showModal()}catch(e){d.setAttribute("open","")}
+}
 
 /* ---- Statistiques du jour (stats/<jour>/<uid>) : une petite fiche par joueur, envoyée au plus toutes les 3 min ---- */
 var ST={d:0,v:null,dirty:false,t:0,off:false,lt:0,ok:false};
@@ -6712,11 +6809,14 @@ setInterval(stTick,5000);
 /* ============ Événements programmés (heure de Paris) ============
    sched/<id> = {t:"xp"|"sale", v, title?, games?, rep:"once"|"day"|"week", date, time, dow?, dur (min), tease, on, skip?}
    schedOcc/<id>/<début> = {s,e} : dates exactes calculées par l'admin (lues seulement par les règles Firebase).
+   rep:"open" = au déblocage du jeu « gate ». « at » = heure du déblocage (absente tant qu'elle n'est pas connue) ; elle suit
+   le blocage : chaque fois qu'un admin change locks/<jeu>, « at » et schedOcc sont réécrits dans la même écriture.
    À l'heure dite, le premier joueur connecté allume le boost ou la promo : le serveur vérifie que tout correspond
    (valeur, jeux, titre, heure de début et de fin). Aucun admin n'a besoin d'être là. */
 var SCHED={},schRef=null,schAsk={},schNextC=null;
 var SCH_JOURS=["","lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"];
 function schOcc(ev,from,max,horizon){
+  if(ev.rep==="open"){var a=+ev.at||0,z=a+(+ev.dur||0)*6e4;return a&&z>from?[{s:a,e:z}]:[]}
   var out=[],hm=String(ev.time||"").split(":"),h=+hm[0],mi=+hm[1],du=(+ev.dur||0)*6e4;if(!(du>0)||isNaN(h)||isNaN(mi))return out;
   function at(n){var d=new Date(n*864e5),s=parisTs(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate(),h,mi);return {s:s,e:s+du}}
   var dm=/^(\d{4})-(\d\d)-(\d\d)$/.exec(ev.date||""),d0=dm?Date.UTC(+dm[1],dm[2]-1,+dm[3])/864e5:0,o;
@@ -6728,12 +6828,31 @@ function schOcc(ev,from,max,horizon){
   return out;
 }
 /* occurrence en cours (ou null) et prochaine */
-function schCur(ev,now){if(!ev||!ev.on)return null;var o=schOcc(ev,now,1)[0];return o&&o.s<=now&&String(ev.skip||"")!==String(o.s)?o:null}
+function schCur(ev,now){if(!ev||!ev.on||(ev.rep==="open"&&lkActive(ev.gate)))return null;var o=schOcc(ev,now,1)[0];return o&&o.s<=now&&String(ev.skip||"")!==String(o.s)?o:null}
 function schNext(ev,now){if(!ev||!ev.on)return null;return schOcc(ev,now,2).filter(function(o){return o.s>now})[0]||null}
+/* événement lié à un jeu, qui attend encore son déblocage (ou qui tourne) : c'est lui qu'il faut décaler si le blocage change */
+function lkU(l){return Math.round(+(l&&l.until)||0)}
+function schPend(ev){
+  var a=+ev.at||0,l=LK[ev.gate];if(!a)return true;if(String(ev.skip||"")===String(a))return false;
+  return a+ev.dur*6e4>srvNow()||!!(l&&(+l.ts||0)<a&&lkU(l)!==a);
+}
+function schWait(ev){return !!(ev&&ev.on&&ev.rep==="open"&&!ev.at)}
+function schLinks(id){return Object.keys(SCHED).filter(function(k){var e=SCHED[k];return e&&e.on&&e.rep==="open"&&e.gate===id&&schPend(e)})}
+function schSetAt(up,k,at){
+  var e=SCHED[k],o={};if((+e.at||0)===at)return false;
+  if(at)o[at]={s:at,e:at+e.dur*6e4};up["sched/"+k+"/at"]=at||null;up["schedOcc/"+k]=at?o:null;schKill(k,up);return true;
+}
+/* filet de sécurité : si un blocage a été changé ailleurs (ancienne page, console Firebase), un admin connecté recale l'événement */
+function schSync(){
+  if(!adm.on||!db||!me||sessDead||Date.now()<(schSync.t||0))return;var up={},n=0;
+  Object.keys(SCHED).forEach(function(k){var e=SCHED[k],l=e&&LK[e.gate];if(!l||!e.on||e.rep!=="open"||!schPend(e))return;if(!lkActive(e.gate)&&(+e.ts||0)>=lkU(l))return;if(schSetAt(up,k,lkU(l)))n++});
+  if(n)db.ref().update(up).catch(function(){schSync.t=Date.now()+6e4});
+}
+setInterval(schSync,4000);
 function schWhat(ev){return ev.t==="xp"?"Boost XP ×"+ev.v:"Promo −"+ev.v+" %"}
 function schStart(){
   schStop();schRef=db.ref("sched");
-  schRef.on("value",function(s){SCHED=s.val()||{};schNextC=null;schHome();try{schAdmRender()}catch(e){}},function(){SCHED={};schHome()});
+  schRef.on("value",function(s){SCHED=s.val()||{};schNextC=null;schHome();try{schAdmRender();lkAdmRender()}catch(e){}},function(){SCHED={};schHome()});
 }
 function schStop(){if(schRef){schRef.off();schRef=null}SCHED={};schAsk={};schNextC=null;schHome()}
 function schTick(){
@@ -6757,7 +6876,7 @@ function schHome(){
   var el=$("schHome");if(!el)return;var now=srvNow(),b=null;
   if(me)Object.keys(SCHED).forEach(function(id){var ev=SCHED[id];if(!ev||!ev.tease)return;var o=schNext(ev,now);if(o&&o.s-now<7*864e5&&(!b||o.s<b.s))b={s:o.s,ev:ev}});
   schNextC=b||{s:0};el.hidden=!b;
-  setH(el,b?'<span class="scI">'+(b.ev.t==="xp"?"⚡":"🏷️")+'</span><span class="scT"><b>'+esc(schWhat(b.ev))+(b.ev.title?' · '+esc(b.ev.title):'')+'</b><small>'+esc(parisFmt(b.s))+(b.ev.games?' · '+esc(xpbGamesTxt(b.ev.games)):'')+'</small></span><span class="scC"><small>Commence dans</small><b id="scCd"></b></span>':"");
+  setH(el,b?'<span class="scI">'+(b.ev.t==="xp"?"⚡":"🏷️")+'</span><span class="scT"><b>'+esc(schWhat(b.ev))+(b.ev.title?' · '+esc(b.ev.title):'')+'</b><small>'+esc(parisFmt(b.s))+(b.ev.rep==="open"?' · au déblocage de '+esc(gameName(b.ev.gate)):'')+(b.ev.games?' · '+esc(xpbGamesTxt(b.ev.games)):'')+'</small></span><span class="scC"><small>Commence dans</small><b id="scCd"></b></span>':"");
   if(b)schHomeClock(now);
 }
 function schHomeClock(now){
@@ -6770,10 +6889,10 @@ var gnRef=null;
 function nvStart(uid){ /* appelé par onUser */
   acReset();prefLoad();muteStart(uid);schStart();GP={cur:"",sent:""};
   gnRef=db.ref("gameNew");gnRef.on("value",function(s){GNEW=s.val()||{};GNEW_OK=true;DPICK={};gDeco();dailyRender();renderGames();try{lkAdmRender()}catch(e){}},function(){GNEW_OK=false});
-  setTimeout(function(){if(me&&me.uid===uid)stStart(uid)},2500);
+  setTimeout(function(){if(me&&me.uid===uid){stStart(uid);idnCheck(uid)}},2500);
 }
 function nvStop(){
-  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();schStop();ideasStop();
+  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();schStop();ideasStop();idnStop();
   PREF.fav=[];PREF.last=[];clearTimeout(PREF.tm);PREF.tm=null;gQuick();gDeco();
 }
 /* boost / promo lancé ou arrêté à la main par un admin : si une occurrence programmée tournait, elle est arrêtée pour cette fois */
@@ -6812,7 +6931,7 @@ function admTab(t){
 function admBadges(){
   if(!adm.on||!$("admDlg").open)return;
   var now=srvNow(),n=Object.keys(adm.pres||{}).length,mu=Object.keys(adm.muted||{}).filter(function(u){return adm.muted[u]&&adm.muted[u].until>now}).length,
-      ba=Object.keys(adm.banned||{}).filter(admActiveBan).length,lk=gameIds().filter(lkActive).length,ev=Object.keys(SCHED).filter(function(k){return schNext(SCHED[k],now)||schCur(SCHED[k],now)}).length;
+      ba=Object.keys(adm.banned||{}).filter(admActiveBan).length,lk=gameIds().filter(lkActive).length,ev=Object.keys(SCHED).filter(function(k){return schNext(SCHED[k],now)||schCur(SCHED[k],now)||schWait(SCHED[k])}).length;
   function s(id,v,t){var e=$(id);if(e.textContent!==String(v||""))e.textContent=v||"";e.title=t}
   s("aNp",n,"en ligne");s("aNm",mu+ba,"mutes et bans en cours");s("aNg",lk,"jeux bloqués");s("aNv",ev,"événements actifs");
 }
@@ -6903,10 +7022,10 @@ $("admDlg").addEventListener("click",function(e){var b=e.target.closest("[data-p
 /* ---- Onglet Idées ---- */
 function aIdeas(){
   var el=$("admVK");if(el.hidden)return;
-  var l=Object.keys(ideasData).map(function(k){return ideasData[k]}).sort(function(a,b){return (+b.up||0)-(+a.up||0)||(b.ts||0)-(a.ts||0)}),c={"":0,plan:0,wip:0,done:0};l.forEach(function(r){c[r.st||""]++});
-  setH(el,'<div class="dTiles sm"><div class="dT"><small>À trier</small><b>'+c[""]+'</b></div><div class="dT"><small>📌 Prévues</small><b>'+c.plan+'</b></div><div class="dT"><small>🛠️ En cours</small><b>'+c.wip+'</b></div><div class="dT"><small>✅ Ajoutées</small><b>'+c.done+'</b></div></div>'
+  var l=Object.keys(ideasData).map(function(k){return ideasData[k]}).sort(function(a,b){return (+b.up||0)-(+a.up||0)||(b.ts||0)-(a.ts||0)}),c={"":0,plan:0,wip:0,done:0,no:0};l.forEach(function(r){c[r.st||""]++});
+  setH(el,'<div class="dTiles sm"><div class="dT"><small>À trier</small><b>'+c[""]+'</b></div><div class="dT"><small>📌 Prévues</small><b>'+c.plan+'</b></div><div class="dT"><small>🛠️ En cours</small><b>'+c.wip+'</b></div><div class="dT"><small>✅ Ajoutées</small><b>'+c.done+'</b></div><div class="dT"><small>❌ Refusées</small><b>'+c.no+'</b></div></div>'
     +(l.length?'<div class="admTw"><table><thead><tr><th class="ns">Votes</th><th class="ns">Idée</th><th class="ns">Auteur</th><th class="ns">Statut</th><th class="ns"></th></tr></thead><tbody>'+l.map(function(r){
-      return '<tr><td class="num"><b>👍 '+(+r.up||0)+'</b></td><td class="wrap"><b>'+esc(r.title||"")+'</b><br><small class="muted">'+esc(String(r.text||"").slice(0,110))+(String(r.text||"").length>110?"…":"")+'</small></td><td>'+esc(r.pseudo||"?")+'</td><td><select class="admSel" data-ist="'+esc(r.k)+'" aria-label="Statut de l’idée">'+[["","À trier"],["plan","📌 Prévu"],["wip","🛠️ En cours"],["done","✅ Ajouté"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(r.st||"")?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></td><td><button class="btn sm" type="button" data-iop="'+esc(r.k)+'">Lire</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="aNone">Aucune idée pour l’instant.</p>'));
+      return '<tr><td class="num"><b>👍 '+(+r.up||0)+'</b></td><td class="wrap"><b>'+esc(r.title||"")+'</b><br><small class="muted">'+esc(String(r.text||"").slice(0,110))+(String(r.text||"").length>110?"…":"")+'</small></td><td>'+esc(r.pseudo||"?")+'</td><td><select class="admSel" data-ist="'+esc(r.k)+'" aria-label="Statut de l’idée">'+[["","À trier"],["plan","📌 Prévu"],["wip","🛠️ En cours"],["done","✅ Ajouté"],["no","❌ Refusée"]].map(function(o){return '<option value="'+o[0]+'"'+(o[0]===(r.st||"")?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></td><td><button class="btn sm" type="button" data-iop="'+esc(r.k)+'">Lire</button></td></tr>'}).join("")+'</tbody></table></div>':'<p class="aNone">Aucune idée pour l’instant.</p>'));
 }
 $("admVK").addEventListener("change",function(e){var s=e.target.closest("[data-ist]");if(s)ideaSetSt(s.dataset.ist,s.value)});
 $("admVK").addEventListener("click",function(e){var b=e.target.closest("[data-iop]");if(b)openIdea(b.dataset.iop)});
@@ -6921,11 +7040,11 @@ function schAdmOpen(){
       +'<div class="prGrid"><label class="prF"><span id="scVL">Multiplicateur</span><span class="prIn"><b id="scVB">×</b><input class="admNum" id="scV" type="number" min="2" max="10" value="2"><b id="scVA">%</b></span></label>'
       +'<label class="prF"><span>Titre (optionnel)</span><input id="scTi" type="text" maxlength="60" placeholder="Ex. Happy hour"></label></div>'
       +'<div class="prF wide" id="scGW"><span>Jeux concernés</span><label class="xbCk"><input type="checkbox" id="scAll" checked> Tous les jeux</label><div class="xbGames" id="scG" hidden></div></div>'
-      +'<h4>Quand ? <small>heure officielle de Paris</small></h4>'
-      +'<div class="aSeg" data-k="rep"><button type="button" data-v="once">Une seule fois</button><button type="button" data-v="day">Tous les jours</button><button type="button" data-v="week">Chaque semaine</button></div>'
-      +'<div class="prGrid"><label class="prF" id="scDW"><span id="scDL">Date</span><input id="scD" type="date"></label>'
+      +'<h4>Quand ? <small id="scQ">heure officielle de Paris</small></h4>'
+      +'<div class="aSeg wr" data-k="rep"><button type="button" data-v="once">Une seule fois</button><button type="button" data-v="day">Tous les jours</button><button type="button" data-v="week">Chaque semaine</button><button type="button" data-v="open">🔓 Au déblocage d’un jeu</button></div>'
+      +'<div class="prGrid"><label class="prF" id="scGaW"><span>Jeu à débloquer</span><select class="admSel" id="scGa"></select></label><label class="prF" id="scDW"><span id="scDL">Date</span><input id="scD" type="date"></label>'
       +'<label class="prF" id="scJW"><span>Jour</span><select class="admSel" id="scJ">'+SCH_JOURS.slice(1).map(function(j,i){return '<option value="'+(i+1)+'">'+j.charAt(0).toUpperCase()+j.slice(1)+'</option>'}).join("")+'</select></label>'
-      +'<label class="prF"><span>Heure de début</span><input id="scH" type="time" value="20:00"></label>'
+      +'<label class="prF" id="scHW"><span>Heure de début</span><input id="scH" type="time" value="20:00"></label>'
       +'<label class="prF"><span>Durée</span><span class="prIn"><input class="admNum" id="scN" type="number" min="1" value="1"><select class="admSel" id="scU"><option value="60" selected>heures</option><option value="1">minutes</option></select></span></label></div>'
       +'<h4>Avant le début, les joueurs voient…</h4><div class="aSeg" data-k="tease"><button type="button" data-v="1">⏳ Un compte à rebours</button><button type="button" data-v="0">🤫 Rien, c’est une surprise</button></div>'
       +'<div class="scPv" id="scPv" aria-live="polite"></div>'
@@ -6933,29 +7052,46 @@ function schAdmOpen(){
       +'<section class="prSec"><div class="prh">Programme</div><div id="scList"></div></section></div>';
     $("scG").innerHTML=xbList().map(function(x){return '<label class="xbCk"><input type="checkbox" data-g="'+esc(x.id)+'"> '+esc(gameName(x.id))+'</label>'}).join("");
     el.addEventListener("click",function(e){
-      var s=e.target.closest(".aSeg button");if(s){var k=s.parentNode.dataset.k;SF[k]=k==="tease"?s.dataset.v==="1":s.dataset.v;if(k==="t")$("scV").value=SF.t==="xp"?2:30;schForm();return}
+      var s=e.target.closest(".aSeg button");if(s){var k=s.parentNode.dataset.k;SF[k]=k==="tease"?s.dataset.v==="1":s.dataset.v;if(k==="t")$("scV").value=SF.t==="xp"?2:30;if(k==="rep"&&SF.rep==="open"){schGates();schOnly()}schForm();return}
       var b=e.target.closest("button[data-a]");if(b)schAct(b.dataset.a,b.closest("[data-ev]").dataset.ev);
     });
+    $("scGa").addEventListener("change",schOnly);
     ["input","change"].forEach(function(n){$("scF").addEventListener(n,schForm)});
     $("scGo").onclick=schSave;$("scCancel").onclick=schReset;schReset();
   }
   schForm();schAdmRender();
   /* les dates des événements répétés sont calculées pour plus d'un an : on les prolonge de temps en temps */
-  Object.keys(SCHED).forEach(function(id){var ev=SCHED[id];if(ev&&ev.rep!=="once"&&srvNow()-(+ev.ts||0)>30*864e5){var up={};up["schedOcc/"+id]=schDates(ev);up["sched/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP;db.ref().update(up).catch(function(){})}});
+  Object.keys(SCHED).forEach(function(id){var ev=SCHED[id];if(ev&&(ev.rep==="day"||ev.rep==="week")&&srvNow()-(+ev.ts||0)>30*864e5){var up={};up["schedOcc/"+id]=schDates(ev);up["sched/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP;db.ref().update(up).catch(function(){})}});
 }
 function schReset(){
   SF={t:"xp",rep:"once",tease:true,edit:null};var n=srvNow()+36e5,p=parisP(n);$("scD").value=dayYmd(parisDay(n));$("scH").value=("0"+p.hour).slice(-2)+":00";
   $("scV").value=2;$("scTi").value="";$("scN").value=1;$("scU").value="60";$("scAll").checked=true;$("scJ").value=((parisDay(n)+3)%7)+1;
   [].forEach.call($("scG").querySelectorAll("input"),function(i){i.checked=false});$("scMsg").textContent="";schForm();
 }
+function schDur(e){return e.dur%60?e.dur+" min":e.dur/60+" h"}
+/* liste des jeux : ceux qui sont bloqués d'abord, avec leur date de déblocage */
+function schGates(){
+  var s=$("scGa"),v=s.value,A=gameIds().map(function(id){return {id:id,l:lkActive(id),n:gameName(id)}}).sort(function(a,b){return (b.l?1:0)-(a.l?1:0)||(a.n<b.n?-1:1)}),L=A.filter(function(g){return g.l}),F=A.filter(function(g){return !g.l});
+  function op(g){return '<option value="'+esc(g.id)+'">'+esc(g.n)+(g.l?' ('+(lkU(g.l)?parisFmt(lkU(g.l),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"sans date")+')':'')+'</option>'}
+  var h=(L.length?'<optgroup label="🔒 Bloqués">'+L.map(op).join("")+'</optgroup>':'')+'<optgroup label="Déjà jouables">'+F.map(op).join("")+'</optgroup>';
+  if(s.__h!==h){s.__h=h;s.innerHTML=h;if(v)s.value=v}
+}
+/* par défaut, le boost porte sur le jeu qu'on débloque */
+function schOnly(){var g=$("scGa").value,ok=false;[].forEach.call($("scG").querySelectorAll("input"),function(i){i.checked=i.dataset.g===g;if(i.checked)ok=true});$("scAll").checked=!ok}
+/* depuis « Blocages » : ouvre le formulaire déjà réglé sur ce jeu */
+function schFor(id){document.querySelector('#admTabs [data-t="v"]').click();schReset();SF.rep="open";schGates();$("scGa").value=id;schOnly();schForm();$("aBody").scrollTo({top:0})}
+/* heure de déblocage connue pour ce jeu, sinon 0 ; un événement déjà en train de tourner garde son heure */
+function schAt(ev,old){var l=lkActive(ev.gate),n=srvNow(),a=old&&old.gate===ev.gate?+old.at||0:0;return l?lkU(l):a&&a<=n&&a+ev.dur*6e4>n&&String(old.skip||"")!==String(a)?a:0}
 function dayYmd(n){return new Date(n*864e5).toISOString().slice(0,10)}
 function schRead(){
   var ev={t:SF.t,v:Math.floor(+$("scV").value),rep:SF.rep,time:$("scH").value.slice(0,5),dur:Math.floor(+$("scN").value*+$("scU").value),tease:!!SF.tease,on:true},ti=$("scTi").value.replace(/\s+/g," ").trim().slice(0,60),er="";
-  if(ti)ev.title=ti;if($("scD").value)ev.date=$("scD").value;if(ev.rep==="week")ev.dow=+$("scJ").value;
+  if(ev.rep==="open"){ev.time="open";ev.gate=$("scGa").value;var at=schAt(ev,SF.edit&&SCHED[SF.edit]);if(at)ev.at=at}
+  if(ti)ev.title=ti;if($("scD").value&&ev.rep!=="open")ev.date=$("scD").value;if(ev.rep==="week")ev.dow=+$("scJ").value;
   if(ev.t==="xp"&&!$("scAll").checked){ev.games={};[].forEach.call($("scG").querySelectorAll("input:checked"),function(i){ev.games[i.dataset.g]=true});if(!Object.keys(ev.games).length)er="Coche au moins un jeu, ou « Tous les jeux »."}
   if(!er&&ev.t==="xp"&&!(ev.v>=2&&ev.v<=10))er="Multiplicateur : un entier de 2 à 10.";
   if(!er&&ev.t==="sale"&&!(ev.v>=1&&ev.v<=99))er="Réduction : un entier de 1 à 99 %.";
-  if(!er&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(ev.time))er="Choisis une heure de début.";
+  if(!er&&ev.rep==="open"&&!ev.gate)er="Choisis le jeu à débloquer.";
+  if(!er&&ev.rep!=="open"&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(ev.time))er="Choisis une heure de début.";
   if(!er&&ev.rep==="once"&&!/^20\d\d-\d\d-\d\d$/.test(ev.date||""))er="Choisis une date.";
   if(!er&&!(ev.dur>=1&&ev.dur<=1440))er="Durée : de 1 minute à 24 heures.";
   return {ev:ev,er:er};
@@ -6964,13 +7100,13 @@ function schSpan(o){var same=parisDay(o.s)===parisDay(o.e);return parisFmt(o.s,{
 function schForm(){
   [].forEach.call($("scF").querySelectorAll(".aSeg"),function(s){var k=s.dataset.k,v=k==="tease"?(SF.tease?"1":"0"):SF[k];[].forEach.call(s.children,function(b){b.classList.toggle("on",b.dataset.v===v);b.setAttribute("aria-pressed",b.dataset.v===v)})});
   var xp=SF.t==="xp";$("scVL").textContent=xp?"Multiplicateur (2 à 10)":"Réduction (1 à 99)";$("scVB").hidden=!xp;$("scVA").hidden=xp;$("scV").max=xp?10:99;$("scV").min=xp?2:1;$("scGW").hidden=!xp;$("scG").hidden=$("scAll").checked;
-  $("scJW").hidden=SF.rep!=="week";$("scDL").textContent=SF.rep==="once"?"Date":"À partir du";
+  var op=SF.rep==="open";if(op)schGates();$("scGaW").hidden=!op;$("scDW").hidden=$("scHW").hidden=op;$("scQ").textContent=op?"dès que le jeu devient jouable":"heure officielle de Paris";$("scJW").hidden=SF.rep!=="week";$("scDL").textContent=SF.rep==="once"?"Date":"À partir du";
   $("scFT").textContent=SF.edit?"Modifier l’événement":"Nouvel événement";$("scGo").textContent=SF.edit?"💾 Enregistrer":"📅 Programmer";$("scCancel").hidden=!SF.edit;
   var r=schRead(),pv=$("scPv"),now=srvNow();
   if(r.er){pv.innerHTML='<b class="bad">'+esc(r.er)+'</b>';return}
   var oc=schOcc(r.ev,now,3);
-  if(!oc.length){pv.innerHTML='<b class="bad">Cette date est déjà passée à Paris (il est '+parisHM(now)+').</b>';return}
-  var h='<b>'+esc(schWhat(r.ev))+(r.ev.title?' « '+esc(r.ev.title)+' »':'')+'</b>'+(xp?' sur '+esc(xpbGamesTxt(r.ev.games)):' sur toutes les icônes')+'<ul>'+oc.map(function(o){return '<li>'+esc(schSpan(o))+(o.s<=now?' <em>déjà commencé : se lance tout de suite</em>':'')+'</li>'}).join("")+'</ul>'+(r.ev.rep!=="once"?'<small>… puis '+(r.ev.rep==="day"?"tous les jours":"chaque "+SCH_JOURS[r.ev.dow])+', jusqu’à ce que tu l’arrêtes.</small>':'');
+  if(!oc.length&&!op){pv.innerHTML='<b class="bad">Cette date est déjà passée à Paris (il est '+parisHM(now)+').</b>';return}
+  var h='<b>'+esc(schWhat(r.ev))+(r.ev.title?' « '+esc(r.ev.title)+' »':'')+'</b>'+(xp?' sur '+esc(xpbGamesTxt(r.ev.games)):' sur toutes les icônes')+'<ul>'+(op?'<li>Au déblocage de <b>'+esc(gameName(r.ev.gate))+'</b>, pendant '+schDur(r.ev)+(oc.length?'':lkActive(r.ev.gate)?'<br><small>Pas de date de déblocage : il attendra qu’un admin débloque le jeu. Aucun compte à rebours pour les joueurs d’ici là.</small>':'<br><small>⚠️ Ce jeu n’est pas bloqué en ce moment : l’événement attendra son prochain blocage, puis son déblocage.</small>')+'</li>':'')+oc.map(function(o){return '<li>'+esc(schSpan(o))+(o.s<=now?' <em>déjà commencé : se lance tout de suite</em>':'')+'</li>'}).join("")+'</ul>'+(op?'<small>Si la date de déblocage change, l’événement suit. Il sert une seule fois.</small>':'')+(r.ev.rep==="day"||r.ev.rep==="week"?'<small>… puis '+(r.ev.rep==="day"?"tous les jours":"chaque "+SCH_JOURS[r.ev.dow])+', jusqu’à ce que tu l’arrêtes.</small>':'');
   /* deux événements du même type en même temps : un seul peut être actif */
   var cl=Object.keys(SCHED).filter(function(k){var e=SCHED[k];return k!==SF.edit&&e&&e.on&&e.t===r.ev.t}).filter(function(k){var a=schOcc(r.ev,now,8),b=schOcc(SCHED[k],now,30);return a.some(function(x){return b.some(function(y){return x.s<y.e&&y.s<x.e})})});
   if(cl.length)h+='<p class="warn">⚠️ Chevauche « '+esc(SCHED[cl[0]].title||schWhat(SCHED[cl[0]]))+' » : le premier commencé garde la place, l’autre prend la suite s’il lui reste du temps.</p>';
@@ -6983,30 +7119,30 @@ function schFail(e){schMsg(/permission/i.test(e&&(e.code||e.message)||"")?"Refus
 function schKill(id,up){if(xpBoostActive()&&XPB.ev===id)up.xpBoost=null;if(saleActive()&&SALE.ev===id)up.sale=null;return up}
 function schSave(){
   if(!adm.on||!db)return;var r=schRead();if(r.er){schMsg(r.er,true);return}
-  if(!schOcc(r.ev,srvNow(),1).length){schMsg("Cette date est déjà passée.",true);return}
+  if(r.ev.rep!=="open"&&!schOcc(r.ev,srvNow(),1).length){schMsg("Cette date est déjà passée.",true);return}
   var id=SF.edit||db.ref("sched").push().key,up={},ev=r.ev;ev.by=adm.uid;ev.ts=firebase.database.ServerValue.TIMESTAMP;
   up["sched/"+id]=ev;up["schedOcc/"+id]=schDates(ev);schKill(id,up);$("scGo").disabled=true;
-  db.ref().update(up).then(function(){var o=schOcc(ev,srvNow(),1)[0];schAsk={};schReset();schMsg("✅ "+(o.s<=srvNow()?"C’est parti !":"Programmé : "+schSpan(o)+"."));toast("📅 Événement programmé")}).catch(schFail).then(function(){$("scGo").disabled=false});
+  db.ref().update(up).then(function(){var o=schOcc(ev,srvNow(),1)[0];schAsk={};schReset();schMsg("✅ "+(!o?"Programmé : il attend le déblocage de "+gameName(ev.gate)+".":o.s<=srvNow()?"C’est parti !":"Programmé : "+schSpan(o)+"."));toast("📅 Événement programmé")}).catch(schFail).then(function(){$("scGo").disabled=false});
 }
 function schAct(a,id){
   var ev=SCHED[id],up={},now=srvNow();if(!ev||!adm.on)return;
-  if(a==="edit"){SF={t:ev.t,rep:ev.rep,tease:ev.tease!==false,edit:id};$("scV").value=ev.v;$("scTi").value=ev.title||"";$("scH").value=ev.time;$("scD").value=ev.date||dayYmd(parisDay(now));if(ev.dow)$("scJ").value=ev.dow;
+  if(a==="edit"){SF={t:ev.t,rep:ev.rep,tease:ev.tease!==false,edit:id};$("scV").value=ev.v;$("scTi").value=ev.title||"";$("scH").value=ev.rep==="open"?"20:00":ev.time;if(ev.rep==="open"){schGates();$("scGa").value=ev.gate}$("scD").value=ev.date||dayYmd(parisDay(now));if(ev.dow)$("scJ").value=ev.dow;
     var hr=ev.dur%60===0;$("scU").value=hr?"60":"1";$("scN").value=hr?ev.dur/60:ev.dur;$("scAll").checked=!ev.games;[].forEach.call($("scG").querySelectorAll("input"),function(i){i.checked=!!(ev.games&&ev.games[i.dataset.g])});schMsg("");schForm();$("aBody").scrollTo({top:0,behavior:"smooth"});return}
   if(a==="del"){if(!confirm("Supprimer cet événement ?\n"+schWhat(ev)+(ev.title?" « "+ev.title+" »":"")+"\nS’il est en cours, il s’arrête."))return;up["sched/"+id]=null;up["schedOcc/"+id]=null;schKill(id,up);if(SF.edit===id)schReset()}
-  else if(a==="onoff"){up["sched/"+id+"/on"]=!ev.on;if(ev.on)schKill(id,up)}
+  else if(a==="onoff"){up["sched/"+id+"/on"]=!ev.on;if(ev.on)schKill(id,up);else if(ev.rep==="open"){schSetAt(up,id,schAt(ev,ev));up["sched/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP}}
   else if(a==="skip"){var o=schCur(ev,now);if(!o)return;up["sched/"+id+"/skip"]=String(o.s);schKill(id,up)}
   db.ref().update(up).then(function(){schMsg(a==="del"?"Événement supprimé.":a==="skip"?"Arrêté pour cette fois.":ev.on?"Mis en pause.":"Réactivé.")}).catch(schFail);
 }
 function schAdmRender(){
   var el=$("scList");if(!el||$("admVV").hidden)return;var now=srvNow();
-  var L=Object.keys(SCHED).map(function(id){var ev=SCHED[id]||{},c=schCur(ev,now),n=schNext(ev,now),act=schOcc(ev,now,1)[0];return {id:id,ev:ev,c:c,n:n,sk:!c&&ev.on&&act&&act.s<=now,k:c?0:n?n.s:ev.on?9e15:8e15}}).sort(function(a,b){return a.k-b.k});
+  var L=Object.keys(SCHED).map(function(id){var ev=SCHED[id]||{},c=schCur(ev,now),n=schNext(ev,now),act=schOcc(ev,now,1)[0];return {id:id,ev:ev,c:c,n:n,sk:!c&&ev.on&&act&&act.s<=now,k:c?0:n?n.s:schWait(ev)?7e15:ev.on?9e15:8e15}}).sort(function(a,b){return a.k-b.k});
   setH(el,L.length?L.map(function(x){var ev=x.ev,live=x.c&&((ev.t==="xp"&&XPB&&XPB.ev===x.id&&xpBoostActive())||(ev.t==="sale"&&SALE&&SALE.ev===x.id&&saleActive()));
-    var st=!ev.on?'<span class="admSt off">⏸️ En pause</span>':x.c?'<span class="admSt prLive">'+(live?'● En cours':'● En attente')+' · fin à '+parisHM(x.c.e)+'</span>':x.n?'<span class="admSt">Dans <b data-cd="'+x.n.s+'">'+inFr(x.n.s-now)+'</b></span>':'<span class="admSt off">Terminé</span>';
+    var st=!ev.on?'<span class="admSt off">⏸️ En pause</span>':x.c?'<span class="admSt prLive">'+(live?'● En cours':'● En attente')+' · fin à '+parisHM(x.c.e)+'</span>':schWait(ev)?'<span class="admSt">⏳ Attend le déblocage</span>':x.n?'<span class="admSt">Dans <b data-cd="'+x.n.s+'">'+inFr(x.n.s-now)+'</b></span>':'<span class="admSt off">Terminé</span>';
     return '<article class="scE'+(x.c?' live':'')+'" data-ev="'+esc(x.id)+'"><div class="scEi">'+(ev.t==="xp"?"⚡":"🏷️")+'</div><div class="scEb"><b>'+esc(schWhat(ev))+(ev.title?' · '+esc(ev.title):'')+'</b> '+st
-      +'<p>'+(ev.rep==="once"?'Une fois':ev.rep==="day"?'Tous les jours':'Chaque '+SCH_JOURS[ev.dow])+' à '+esc(ev.time)+' · '+(ev.dur%60?ev.dur+' min':ev.dur/60+' h')+' · '+(ev.games?esc(xpbGamesTxt(ev.games)):ev.t==="xp"?'tous les jeux':'toutes les icônes')+' · '+(ev.tease?'⏳ annoncé':'🤫 surprise')+(x.sk?' · arrêté pour cette fois':'')+'</p>'
+      +'<p>'+(ev.rep==="open"?'🔓 Au déblocage de <b>'+esc(gameName(ev.gate))+'</b>'+(schWait(ev)&&!lkActive(ev.gate)?' (pas bloqué en ce moment)':''):(ev.rep==="once"?'Une fois':ev.rep==="day"?'Tous les jours':'Chaque '+SCH_JOURS[ev.dow])+' à '+esc(ev.time))+' · '+(ev.dur%60?ev.dur+' min':ev.dur/60+' h')+' · '+(ev.games?esc(xpbGamesTxt(ev.games)):ev.t==="xp"?'tous les jeux':'toutes les icônes')+' · '+(ev.tease?'⏳ annoncé':'🤫 surprise')+(x.sk?' · arrêté pour cette fois':'')+'</p>'
       +(x.n?'<p>Prochain : '+esc(schSpan(x.n))+'</p>':'')
       +(x.c&&!live?'<p>Il se lance dès qu’un joueur est connecté et qu’aucun autre '+(ev.t==="xp"?'boost':'promo')+' ne tourne.</p>':'')
-      +'<div class="admRow">'+(x.c?'<button class="btn sm danger" data-a="skip" type="button">⏹️ Arrêter cette fois</button>':'')+'<button class="btn sm" data-a="edit" type="button">✏️ Modifier</button>'+(x.n||x.c||!ev.on?'<button class="btn sm" data-a="onoff" type="button">'+(ev.on?'⏸️ Pause':'▶️ Réactiver')+'</button>':'')+'<button class="btn sm danger" data-a="del" type="button">Supprimer</button></div></div></article>'}).join(""):'<p class="aNone">Rien de programmé. Remplis le formulaire pour créer ton premier événement.</p>');
+      +'<div class="admRow">'+(x.c?'<button class="btn sm danger" data-a="skip" type="button">⏹️ Arrêter cette fois</button>':'')+'<button class="btn sm" data-a="edit" type="button">✏️ Modifier</button>'+(x.n||x.c||!ev.on||schWait(ev)?'<button class="btn sm" data-a="onoff" type="button">'+(ev.on?'⏸️ Pause':'▶️ Réactiver')+'</button>':'')+'<button class="btn sm danger" data-a="del" type="button">Supprimer</button></div></div></article>'}).join(""):'<p class="aNone">Rien de programmé. Remplis le formulaire pour créer ton premier événement.</p>');
 }
 function schAdmTick(now){
   var z=false;[].forEach.call(document.querySelectorAll("#scList [data-cd]"),function(e){var l=+e.dataset.cd-now;if(l<=0)z=true;else e.textContent=inFr(l)});
@@ -7141,7 +7277,7 @@ function dshDraw(){
   var now=srvNow(),mu=Object.keys(adm.muted||{}).filter(admMuted).length,ba=Object.keys(adm.banned||{}).filter(admActiveBan).length,id=Object.keys(ideasData).map(function(k){return ideasData[k]}),lk=gameIds().filter(lkActive);
   setH($("dMod"),tile("🔇 Muets",mu,"")+tile("⛔ Bannis",ba,"")+tile("Appareils bloqués",Object.keys(adm.bdev||{}).length,"")+tile("Idées à trier",id.filter(function(r){return !r.st}).length,id.length+" idées en tout")+tile("Jeux bloqués",lk.length,"sur "+gameTotal()));
   dshACR();
-  var ev=[];Object.keys(SCHED).forEach(function(k){var c=schCur(SCHED[k],now),n=schNext(SCHED[k],now);if(c)ev.push({s:0,h:'<b>'+esc(schWhat(SCHED[k]))+'</b><small>en cours, fin à '+parisHM(c.e)+'</small>'});if(n)ev.push({s:n.s,h:'<b>'+esc(schWhat(SCHED[k])+(SCHED[k].title?" · "+SCHED[k].title:""))+'</b><small>'+esc(schSpan(n))+'</small>'})});
+  var ev=[];Object.keys(SCHED).forEach(function(k){var c=schCur(SCHED[k],now),n=schNext(SCHED[k],now);if(schWait(SCHED[k]))ev.push({s:9e15,h:'<b>'+esc(schWhat(SCHED[k]))+'</b><small>au déblocage de '+esc(gameName(SCHED[k].gate))+'</small>'});if(c)ev.push({s:0,h:'<b>'+esc(schWhat(SCHED[k]))+'</b><small>en cours, fin à '+parisHM(c.e)+'</small>'});if(n)ev.push({s:n.s,h:'<b>'+esc(schWhat(SCHED[k])+(SCHED[k].title?" · "+SCHED[k].title:""))+'</b><small>'+esc(schSpan(n))+'</small>'})});
   function li(a,none){return a.length?'<ul class="lv">'+a.join("")+'</ul>':'<p class="aNone">'+none+'</p>'}
   setH($("dEv"),li(ev.sort(function(a,b){return a.s-b.s}).slice(0,6).map(function(x){return '<li><span class="gI">⏰</span><span>'+x.h+'</span></li>'}),"Rien de programmé."));
   setH($("dIde"),li(id.sort(function(a,b){return (+b.up||0)-(+a.up||0)}).slice(0,6).map(function(r){return '<li><span class="gI">💡</span><span><b>'+esc(r.title)+'</b><small>par '+esc(r.pseudo||"?")+(r.st?" · "+IST[r.st].t:"")+'</small></span><em>👍 '+(+r.up||0)+'</em></li>'}),"Aucune idée."));

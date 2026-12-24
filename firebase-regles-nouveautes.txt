@@ -249,3 +249,53 @@ sale > .write (événement programmé) :
 xpBoost > games > $g > .validate :
 "(root.child('admin').child(auth.uid).val() === true || root.child('sched').child(newData.parent().parent().child('ev').val()).child('games').child($g).val() === true) && $g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|chambre115|hitpay|ranique|prof|aerostyle|harddelivery|supernul|sauvequiglisse|zoobidon|colo|grosdodo|taupe|minichef|fantome|derniercolis|maire|canape|market|roulette|cartes|melecracing|unsungvale|ironline|railrush|cassette7)$/) && newData.val() === true"
 
+=== 4. VERSION 3.3 : statut « Refusée » avec raison, notification des idées, événements au déblocage d'un jeu ===
+(à appliquer après les sections 1 à 3)
+
+ideas > .indexOn (modifié) :
+[
+  "uid",
+  "sts"
+]
+
+ideas > $id > st > .validate (modifié) :
+"newData.isString() && newData.val().matches(/^(plan|wip|done|no)$/) && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val())"
+
+ideas > $id > why (ajout) :
+{
+  ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  ".validate": "newData.isString() && newData.val().length <= 200 && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val())"
+}
+
+ideas > $id > sts (ajout) :
+{
+  ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  ".validate": "newData.isNumber() && ((root.child('admin').child(auth.uid).val() === true && newData.val() === now) || newData.val() === data.val())"
+}
+
+sale > .write (modifié) :
+"auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && (!data.exists() || data.child('until').val() <= now) && newData.child('ev').isString() && newData.child('ev').val().matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.child('evs').isString() && newData.child('evs').val().matches(/^[0-9]{13}$/) && root.child('sched').child(newData.child('ev').val()).child('on').val() === true && root.child('sched').child(newData.child('ev').val()).child('t').val() === 'sale' && root.child('sched').child(newData.child('ev').val()).child('v').val() === newData.child('pct').val() && root.child('sched').child(newData.child('ev').val()).child('title').exists() === newData.child('title').exists() && (!newData.child('title').exists() || root.child('sched').child(newData.child('ev').val()).child('title').val() === newData.child('title').val()) && root.child('sched').child(newData.child('ev').val()).child('games').exists() === newData.child('games').exists() && root.child('sched').child(newData.child('ev').val()).child('skip').val() !== newData.child('evs').val() && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('s').val() <= now && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('e').val() === newData.child('until').val() && (!root.child('sched').child(newData.child('ev').val()).child('gate').exists() || !root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).exists() || (root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).child('until').val() > 0 && root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).child('until').val() <= now))))"
+
+xpBoost > .write (modifié) :
+"auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && (!data.exists() || data.child('until').val() <= now) && newData.child('ev').isString() && newData.child('ev').val().matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.child('evs').isString() && newData.child('evs').val().matches(/^[0-9]{13}$/) && root.child('sched').child(newData.child('ev').val()).child('on').val() === true && root.child('sched').child(newData.child('ev').val()).child('t').val() === 'xp' && root.child('sched').child(newData.child('ev').val()).child('v').val() === newData.child('mult').val() && root.child('sched').child(newData.child('ev').val()).child('title').exists() === newData.child('title').exists() && (!newData.child('title').exists() || root.child('sched').child(newData.child('ev').val()).child('title').val() === newData.child('title').val()) && root.child('sched').child(newData.child('ev').val()).child('games').exists() === newData.child('games').exists() && root.child('sched').child(newData.child('ev').val()).child('skip').val() !== newData.child('evs').val() && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('s').val() <= now && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('e').val() === newData.child('until').val() && (!root.child('sched').child(newData.child('ev').val()).child('gate').exists() || !root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).exists() || (root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).child('until').val() > 0 && root.child('locks').child(root.child('sched').child(newData.child('ev').val()).child('gate').val()).child('until').val() <= now))))"
+
+prefs > $uid > idn (ajout) :
+{
+  ".validate": "newData.isNumber() && newData.val() <= now"
+}
+
+sched > $id > rep > .validate (modifié) :
+"newData.isString() && newData.val().matches(/^(once|day|week|open)$/)"
+
+sched > $id > time > .validate (modifié) :
+"newData.isString() && newData.val().matches(/^([0-2][0-9]:[0-5][0-9]|open)$/)"
+
+sched > $id > gate (ajout) :
+{
+  ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,20}$/)"
+}
+
+sched > $id > at (ajout) :
+{
+  ".validate": "newData.isNumber()"
+}
