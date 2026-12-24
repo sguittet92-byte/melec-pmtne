@@ -323,3 +323,115 @@ kick (ajout) :
     }
   }
 }
+
+=== 6. VERSION 3.5 : mentions dans le chat et sondages ===
+(à appliquer après les sections 1 à 5)
+
+users > .indexOn (modifié) :
+[
+  "xp",
+  "best/cyberstrike",
+  "best/breaker",
+  "best/defense",
+  "best/drift",
+  "best/snake",
+  "best/memory",
+  "best/casino",
+  "best/runner",
+  "best/asteroids",
+  "best/puzzle",
+  "best/flappy",
+  "best/tower",
+  "best/blast",
+  "best/race",
+  "best/pcshop",
+  "pseudo"
+]
+
+chat > $id > ev (ajout) :
+{
+  ".validate": "newData.val() === true && root.child('admin').child(auth.uid).val() === true"
+}
+
+mentions (ajout) :
+{
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+    "$id": {
+      ".write": "auth != null && ((!newData.exists() && (auth.uid === $uid || data.child('from').val() === auth.uid || root.child('admin').child(auth.uid).val() === true)) || (!data.exists() && newData.exists() && auth.uid !== $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && !root.child('chat').child($id).exists() && root.child('users').child($uid).exists() && newData.parent().parent().parent().child('chat').child($id).child('uid').val() === auth.uid))",
+      ".validate": "newData.hasChildren(['from','pseudo','text','ts']) && newData.child('from').val() === auth.uid && newData.child('ts').val() === now && newData.child('pseudo').val() === newData.parent().parent().parent().child('chat').child($id).child('pseudo').val() && newData.child('text').isString() && newData.child('text').val() === newData.parent().parent().parent().child('chat').child($id).child('text').val() && newData.child('text').val().toLowerCase().contains('@' + root.child('users').child($uid).child('pseudo').val())",
+      "from": {
+        ".validate": "true"
+      },
+      "pseudo": {
+        ".validate": "true"
+      },
+      "text": {
+        ".validate": "true"
+      },
+      "ts": {
+        ".validate": "true"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  }
+}
+
+polls (ajout) :
+{
+  ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+  ".indexOn": [
+    "end"
+  ],
+  "$id": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "newData.hasChildren(['q','o','ts','end','by'])",
+    "q": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 120 && (data.exists() ? newData.val() === data.val() : !root.child('polls').child($id).exists())"
+    },
+    "o": {
+      ".validate": "newData.hasChildren(['a','b'])",
+      "$o": {
+        ".validate": "$o.matches(/^[a-f]$/) && newData.isString() && newData.val().length >= 1 && newData.val().length <= 60 && (data.exists() ? newData.val() === data.val() : !root.child('polls').child($id).exists())"
+      }
+    },
+    "ts": {
+      ".validate": "newData.val() === (data.exists() ? data.val() : now)"
+    },
+    "end": {
+      ".validate": "newData.isNumber() && newData.val() <= now + 2678400000"
+    },
+    "by": {
+      ".validate": "newData.isString() && (newData.val() === auth.uid || newData.val() === data.val())"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+}
+
+pollVotes (ajout) :
+{
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    "$pid": {
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && root.child('polls').child($pid).child('end').val() > now",
+      ".validate": "newData.isString() && newData.val().matches(/^[a-f]$/) && newData.val() !== data.val() && root.child('polls').child($pid).child('o').child(newData.val()).exists() && newData.parent().parent().parent().child('pollN').child($pid).child(newData.val()).val() === (root.child('pollN').child($pid).child(newData.val()).exists() ? root.child('pollN').child($pid).child(newData.val()).val() : 0) + 1 && (!data.exists() || newData.parent().parent().parent().child('pollN').child($pid).child(data.val()).val() === root.child('pollN').child($pid).child(data.val()).val() - 1)"
+    }
+  }
+}
+
+pollN (ajout) :
+{
+  "$pid": {
+    ".read": "auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && (root.child('pollVotes').child(auth.uid).child($pid).exists() || root.child('polls').child($pid).child('end').val() <= now)))",
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true && !newData.exists()",
+    "$o": {
+      ".write": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && root.child('polls').child($pid).child('end').val() > now",
+      ".validate": "newData.isNumber() && ((newData.parent().parent().parent().child('pollVotes').child(auth.uid).child($pid).val() === $o && root.child('pollVotes').child(auth.uid).child($pid).val() !== $o && newData.val() === (data.exists() ? data.val() : 0) + 1) || (root.child('pollVotes').child(auth.uid).child($pid).val() === $o && newData.parent().parent().parent().child('pollVotes').child(auth.uid).child($pid).val() !== $o && newData.parent().parent().parent().child('pollVotes').child(auth.uid).child($pid).val() !== null && newData.val() === data.val() - 1))"
+    }
+  }
+}

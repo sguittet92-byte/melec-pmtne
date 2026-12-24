@@ -1977,6 +1977,19 @@ html.v3 .gearwrap{flex:none}
 .igSeg{display:grid;grid-template-columns:1fr 1fr}.igSeg button:last-child{grid-column:1/-1}
 .kickRow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--tint)}.kickRow[hidden]{display:none}.kickRow span{flex:1;min-width:0;font-weight:700}
 .kickB{padding:3px 9px!important;font-size:12px!important;white-space:nowrap}.lvP{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.lvP button{padding:3px 9px;border:1px solid var(--line2);border-radius:999px;background:var(--tint2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}.lvP button:hover{border-color:#e0524d;background:rgba(224,82,77,.18)}.lvP i{font-style:normal}
+/* mentions */
+.mt{color:var(--blue,#4a9eea);font-weight:800}.mt.me{color:#1a1200;background:#ffc93c;border-radius:5px;padding:0 4px}
+#chatList li.hit{background:rgba(255,201,60,.13);box-shadow:inset 3px 0 0 #ffc93c;border-radius:8px;padding:6px 8px 6px 10px;margin-left:-4px}
+#chatForm{position:relative}#mentL{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;margin:0;padding:5px;list-style:none;border:1px solid var(--line2);border-radius:14px;background:var(--panel);background-color:#181824;color:#fff;box-shadow:0 12px 34px rgba(0,0,0,.45)}#mentL[hidden]{display:none}
+#mentL li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;font-size:14px}#mentL li[aria-selected=true],#mentL li:hover{background:rgba(255,255,255,.13)}#mentL small{margin-left:auto;color:#b9b9c9;font-size:12px}#mentL i{width:8px;height:8px;border-radius:50%;background:#77778a;flex:none}#mentL i.on{background:#4ade80}
+.mentBox{position:fixed;right:18px;bottom:18px;z-index:55;width:min(350px,calc(100vw - 28px));padding:16px;border:2px solid #ffc93c;border-radius:18px;background:#181824;color:#fff;box-shadow:0 18px 50px rgba(0,0,0,.5)}.mentBox[hidden]{display:none}.mentBox h3{margin:0 0 10px;font-size:16px;color:#fff}.mentBox ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px;max-height:38vh;overflow:auto}.mentBox li{padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.08);font-size:14px}.mentBox li small{margin-left:7px;color:#b9b9c9;font-size:12px}.mentBox p{margin:3px 0 0;overflow-wrap:anywhere;color:#fff}.mentBox>div{display:flex;gap:8px;justify-content:flex-end}
+/* sondages */
+.pollHome{display:grid;gap:12px;margin:14px 0 0}.pollHome[hidden]{display:none}.poC{min-width:0;padding:16px 18px;border-radius:20px;border:1px solid var(--line2);background:var(--panel)}
+.poH{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted)}.poH small{flex:1;font-size:12.5px;font-weight:600}.poX{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 8px;margin:-6px -8px -6px 0;cursor:pointer}
+.poC h3{margin:8px 0 18px!important;font-size:19px;line-height:1.3;color:var(--text);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}.poC>.btn{margin-top:18px!important}.poC p{margin:10px 0 0;font-size:13px}
+.poO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px 10px}.poO .btn{white-space:normal;overflow-wrap:anywhere;min-height:46px;line-height:1.3}.poO .btn.on{border-color:var(--accent)}
+.poB{display:grid;gap:8px}.poR{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 13px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--inset)}.poR i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.26;transition:width .5s}.poR span,.poR b{position:relative}.poR span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:14.5px}.poR em{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap}.poR b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.poR b small{margin-left:6px;font-size:12px;font-weight:600;color:var(--muted)}.poR.mine,.poR.win{border-color:var(--accent)}
+.poI{display:flex;gap:6px;margin:0 0 7px}.poI input{flex:1;min-width:0;width:100%}.poA{padding:14px 0;border-bottom:1px solid var(--line)}.poA:first-child{padding-top:0}.poA:last-child{border:0;padding-bottom:0}#admDlg .poA h4{margin:7px 0 10px;font-size:15.5px;color:var(--text);overflow-wrap:anywhere}.poA .admRow{margin-top:10px}#poAdd{justify-self:start;align-self:flex-start}
 /* petites fenêtres : déblocage, refus d'une idée, notification */
 .qDlg{width:min(520px,94vw)}.qDlg h2{margin:0 0 10px;font-size:22px!important;line-height:1.2;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:-.01em}.qDlg p{margin:0 0 12px}.qDlg ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.qDlg li{padding:11px 13px;border:1px solid var(--line2);border-radius:14px;background:var(--tint)}.qDlg li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.qDlg textarea{width:100%;resize:vertical;min-height:84px;padding:11px 13px;border:1px solid var(--line2);border-radius:12px;background:var(--inset);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
 #admVG .lkrow{grid-template-columns:minmax(0,1fr) auto}#admVG .lkrow>div{min-width:0}#admVG .lkrow.lk>div{grid-column:1/-1}#admVG .lkUn{width:100%}#admVG .lkrow .lkAlP{min-width:0;flex:1 1 90px;width:0}#admVG .lkrow .btn{white-space:nowrap;padding-left:11px;padding-right:11px}
@@ -2049,6 +2062,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <div id="saleHome" class="saleX" hidden></div>
   <div id="xpbHome" class="saleX xpbX" hidden></div>
   <div id="schHome" class="schHome" hidden></div>
+  <div id="pollHome" class="pollHome" hidden></div>
   <button class="friendsBtn" id="friendsBtn" type="button">👥 Jouer avec tes potes <small id="friendsOnline">En ligne</small></button>
 
   <main>
@@ -2099,14 +2113,15 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
         <h2>💬 Chat général</h2>
         <ul id="chatList" aria-live="polite"><li class="empty">Connecte-toi pour voir les messages.</li></ul>
         <form id="chatForm" autocomplete="off">
-          <input id="chatIn" maxlength="200" placeholder="Écris un message…" aria-label="Message">
+          <ul id="mentL" role="listbox" aria-label="Joueurs à mentionner" hidden></ul>
+          <input id="chatIn" maxlength="200" placeholder="Écris un message… (@ pour mentionner)" aria-label="Message" role="combobox" aria-autocomplete="list" aria-controls="mentL" aria-expanded="false">
           <button class="btn primary" id="chatSend" type="submit">Envoyer</button>
         </form>
         <div class="muted" id="chatInfo">Connecte-toi pour discuter.</div>
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.4</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.5</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -2308,6 +2323,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <input id="dmIn" type="text" maxlength="500" placeholder="Écris un message privé…" autocomplete="off">
   <div class="admRow" style="justify-content:flex-end;gap:8px"><button class="btn primary" id="dmSend" type="button">Envoyer</button><button class="btn" id="dmClose" type="button">Fermer</button></div>
 </dialog>
+<section id="mentBox" class="mentBox" aria-live="polite" hidden><h3 id="mentT"></h3><ul id="mentR"></ul><div><button class="btn sm" id="mentGo" type="button">Voir le chat</button><button class="btn sm primary" id="mentX" type="button">OK</button></div></section>
 <dialog id="lkAsk" class="qDlg" aria-labelledby="lkAskT">
   <h2 id="lkAskT"></h2>
   <p>Un événement est prévu au déblocage de ce jeu. On le lance ?</p>
@@ -2344,6 +2360,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       <button data-t="b" type="button"><i>⚡</i><span>Boost d’XP</span></button>
       <button data-t="r" type="button"><i>🏷️</i><span>Promos et codes</span></button>
       <h6>Communication</h6>
+      <button data-t="q" type="button"><i>📊</i><span>Sondages</span><em id="aNq"></em></button>
       <button data-t="e" type="button"><i>📢</i><span>Flash et annonces</span></button>
       <button data-t="x" type="button"><i>😈</i><span>ADMIN ABUSE</span></button>
       <h6>Site</h6>
@@ -2359,6 +2376,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <div id="admVM" hidden></div>
   <div id="admVK" hidden></div>
   <div id="admVV" hidden></div>
+  <div id="admVQ" hidden></div>
   <div id="admVP" hidden>
   <div class="admBar">
     <input id="admQ" type="text" placeholder="Rechercher un pseudo…" autocomplete="off">
@@ -3231,6 +3249,7 @@ function submitDel(){
           db.ref("devices/"+uid).remove().catch(quiet),
           db.ref("saves/"+uid).remove().catch(quiet),
           db.ref("prefs/"+uid).remove().catch(quiet),
+          db.ref("mentions/"+uid).remove().catch(quiet),
           db.ref("ideaVotes/"+uid).remove().catch(quiet),
           wipeWhere("chat",uid),
           wipeWhere("ideas",uid)
@@ -5239,7 +5258,7 @@ function renderChat(snap){
     var h=chatRowC[m._k];
     if(!h){
       var t=m.ts?new Date(m.ts).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}):"";
-      h='<li'+(m.uid===me.uid?' class="me"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b data-uid="'+esc(m.uid||"")+'" title="Voir le profil">'+bpName(m.uid,m.pseudo||"?")+bpTag(m.uid)+jetTag(m.uid)+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div></li>';
+      h='<li'+(m.uid===me.uid?' class="me"':mentMe(m)?' class="hit"':'')+'>'+avatarSvg(m.avatar,24)+'<div class="cm"><b data-uid="'+esc(m.uid||"")+'" title="Voir le profil">'+bpName(m.uid,m.pseudo||"?")+bpTag(m.uid)+jetTag(m.uid)+'</b><small>'+t+'</small><br>'+mentHtml(m)+'</div></li>';
     }
     nc[m._k]=h;cur.push(h);
   });
@@ -5269,7 +5288,14 @@ function sendChat(){
   up["chatLast/"+me.uid]=ts;
   var prev=chatLastTs;
   chatBusy=true;chatTick();
-  db.ref().update(up).then(function(){
+  if(adm.on&&MENT_ALL.test(txt))up["chat/"+key].ev=true;
+  var base=Object.assign({},up),myId=me.uid;
+  mentUids(txt).then(function(L){
+    if(!me||me.uid!==myId)throw new Error("déconnecté");
+    L.forEach(function(u){if(u!==me.uid)up["mentions/"+u+"/"+key]={from:me.uid,pseudo:me.pseudo,text:txt,ts:ts}});
+    /* si une mention est refusée (compte supprimé entre-temps…), le message part quand même */
+    return db.ref().update(up).catch(function(e){if(Object.keys(up).length===Object.keys(base).length)throw e;return db.ref().update(base)});
+  }).then(function(){
     chatLastTs=Date.now()+chatOff;chatStick=true;stAdd("c",1);
     try{localStorage.setItem("chat_last_"+me.uid,String(chatLastTs))}catch(e){}
     $("chatIn").value="";
@@ -5280,7 +5306,88 @@ function sendChat(){
     chatFail(denied?"Refusé par Firebase : les règles du chat ne sont pas à jour (délai 20000 dans chatLast ?).":"Envoi impossible : vérifie ta connexion.",9000);
   }).then(function(){chatBusy=false;chatTick()});
 }
-$("chatForm").addEventListener("submit",function(e){e.preventDefault();sendChat()});
+$("chatForm").addEventListener("submit",function(e){e.preventDefault();mentHide();sendChat()});
+
+/* ============ Mentions @pseudo et @everyone ============
+   Le message mentionné est copié dans mentions/<joueur>/<message> par son auteur ; le joueur l'efface après l'avoir vu.
+   Absent ou onglet caché : la copie reste, et il est prévenu à son retour. @everyone (drapeau « ev », admins seulement)
+   ne prévient que les joueurs connectés : rien n'est copié. */
+var MENT_RE=/(^|[^a-z0-9_@-])@([a-z0-9_-]{3,16})(?![a-z0-9_-])/gi,MENT_ALL=/(^|[^a-z0-9_@-])@everyone(?![a-z0-9_-])/i,mentQ=[],mentAsk={},mentL=null,mentI=0,mentTm=null,mentCard_=null;
+function mentNames(t){var o=[];String(t||"").replace(MENT_RE,function(_,p,n){n=n.toLowerCase();if(n!=="everyone"&&o.indexOf(n)<0)o.push(n)});return o.slice(0,3)}
+/* pseudos -> uid : joueurs connectés d'abord, sinon une petite recherche dans la base */
+function mentUid(n){
+  var k=Object.keys(plV||{}).filter(function(u){return plV[u]&&plV[u].name===n})[0];if(k)return Promise.resolve(k);
+  if(mentAsk[n])return Promise.resolve(mentAsk[n]);
+  return db.ref("users").orderByChild("pseudo").equalTo(n).limitToFirst(1).once("value").then(function(s){var u=null;s.forEach(function(c){u=c.key});if(u)mentAsk[n]=u;return u},function(){return null});
+}
+function mentUids(t){
+  var L=mentNames(t);if(!L.length)return Promise.resolve([]);
+  return Promise.race([Promise.all(L.map(mentUid)),new Promise(function(ok){setTimeout(function(){ok([])},4000)})]).then(function(a){return a.filter(function(u,i){return u&&a.indexOf(u)===i})});
+}
+/* message supprimé par un admin : ses copies aussi */
+function mentWipe(L){
+  L.forEach(function(m){mentUids(m.t).then(function(a){var up={};a.forEach(function(u){up["mentions/"+u+"/"+m.k]=null});if(a.length)return db.ref().update(up)}).catch(function(){})});
+}
+function mentMe(m){return !!me&&m.uid!==me.uid&&(m.ev===true||mentNames(m.text).indexOf(me.pseudo)>=0)}
+function mentHtml(m){
+  return esc(m.text||"").replace(MENT_RE,function(x,p,n){var l=n.toLowerCase();if(l==="everyone"&&m.ev!==true)return x;
+    return p+'<span class="mt'+(me&&(l===me.pseudo||l==="everyone")?' me':'')+'">@'+n+'</span>'});
+}
+/* appelé par igChat pour chaque nouveau message qui me concerne */
+function mentLive(k,m){mentQ.push({k:k,m:m,t:Date.now()});mentFlush()}
+function mentSeen(L){if(!me||!db)return;var up={},n=0;L.forEach(function(x){if(x.k&&!x.m.ev){up["mentions/"+me.uid+"/"+x.k]=null;n++}});if(n)db.ref().update(up).catch(function(){})}
+function mentFlush(){
+  if(!mentQ.length||!me||sessDead)return;
+  var W=igWin(),home=!W;if(W&&igPos()==="off")return; /* chat coupé en jeu : la mention attend le retour à l'accueil */
+  if(home){if(document.hidden||menuBusy())return;W=window}
+  var L=mentQ;mentQ=[];
+  if(home&&(L.length>2||Date.now()-L[0].t>30000)){mentCard(L);return}
+  L.slice(-3).forEach(function(x){igAdd(W,igHtml(x.m),x.k,12000,"hit")});mentSeen(L);
+}
+document.addEventListener("visibilitychange",mentFlush);setInterval(mentFlush,3000);
+/* à l'arrivée : mentions reçues pendant l'absence */
+function mentStart(uid){
+  db.ref("mentions/"+uid).limitToLast(20).once("value").then(function(s){
+    var L=[];s.forEach(function(c){var m=c.val()||{};m.uid=m.from;L.push({k:c.key,m:m,t:0})});if(L.length&&me&&me.uid===uid){mentQ=L.concat(mentQ);mentFlush()}
+  }).catch(function(){});
+}
+function mentStop(){mentQ=[];mentAsk={};mentHide();mentCard_=null;$("mentBox").hidden=true}
+function mentCard(L){
+  if(mentCard_)L=mentCard_.concat(L);mentCard_=L=L.slice(-20);
+  $("mentT").textContent="💬 "+(L.length>1?L.length+" mentions":"Une mention")+" pendant ton absence";
+  $("mentR").innerHTML=L.slice().reverse().map(function(x){return '<li><b>'+esc(x.m.pseudo||"?")+'</b><small>'+agoFr(srvNow()-x.m.ts)+'</small><p>'+mentHtml(x.m)+'</p></li>'}).join("");$("mentBox").hidden=false;
+}
+function mentClose(){if(mentCard_)mentSeen(mentCard_);mentCard_=null;$("mentBox").hidden=true}
+$("mentX").onclick=mentClose;
+$("mentGo").onclick=function(){mentClose();$("chatBox").scrollIntoView({block:"center",behavior:"smooth"});setTimeout(function(){$("chatIn").focus()},500)};
+/* suggestions pendant la frappe */
+function mentHide(){clearTimeout(mentTm);mentL=null;$("mentL").hidden=true;$("chatIn").setAttribute("aria-expanded","false")}
+function mentWord(){var e=$("chatIn"),t=e.value.slice(0,e.selectionStart),m=/(?:^|[^a-z0-9_@-])@([a-z0-9_-]{0,16})$/i.exec(t);return m?{p:m[1].toLowerCase(),at:t.length-m[1].length}:null}
+function mentShow(more){
+  var w=mentWord();if(!w||!me){mentHide();return}
+  var on={},N=[];function add(n,o){n=String(n||"");if(n&&n!==me.pseudo&&n.indexOf(w.p)===0&&N.indexOf(n)<0){N.push(n);on[n]=o}}
+  Object.keys(plV||{}).map(function(u){return plV[u]&&plV[u].name}).sort().forEach(function(n){add(n,true)});
+  if(chatSnap)chatSnap.forEach(function(c){add((c.val()||{}).pseudo,false)});(more||[]).forEach(function(n){add(n,false)});
+  N=N.slice(0,6);if(adm.on&&"everyone".indexOf(w.p)===0)N.unshift("everyone");
+  clearTimeout(mentTm);
+  if(!more&&w.p.length>1&&N.length<3)mentTm=setTimeout(function(){ /* joueurs absents : recherche courte */
+    db.ref("users").orderByChild("pseudo").startAt(w.p).endAt(w.p+"\uf8ff").limitToFirst(4).once("value").then(function(s){var L=[];s.forEach(function(c){L.push((c.val()||{}).pseudo)});var x=mentWord();if(x&&x.p===w.p&&document.activeElement===$("chatIn"))mentShow(L)},function(){});
+  },350);
+  if(!N.length||(N.length===1&&N[0]===w.p)){var t=mentTm;mentL=null;$("mentL").hidden=true;$("chatIn").setAttribute("aria-expanded","false");mentTm=t;return}
+  mentL=N;mentI=Math.min(more?mentI:0,N.length-1);$("chatIn").setAttribute("aria-expanded","true");$("mentL").hidden=false;
+  $("mentL").innerHTML=N.map(function(n,i){return '<li role="option" id="mentO'+i+'" data-n="'+esc(n)+'" aria-selected="'+(i===mentI)+'">'+(n==="everyone"?'📢 <b>@everyone</b><small>tous les joueurs connectés</small>':'<i class="'+(on[n]?'on':'')+'"></i><b>@'+esc(n)+'</b><small>'+(on[n]?'en ligne':'')+'</small>')+'</li>'}).join("");
+  $("chatIn").setAttribute("aria-activedescendant","mentO"+mentI);
+}
+function mentPick(n){var e=$("chatIn"),w=mentWord();if(!w)return;var a=e.value.slice(0,w.at),b=e.value.slice(e.selectionStart).replace(/^[a-z0-9_-]*\s?/i,""),v=(a+n+" "+b).slice(0,CHAT_MAX);e.value=v;var c=Math.min(v.length,a.length+n.length+1);e.focus();e.setSelectionRange(c,c);mentHide()}
+$("chatIn").addEventListener("input",function(){mentI=0;mentShow()});
+$("chatIn").addEventListener("blur",function(){setTimeout(mentHide,150)});
+$("chatIn").addEventListener("keydown",function(e){
+  if(!mentL)return;var k=e.key;
+  if(k==="ArrowDown"||k==="ArrowUp"){e.preventDefault();mentI=(mentI+(k==="ArrowDown"?1:mentL.length-1))%mentL.length;[].forEach.call($("mentL").children,function(l,i){l.setAttribute("aria-selected",i===mentI)});e.target.setAttribute("aria-activedescendant","mentO"+mentI)}
+  else if(k==="Escape"){e.preventDefault();mentHide()}
+  else if((k==="Enter"||k==="Tab")&&!(mentWord()&&mentWord().p===mentL[mentI])){e.preventDefault();mentPick(mentL[mentI])}
+});
+$("mentL").addEventListener("pointerdown",function(e){var l=e.target.closest("li");if(l){e.preventDefault();mentPick(l.dataset.n)}});
 setInterval(function(){if(me&&!menuBusy())chatTick()},1000);
 
 /* ============ Joueurs en ligne ============ */
@@ -5739,7 +5846,7 @@ $("admVS").addEventListener("click",function(e){
   var code=b.getAttribute("data-sjoin");try{$("admDlg").close()}catch(x){}
   window.onlineJoin(code);
 });
-$("admDlg").addEventListener("close",admSrvStop);
+$("admDlg").addEventListener("close",admSrvStop);$("admDlg").addEventListener("close",function(){pollAdmStop()});
 /* ---- Onglet Thème (Noël) ---- */
 function thAdmRender(){var m=window.XMAS?XMAS.mode:"auto",act=window.XMAS&&XMAS.active;
   [].forEach.call($("thSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
@@ -5762,11 +5869,12 @@ function admChatRender(s){
   rows.reverse();
   $("admChatList").innerHTML=rows.length?rows.map(function(m){
     var t=m.ts?new Date(m.ts).toLocaleString("fr-FR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"";
-    return '<li>'+avatarSvg(m.avatar,24)+'<div class="cm"><b>'+esc(m.pseudo||"?")+'</b><small>'+t+'</small><br>'+esc(m.text||"")+'</div><span class="admRow"><button class="btn sm" data-pl="'+esc(m.uid||"")+'" type="button">🔇 Sanctionner</button><button class="btn sm danger" data-k="'+esc(m._k)+'" type="button">Supprimer</button></span></li>';
+    return '<li>'+avatarSvg(m.avatar,24)+'<div class="cm"><b>'+esc(m.pseudo||"?")+'</b><small>'+t+'</small><br>'+mentHtml(m)+'</div><span class="admRow"><button class="btn sm" data-pl="'+esc(m.uid||"")+'" type="button">🔇 Sanctionner</button><button class="btn sm danger" data-k="'+esc(m._k)+'" data-tx="'+esc(m.text||"")+'" type="button">Supprimer</button></span></li>';
   }).join(""):'<li class="empty">Le chat est vide.</li>';
 }
 $("admChatList").addEventListener("click",function(e){
   var b=e.target.closest("button[data-k]");if(!b)return;
+  mentWipe([{k:b.getAttribute("data-k"),t:b.getAttribute("data-tx")}]);
   db.ref("chat/"+b.getAttribute("data-k")).remove().then(function(){admCMsg("Message supprimé.")}).catch(function(x){admCFail(x)});
 });
 function admCFail(e){
@@ -5775,14 +5883,14 @@ function admCFail(e){
 }
 $("admCClear").onclick=function(){
   if(!confirm("Vider TOUT le chat ?\nTous les messages seront supprimés définitivement."))return;
-  db.ref("chat").remove().then(function(){admCMsg("Chat vidé.");toast("Chat vidé")}).catch(admCFail);
+  db.ref("chat").once("value").then(function(s){var L=[];s.forEach(function(c){L.push({k:c.key,t:(c.val()||{}).text})});mentWipe(L);return db.ref("chat").remove()}).then(function(){admCMsg("Chat vidé.");toast("Chat vidé")}).catch(admCFail);
 };
 /* supprime tous les messages d'un joueur (depuis sa fiche) */
 $("admCDelU").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Supprimer tous les messages de "+r.pseudo+" dans le chat ?"))return;
   db.ref("chat").orderByChild("uid").equalTo(r.uid).once("value").then(function(s){
-    var up={},n=0;s.forEach(function(c){up["chat/"+c.key]=null;n++});
+    var up={},n=0,L=[];s.forEach(function(c){up["chat/"+c.key]=null;n++;L.push({k:c.key,t:(c.val()||{}).text})});mentWipe(L);
     if(!n){admMsg("Aucun message à supprimer.");return}
     return db.ref().update(up).then(function(){admMsg(n+" message"+(n>1?"s":"")+" supprimé"+(n>1?"s":"")+".");toast("Messages de "+r.pseudo+" supprimés")});
   }).catch(admFail);
@@ -6745,6 +6853,7 @@ var IG_CSS='#melecIg{position:fixed!important;inset:auto!important;width:min(320
  +'#melecIg.b{bottom:max(14px,env(safe-area-inset-bottom))!important}#melecIg.t{top:14px!important}#melecIg.t.home{top:70px!important}#melecIg.l{left:14px!important}#melecIg.r{right:14px!important}'
  +'#melecIg .igM{display:flex!important;gap:8px!important;align-items:flex-start!important;margin:6px 0 0!important;padding:7px 11px 7px 8px!important;border-radius:12px!important;background:rgba(10,10,18,.8)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 16px rgba(0,0,0,.35)!important;transition:opacity .35s!important;opacity:1}'
  +'#melecIg .igM.new{animation:igIn .25s ease-out}#melecIg .igM.out{opacity:0!important}@keyframes igIn{from{opacity:0;transform:translateY(8px)}}'
+ +'#melecIg .igM.hit{background:rgba(74,52,0,.94)!important;border:2px solid #ffc93c!important}#melecIg .mt{color:#9fd0ff!important;font-weight:800!important}#melecIg .mt.me{color:#1a1200!important;background:#ffc93c!important;border-radius:5px!important;padding:0 4px!important}'
  +'#melecIg .igA{flex:none!important;width:22px!important;height:22px!important;display:grid!important;place-items:center!important;font-size:16px!important}#melecIg .igA svg{width:22px!important;height:22px!important;display:block!important}'
  +'#melecIg .igT{min-width:0!important;overflow-wrap:anywhere!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}#melecIg .igT b{font-weight:800!important;color:#ffd66b!important;margin-right:5px!important}'
  +'#melecIg small{display:block!important;margin:5px 2px 0!important;font-size:11.5px!important;color:rgba(255,255,255,.85)!important;text-shadow:0 1px 3px #000!important}';
@@ -6757,8 +6866,8 @@ function igBox(W){
 }
 /* au premier plan, y compris au-dessus d'un jeu en plein écran */
 function igTop(b,again){if(!b.showPopover)return;try{var o=b.matches(":popover-open");if(o&&!again)return;if(o)b.hidePopover();b.showPopover()}catch(e){}}
-function igAdd(W,html,k,ms){
-  var b=igBox(W),D=W.document,e=D.createElement("div");e.className="igM new";e.innerHTML=html;b.appendChild(e);
+function igAdd(W,html,k,ms,cl){
+  var b=igBox(W),D=W.document,e=D.createElement("div");e.className="igM new"+(cl?" "+cl:"");e.innerHTML=html;b.appendChild(e);
   var max=W.innerWidth<620?2:4;while(b.querySelectorAll(".igM").length>max)b.querySelector(".igM").remove();
   igTop(b);var it={k:k,e:e};IGC.items.push(it);
   /* minuteries de la fenêtre du jeu : celles du salon sont ralenties quand il est caché */
@@ -6768,14 +6877,15 @@ function igDrop(it){
   IGC.items=IGC.items.filter(function(x){return x!==it});
   try{var b=it.e.parentNode;it.e.remove();if(b&&!b.querySelector(".igM")){b.textContent="";if(b.hidePopover&&b.matches(":popover-open"))b.hidePopover()}}catch(e){}
 }
-function igHtml(m){return '<span class="igA">'+avatarSvg(m.avatar,22)+'</span><span class="igT"><b>'+esc(m.pseudo||"?")+'</b>'+esc(String(m.text||""))+'</span>'}
+function igHtml(m){return '<span class="igA">'+avatarSvg(m.avatar,22)+'</span><span class="igT"><b>'+esc(m.pseudo||"?")+'</b>'+mentHtml(m)+'</span>'}
 /* appelé à chaque changement du chat : montre seulement les messages arrivés depuis la dernière fois */
 function igChat(snap){
   var first=IGC.uid!==me.uid,keys={},L=[],mx=0;
   snap.forEach(function(c){var m=c.val()||{},t=+m.ts||0;keys[c.key]=1;if(m.uid===me.uid)return;mx=Math.max(mx,t);if(!first&&t>IGC.last)L.push({k:c.key,m:m})});
   if(first){IGC.uid=me.uid;IGC.last=0}IGC.last=Math.max(IGC.last,mx);
   IGC.items.slice().forEach(function(it){if(it.k&&!keys[it.k])igDrop(it)}); /* message supprimé par un admin : retiré aussi ici */
-  if(!L.length||igPos()==="off"||sessDead)return;var W=igWin();if(!W)return;
+  if(sessDead)return;L=L.filter(function(x){if(!mentMe(x.m))return true;mentLive(x.k,x.m);return false});
+  if(!L.length||igPos()==="off")return;var W=igWin();if(!W)return;
   L.slice(-4).forEach(function(x){igAdd(W,igHtml(x.m),x.k,7000+Math.min(5000,String(x.m.text||"").length*40))});
   try{if(!localStorage.getItem("melec_igtip")){localStorage.setItem("melec_igtip","1");var b=igBox(W),t=W.document.createElement("small");t.textContent="Changer de coin ou couper : bouton ⚙️ Graphismes de l’accueil";b.insertBefore(t,b.firstChild)}}catch(e){}
 }
@@ -7023,15 +7133,72 @@ function schHomeClock(now){
   var l=schNextC.s-now;if(l<=0){schHome();return}var e=$("scCd"),t=inFr(l);if(e&&e.textContent!==t)e.textContent=t;
 }
 
+/* ============ Sondages ============
+   polls/<id> = {q, o:{a..f}, ts, end, by} ; pollVotes/<uid>/<id> = "a" (lisible par le joueur seul : vote anonyme) ;
+   pollN/<id>/<réponse> = nombre de voix (lisible après avoir voté, une fois le sondage fini, ou par un admin).
+   Un vote et son compteur changent dans la même écriture, vérifiée par les règles. */
+var POLLS={},PV=null,PN={},pnR={},pollRef=null,pvRef=null,pollT0=0,pollBusy={},pollEd={},POLL_AFTER=2*864e5;
+function pollStart(uid){
+  pollStop();pollT0=srvNow();
+  pollRef=db.ref("polls").orderByChild("end").startAt(pollT0-POLL_AFTER).limitToLast(6);
+  pollRef.on("value",function(s){
+    var old=POLLS,o={};s.forEach(function(c){o[c.key]=c.val()});POLLS=o;
+    Object.keys(o).forEach(function(k){if(!old[k]&&o[k].ts>pollT0+3000&&pollOpen(o[k])&&!menuBusy()&&!document.hidden)toast("📊 Nouveau sondage : "+o[k].q)});
+    pollHome();try{admBadges();pollAdmList()}catch(e){}
+  },function(){});
+  pvRef=db.ref("pollVotes/"+uid);pvRef.on("value",function(s){PV=s.val()||{};pollHome()},function(){});
+}
+function pollStop(){if(pollRef){pollRef.off();pollRef=null}if(pvRef){pvRef.off();pvRef=null}Object.keys(pnR).forEach(pnOff);POLLS={};PV=null;PN={};pollBusy={};pollEd={};pollHome()}
+function pollOpen(p){return p.end>srvNow()}
+/* compteurs : écoutés seulement quand on a le droit de les voir */
+function pnOff(k){if(pnR[k]){pnR[k].off();delete pnR[k]}}
+function pnOn(k,n){
+  if(pnR[k]||!db)return;var r=pnR[k]=db.ref("pollN/"+k);
+  r.on("value",function(s){PN[k]=s.val()||{};pollHome();try{pollAdmList()}catch(e){}},function(){if(pnR[k]===r)delete pnR[k];if((n||0)<4)setTimeout(function(){if(me&&POLLS[k])pnOn(k,(n||0)+1)},2000)});
+}
+function pollHid(){try{return JSON.parse(localStorage.getItem("melec_pollhide")||"[]")}catch(e){return []}}
+function pollBars(p,k,mine){
+  var n=PN[k]||{},K=Object.keys(p.o),T=0,M=0,end=!pollOpen(p);K.forEach(function(o){var v=+n[o]||0;T+=v;M=Math.max(M,v)});
+  return '<div class="poB">'+K.map(function(o){var v=+n[o]||0,c=T?Math.round(v/T*100):0,w=end&&T&&v===M;
+    return '<div class="poR'+(o===mine?' mine':'')+(w?' win':'')+'"><i style="width:'+c+'%"></i><span>'+(w?'🏆 ':'')+esc(p.o[o])+(o===mine?' <em>ton vote</em>':'')+'</span><b>'+c+' %<small>'+v+'</small></b></div>'}).join("")+'</div>';
+}
+function pollTot(k){var n=PN[k]||{},T=0;Object.keys(n).forEach(function(o){T+=+n[o]||0});return T+" vote"+(T>1?"s":"")}
+function pollLeft(p){var l=p.end-srvNow();return l>36e5?inFr(l):l>6e4?Math.ceil(l/6e4)+" min":"moins d’une minute"}
+function pollHome(){
+  var el=$("pollHome");if(!el)return;var hid=pollHid(),now=srvNow();
+  var L=me&&PV?Object.keys(POLLS).filter(function(k){var p=POLLS[k];return p&&p.o&&(pollOpen(p)||(p.end>now-POLL_AFTER&&hid.indexOf(k)<0))&&!(PV[k]&&hid.indexOf(k)>=0)}):[];
+  L.sort(function(a,b){var x=POLLS[a],y=POLLS[b];return (pollOpen(y)-pollOpen(x))||(!!PV[a]-!!PV[b])||y.ts-x.ts});L=L.slice(0,3);
+  el.hidden=!L.length;
+  setH(el,L.map(function(k){
+    var p=POLLS[k],mine=PV[k],op=pollOpen(p),see=!op||(mine&&!pollEd[k]);if(!op||mine)pnOn(k);
+    return '<section class="poC" data-p="'+esc(k)+'"><div class="poH"><span>📊 Sondage</span><small>'+(op?'fin dans '+pollLeft(p):'terminé')+(see&&PN[k]?' · '+pollTot(k):'')+'</small>'+(see?'<button type="button" class="poX" data-ph aria-label="Masquer ce sondage" title="Masquer">✕</button>':'')+'</div><h3>'+esc(p.q)+'</h3>'
+      +(see?(PN[k]?pollBars(p,k,mine):'<p class="muted">Résultats en cours de chargement…</p>')+(op?'<button type="button" class="btn sm" data-pe>Changer mon vote</button>':'')
+      :'<div class="poO">'+Object.keys(p.o).map(function(o){return '<button type="button" class="btn'+(o===mine?' on':'')+'" data-po="'+o+'"'+(pollBusy[k]?' disabled':'')+'>'+esc(p.o[o])+(o===mine?' ✓':'')+'</button>'}).join("")+'</div><p class="muted">'+(mine?'Choisis ta nouvelle réponse, ou touche ton vote actuel pour le garder.':'Vote anonyme. Les résultats s’affichent dès que tu as voté.')+'</p>')+'</section>'}).join(""));
+}
+function pollVote(k,o){
+  var p=POLLS[k],old=PV&&PV[k],up={},inc=firebase.database.ServerValue.increment;if(!p||!me||pollBusy[k])return;
+  if(!pollOpen(p)){toast("Ce sondage est terminé.");pollHome();return}
+  if(old===o){delete pollEd[k];pollHome();return}
+  up["pollVotes/"+me.uid+"/"+k]=o;up["pollN/"+k+"/"+o]=inc(1);if(old)up["pollN/"+k+"/"+old]=inc(-1);
+  pollBusy[k]=1;delete pollEd[k];
+  db.ref().update(up).then(function(){toast("📊 Vote enregistré")},function(){toast("Vote refusé : le sondage est peut-être terminé.")}).then(function(){delete pollBusy[k];pollHome()});pollHome();
+}
+$("pollHome").addEventListener("click",function(e){
+  var c=e.target.closest("[data-p]"),b=e.target.closest("button");if(!c||!b)return;var k=c.dataset.p;
+  if(b.dataset.po)pollVote(k,b.dataset.po);else if(b.hasAttribute("data-pe")){pollEd[k]=1;pollHome()}
+  else if(b.hasAttribute("data-ph")){var h=pollHid();h.push(k);try{localStorage.setItem("melec_pollhide",JSON.stringify(h.slice(-20)))}catch(x){}pollHome()}
+});
+setInterval(function(){if(me&&Object.keys(POLLS).length&&!document.hidden&&!menuBusy())pollHome()},5000);
+
 /* ---- Démarrage / arrêt à la connexion ---- */
 var gnRef=null;
 function nvStart(uid){ /* appelé par onUser */
-  acReset();prefLoad();muteStart(uid);kickStart(uid);schStart();GP={cur:"",sent:""};
+  acReset();prefLoad();muteStart(uid);kickStart(uid);schStart();pollStart(uid);GP={cur:"",sent:""};
   gnRef=db.ref("gameNew");gnRef.on("value",function(s){GNEW=s.val()||{};GNEW_OK=true;DPICK={};gDeco();dailyRender();renderGames();try{lkAdmRender()}catch(e){}},function(){GNEW_OK=false});
-  setTimeout(function(){if(me&&me.uid===uid){stStart(uid);idnCheck(uid)}},2500);
+  setTimeout(function(){if(me&&me.uid===uid){stStart(uid);idnCheck(uid);mentStart(uid)}},2500);
 }
 function nvStop(){
-  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();kickStop();igBigClose("mute");IGC.uid=null;IGC.items.slice().forEach(igDrop);schStop();ideasStop();idnStop();
+  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();kickStop();igBigClose("mute");IGC.uid=null;IGC.items.slice().forEach(igDrop);schStop();pollStop();mentStop();ideasStop();idnStop();
   PREF.fav=[];PREF.last=[];clearTimeout(PREF.tm);PREF.tm=null;gQuick();gDeco();
 }
 /* boost / promo lancé ou arrêté à la main par un admin : si une occurrence programmée tournait, elle est arrêtée pour cette fois */
@@ -7047,7 +7214,7 @@ function schOver(node,v){
 var A_V={d:["admVD","Tableau de bord","Ce qui se passe sur le site, en direct et sur la durée."],p:["admVP","Joueurs","Cherche un joueur, puis clique sur Gérer pour ouvrir sa fiche."],
   m:["admVM","Sanctions","Les mutes et les bans en cours, avec leur raison et le temps restant."],c:["admVC","Modérer le chat","Supprime un message ou ouvre la fiche du joueur pour le rendre muet."],
   k:["admVK","Idées","Les idées les plus votées d’abord. Donne-leur un statut visible par tous."],g:["admVG","Blocages de jeux","Bloque un jeu le temps de le réparer. Un nouveau jeu reçoit son badge NOUVEAU quand tu le débloques."],
-  s:["admVS","Salons en ligne","Toutes les parties à plusieurs en cours."],v:["admVV","Événements programmés","Boosts et promos qui se lancent tout seuls, à l’heure de Paris, même si aucun admin n’est connecté."],
+  s:["admVS","Salons en ligne","Toutes les parties à plusieurs en cours."],q:["admVQ","Sondages","Pose une question : elle s’affiche sur l’accueil de tous les joueurs."],v:["admVV","Événements programmés","Boosts et promos qui se lancent tout seuls, à l’heure de Paris, même si aucun admin n’est connecté."],
   b:["admVB","Boost d’XP","Lance un boost tout de suite."],r:["admVR","Promos et codes","Lance une promo tout de suite ou crée des codes."],e:["admVE","Flash et annonces","Bannières, grandes fenêtres et flash « en direct »."],
   x:["admVX","ADMIN ABUSE","Message instantané et image plein écran."],t:["admVT","Thème","L’apparence du site pour tout le monde."],i:["admVI","Icônes","Recopie les prix des icônes dans Firebase."]};
 function admTab(t){
@@ -7056,10 +7223,10 @@ function admTab(t){
   Object.keys(A_V).forEach(function(k){$(A_V[k][0]).hidden=k!==t});
   $("aT").textContent=A_V[t][1];$("aD").textContent=A_V[t][2];$("aBody").scrollTop=0;
   /* on coupe les écoutes de l'onglet précédent */
-  admSrvStop();prUStop();
+  admSrvStop();prUStop();pollAdmStop();
   if(adm.pref){adm.pref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.pref});adm.pref=null}
   if(adm.cref){adm.cref.off();adm.refs=adm.refs.filter(function(r){return r!==adm.cref});adm.cref=null}
-  if(t==="d")dshOpen();else if(t==="m")sanRender();else if(t==="k"){ideasEnsure();aIdeas()}else if(t==="v")schAdmOpen();
+  if(t==="d")dshOpen();else if(t==="m")sanRender();else if(t==="k"){ideasEnsure();aIdeas()}else if(t==="v")schAdmOpen();else if(t==="q")pollAdmOpen();
   else if(t==="g")lkAdmRender();else if(t==="s")admSrvOpen();else if(t==="e"){if(window.newsAdmOpen)newsAdmOpen()}else if(t==="i")admIconsOpen();
   else if(t==="r")prOpen();else if(t==="b"||t==="x")xpbAdmOpen();else if(t==="t")thAdmOpen();
   else if(t==="c"){$("admCMsg").textContent="";var r=db.ref("chat").limitToLast(100);adm.cref=r;adm.refs.push(r);
@@ -7072,12 +7239,12 @@ function admBadges(){
   var now=srvNow(),n=Object.keys(adm.pres||{}).length,mu=Object.keys(adm.muted||{}).filter(function(u){return adm.muted[u]&&adm.muted[u].until>now}).length,
       ba=Object.keys(adm.banned||{}).filter(admActiveBan).length,lk=gameIds().filter(lkActive).length,ev=Object.keys(SCHED).filter(function(k){return schNext(SCHED[k],now)||schCur(SCHED[k],now)||schWait(SCHED[k])}).length;
   function s(id,v,t){var e=$(id);if(e.textContent!==String(v||""))e.textContent=v||"";e.title=t}
-  s("aNp",n,"en ligne");s("aNm",mu+ba,"mutes et bans en cours");s("aNg",lk,"jeux bloqués");s("aNv",ev,"événements actifs");
+  s("aNp",n,"en ligne");s("aNm",mu+ba,"mutes et bans en cours");s("aNg",lk,"jeux bloqués");s("aNv",ev,"événements actifs");s("aNq",Object.keys(POLLS).filter(function(k){return pollOpen(POLLS[k])}).length,"sondages en cours");
 }
 setInterval(function(){
   if(!adm.on||!$("admDlg").open)return;var now=srvNow();
   $("aClock").textContent="Paris · "+parisFmt(now,{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  if(adm.tab==="v")schAdmTick(now);if(adm.tab==="m"&&Math.floor(now/1000)%20===0)sanRender();
+  if(adm.tab==="v")schAdmTick(now);if(adm.tab==="q"&&Math.floor(now/1000)%10===0)pollAdmList();if(adm.tab==="m"&&Math.floor(now/1000)%20===0)sanRender();
   if(Math.floor(now/1000)%5===0)admBadges();
   if(adm.tab==="d"){dshLive();if(DS.at&&Date.now()-DS.at>3e5&&!document.hidden)dshLoad(false)}
 },1000);
@@ -7109,6 +7276,52 @@ function admUserWatch(uid){
 }
 function admUserUnwatch(){if(adm.uRef){adm.uRef.off();adm.uRef=null}}
 $("admURe").onclick=function(){var b=$("admURe");b.disabled=true;admUsers(true).then(function(){b.disabled=false;toast("Liste des joueurs à jour")})};
+
+/* ---- Onglet Sondages ---- */
+var PA={ref:null,all:null,n:2};
+function pollAdmStop(){if(PA.ref){PA.ref.off();PA.ref=null}PA.all=null;Object.keys(pnR).forEach(function(k){if(!POLLS[k])pnOff(k)})}
+function pollAdmOpen(){
+  var el=$("admVQ");
+  if(!el.__b){el.__b=1;
+    el.innerHTML='<div class="aCols"><section class="prSec" id="poF"><div class="prh">Nouveau sondage</div><label class="prF wide"><span>Question</span><input id="poQ" type="text" maxlength="120" placeholder="Ex. Quel jeu débloquer en premier ?"></label>'
+      +'<div class="prF wide"><span>Réponses (2 à 6)</span><div id="poOs"></div><button class="btn sm" id="poAdd" type="button">➕ Ajouter une réponse</button></div>'
+      +'<label class="prF wide"><span>Durée</span><span class="prIn"><input class="admNum" id="poN" type="number" min="1" value="1"><select class="admSel" id="poU"><option value="1440">jours</option><option value="60">heures</option><option value="1">minutes</option></select></span></label>'
+      +'<div class="scPv" id="poPv"></div><div class="admRow"><button class="btn primary" id="poGo" type="button">📊 Lancer le sondage</button></div><div class="admMsg" id="poMsg"></div></section><section class="prSec"><div class="prh">Mes sondages</div><div id="poList"></div></section></div>';
+    pollAdmReset();
+    $("poAdd").onclick=function(){if(PA.n<6){PA.n++;pollAdmOpts();$("poOs").lastElementChild.querySelector("input").focus()}};
+    $("poOs").addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(!b)return;var v=pollAdmVals();v.splice(+b.dataset.x,1);PA.n--;pollAdmOpts(v)});
+    $("poF").addEventListener("input",pollAdmPrev);$("poF").addEventListener("change",pollAdmPrev);$("poGo").onclick=pollAdmGo;
+    $("poList").addEventListener("click",function(e){
+      var b=e.target.closest("button[data-a]");if(!b||!PA.all)return;var k=b.dataset.k,p=PA.all[k];if(!p)return;
+      if(b.dataset.a==="end"){if(!confirm("Terminer ce sondage maintenant ?\n« "+p.q+" »\nLes joueurs ne pourront plus voter et verront les résultats."))return;db.ref("polls/"+k+"/end").set(Math.floor(srvNow())).then(function(){toast("Sondage terminé")},pollAdmFail)}
+      else{if(!confirm("Supprimer ce sondage et ses votes ?\n« "+p.q+" »\nC’est définitif."))return;var up={};up["polls/"+k]=null;up["pollN/"+k]=null;db.ref().update(up).then(function(){toast("Sondage supprimé")},pollAdmFail)}
+    });
+  }
+  pollAdmStop();pollAdmPrev();setH($("poList"),'<p class="aNone">Chargement…</p>');
+  PA.ref=db.ref("polls").limitToLast(20);PA.ref.on("value",function(s){PA.all=s.val()||{};Object.keys(PA.all).forEach(function(k){pnOn(k)});pollAdmList()},pollAdmFail);
+}
+function pollAdmFail(e){$("poMsg").textContent=/permission/i.test(e&&e.message||"")?"Refusé par Firebase : les règles « polls » ne sont pas publiées.":"Échec : "+(e&&e.message||e);$("poMsg").className="admMsg bad"}
+function pollAdmVals(){return [].map.call($("poOs").querySelectorAll("input"),function(i){return i.value.replace(/\s+/g," ").trim()})}
+function pollAdmOpts(v){v=v||pollAdmVals();var h="";for(var i=0;i<PA.n;i++)h+='<div class="poI"><input type="text" maxlength="60" aria-label="Réponse '+(i+1)+'" placeholder="Réponse '+(i+1)+'" value="'+esc(v[i]||"")+'">'+(PA.n>2?'<button class="btn sm" type="button" data-x="'+i+'" aria-label="Retirer la réponse '+(i+1)+'">✕</button>':'')+'</div>';$("poOs").innerHTML=h;$("poAdd").hidden=PA.n>=6;pollAdmPrev()}
+function pollAdmReset(){PA.n=2;$("poQ").value="";pollAdmOpts(["",""])}
+function pollAdmRead(){
+  var q=$("poQ").value.replace(/\s+/g," ").trim(),V=pollAdmVals(),O=V.filter(Boolean),d=+$("poN").value*(+$("poU").value),er="";
+  if(!q)er="Écris ta question.";else if(O.length<2)er="Il faut au moins 2 réponses.";else if(O.some(function(x,i){return O.map(function(y){return y.toLowerCase()}).indexOf(x.toLowerCase())!==i}))er="Deux réponses sont identiques.";else if(!(d>=1))er="Choisis une durée.";else if(d>43200)er="Maximum 30 jours.";
+  return {q:q,O:O,ms:d*6e4,er:er};
+}
+function pollAdmPrev(){
+  if(!$("poPv"))return;var r=pollAdmRead();$("poGo").disabled=!!r.er;
+  setH($("poPv"),r.er?'<small>'+esc(r.er)+'</small>':'<b>'+esc(r.q)+'</b><ul>'+r.O.map(function(o){return '<li>'+esc(o)+'</li>'}).join("")+'</ul><small>Se termine '+esc(parisFmt(srvNow()+r.ms))+'. La question et les réponses ne pourront plus être modifiées.</small>');
+}
+function pollAdmGo(){
+  var r=pollAdmRead();if(r.er||!adm.on)return;var o={};r.O.forEach(function(x,i){o["abcdef"[i]]=x});$("poGo").disabled=true;$("poMsg").textContent="";
+  db.ref("polls").push({q:r.q,o:o,ts:firebase.database.ServerValue.TIMESTAMP,end:Math.floor(srvNow()+r.ms),by:adm.uid}).then(function(){pollAdmReset();$("poMsg").textContent="✅ Sondage lancé : il est sur l’accueil de tous les joueurs.";$("poMsg").className="admMsg"},function(e){$("poGo").disabled=false;pollAdmFail(e)});
+}
+function pollAdmList(){
+  if(!PA.all||!$("poList"))return;var K=Object.keys(PA.all).sort(function(a,b){return PA.all[b].ts-PA.all[a].ts});
+  setH($("poList"),K.length?K.map(function(k){var p=PA.all[k],op=pollOpen(p);
+    return '<div class="poA"><div class="poH"><span class="admSt'+(op?' on">En cours':' off">Terminé')+'</span><small>'+(op?'fin dans '+pollLeft(p):parisFmt(p.end))+' · '+pollTot(k)+'</small></div><h4>'+esc(p.q)+'</h4>'+pollBars(p,k)+'<div class="admRow">'+(op?'<button class="btn sm" type="button" data-a="end" data-k="'+esc(k)+'">⏹️ Terminer maintenant</button>':'')+'<button class="btn sm danger" type="button" data-a="del" data-k="'+esc(k)+'">Supprimer</button></div></div>'}).join(""):'<p class="aNone">Aucun sondage pour l’instant.</p>');
+}
 
 /* ---- Fiche joueur : onglets ---- */
 function admPGrp(g){$("admPDlg").setAttribute("data-g",g);[].forEach.call($("admPTabs").children,function(b){b.classList.toggle("on",b.dataset.g===g)});$("admMsg").textContent=""}
