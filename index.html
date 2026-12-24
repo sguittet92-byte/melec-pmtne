@@ -1973,6 +1973,10 @@ html.v3 .gearwrap{flex:none}
 .lv{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:270px;overflow:auto}.lv li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}.lv li:last-child{border:0}.lv li>span:nth-child(2){flex:1;min-width:0}.lv b{display:block;font-size:13.5px;font-weight:800}.lv small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.lv em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 #admDlg #dGT .admTw,#admDlg #dTb .admTw{max-height:430px;overflow:auto}#admDlg #dGT th,#admDlg #dTb th{position:sticky;top:0;background:var(--aB);z-index:1}
 .lkG{display:flex;gap:10px;align-items:center}
+/* chat en jeu : réglage ; sortir un joueur de son jeu */
+.igSeg{display:grid;grid-template-columns:1fr 1fr}.igSeg button:last-child{grid-column:1/-1}
+.kickRow{display:flex;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:14px;background:var(--tint)}.kickRow[hidden]{display:none}.kickRow span{flex:1;min-width:0;font-weight:700}
+.kickB{padding:3px 9px!important;font-size:12px!important;white-space:nowrap}.lvP{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.lvP button{padding:3px 9px;border:1px solid var(--line2);border-radius:999px;background:var(--tint2);color:var(--text);font-size:12.5px;font-weight:600;cursor:pointer}.lvP button:hover{border-color:#e0524d;background:rgba(224,82,77,.18)}.lvP i{font-style:normal}
 /* petites fenêtres : déblocage, refus d'une idée, notification */
 .qDlg{width:min(520px,94vw)}.qDlg h2{margin:0 0 10px;font-size:22px!important;line-height:1.2;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:-.01em}.qDlg p{margin:0 0 12px}.qDlg ul{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px;max-height:52vh;overflow:auto}.qDlg li{padding:11px 13px;border:1px solid var(--line2);border-radius:14px;background:var(--tint)}.qDlg li small{display:block;color:var(--muted);font-size:13px;margin-top:2px}.qDlg textarea{width:100%;resize:vertical;min-height:84px;padding:11px 13px;border:1px solid var(--line2);border-radius:12px;background:var(--inset);color:var(--text);font:inherit;font-size:16px;line-height:1.4}
 #admVG .lkrow{grid-template-columns:minmax(0,1fr) auto}#admVG .lkrow>div{min-width:0}#admVG .lkrow.lk>div{grid-column:1/-1}#admVG .lkUn{width:100%}#admVG .lkrow .lkAlP{min-width:0;flex:1 1 90px;width:0}#admVG .lkrow .btn{white-space:nowrap;padding-left:11px;padding-right:11px}
@@ -2066,6 +2070,10 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
               <p class="muted" id="perfInfo" style="margin:6px 0 0;font-size:12px"></p>
             </div>
             <div class="sec">
+              <h4>💬 Chat pendant les jeux</h4>
+              <div class="seg igSeg" id="igSeg"></div>
+            </div>
+            <div class="sec">
               <h4>Couleur des jeux</h4>
               <div class="sws" id="sws"></div>
               <div class="crow"><label for="cCustom">Couleur personnalisée</label><input type="color" id="cCustom" value="#ff1e1e"></div>
@@ -2098,7 +2106,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.3</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.4</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -2498,6 +2506,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <h3 id="admName"></h3>
   <div class="admUid" id="admUidT"></div>
   <div class="muted" id="admInfo" style="margin-top:6px"></div>
+  <div class="kickRow" id="admKickR" hidden><span></span><button class="btn sm danger" type="button" data-kick="">🚪 Sortir du jeu</button></div>
   <div class="aSeg" id="admPTabs"><button type="button" data-g="a">👤 Profil</button><button type="button" data-g="b">📈 Progression</button><button type="button" data-g="c">🛍️ Boutique</button><button type="button" data-g="d">⚖️ Sanctions</button></div>
   <div class="admSec gA" id="admSDet">
     <h4>Détail du joueur</h4>
@@ -5220,6 +5229,7 @@ function chatPaint(list,cur){
 }
 function renderChat(snap){
   if(!me)return;
+  try{igChat(snap)}catch(e){}
   if(menuBusy()){chatSnap=snap;chatDirty=true;return}
   var list=$("chatList"),atEnd=chatStick||list.scrollHeight-list.scrollTop-list.clientHeight<40,rows=[];
   chatSnap=snap;chatNext=Infinity;
@@ -5557,7 +5567,7 @@ function admRender(){
   if($("admVP").hidden){if(adm.cur&&$("admPDlg").open)admFill();return}
   setH($("admTb"),l.map(function(r){
     var bb=r.ban&&adm.banned[r.uid],st=r.ban?'<span class="admSt ban">'+(bb&&bb.until?'Banni · '+banLeft(bb.until):'Banni')+'</span>':r.on?'<span class="admSt on">En ligne</span>':'<span class="admSt off">Hors ligne</span>',mu=admMuted(r.uid),gp=r.on&&adm.pres[r.uid].g;
-    if(mu)st+=' <span class="admSt ban" title="'+esc(mu.reason||"")+'">🔇 '+inFr(mu.until-srvNow())+'</span>';if(gp)st+=' <small class="muted">🎮 '+esc(gameName(gp))+'</small>';
+    if(mu)st+=' <span class="admSt ban" title="'+esc(mu.reason||"")+'">🔇 '+inFr(mu.until-srvNow())+'</span>';if(gp)st+=' <small class="muted">🎮 '+esc(gameName(gp))+'</small> <button class="btn sm kickB" type="button" data-kick="'+esc(r.uid)+'" title="Sortir '+esc(r.pseudo)+' de '+esc(gameName(gp))+'">🚪 Sortir du jeu</button>';
     return '<tr><td><b>'+esc(r.pseudo)+'</b>'+(admIsPrem(r.uid)?'<span class="admPrem" title="Pass Premium saison '+BP.num+'">💎 Premium</span>':'')+'</td><td class="num">'+r.xp+'</td><td class="num">'+(r.hasSpent?r.spent:"–")+'</td><td class="num">'+r.lvl+'</td><td>'+st+'</td><td><button class="btn sm" data-uid="'+esc(r.uid)+'">Gérer</button></td></tr>';
   }).join(""));
   if(adm.cur&&$("admPDlg").open)admFill();
@@ -5583,6 +5593,18 @@ $("admTb").addEventListener("click",function(e){
   admOpenPlayer(b.getAttribute("data-uid"));
 });
 $("admPClose").onclick=function(){$("admPDlg").close()};
+/* sortir un seul joueur de son jeu ; on vérifie ensuite que sa partie est bien fermée */
+function admKick(uid){
+  var p=adm.pres[uid],g=p&&p.g,n=dshUid(uid);if(!adm.on||!db)return;
+  if(!g){toast(n+" n’est plus dans un jeu.");return}
+  if(!confirm("Sortir "+n+" de "+gameName(g)+" ?\nSa partie se ferme, sa progression est gardée et il peut relancer tout de suite."))return;
+  db.ref("kick/"+uid).set({t:firebase.database.ServerValue.TIMESTAMP,g:g,by:adm.uid}).then(function(){
+    var k=0,t=setInterval(function(){var q=adm.pres[uid];
+      if(!q||q.g!==g){clearInterval(t);toast("🚪 "+n+" est sorti de "+gameName(g)+".")}
+      else if(++k>=20){clearInterval(t);db.ref("kick/"+uid).remove().catch(function(){});toast("⚠️ "+n+" n’a pas réagi : sa page est peut-être restée sur l’ancienne version du site.")}},500);
+  },function(){toast("Refusé par Firebase : la règle « kick » n’est pas publiée.")});
+}
+["admDlg","admPDlg"].forEach(function(i){$(i).addEventListener("click",function(e){var b=e.target.closest("[data-kick]");if(b&&b.dataset.kick)admKick(b.dataset.kick)})});
 $("admACClear").onclick=function(){
   var r=admCurRow();if(!r)return;
   if(!confirm("Effacer tout le journal anti-triche de "+r.pseudo+" ?\nCette action est définitive."))return;
@@ -5880,6 +5902,7 @@ function admFill(){
   var self=r.uid===adm.uid;
   $("admName").textContent=r.pseudo;$("admUidT").textContent="uid : "+r.uid;
   $("admInfo").textContent=r.ban?"Banni"+(r.exists?" (données encore présentes)":" (données supprimées)"):r.xp+" XP · niveau "+r.lvl+(r.on?" · en ligne":"");
+  var kg=r.on&&adm.pres[r.uid]&&adm.pres[r.uid].g,kr=$("admKickR");kr.hidden=!kg;if(kg){kr.firstElementChild.textContent="🎮 Joue à "+gameName(kg);kr.lastElementChild.dataset.kick=r.uid}
   $("admSXp").hidden=!r.exists;$("admSSp").hidden=!r.exists;$("admSPoints").hidden=!r.exists;$("admSReset").hidden=!r.exists;
   $("admBBan").hidden=r.ban;$("admBUnban").hidden=!r.ban;$("admBDurRow").hidden=r.ban;admBDurSync();
   $("admBDelete").hidden=!r.exists;$("admBWhyGo").hidden=!r.ban;try{admMuteFill(r)}catch(e){}
@@ -6704,9 +6727,125 @@ function muteOn(){return MUTE&&MUTE.until>srvNow()?MUTE:null}
 function muteTxt(){var m=muteOn();return m?"🔇 Tu es mute encore "+inFr(m.until-srvNow())+(m.reason?" · Raison : "+m.reason:""):""}
 function muteStart(uid){
   muteStop();muteRef=db.ref("muted/"+uid);
-  muteRef.on("value",function(s){var was=muteOn();MUTE=s.val();var n=muteOn();if(n&&!was)toast("🔇 Un admin t’a rendu muet"+(n.reason?" : "+n.reason:"")+".");else if(was&&!n)toast("🔊 Tu peux de nouveau écrire dans le chat.");chatTick()},function(){MUTE=null});
+  muteRef.on("value",function(s){var was=muteOn();MUTE=s.val();var n=muteOn();if(n)muteBig(uid,n);else if(was){igBigClose("mute");igSay("🔊","Tu peux de nouveau écrire dans le chat.")}chatTick()},function(){MUTE=null});
 }
 function muteStop(){if(muteRef){muteRef.off();muteRef=null}MUTE=null}
+
+/* ============ Par-dessus les jeux : messages du chat, grosse notif, sortie d'un jeu ============
+   Un joueur peut être dans le salon (petit jeu ou jeu en ligne en cadre) ou dans un onglet à part (gros jeux, Unsung Vale,
+   Ironline…) : tous sont sur le même site, on y pose donc nos éléments directement. Le chat est dans un « popover » : il reste
+   visible même en plein écran, et ne prend ni les clics ni le clavier. */
+var IG_POS={bl:"↙ En bas à gauche",br:"↘ En bas à droite",tl:"↖ En haut à gauche",tr:"↗ En haut à droite",off:"🔕 Coupé"};
+var IGC={uid:null,last:0,items:[]},IGB={};
+function igPos(){var v=null;try{v=localStorage.getItem("melec_igchat")}catch(e){}return IG_POS[v]?v:"bl"}
+/* fenêtres où une partie tourne : onglets à part d'abord, puis le salon */
+function igWins(){var a=[];try{a=aiWins()}catch(e){}if(curGame||window.__onl)a.push(window);return a}
+function igWin(){return igWins().filter(function(w){try{return !w.document.hidden}catch(e){return false}})[0]||null}
+var IG_CSS='#melecIg{position:fixed!important;inset:auto!important;width:min(320px,74vw)!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;pointer-events:none!important;z-index:2147483600!important;font:500 13.5px/1.35 system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;color:#fff!important;text-align:left!important}'
+ +'#melecIg.b{bottom:max(14px,env(safe-area-inset-bottom))!important}#melecIg.t{top:14px!important}#melecIg.t.home{top:70px!important}#melecIg.l{left:14px!important}#melecIg.r{right:14px!important}'
+ +'#melecIg .igM{display:flex!important;gap:8px!important;align-items:flex-start!important;margin:6px 0 0!important;padding:7px 11px 7px 8px!important;border-radius:12px!important;background:rgba(10,10,18,.8)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 16px rgba(0,0,0,.35)!important;transition:opacity .35s!important;opacity:1}'
+ +'#melecIg .igM.new{animation:igIn .25s ease-out}#melecIg .igM.out{opacity:0!important}@keyframes igIn{from{opacity:0;transform:translateY(8px)}}'
+ +'#melecIg .igA{flex:none!important;width:22px!important;height:22px!important;display:grid!important;place-items:center!important;font-size:16px!important}#melecIg .igA svg{width:22px!important;height:22px!important;display:block!important}'
+ +'#melecIg .igT{min-width:0!important;overflow-wrap:anywhere!important;display:-webkit-box!important;-webkit-line-clamp:3!important;-webkit-box-orient:vertical!important;overflow:hidden!important}#melecIg .igT b{font-weight:800!important;color:#ffd66b!important;margin-right:5px!important}'
+ +'#melecIg small{display:block!important;margin:5px 2px 0!important;font-size:11.5px!important;color:rgba(255,255,255,.85)!important;text-shadow:0 1px 3px #000!important}';
+function igBox(W){
+  var D=W.document,b=D.getElementById("melecIg");
+  if(!D.getElementById("melecIgCss")){var st=D.createElement("style");st.id="melecIgCss";st.textContent=IG_CSS;(D.head||D.documentElement).appendChild(st)}
+  if(!b){b=D.createElement("div");b.id="melecIg";b.setAttribute("aria-hidden","true");if(b.showPopover)b.setAttribute("popover","manual");D.body.appendChild(b);
+    D.addEventListener("fullscreenchange",function(){try{if(b.childNodes.length)igTop(b,true)}catch(e){}})}
+  var p=igPos();if(p==="off")p="bl";b.className=(p[0]==="b"?"b ":"t ")+p[1]+(W===window&&(curGame||window.__onl)?" home":"");return b;
+}
+/* au premier plan, y compris au-dessus d'un jeu en plein écran */
+function igTop(b,again){if(!b.showPopover)return;try{var o=b.matches(":popover-open");if(o&&!again)return;if(o)b.hidePopover();b.showPopover()}catch(e){}}
+function igAdd(W,html,k,ms){
+  var b=igBox(W),D=W.document,e=D.createElement("div");e.className="igM new";e.innerHTML=html;b.appendChild(e);
+  var max=W.innerWidth<620?2:4;while(b.querySelectorAll(".igM").length>max)b.querySelector(".igM").remove();
+  igTop(b);var it={k:k,e:e};IGC.items.push(it);
+  /* minuteries de la fenêtre du jeu : celles du salon sont ralenties quand il est caché */
+  W.setTimeout(function(){e.classList.remove("new")},400);W.setTimeout(function(){e.classList.add("out")},ms);W.setTimeout(function(){igDrop(it)},ms+400);
+}
+function igDrop(it){
+  IGC.items=IGC.items.filter(function(x){return x!==it});
+  try{var b=it.e.parentNode;it.e.remove();if(b&&!b.querySelector(".igM")){b.textContent="";if(b.hidePopover&&b.matches(":popover-open"))b.hidePopover()}}catch(e){}
+}
+function igHtml(m){return '<span class="igA">'+avatarSvg(m.avatar,22)+'</span><span class="igT"><b>'+esc(m.pseudo||"?")+'</b>'+esc(String(m.text||""))+'</span>'}
+/* appelé à chaque changement du chat : montre seulement les messages arrivés depuis la dernière fois */
+function igChat(snap){
+  var first=IGC.uid!==me.uid,keys={},L=[],mx=0;
+  snap.forEach(function(c){var m=c.val()||{},t=+m.ts||0;keys[c.key]=1;if(m.uid===me.uid)return;mx=Math.max(mx,t);if(!first&&t>IGC.last)L.push({k:c.key,m:m})});
+  if(first){IGC.uid=me.uid;IGC.last=0}IGC.last=Math.max(IGC.last,mx);
+  IGC.items.slice().forEach(function(it){if(it.k&&!keys[it.k])igDrop(it)}); /* message supprimé par un admin : retiré aussi ici */
+  if(!L.length||igPos()==="off"||sessDead)return;var W=igWin();if(!W)return;
+  L.slice(-4).forEach(function(x){igAdd(W,igHtml(x.m),x.k,7000+Math.min(5000,String(x.m.text||"").length*40))});
+  try{if(!localStorage.getItem("melec_igtip")){localStorage.setItem("melec_igtip","1");var b=igBox(W),t=W.document.createElement("small");t.textContent="Changer de coin ou couper : bouton ⚙️ Graphismes de l’accueil";b.insertBefore(t,b.firstChild)}}catch(e){}
+}
+/* petit mot du site : dans le jeu si une partie tourne, sinon message habituel */
+function igSay(ic,t){var W=igWin();if(W)igAdd(W,'<span class="igA">'+ic+'</span><span class="igT">'+esc(t)+'</span>',null,7000);else toast(ic+" "+t)}
+function igSetUi(){var p=igPos();[].forEach.call($("igSeg").children,function(b){b.classList.toggle("on",b.dataset.v===p);b.setAttribute("aria-pressed",b.dataset.v===p)})}
+$("igSeg").innerHTML=Object.keys(IG_POS).map(function(k){return '<button type="button" data-v="'+k+'">'+IG_POS[k]+'</button>'}).join("");
+$("igSeg").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;var v=b.dataset.v;try{localStorage.setItem("melec_igchat",v)}catch(x){}igSetUi();
+  IGC.items.slice().forEach(igDrop);if(v!=="off")igAdd(window,'<span class="igA">💬</span><span class="igT"><b>Exemple</b>Les messages du chat s’afficheront ici pendant tes parties.</span>',null,4000);
+});igSetUi();
+
+/* ---- Grosse fenêtre, dans le salon ou par-dessus n'importe quel jeu ----
+   o = {id, ico, title, html (déjà échappé), btn, tick(el), done()} */
+var IGB_CSS='.melecBig{position:fixed!important;inset:0!important;margin:auto!important;width:min(560px,92vw)!important;height:fit-content!important;max-height:92vh!important;overflow:auto!important;box-sizing:border-box!important;padding:30px 26px 24px!important;border:3px solid #ff4d4d!important;border-radius:26px!important;background:#14141f!important;color:#fff!important;text-align:center!important;box-shadow:0 30px 120px rgba(0,0,0,.8),0 0 70px rgba(255,60,60,.35)!important;font:500 17px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;z-index:2147483647!important;cursor:default!important;outline:0!important}'
+ +'.melecBig::backdrop{background:rgba(4,4,9,.78)!important}.melecBig .bI{font-size:66px!important;line-height:1!important}.melecBig h2{all:unset;display:block!important;margin:12px 0 0!important;font:900 clamp(26px,6vw,38px)/1.12 system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;color:#fff!important}'
+ +'.melecBig p{margin:12px 0 0!important;color:#d5d5e2!important}.melecBig .bR{margin:18px 0 0!important;padding:14px 18px!important;border-radius:16px!important;background:rgba(255,77,77,.14)!important;border:1px solid rgba(255,77,77,.5)!important}.melecBig .bR small{display:block!important;font-size:13px!important;font-weight:700!important;color:#ffb3b3!important}.melecBig .bR b{display:block!important;margin-top:3px!important;font-size:clamp(20px,4.6vw,27px)!important;font-weight:800!important;line-height:1.25!important;overflow-wrap:anywhere!important;color:#fff!important}'
+ +'.melecBig .bB{appearance:none!important;margin:22px 0 0!important;padding:14px 30px!important;border:0!important;border-radius:14px!important;background:#ff4d4d!important;color:#1a0505!important;font:800 17px system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;cursor:pointer!important;pointer-events:auto!important}.melecBig .bB:disabled{opacity:.45!important;cursor:default!important}';
+function igUnlock(D){try{if(D.pointerLockElement)D.exitPointerLock();[].forEach.call(D.querySelectorAll("iframe"),function(f){try{var c=f.contentDocument;if(c&&c.pointerLockElement)c.exitPointerLock()}catch(e){}})}catch(e){}}
+function igBig(o,W){
+  igBigClose(o.id,true);W=W||igWin()||window;var D=W.document,ready=false,d=D.createElement("dialog"),tm=null;
+  if(!D.getElementById("melecBigCss")){var st=D.createElement("style");st.id="melecBigCss";st.textContent=IGB_CSS;(D.head||D.documentElement).appendChild(st)}
+  d.className="melecBig";d.tabIndex=-1;d.setAttribute("aria-label",o.title);
+  d.innerHTML='<div class="bI">'+o.ico+'</div><h2>'+esc(o.title)+'</h2>'+o.html+'<button type="button" class="bB" disabled>'+esc(o.btn||"J’ai compris")+'</button>';
+  D.body.appendChild(d);
+  function top(){igUnlock(D);try{if(d.open)d.close()}catch(e){}try{d.showModal()}catch(e){d.setAttribute("open","")}try{d.focus()}catch(e){}}
+  function end(quiet){if(!IGB[o.id]||IGB[o.id].d!==d)return;delete IGB[o.id];W.clearInterval(tm);D.removeEventListener("fullscreenchange",top);try{d.close()}catch(e){}d.remove();if(!quiet&&o.done)o.done()}
+  IGB[o.id]={d:d,W:W,o:o,end:end};top();D.addEventListener("fullscreenchange",top);
+  /* le joueur martèle peut-être Espace ou Entrée : le bouton ne répond qu'après 1,5 s */
+  W.setTimeout(function(){ready=true;d.querySelector(".bB").disabled=false},1500);
+  d.querySelector(".bB").onclick=function(){if(ready)end()};
+  d.addEventListener("cancel",function(e){e.preventDefault();if(ready)end()});
+  /* fermée par autre chose (compte ouvert ailleurs…) : pas considérée comme lue */
+  d.addEventListener("close",function(){if(!d.open)end(true)});
+  if(o.tick){o.tick(d);tm=W.setInterval(function(){try{o.tick(d)}catch(e){}},1000)}
+}
+function igBigClose(id,quiet){if(IGB[id])IGB[id].end(quiet!==false)}
+/* onglet du jeu fermé sans avoir lu la fenêtre : on la remontre dans le salon */
+setInterval(function(){Object.keys(IGB).forEach(function(k){var b=IGB[k],c=true;try{c=b.W!==window&&(b.W.closed||!b.d.isConnected||b.W.document!==b.d.ownerDocument)}catch(e){}if(c){delete IGB[k];if(me)igBig(b.o,window)}})},2000);
+
+/* ---- Mute : grosse notif avec la raison, une fois par mute ---- */
+function muteBig(uid,n){
+  var k="melec_muteseen_"+uid,id=String(n.at||n.until);try{if(localStorage.getItem(k)===id)return}catch(e){}
+  if(IGB.mute&&IGB.mute.o.at===id)return;
+  igBig({id:"mute",at:id,ico:"🔇",title:"Tu as été rendu muet",btn:"J’ai compris",
+    html:'<div class="bR"><small>Raison</small><b>'+(n.reason?esc(n.reason):"Aucune raison donnée")+'</b></div><p>Encore <b class="mL"></b>, jusqu’au '+esc(parisFmt(n.until))+'.</p><p>Tu peux continuer à jouer, mais plus écrire dans le chat ni proposer ou modifier des idées.</p>',
+    tick:function(d){var m=muteOn();if(m)d.querySelector(".mL").textContent=inFr(m.until-srvNow());else igBigClose("mute")},
+    done:function(){try{localStorage.setItem(k,id)}catch(e){}}});
+}
+
+/* ---- Un admin ferme le jeu d'un joueur : kick/<uid> = {t, g, by}. Le joueur peut relancer tout de suite. ---- */
+var kickRef=null;
+function kickStart(uid){
+  kickStop();kickRef=db.ref("kick/"+uid);
+  kickRef.on("value",function(s){
+    var v=s.val();if(!v||!v.t||!me||me.uid!==uid||sessDead)return;
+    if(srvNow()-v.t<60000)try{kickMe()}catch(e){}
+    db.ref("kick/"+uid).remove().catch(function(){});
+  },function(){});
+}
+function kickStop(){if(kickRef){kickRef.off();kickRef=null}}
+function kickMe(){
+  var g=curGid();if(!g)return;var n=gameName(g),t="Un admin t’a sorti de "+n+". Ta progression est enregistrée.";
+  if(curGame)closeGame();
+  if(window.__onl&&window.CGH){CGH.exit();try{$("friendsDlg").close()}catch(e){}}
+  if(extG())MELEC_EXT.kill("🚪 "+t+" Tu peux relancer le jeu depuis le site.");
+  (window.__pgWins?__pgWins():[]).forEach(function(o){try{if(o.w&&!o.w.closed)o.w.close()}catch(e){}}); /* ces jeux enregistrent en se fermant */
+  gPresTick();
+  igBig({id:"kick",ico:"🚪",title:"Tu as été sorti du jeu",btn:"OK",html:'<p>'+esc(t)+'</p><p>Tu peux relancer une partie quand tu veux.</p>'},window);
+}
 
 /* ---- Idées : votes 👍 et statut. Chargées seulement quand on ouvre la fenêtre (économie de données) ---- */
 var IST={plan:{t:"Prévu",i:"📌"},wip:{t:"En cours",i:"🛠️"},done:{t:"Ajouté",i:"✅"},no:{t:"Refusée",i:"❌"}},IV={},ivRef=null,ivBusy={},iSort="top",iFilt="all";
@@ -6887,12 +7026,12 @@ function schHomeClock(now){
 /* ---- Démarrage / arrêt à la connexion ---- */
 var gnRef=null;
 function nvStart(uid){ /* appelé par onUser */
-  acReset();prefLoad();muteStart(uid);schStart();GP={cur:"",sent:""};
+  acReset();prefLoad();muteStart(uid);kickStart(uid);schStart();GP={cur:"",sent:""};
   gnRef=db.ref("gameNew");gnRef.on("value",function(s){GNEW=s.val()||{};GNEW_OK=true;DPICK={};gDeco();dailyRender();renderGames();try{lkAdmRender()}catch(e){}},function(){GNEW_OK=false});
   setTimeout(function(){if(me&&me.uid===uid){stStart(uid);idnCheck(uid)}},2500);
 }
 function nvStop(){
-  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();schStop();ideasStop();idnStop();
+  try{stStop()}catch(e){}if(gnRef){gnRef.off();gnRef=null}GNEW={};GNEW_OK=false;muteStop();kickStop();igBigClose("mute");IGC.uid=null;IGC.items.slice().forEach(igDrop);schStop();ideasStop();idnStop();
   PREF.fav=[];PREF.last=[];clearTimeout(PREF.tm);PREF.tm=null;gQuick();gDeco();
 }
 /* boost / promo lancé ou arrêté à la main par un admin : si une occurrence programmée tournait, elle est arrêtée pour cette fois */
@@ -7181,9 +7320,9 @@ function hm(m){m=Math.round(+m||0);return m<60?m+" min":nf(Math.floor(m/60))+" h
 function dshBuild(){
   var el=$("admVD");el.__b=1;
   function card(id,t,s,w){return '<section class="dC'+(w?' w':'')+'"><h4>'+t+(s?'<small>'+s+'</small>':'')+'</h4><div id="'+id+'" class="dP"></div></section>'}
-  el.innerHTML='<div class="dBar"><div class="aSeg" id="dSeg"><button type="button" data-d="7">7 jours</button><button type="button" data-d="30">30 jours</button><button type="button" data-d="90">90 jours</button></div><span class="muted" id="dAt"></span><span style="flex:1"></span><button class="btn sm" id="dCsvJ" type="button">⬇️ Jours (CSV)</button><button class="btn sm" id="dCsvP" type="button">⬇️ Joueurs (CSV)</button><button class="btn sm" id="dRe" type="button">🔄 Actualiser</button></div><p class="dEr" id="dEr" hidden></p>'
+  el.innerHTML='<div class="dBar"><div class="aSeg" id="dSeg"><button type="button" data-d="7">7 jours</button><button type="button" data-d="30">30 jours</button><button type="button" data-d="90">90 jours</button></div><span class="muted" id="dAt"></span><span style="flex:1"></span><button class="btn sm" id="dCsvJ" type="button">⬇️ Jours (Excel)</button><button class="btn sm" id="dCsvP" type="button">⬇️ Joueurs (Excel)</button><button class="btn sm" id="dRe" type="button">🔄 Actualiser</button></div><p class="dEr" id="dEr" hidden></p>'
     +'<h3 class="dH">Aujourd’hui</h3><div class="dTiles" id="dNow"></div>'
-    +'<div class="dGrid">'+card("dLive","En jeu maintenant","qui joue à quoi")+card("dHr","Joueurs actifs par heure","aujourd’hui, heure de Paris")+'</div>'
+    +'<div class="dGrid">'+card("dLive","En jeu maintenant","clique sur un joueur pour le sortir de son jeu")+card("dHr","Joueurs actifs par heure","aujourd’hui, heure de Paris")+'</div>'
     +'<h3 class="dH">Sur la période</h3><div class="dTiles" id="dPer"></div>'
     +'<div class="dGrid">'+card("dDau","Joueurs actifs par jour","")+card("dMin","Temps de jeu par jour","en heures")+card("dNew","Nouveaux comptes par jour","")+card("dMsg","Messages du chat par jour","")+'</div>'
     +'<h3 class="dH">Jeux</h3><div class="dGrid">'+card("dTop","Jeux les plus joués","temps de jeu sur la période")+card("dGen","Records de popularité","temps de jeu depuis le début")+card("dGT","Tous les jeux","",1)+'</div>'
@@ -7224,9 +7363,9 @@ function gIc(id){return '<span class="gI">'+gMiniArt(id)+'</span>'}
 function dshUid(u){var x=adm.users[u]||{},p=adm.pres[u]||{};return x.pseudo||p.name||"joueur"}
 function dshLive(){
   if(adm.tab!=="d"||!$("dLive"))return;
-  var P=adm.pres||{},by={},on=Object.keys(P),free=[];on.forEach(function(u){var g=P[u]&&P[u].g;if(g)(by[g]=by[g]||[]).push(dshUid(u));else free.push(dshUid(u))});
+  var P=adm.pres||{},by={},on=Object.keys(P),free=[];on.forEach(function(u){var g=P[u]&&P[u].g;if(g)(by[g]=by[g]||[]).push({u:u,n:dshUid(u)});else free.push(dshUid(u))});
   var ks=Object.keys(by).sort(function(a,b){return by[b].length-by[a].length});
-  setH($("dLive"),on.length?'<ul class="lv">'+ks.map(function(g){return '<li>'+gIc(g)+'<span><b>'+esc(gameName(g))+'</b><small>'+esc(by[g].sort().join(", "))+'</small></span><em>'+by[g].length+'</em></li>'}).join("")+(free.length?'<li class="fr"><span class="gI">🏠</span><span><b>Au menu</b><small>'+esc(free.sort().join(", "))+'</small></span><em>'+free.length+'</em></li>':'')+'</ul>':'<p class="aNone">Personne n’est connecté.</p>');
+  setH($("dLive"),on.length?'<ul class="lv">'+ks.map(function(g){return '<li>'+gIc(g)+'<span><b>'+esc(gameName(g))+'</b><span class="lvP">'+by[g].sort(function(a,b){return a.n<b.n?-1:1}).map(function(p){return '<button type="button" data-kick="'+esc(p.u)+'" title="Sortir '+esc(p.n)+' du jeu">'+esc(p.n)+' <i>🚪</i></button>'}).join("")+'</span></span><em>'+by[g].length+'</em></li>'}).join("")+(free.length?'<li class="fr"><span class="gI">🏠</span><span><b>Au menu</b><small>'+esc(free.sort().join(", "))+'</small></span><em>'+free.length+'</em></li>':'')+'</ul>':'<p class="aNone">Personne n’est connecté.</p>');
   var T=parisDay(srvNow()),a=dshDay(T)||{n:0,m:0,p:0,x:0,c:0},y=dshDay(T-1),ig=on.length-free.length,nw=dshNew();
   function hier(v){return y?"hier : "+v:"premier jour de suivi"}
   setH($("dNow"),tile("🟢 En ligne",on.length,ig+" en jeu","hot")+tile("Joueurs venus",nf(Math.max(a.n,on.length)),hier(y&&nf(y.n)))+tile("Temps de jeu",hm(a.m),hier(y&&hm(y.m)))+tile("Parties lancées",nf(a.p),hier(y&&nf(y.p)))+tile("XP gagnée",nf(a.x),hier(y&&nf(y.x)))+tile("Messages",nf(a.c),hier(y&&nf(y.c)))+tile("Inscriptions",nf(nw[T]||0),"hier : "+nf(nw[T-1]||0)));
@@ -7318,11 +7457,41 @@ function dshACR(){
   }
   setH($("dAC"),h);
 }
+/* Vrai fichier .xlsx (un CSV change de séparateur selon le tableur et la langue : tout arrivait dans une seule colonne).
+   rows[0] = titres ; cellule {d:n° de jour} = date, nombre = nombre, le reste = texte. */
+function xlsxBlob(name,rows){
+  var enc=new TextEncoder(),SS=[],SI={},x=function(v){return String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")},H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+  function col(n){var s="";for(n++;n>0;n=Math.floor((n-1)/26))s=String.fromCharCode(65+(n-1)%26)+s;return s}
+  function str(v){v=String(v);if(!Object.prototype.hasOwnProperty.call(SI,v)){SI[v]=SS.length;SS.push(v)}return SI[v]}
+  var W=rows[0].map(function(_,c){var m=0;rows.forEach(function(r){var v=r[c];m=Math.max(m,v&&v.d!=null?10:String(v==null?"":v).length)});return Math.min(40,m+4)});
+  var body=rows.map(function(r,i){return '<row r="'+(i+1)+'">'+r.map(function(v,c){
+    var a=col(c)+(i+1);if(v==null||v==="")return "";
+    if(i&&v.d!=null)return '<c r="'+a+'" s="2"><v>'+(v.d+25569)+'</v></c>';
+    if(typeof v==="number"&&isFinite(v))return '<c r="'+a+'" s="3"><v>'+v+'</v></c>';
+    return '<c r="'+a+'" t="s"'+(i?'':' s="1"')+'><v>'+str(v)+'</v></c>'}).join("")+'</row>'}).join(""),ref="A1:"+col(rows[0].length-1)+rows.length;
+  var M="http://schemas.openxmlformats.org/",F=[
+    ["[Content_Types].xml",'<Types xmlns="'+M+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/></Types>'],
+    ["_rels/.rels",'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+M+'officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ["xl/workbook.xml",'<workbook xmlns="'+M+'spreadsheetml/2006/main" xmlns:r="'+M+'officeDocument/2006/relationships"><sheets><sheet name="'+x(name)+'" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">'+x(name)+'!'+ref.replace(/([A-Z]+)(\d+)/g,"$$$1$$$2")+'</definedName></definedNames></workbook>'],
+    ["xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+M+'package/2006/relationships"><Relationship Id="rId1" Type="'+M+'officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="'+M+'officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId3" Type="'+M+'officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/></Relationships>'],
+    ["xl/styles.xml",'<styleSheet xmlns="'+M+'spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF2B2B40"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="3" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ["xl/worksheets/sheet1.xml",'<worksheet xmlns="'+M+'spreadsheetml/2006/main"><dimension ref="'+ref+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+W.map(function(w,c){return '<col min="'+(c+1)+'" max="'+(c+1)+'" width="'+w+'" customWidth="1"/>'}).join("")+'</cols><sheetData>'+body+'</sheetData><autoFilter ref="'+ref+'"/></worksheet>'],
+    ["xl/sharedStrings.xml",""]];
+  F[6][1]='<sst xmlns="'+M+'spreadsheetml/2006/main" uniqueCount="'+SS.length+'">'+SS.map(function(v){return '<si><t xml:space="preserve">'+x(v)+'</t></si>'}).join("")+'</sst>';
+  /* archive zip sans compression */
+  var T=[],c,i,k;for(i=0;i<256;i++){c=i;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[i]=c>>>0}
+  function crc(u){var z=0xFFFFFFFF;for(var q=0;q<u.length;q++)z=T[(z^u[q])&255]^(z>>>8);return (z^0xFFFFFFFF)>>>0}
+  function le(L){var o=[];L.forEach(function(p){for(var q=0;q<p[1];q++)o.push(Math.floor(p[0]/Math.pow(256,q))&255)});return new Uint8Array(o)}
+  var out=[],cd=[],off=0,cs=0;
+  F.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(H+f[1]),z=crc(d),com=[[20,2],[0,2],[0,2],[0,2],[33,2],[z,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]],h=le([[0x04034b50,4]].concat(com)),e=le([[0x02014b50,4],[20,2]].concat(com,[[0,2],[0,2],[0,2],[0,4],[off,4]]));
+    out.push(h,nm,d);cd.push(e,nm);off+=h.length+nm.length+d.length;cs+=e.length+nm.length});
+  return new Blob(out.concat(cd,[le([[0x06054b50,4],[0,2],[0,2],[F.length,2],[F.length,2],[cs,4],[off,4],[0,2]])]),{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
 function dshCsv(k){
-  var R,T=parisDay(srvNow()),i,nw=dshNew(),q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
-  if(k==="j"){R=[["Jour","Joueurs actifs","Minutes de jeu","Parties lancées","XP gagnée","Messages","Nouveaux comptes"]];for(i=T-DS.days+1;i<=T;i++){var s=dshDay(i);R.push([dayYmd(i)].concat(["n","m","p","x","c"].map(function(z){return s?s[z]:""}),[nw[i]||0]))}}
-  else{R=[["Pseudo","XP","Niveau","XP dépensée","Compte créé","Parties","Minutes de jeu","Statut"]];admRows().sort(function(a,b){return b.xp-a.xp}).forEach(function(r){var u=adm.users[r.uid]||{},p=0,m=0;Object.keys(u.games||{}).forEach(function(g){p+=+u.games[g].played||0;m+=+u.games[g].minutes||0});R.push([r.pseudo,r.xp,r.lvl,r.spent,u.created?dayYmd(parisDay(u.created)):"",p,m,r.ban?"banni":r.on?"en ligne":"hors ligne"])})}
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+R.map(function(l){return l.map(q).join(";")}).join("\r\n")],{type:"text/csv"}));a.download=(k==="j"?"melec-jours":"melec-joueurs")+"-"+dayYmd(T)+".csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+  var R,T=parisDay(srvNow()),i,nw=dshNew();
+  if(k==="j"){R=[["Jour","Joueurs actifs","Minutes de jeu","Parties lancées","XP gagnée","Messages","Nouveaux comptes"]];for(i=T-DS.days+1;i<=T;i++){var s=dshDay(i);R.push([{d:i}].concat(["n","m","p","x","c"].map(function(z){return s?s[z]:""}),[nw[i]||0]))}}
+  else{R=[["Pseudo","XP","Niveau","XP dépensée","Compte créé","Parties","Minutes de jeu","Statut"]];admRows().sort(function(a,b){return b.xp-a.xp}).forEach(function(r){var u=adm.users[r.uid]||{},p=0,m=0;Object.keys(u.games||{}).forEach(function(g){p+=+u.games[g].played||0;m+=+u.games[g].minutes||0});R.push([String(r.pseudo),r.xp,r.lvl,r.spent,u.created?{d:parisDay(u.created)}:"",p,m,r.ban?"banni":r.on?"en ligne":"hors ligne"])})}
+  var a=document.createElement("a");a.href=URL.createObjectURL(xlsxBlob(k==="j"?"Jours":"Joueurs",R));a.download=(k==="j"?"melec-jours":"melec-joueurs")+"-"+dayYmd(T)+".xlsx";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
 }
 
 setColorVars(gColor);renderSwatches();renderGames();renderAccount();renderProgress(null);dailyRender();

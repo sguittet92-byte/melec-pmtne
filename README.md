@@ -174,7 +174,10 @@ Garde l'onglet du site principal ouvert pendant que tu joues. C'est lui qui envo
 Un admin l'a bloqué pour un moment (maintenance, événement…). Il sera rouvert plus tard, et s'il est tout neuf, il portera alors le badge NOUVEAU.
 
 **« Tu es mute ».**
-Un admin t'a retiré le droit d'écrire pour un moment. La raison et le temps restant s'affichent sous le chat ; tu peux continuer à jouer.
+Un admin t'a retiré le droit d'écrire pour un moment. Une grande fenêtre te donne la raison, puis le temps restant s'affiche sous le chat ; tu peux continuer à jouer.
+
+**Voir le chat pendant une partie, ou le couper.**
+Les nouveaux messages s'affichent dans un coin de l'écran. Pour changer de coin ou les couper : bouton **⚙️ Graphismes** de l'accueil, rubrique « Chat pendant les jeux ».
 
 **Le jeu rame.**
 Ferme les autres onglets lourds. Les jeux 3D baissent leur qualité tout seuls au bout de quelques secondes si l'ordinateur a du mal.

@@ -299,3 +299,27 @@ sched > $id > at (ajout) :
 {
   ".validate": "newData.isNumber()"
 }
+
+=== 5. VERSION 3.4 : sortir un joueur de son jeu ===
+(à appliquer après les sections 1 à 4)
+
+kick (ajout) :
+{
+  "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true)",
+    ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && !newData.exists()))",
+    ".validate": "newData.hasChildren(['t','g','by'])",
+    "t": {
+      ".validate": "newData.val() === now"
+    },
+    "g": {
+      ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,20}$/)"
+    },
+    "by": {
+      ".validate": "newData.isString() && newData.val() === auth.uid"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+}
