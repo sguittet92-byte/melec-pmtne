@@ -131,6 +131,7 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 - **🔥 Défi du jour** : chaque jour, un jeu est mis en avant (le même pour tous), tiré parmi tous les jeux solo ouverts. Joues-y 3 minutes pour valider le défi, gagner de l'XP en plus et allonger ta série de jours.
 - **🏆 Tournoi de la semaine** : un jeu par semaine. Le meilleur score de la semaine gagne.
 - **🎡 Roue de la Fortune** : un tour gratuit toutes les 24 heures pour gagner de l'XP en plus.
+- **🎫 Tickets à gratter** : un ticket gratuit par semaine à partir du 1er janvier 2027, et parfois des cadeaux pendant les événements. Dedans, une icône de la boutique au hasard. Tu l'as déjà ? Tu gagnes la moitié de son prix en **XP à dépenser** (il sert en boutique et pour le Pass Premium, mais ne compte pas dans le classement ni dans les paliers du pass).
 - **🛍️ Boutique d'icônes** : utilise tes points pour acheter des icônes de profil (animaux, héros, monstres, objets…). C'est aussi là que tu entres les **codes promo**.
 - **🎟️ Pass de combat** : à chaque saison, des récompenses à débloquer en jouant (icônes, tags, couleurs de pseudo). Le **Pass Premium** débloque les récompenses exclusives.
   - **Saison 1 « Néon Givré »** : jusqu'au 1er janvier 2027 à 00h00.
