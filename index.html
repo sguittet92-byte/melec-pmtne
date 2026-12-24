@@ -1973,6 +1973,12 @@ html.v3 .gearwrap{flex:none}
 .lv{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:270px;overflow:auto}.lv li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line)}.lv li:last-child{border:0}.lv li>span:nth-child(2){flex:1;min-width:0}.lv b{display:block;font-size:13.5px;font-weight:800}.lv small{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}.lv em{font-style:normal;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
 #admDlg #dGT .admTw,#admDlg #dTb .admTw{max-height:430px;overflow:auto}#admDlg #dGT th,#admDlg #dTb th{position:sticky;top:0;background:var(--aB);z-index:1}
 .lkG{display:flex;gap:10px;align-items:center}
+/* alertes anti-triche */
+.acTop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;font-size:13.5px}.acTop span{flex:1;min-width:200px;color:var(--muted)}.acTop span b{color:var(--text)}
+.acP{border-top:1px solid var(--line)}.acP summary{display:flex;align-items:center;gap:12px;padding:10px 2px;cursor:pointer;list-style:none}.acP summary::-webkit-details-marker{display:none}.acP summary:before{content:"▸";color:var(--muted);transition:transform .15s}.acP[open] summary:before{transform:rotate(90deg)}
+.acW{flex:1;min-width:0}.acW b,.acP em{font-weight:800;font-size:14px}.acW small,.acP em small{display:block;color:var(--muted);font-size:12.5px;font-weight:600}.acP em{font-style:normal;text-align:right;white-space:nowrap}.acP .admSt{white-space:nowrap}.admSt.warn{color:var(--gold,#d28e05);border-color:rgba(210,142,5,.6)}
+.acD{margin:0 0 10px;font-size:13.5px;color:var(--muted)}.acD b{color:var(--text)}.acP .admTw{margin:0 0 14px}
+@media(max-width:620px){.acP summary{flex-wrap:wrap}.acW{flex:1 1 60%}}
 /* fiche joueur en onglets */
 #admPDlg{width:min(620px,95vw)}#admPTabs{margin:14px 0 0}
 #admPDlg .admSec{border-top:0;padding-top:0}#admPDlg .admSec+.admSec{border-top:1px solid var(--line);padding-top:16px}
@@ -2086,7 +2092,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.1</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.2</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -3393,57 +3399,76 @@ function xpgGame(gameId,amount){
 }
 
 /* ============ Anti-triche ============
-   Tout est écrit dans anticheat/<uid>/<id> = {t, r (raison), m (détail)}. Les règles Firebase ne laissent le joueur
-   QU'AJOUTER des lignes (jamais les modifier ni les effacer) : seul un admin peut les lire toutes et les supprimer.
+   On ne surveille QUE les jeux (salon, onglets à part, jeux en ligne) : ce qui se passe sur la page d'accueil, dans le
+   chat ou dans la boutique est ignoré. Un comportement louche n'est noté que s'il rapporte de l'XP (AC_MIN en 15 min).
+   anticheat/<uid>/<id> = {t, r:"type/jeu/xp gagnée/durée en min", m:"détail lisible"}. Le joueur ne peut QU'AJOUTER des
+   lignes ; seul un admin les lit toutes et les efface.
+   Types : autoclic (clics réguliers), macro (touches régulières), fixe (10 min de clics au même pixel, sauf
+   Tower, Flappy et Runner qui se jouent à un seul bouton), xp_inactif.
    NB : ces détecteurs tournent dans le navigateur du joueur. Un tricheur qui écrit directement dans Firebase sans
-   ouvrir le site n'est donc pas vu ici — ça repère surtout les auto-clics, les macros et le farm en étant absent. */
-var AC_IDLE=600000,/* 10 min */ ac={flag:false,start:0,logT:0,done:{},buf:[],last:0,lastXY:"",xyN:0,xpT:0};
-function acLog(reason,msg){
+   ouvrir le site n'est donc pas vu ici : pour lui, regarder « Scores » et le top XP. */
+var AC_IDLE=600000,AC_WIN=900000,AC_MIN=20,ac={xp:[],sus:{},log:{},c:null,k:null,fx:null};
+function acLog(type,gid,xp,min,msg){
   if(sessDead||!me||!db)return;
-  try{db.ref("anticheat/"+me.uid).push({t:firebase.database.ServerValue.TIMESTAMP,r:String(reason).slice(0,40),m:String(msg||"").slice(0,120)}).catch(function(){})}catch(e){}
+  try{db.ref("anticheat/"+me.uid).push({t:firebase.database.ServerValue.TIMESTAMP,r:(type+"/"+gid+"/"+Math.round(xp)+"/"+min).slice(0,40),m:String(msg||"").slice(0,120)}).catch(function(){})}catch(e){}
 }
-function acDur(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+" h ":"")+(h||m?m+" min ":"")+r+" s"}
-/* inactivité souris + clavier */
-function acIdleTick(){
-  if(sessDead||!me||!db)return;
-  var now=Date.now(),idle=now-lastAct;
-  if(idle>=AC_IDLE){
-    if(!ac.flag){ac.flag=true;ac.start=lastAct;acLog("inactif","Inactif (souris + clavier) depuis au moins "+acDur(idle)+" — en cours")}
-  }else if(ac.flag){
-    ac.flag=false;acLog("inactif_fin","Inactivité terminée : "+acDur(now-ac.start)+" sans bouger ni la souris ni le clavier")
-  }
-}
-function acIdleFlush(){
-  if(ac.flag&&me&&db){ac.flag=false;acLog("inactif_fin","Inactivité d'au moins "+acDur(Date.now()-ac.start)+" (page quittée pendant l'inactivité)")}
-}
-/* XP gagnée alors que le joueur est inactif depuis longtemps : suspect */
+function acDur(ms){var s=Math.round(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return h?h+" h "+(m<10?"0":"")+m:m?m+" min":r+" s"}
+/* appelé à chaque gain d'XP */
 function acXpWatch(gameId,amount){
-  if(sessDead||!me||!db||!(amount>0))return;
-  var idle=Date.now()-lastAct;if(idle<AC_IDLE)return;
-  if(Date.now()-ac.xpT<60000)return;ac.xpT=Date.now();
-  acLog("xp_inactif","+"+Math.floor(amount)+" XP ("+gameId+") gagné alors qu'inactif depuis "+acDur(idle));
+  if(sessDead||!me||!(amount>0))return;
+  var now=Date.now(),idle=now-lastAct;ac.xp.push({t:now,g:gameId,x:amount});
+  if(idle>=AC_IDLE)acSus("xp_inactif","sans toucher la souris ni le clavier depuis "+acDur(idle));
 }
-/* clics / touches : intervalle trop régulier (auto-clic / macro) ou position identique répétée */
-function acMove(x,y){
-  var now=Date.now(),xy=x+","+y;
-  if(xy===ac.lastXY){if(++ac.xyN===40){acLog("repete","Même position ("+xy+") répétée 40 fois : mouvements rejoués (script ?)")}}
-  else{ac.lastXY=xy;ac.xyN=1}
-  if(ac.last){var dt=now-ac.last;if(dt>10&&dt<5000){ac.buf.push(dt);if(ac.buf.length>24)ac.buf.shift();acReg()}}
-  ac.last=now;
+function acXpOf(g){var from=Date.now()-AC_WIN;ac.xp=ac.xp.filter(function(e){return e.t>=from});return ac.xp.reduce(function(n,e){return n+(e.g===g?e.x:0)},0)}
+/* comportement louche vu dans un jeu : gardé en mémoire, noté seulement si le jeu rapporte de l'XP */
+function acSus(type,info){var g=curGid();if(g)ac.sus[type+"/"+g]={t:Date.now(),type:type,g:g,info:info}}
+function acCheck(){
+  if(sessDead||!me||!db)return;var now=Date.now(),k,o,x;
+  for(k in ac.sus){o=ac.sus[k];if(now-o.t>AC_WIN){delete ac.sus[k];continue}
+    if(now-(ac.log[k]||0)<AC_WIN)continue; /* au plus une ligne par quart d'heure et par jeu : les XP ne sont pas comptées deux fois */
+    x=acXpOf(o.g);if(x<AC_MIN)continue;
+    ac.log[k]=now;delete ac.sus[k];acLog(o.type,o.g,x,15,o.info)}
 }
-function acReg(){
-  if(ac.buf.length<16)return;if(Date.now()-ac.logT<300000)return;
-  var n=ac.buf.length,mean=ac.buf.reduce(function(s,x){return s+x},0)/n;
-  if(mean<20||mean>3000)return;
-  var v=ac.buf.reduce(function(s,x){return s+(x-mean)*(x-mean)},0)/n,cv=Math.sqrt(v)/mean;
-  if(cv<0.06){ac.logT=Date.now();ac.buf=[];acLog("macro","Clics/touches à intervalle très régulier : ~"+Math.round(mean)+" ms (écart "+(cv*100).toFixed(1)+" %) — auto-clic / macro probable")}
+/* suite d'intervalles trop réguliers pour une main humaine */
+function acRhythm(b,now){
+  var d=now-b.last;b.last=now;if(d>5000||d<15){if(d>5000)b.d=[];return 0}
+  b.d.push(d);if(b.d.length>30)b.d.shift();if(b.d.length<30)return 0;
+  var m=b.d.reduce(function(a,x){return a+x},0)/30,v=b.d.reduce(function(a,x){return a+(x-m)*(x-m)},0)/30;
+  if(m>3000||Math.sqrt(v)/m>=.05)return 0;b.d=[];return Math.round(m);
 }
-function acStart(){
-  try{["pointerdown","keydown"].forEach(function(ev){window.addEventListener(ev,function(e){acMove(e.clientX|0,e.clientY|0)},{passive:true,capture:true})})}catch(e){}
-  setInterval(acIdleTick,30000);
-  try{window.addEventListener("pagehide",acIdleFlush);document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")acIdleFlush()})}catch(e){}
+function acWatch(w){
+  var touch=(navigator.maxTouchPoints||0)>0,T0=w.performance.timeOrigin||0;
+  function at(e){return T0+e.timeStamp} /* heure réelle du clic, pas celle où la page (parfois occupée) le traite */
+  w.addEventListener("pointerdown",function(e){
+    if(!e.isTrusted&&touch)return;var now=Date.now(),m=acRhythm(ac.c,at(e)),xy=e.clientX+","+e.clientY,f=ac.fx;
+    if(m)acSus("autoclic","clics parfaitement réguliers, un toutes les "+m+" ms");
+    if(!f||f.xy!==xy||now-f.last>60000)ac.fx={xy:xy,t:now,last:now,n:1};
+    else{f.last=now;f.n++;if(f.n>=150&&now-f.t>=AC_IDLE&&!/^(tower|flappy|runner)$/.test(curGid()))acSus("fixe",f.n+" clics au même pixel pendant "+acDur(now-f.t))}
+  },{passive:true,capture:true});
+  w.addEventListener("keydown",function(e){
+    if(e.repeat||(!e.isTrusted&&touch))return; /* touche gardée enfoncée : normal */
+    var m=acRhythm(ac.k,at(e));if(m)acSus("macro","touches parfaitement régulières, une toutes les "+m+" ms");
+  },{passive:true,capture:true});
 }
-acStart();
+/* fenêtres de jeu ouvertes en ce moment (chacune n'est branchée qu'une fois) */
+function acAttach(){
+  var L=[];try{if(curGame)L.push($("fr").contentWindow)}catch(e){}try{if(window.__onl)L.push($("friendsIf").contentWindow)}catch(e){}
+  try{L.push(extWin())}catch(e){}try{var p=pgWin();if(p)L.push(p.w)}catch(e){}
+  L.forEach(function(w){try{if(!w||w===window||w.__acOn||!w.document||w.document.readyState==="loading"||w.location.href==="about:blank")return;w.__acOn=1;acWatch(w);if(window.__onl&&w===$("friendsIf").contentWindow)trackAct(w)}catch(e){}});
+}
+function acReset(){ac={xp:[],sus:{},log:{},c:{d:[],last:0},k:{d:[],last:0},fx:null}}
+acReset();setInterval(acAttach,3000);setInterval(acCheck,30000);
+
+/* ---- Lecture des alertes côté admin (nouveau format et anciennes lignes) ---- */
+var AC_T={autoclic:["🖱️","Auto-clic"],macro:["⌨️","Macro clavier"],fixe:["📍","Clics au même endroit"],xp_inactif:["💤","XP gagnée sans jouer"]};
+/* {t, k:type, g:jeu, x:xp, d:durée, m:détail} ; ok=false : ancienne ligne sans intérêt (accueil, clavier, touche enfoncée) */
+function acParse(e){
+  var t=+e.t||0,p=String(e.r||"").split("/"),m=String(e.m||"");
+  if(p.length===4&&AC_T[p[0]])return {ok:true,t:t,k:p[0],g:p[1],x:+p[2]||0,d:+p[3]||0,m:m};
+  if(e.r==="xp_inactif"){var q=/^\+(\d+) XP \((\w+)\)/.exec(m);if(q)return {ok:true,t:t,k:"xp_inactif",g:q[2],x:+q[1],d:1,m:m.replace(/^.*gagné alors qu'/,"")}}
+  return {ok:false,t:t,m:m||e.r};
+}
+function acLevel(x){return x>=150?["ban","🔴 Élevé"]:x>=60?["warn","🟠 Moyen"]:["off","🟡 Faible"]}
 function addResult(gameId,result,noXp){
   if(sessDead||!me||!db||!XP_GAIN[result])return Promise.resolve();
   if(!noXp&&(result==="win"||result==="loss"||result==="draw")&&!xpGuard(gameId,result,XP_GAIN[result]))noXp=true;
@@ -5190,7 +5215,7 @@ function renderChat(snap){
 }
 function startChat(){
   chatStick=true;chatLastTs=recVal("chat_last_"+me.uid);
-  offRef=db.ref(".info/serverTimeOffset");offRef.on("value",function(s){chatOff=s.val()||0;if(chatSnap)renderChat(chatSnap)});
+  offRef=db.ref(".info/serverTimeOffset");offRef.__cb=offRef.on("value",function(s){chatOff=s.val()||0;if(chatSnap)renderChat(chatSnap)}); /* __cb : off() sans fonction couperait aussi les autres écoutes de l'heure serveur */
   chatLastRef=db.ref("chatLast/"+me.uid);
   /* pendant un envoi, Firebase renvoie d'abord la valeur écrite en local (avant la réponse du serveur) : on l'ignore */
   chatLastRef.on("value",function(s){var v=s.val();if(!chatBusy&&v>chatLastTs)chatLastTs=v;chatTick()},function(){});
@@ -5232,7 +5257,7 @@ function stopLive(){
   if(chatRef){chatRef.off();chatRef=null}
   if(ideasRef){ideasRef.off();ideasRef=null}
   if(chatLastRef){chatLastRef.off();chatLastRef=null}
-  if(offRef){offRef.off();offRef=null}
+  if(offRef){offRef.off("value",offRef.__cb);offRef=null}
   saleStop();xpbStop();try{bpStop()}catch(e){}
   nvStop();
   presOn=false;if(presRef){presRef.remove();presRef=null}
@@ -5385,10 +5410,10 @@ function admACRender(){
   if(!r||!r.exists){box.innerHTML='<div class="acNone">—</div>';$("admACHint").textContent="";return}
   if(!a){box.innerHTML='<div class="acNone">Lecture…</div>';return}
   if(a.err){box.innerHTML='<div class="acNone">Lecture refusée : publie les règles Firebase (section anticheat).</div>';return}
-  if(!a.list.length){box.innerHTML='<div class="acNone">Rien à signaler.</div>';$("admACHint").textContent="Les détecteurs tournent dans le navigateur du joueur (inactivité, auto-clic, mouvements rejoués).";return}
-  var warn={macro:1,repete:1,xp_inactif:1};
-  box.innerHTML=a.list.map(function(e){return '<div class="acR'+(warn[e.r]?' warn':'')+'"><span class="acT">'+admDate(e.t)+'</span><span class="acM">'+esc(e.m||e.r)+'</span></div>'}).join("");
-  $("admACHint").textContent=a.list.length+" ligne"+(a.list.length>1?"s":"")+" (60 dernières).";
+  if(!a.list.length){box.innerHTML='<div class="acNone">Rien à signaler.</div>';$("admACHint").textContent="Seuls les jeux sont surveillés, et seulement quand ils rapportent de l’XP.";return}
+  var L=a.list.map(acParse),G=L.filter(function(e){return e.ok}),old=L.length-G.length;
+  box.innerHTML=G.length?G.map(function(e){var v=acLevel(e.x);return '<div class="acR'+(e.x>=60?' warn':'')+'"><span class="acT">'+admDate(e.t)+'</span><span class="acM"><b>'+esc(gameName(e.g))+' · +'+e.x+' XP</b>'+(e.d>1?' en '+e.d+' min':'')+'<br>'+AC_T[e.k][0]+' '+AC_T[e.k][1]+' : '+esc(e.m)+'</span></div>'}).join(""):'<div class="acNone">Rien de suspect dans un jeu.</div>';
+  $("admACHint").textContent=old?old+" ancienne"+(old>1?"s":"")+" ligne"+(old>1?"s":"")+" sans intérêt masquée"+(old>1?"s":"")+" (page d’accueil, inactivité, touche du clavier).":"";
 }
 /* listener supplémentaire, sans toucher à l'affichage de la liste si la lecture est refusée */
 function admListenX(path,key){
@@ -5443,7 +5468,7 @@ function banShow(b,uid){
       banUI.dRef=db.ref("bannedDevices/"+admDeviceId());
       banUI.dRef.on("value",function(s){var blk=s.exists();$("banNew").hidden=blk;$("banBlk").hidden=!blk},function(){$("banNew").hidden=true;$("banBlk").hidden=false});
       banUI.oRef=db.ref(".info/serverTimeOffset");
-      banUI.oRef.on("value",function(s){banUI.off=s.val()||0;banTick()});
+      banUI.oRef.__cb=banUI.oRef.on("value",function(s){banUI.off=s.val()||0;banTick()});
     }catch(e){}
     clearInterval(banUI.t);banUI.t=setInterval(banTick,1000);
   }
@@ -5453,7 +5478,7 @@ function banHide(reload){
   if(!banUI.on)return;
   banUI.on=false;clearInterval(banUI.t);
   if(banUI.dRef){try{banUI.dRef.off()}catch(e){}banUI.dRef=null}
-  if(banUI.oRef){try{banUI.oRef.off()}catch(e){}banUI.oRef=null}
+  if(banUI.oRef){try{banUI.oRef.off("value",banUI.oRef.__cb)}catch(e){}banUI.oRef=null}
   banUI.inert.forEach(function(c){try{c.inert=false}catch(e){}});banUI.inert=[];
   $("banBox").hidden=true;
   if(reload)setTimeout(function(){location.reload()},300);
@@ -6398,10 +6423,10 @@ function lkAdmOv(l){
 }
 function lkStart(u){
   if(lkRef){lkRef.off();lkRef=null}
-  if(lkOffRef){lkOffRef.off();lkOffRef=null}
+  if(lkOffRef){lkOffRef.off("value",lkOffRef.__cb);lkOffRef=null}
   if(!db)return;
   lkOffRef=db.ref(".info/serverTimeOffset");
-  lkOffRef.on("value",function(s){lkOff=s.val()||0});
+  lkOffRef.__cb=lkOffRef.on("value",function(s){lkOff=s.val()||0});
   lkRef=db.ref("locks");
   lkRef.on("value",function(s){
     LK=s.val()||{};
@@ -6743,7 +6768,7 @@ function schHomeClock(now){
 /* ---- Démarrage / arrêt à la connexion ---- */
 var gnRef=null;
 function nvStart(uid){ /* appelé par onUser */
-  prefLoad();muteStart(uid);schStart();GP={cur:"",sent:""};
+  acReset();prefLoad();muteStart(uid);schStart();GP={cur:"",sent:""};
   gnRef=db.ref("gameNew");gnRef.on("value",function(s){GNEW=s.val()||{};GNEW_OK=true;DPICK={};gDeco();dailyRender();renderGames();try{lkAdmRender()}catch(e){}},function(){GNEW_OK=false});
   setTimeout(function(){if(me&&me.uid===uid)stStart(uid)},2500);
 }
@@ -7027,7 +7052,7 @@ function dshBuild(){
     +'<div class="dGrid">'+card("dDau","Joueurs actifs par jour","")+card("dMin","Temps de jeu par jour","en heures")+card("dNew","Nouveaux comptes par jour","")+card("dMsg","Messages du chat par jour","")+'</div>'
     +'<h3 class="dH">Jeux</h3><div class="dGrid">'+card("dTop","Jeux les plus joués","temps de jeu sur la période")+card("dGen","Records de popularité","temps de jeu depuis le début")+card("dGT","Tous les jeux","",1)+'</div>'
     +'<h3 class="dH">Joueurs et économie</h3><div class="dTiles" id="dEco"></div><div class="dGrid">'+card("dAct","Joueurs les plus actifs aujourd’hui","temps de jeu")+card("dRich","Top XP","")+card("dJet","Joueurs par jeton","")+card("dIco","Icônes les plus achetées","")+'</div>'
-    +'<h3 class="dH">Modération et événements</h3><div class="dTiles" id="dMod"></div><div class="dGrid">'+card("dAC","Alertes anti-triche","")+card("dEv","Prochains événements","")+card("dIde","Idées les plus votées","")+card("dLk","Jeux bloqués","")+'</div>'
+    +'<h3 class="dH">Modération et événements</h3><div class="dTiles" id="dMod"></div><div class="dGrid">'+card("dAC","Alertes anti-triche","seulement dans un jeu qui rapporte de l’XP",1)+card("dEv","Prochains événements","")+card("dIde","Idées les plus votées","")+card("dLk","Jeux bloqués","")+'</div>'
     +'<details class="dC w dTab"><summary>Voir les chiffres jour par jour</summary><div id="dTb"></div></details><div class="dTip" id="dTip" hidden></div>';
   $("dSeg").onclick=function(e){var b=e.target.closest("[data-d]");if(b){DS.days=+b.dataset.d;dshDraw();if(DS.days>30&&DS.sumOk<185)dshLoad(false)}};
   $("dRe").onclick=function(){dshLoad(true)};$("dCsvJ").onclick=function(){dshCsv("j")};$("dCsvP").onclick=function(){dshCsv("p")};
@@ -7035,7 +7060,7 @@ function dshBuild(){
   function tip(e){var h=e.target.closest&&e.target.closest("[data-tip]"),t=$("dTip");if(!h){t.hidden=true;return}var p=h.getAttribute("data-tip").split("|");t.textContent="";var b=document.createElement("b");b.textContent=p[0];var s=document.createElement("span");s.textContent=p[1]||"";t.appendChild(b);t.appendChild(s);t.hidden=false;
     var r=h.getBoundingClientRect(),q=el.getBoundingClientRect(),x=Math.max(70,Math.min(q.width-70,r.left+r.width/2-q.left));t.style.left=x+"px";t.style.top=(r.top-q.top-6)+"px"}
   el.addEventListener("pointermove",tip);el.addEventListener("focusin",tip);el.addEventListener("pointerleave",function(){$("dTip").hidden=true});el.addEventListener("focusout",function(){$("dTip").hidden=true});
-  el.addEventListener("click",function(e){if(e.target.closest("#dACgo"))dshAC()});
+  el.addEventListener("click",function(e){if(e.target.closest("#dACgo"))dshAC();if(e.target.closest("#dACx"))dshACClear()});
   var rz;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(adm.tab==="d"&&$("admDlg").open)dshDraw()},200)});
 }
 function niceMax(m){if(!(m>4))return 4;var p=Math.pow(10,Math.floor(Math.log10(m))),x=m/p;return (x<=1?1:x<=2?2:x<=4?4:x<=5?5:x<=8?8:10)*p}
@@ -7126,10 +7151,36 @@ function dshDraw(){
 }
 function gLiveAdm(){var o={},P=adm.pres||{},u;for(u in P)if(P[u]&&P[u].g)o[P[u].g]=(o[P[u].g]||0)+1;return o}
 /* anti-triche : chargé seulement sur demande (le journal peut être gros) */
-function dshAC(){DS.ac="…";dshACR();db.ref("anticheat").once("value").then(function(s){var v=s.val()||{},w={macro:1,repete:1,xp_inactif:1},o=[];Object.keys(v).forEach(function(u){var n=0,t=0,m="";Object.keys(v[u]||{}).forEach(function(k){var e=v[u][k]||{};if(!w[e.r])return;n++;if(+e.t>t){t=+e.t;m=e.m||e.r}});if(n)o.push({u:u,n:n,t:t,m:m})});DS.ac=o.sort(function(a,b){return b.t-a.t});dshACR()},function(){DS.ac=null;toast("Lecture refusée.")})}
+function dshAC(){
+  DS.ac="…";dshACR();
+  return db.ref("anticheat").once("value").then(function(s){
+    var v=s.val()||{},o={all:Object.keys(v),n:0,old:0,L:[]};
+    o.all.forEach(function(u){
+      var G=[];Object.keys(v[u]||{}).forEach(function(k){var e=acParse(v[u][k]||{});o.n++;if(e.ok)G.push(e);else o.old++});if(!G.length)return;
+      G.sort(function(a,b){return b.t-a.t});var by={},x=0;G.forEach(function(e){x+=e.x;var b=by[e.g]=by[e.g]||{g:e.g,x:0,n:0,k:{}};b.x+=e.x;b.n++;b.k[e.k]=1});
+      o.L.push({u:u,x:x,t:G[0].t,G:G,by:Object.keys(by).map(function(g){return by[g]}).sort(function(a,b){return b.x-a.x})})});
+    o.L.sort(function(a,b){return b.x-a.x||b.t-a.t});DS.ac=o;dshACR();
+  },function(){DS.ac=null;dshACR();toast("Lecture refusée.")});
+}
+function dshACClear(){
+  var a=DS.ac;if(!a||!a.all||!adm.on)return;
+  if(!confirm("Effacer TOUT l’historique anti-triche ?\n"+a.n+" ligne"+(a.n>1?"s":"")+" de "+a.all.length+" joueur"+(a.all.length>1?"s":"")+".\nC’est définitif. Les bans et l’XP ne changent pas."))return;
+  var up={};a.all.forEach(function(u){up["anticheat/"+u]=null});
+  db.ref().update(up).then(function(){toast("🗑️ Historique anti-triche effacé");dshAC()},function(){toast("Effacement refusé par Firebase.")});
+}
 function dshACR(){
-  var a=DS.ac;setH($("dAC"),a==="…"?'<p class="aNone">Chargement…</p>':!a?'<p class="aNone">Auto-clic, mouvements rejoués, XP gagnée sans bouger.<br><button class="btn sm" id="dACgo" type="button">Charger les alertes</button></p>'
-    :a.length?'<ul class="lv">'+a.slice(0,12).map(function(x){return '<li><span class="gI">🚨</span><span><b>'+esc(dshUid(x.u))+'</b><small>'+esc(x.m)+' · '+agoFr(srvNow()-x.t)+'</small></span><em>'+x.n+'</em><button class="btn sm" type="button" data-pl="'+esc(x.u)+'">Voir</button></li>'}).join("")+'</ul>':'<p class="aNone">Aucune alerte sérieuse.</p>');
+  var a=DS.ac,h;
+  if(a==="…")h='<p class="aNone">Chargement…</p>';
+  else if(!a)h='<p class="aNone">Auto-clic, macro, clics toujours au même endroit, XP gagnée sans jouer.<br><button class="btn sm" id="dACgo" type="button">Charger les alertes</button></p>';
+  else{
+    var rt=DS.raw[parisDay(srvNow())]||{};
+    h='<div class="acTop"><span>'+(a.L.length?'<b>'+a.L.length+' joueur'+(a.L.length>1?'s':'')+' à vérifier</b>':'<b>✅ Personne à vérifier</b>')+(a.old?' · '+a.old+' ancienne'+(a.old>1?'s':'')+' ligne'+(a.old>1?'s':'')+' sans intérêt masquée'+(a.old>1?'s':''):'')+'</span><button class="btn sm" id="dACgo" type="button">🔄 Relire</button>'+(a.n?'<button class="btn sm danger" id="dACx" type="button">🗑️ Effacer l’historique</button>':'')+'</div>'
+      +a.L.slice(0,30).map(function(p){var v=acLevel(p.x),d=rt[p.u],live=adm.pres[p.u]&&adm.pres[p.u].g;
+        return '<details class="acP"><summary><span class="admSt '+v[0]+'">'+v[1]+'</span><span class="acW"><b>'+esc(dshUid(p.u))+'</b><small>'+p.by.slice(0,3).map(function(g){return esc(gameName(g.g))+' : +'+nf(g.x)+' XP ('+Object.keys(g.k).map(function(k){return AC_T[k][1].toLowerCase()}).join(", ")+')'}).join(" · ")+'</small></span><em>+'+nf(p.x)+' XP<small>'+agoFr(srvNow()-p.t)+'</small></em><button class="btn sm" type="button" data-pl="'+esc(p.u)+'">Gérer</button></summary>'
+          +'<p class="acD">'+(live?'🎮 Joue en ce moment à <b>'+esc(gameName(live))+'</b> · ':'')+(d?'Aujourd’hui : <b>+'+nf(d.x)+' XP</b> en <b>'+hm(d.m)+'</b> de jeu':'Pas joué aujourd’hui')+' · XP totale : <b>'+nf((adm.users[p.u]||{}).xp)+'</b></p>'
+          +'<div class="admTw"><table><thead><tr><th class="ns">Quand</th><th class="ns">Jeu</th><th class="ns r">XP gagnée</th><th class="ns">Comportement</th></tr></thead><tbody>'+p.G.slice(0,20).map(function(e){return '<tr><td>'+esc(admDate(e.t))+'</td><td>'+gIc(e.g)+' <b>'+esc(gameName(e.g))+'</b></td><td class="num r"><b>+'+nf(e.x)+'</b>'+(e.d>1?' <small class="muted">en '+e.d+' min</small>':'')+'</td><td class="wrap">'+AC_T[e.k][0]+' <b>'+AC_T[e.k][1]+'</b><br><small class="muted">'+esc(e.m)+'</small></td></tr>'}).join("")+'</tbody></table></div></details>'}).join("");
+  }
+  setH($("dAC"),h);
 }
 function dshCsv(k){
   var R,T=parisDay(srvNow()),i,nw=dshNew(),q=function(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'};
