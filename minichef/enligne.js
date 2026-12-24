@@ -10,7 +10,7 @@ var pret=function(){return P&&S.live&&S.now()>=S.debut};
 
 /* ---------- envois ---------- */
 function dis(e){if(hote&&S.live&&!finie)file.push(e)}
-function vide(){if(file.length){S.dire({k:"fx",l:file});file=[]}}
+function vide(){while(file.length)S.dire({k:"fx",l:file.splice(0,25)})}
 function R(){var a=[].slice.call(arguments);S.dire({k:"R",s:++seq,a:a});return seq}
 function force(t,o){ami.F=(ami.F|0)+1;suivi=new S.Suivi([3]);S.dire(Object.assign({k:"F",F:ami.F,t:t},o))}
 function num(it){return it.n||(it.n=++nMax,parN[it.n]=it,it.n)}
@@ -344,7 +344,7 @@ function resultat(k){
   if(k==="victoire"){var q=g.resultat,o=X.kt.recettes[r.id]||{};L=[{n:"Étoiles",v:"★".repeat(q.etoiles)+"☆".repeat(3-q.etoiles),d:["Servi de justesse !","Très bien joué !","Service parfait !"][q.etoiles-1]},{n:"Temps",v:mn(q.duree),d:q.record?"Nouveau record du groupe !":"Record du groupe : "+mn(o.tempsDuo||q.duree)},{n:"Boulons dorés",v:(o.boulons||[]).length+" sur 5"}]}
   else if(k==="finService")L=[{n:"Plats servis",v:String(g.score|0),d:"Record du groupe : "+(X.kt.service.meilleurDuo|0)}];
   S.terminer({v:k==="victoire"||k==="finService"&&g.score>0?1:0,titre:k==="victoire"?"C’est servi !":k==="finService"?"Fin du service !":"Trop tard !",
-    texte:k==="victoire"?r.nom+", préparé à deux.":k==="finService"?(g.score>1?g.score+" plats servis à deux.":g.score+" plat servi."):"Le client est parti avant d’avoir son plat.",lignes:L,sauve:sa?"La progression du groupe est sauvegardée.":"",
+    texte:k==="victoire"?"Plat préparé à deux : "+r.nom+".":k==="finService"?(g.score>1?g.score+" plats servis à deux.":g.score+" plat servi."):"Le client est parti avant d’avoir son plat.",lignes:L,sauve:sa?"La progression du groupe est sauvegardée.":"",
     rejouer:k==="finService"?"Refaire un service":"Refaire cette recette",suivant:k==="victoire"&&nx?{t:"Recette suivante",opt:{rec:nx.id}}:null,delai:k==="victoire"?200:1800});
 }
 function range(){
@@ -372,7 +372,7 @@ var t0=setInterval(function(){
     reprendre:function(){if(S.live){X.fr();if(!p.ui.estTactile)X.xa(document.getElementById("toile"))}},
     arreter:range
   });
-  S.boucle(function(dt){if(P){for(var r=Math.min(.25,dt);r>.001;r-=.1)p.image(Math.min(.1,r),false);tic()}});
+  S.boucle(function(dt){if(P){p.image(dt,false);tic()}});
 },60);
 window.__LIGNE={get moi(){return moi},get ami(){return ami},get net(){return net},get parN(){return parN},get ack(){return ack},get seq(){return seq}};
 })();

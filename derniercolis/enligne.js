@@ -111,7 +111,7 @@ S.init({id:"derniercolis",nom:"DERNIER COLIS",max:4,sous:"Course au sommet, de 2
   reprendre:function(){if(S.live&&(J.etat==="jeu")){J.entrees.actif=true;J.entrees.capture()}},
   arreter:function(){nettoie();P=null;J.menu()}
 });
-S.boucle(function(dt){if(P)J.avance(Math.min(.1,dt))});
+S.boucle(function(dt){if(P)J.avance(dt)});
 /* pas de pause ni de « recommencer » en ligne */
 var pause0=J.pause.bind(J),cmd0=J.commande.bind(J),act0=J.ui.action.bind(J.ui);
 J.pause=function(){if(!P)return pause0()};

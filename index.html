@@ -5968,20 +5968,29 @@ $("dmDlg").addEventListener("close",dmStop);
 /* admTab() : voir « PANEL ADMIN » plus bas */
 $("admTabs").addEventListener("click",function(e){var b=e.target.closest("button[data-t]");if(b&&adm.on)admTab(b.getAttribute("data-t"))});
 /* ---- Onglet Salons : tous les serveurs (publics + privés), rejoignables même pleins / en cours ---- */
-var srvRef=null,srvCb=null,srvTick=null,srvOff=0,SRV={};
-function admSrvStop(){if(srvRef){try{srvRef.off("value",srvCb)}catch(e){}srvRef=null}if(srvTick){clearInterval(srvTick);srvTick=null}}
+var srvRef=null,srvCb=null,srvTick=null,srvOff=0,SRV={},SRV2={},srv2=[];
+/* jeux ouverts dans leur page : DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF (jeuxAdmin : publics et privés) ; CHAMBRE 115 et IRONLINE (salons publics) */
+function admSrvPlus(){
+  [["jeuxAdmin",db.ref("jeuxAdmin"),function(v){return{game:v.g,hn:v.hn,n:v.n|0,max:v.max|0,st:v.st==="lobby"?"lobby":"playing",pub:!!v.pub,ts:v.ts,sal:1}}],
+   ["c115List",db.ref("c115List"),function(v){return{game:"chambre115",hn:v.hn,n:v.n|0,max:4,st:v.st==="lobby"?"lobby":"playing",pub:true,ts:v.ts,sal:1}}],
+   ["ilRooms",db.ref("ilRooms").orderByChild("pub").equalTo(true),function(v){return{game:"ironline",hn:v.hn,n:Object.keys(v.players||{}).length,max:4,st:v.st==="playing"?"playing":"lobby",pub:true,ts:v.ts,sal:1}}]
+  ].forEach(function(x){var cb=x[1].on("value",function(s){var o={},v=s.val()||{};for(var k in v)if(v[k])o[k]=x[2](v[k]);SRV2[x[0]]=o;admSrvRender()},function(){SRV2[x[0]]={}});srv2.push(function(){x[1].off("value",cb)})});
+}
+function admSrvStop(){srv2.forEach(function(f){try{f()}catch(e){}});srv2=[];SRV2={};if(srvRef){try{srvRef.off("value",srvCb)}catch(e){}srvRef=null}if(srvTick){clearInterval(srvTick);srvTick=null}}
 function admSrvOpen(){
   admSrvStop();if(!db||!adm.on)return;
   $("admSMsg").textContent="";$("admSList").innerHTML='<li class="empty">Chargement…</li>';
   try{db.ref(".info/serverTimeOffset").once("value").then(function(s){srvOff=+s.val()||0})}catch(e){}
   srvRef=db.ref("roomsAdmin");
   srvCb=srvRef.on("value",function(s){SRV=s.val()||{};admSrvRender()},function(){$("admSList").innerHTML='<li class="empty">Lecture refusée : publie les nouvelles règles Firebase (nœud roomsAdmin).</li>'});
+  try{admSrvPlus()}catch(e){}
   srvTick=setInterval(admSrvRender,5000);
 }
 function admSrvRender(){
   var box=$("admSList");if(!box||$("admVS").hidden)return;
   var now=Date.now()+srvOff,L=[],k,v;
   for(k in SRV){v=SRV[k];if(v&&now-(+v.ts||0)<150000)L.push({code:k,v:v})}
+  for(var q in SRV2)for(k in SRV2[q]){v=SRV2[q][k];if(now-(+v.ts||0)<150000)L.push({code:k,v:v})}
   L.sort(function(a,b){return (a.v.st==="lobby"?0:1)-(b.v.st==="lobby"?0:1)||(b.v.n-a.v.n)});
   $("admSInfo").textContent=L.length?L.length+" salon"+(L.length>1?"s":"")+" en ligne (publics et privés).":"Tous les salons en ligne, publics et privés.";
   if(!L.length){box.innerHTML='<li class="empty">Aucun salon ouvert pour l’instant.</li>';return}
@@ -5992,7 +6001,7 @@ function admSrvRender(){
       +'<div class="sI"><b>'+esc(g.name)+'</b><span class="sB">'+(v.pub?'🌍 public':'🔒 privé')+'</span><span class="sB">'+(play?'⚔️ en partie':'🟢 salle d’attente')+'</span>'
       +'<small>Hôte : '+esc(v.hn||"?")+' · code '+esc(r.code)+'</small></div>'
       +'<div class="sN'+(full?' full':'')+'">'+(+v.n||0)+'/'+(+v.max||0)+(full?' · plein':'')+'</div>'
-      +'<button class="btn sm primary" data-sjoin="'+esc(r.code)+'" type="button">👑 Rejoindre</button></li>';
+      +'<button class="btn sm primary" data-sjoin="'+esc(r.code)+'" type="button"'+(v.sal&&full?' disabled':'')+'>'+(v.sal&&full?'Complet':'👑 Rejoindre')+'</button></li>';
   }).join("");
 }
 $("admVS").addEventListener("click",function(e){
@@ -8383,7 +8392,12 @@ window.SFX=SFXC;
   /* ---- créer ---- */
   function create(gid,pub,n,cb){
     var G=gameOf(gid),c=ctx();if(!G)return;if(!c)return msg("Connecte-toi pour créer une partie.");if(locked(gid))return msg("🔒 "+G.name+" est temporairement bloqué par un admin.");
-    if(G.ext){openIL(G,{salon:"create",pub:pub?1:0});return}
+    if(G.ext){
+      if(!cb||!G.sal){openIL(G,{salon:"create",pub:pub?1:0});return}
+      /* flash d'un admin : on choisit le code ici, et le flash part quand le jeu a vraiment ouvert le salon */
+      var cd=genCode(),rf=c.db.ref("jeuxRooms/"+cd+"/host"),la=false,to=setTimeout(function(){if(!la){rf.off("value",fn);try{toast("Le salon ne s’est pas ouvert : le flash n’a pas été envoyé.")}catch(e){}}},120000);
+      var fn=rf.on("value",function(s){if(s.val()===c.u.uid){if(!la){la=true;clearTimeout(to);try{cb(cd)}catch(e){}}}else if(la){rf.off("value",fn);try{window.dispatchEvent(new CustomEvent("melec-room-closed",{detail:cd}))}catch(e){}}},function(){});
+      openIL(G,{salon:"create",pub:pub?1:0,code:cd});return}
     n=n||0;if(n>6)return msg("Impossible de créer la partie, réessaie.");
     var code=genCode(),pl={};pl[c.u.uid]=me(c,0);if(gid==="race")pl[c.u.uid].car="rookie";msg("Création du salon…",true);
     c.db.ref("rooms/"+code).set({host:c.u.uid,game:gid,state:"lobby",created:SV(),players:pl,cfg:G.cfg||CFG0})
@@ -8851,7 +8865,7 @@ window.SFX=SFXC;
     dlg.showModal();
   };
   /* utilisé par les Flash jeux : créer une partie et rejoindre un salon depuis l'annonce */
-  window.ONLINE_GAMES=FG.filter(function(g){return g.on}).map(function(g){return{id:g.id,ico:g.ico,name:g.name,desc:g.desc,tag:g.tag,max:g.max}});
+  window.ONLINE_GAMES=FG.filter(function(g){return g.on}).map(function(g){return{id:g.id,ico:g.ico,name:g.name,desc:g.desc,tag:g.tag,max:g.max,sal:!!g.sal,fl:!g.ext||!!g.sal}});
   window.onlineCreate=function(gid,pub,cb){window.openOnlineGame(gid);create(gid,pub,0,cb)};
   window.onlineJoin=function(code){$("friendsBtn").onclick();join(code)};
   window.openOnlineGame=function(gid){$("friendsBtn").onclick();if(gameOf(gid))openView(gid)};
@@ -8898,14 +8912,14 @@ window.SFX=SFXC;
   /* état en direct des salons annoncés (salle d'attente / en partie / fermé) */
   function liveWatch(){
     if(typeof db==="undefined"||!db||!window.me)return;var need={};
-    Object.keys(N).forEach(function(id){var v=N[id],L=liveOf(v);if(L&&(!v.until||v.until>now()))need[L.code]=1});
+    Object.keys(N).forEach(function(id){var v=N[id],L=liveOf(v);if(L&&(!v.until||v.until>now()))need[L.code]=og(L.gid).sal?2:1});
     /* Économie de débit : on écoute seulement l'état, l'hôte et la liste des joueurs du salon,
        jamais tout le salon (sinon chaque visiteur recevrait les positions de la partie en continu). */
-    Object.keys(need).forEach(function(c){if(LSUB[c])return;var base=db.ref("rooms/"+c),S={st:undefined,host:undefined,n:0},subs=[];
+    Object.keys(need).forEach(function(c){if(LSUB[c])return;var J=need[c]===2,base=db.ref((J?"jeuxRooms/":"rooms/")+c),S={st:undefined,host:undefined,n:0},subs=[];
       function upd(){LST[c]=S.st===null?"gone":(S.st===undefined?LST[c]:{st:S.st,n:S.n,host:S.host});bar0();renderBar()}
       function sub(path,fn){var r=base.child(path),f=r.on("value",function(s){fn(s);upd()},function(){LST[c]=null});subs.push({r:r,f:f})}
-      sub("state",function(s){S.st=s.val()});sub("host",function(s){S.host=s.val()});
-      sub("players",function(s){S.n=s.numChildren?s.numChildren():Object.keys(s.val()||{}).length});
+      sub(J?"st":"state",function(s){S.st=s.val()});sub("host",function(s){S.host=s.val()});
+      sub(J?"m":"players",function(s){S.n=s.numChildren?s.numChildren():Object.keys(s.val()||{}).length});
       LSUB[c]={subs:subs}});
     Object.keys(LSUB).forEach(function(c){if(!need[c]){(LSUB[c].subs||[]).forEach(function(x){try{x.r.off("value",x.f)}catch(e){}});delete LSUB[c]}});
   }
@@ -8922,11 +8936,11 @@ window.SFX=SFXC;
     try{if(!me){toast("Connecte-toi pour jouer.");openAuth("login");return}if(typeof lkBlocks==="function"&&lkBlocks(g.id)){toast("Ce jeu est temporairement bloqué.");return}openGame(g)}catch(e){}
   }
   function liveCard(id,v,opts){
-    var L=liveOf(v),G=og(L.gid),S=LST[L.code],mine=window.me&&v.by===me.uid,play=S&&S!=="gone"&&S.st!=="lobby";
+    var L=liveOf(v),G=og(L.gid),S=LST[L.code],mine=window.me&&v.by===me.uid,play=S&&S!=="gone"&&S.st!=="lobby",att=play&&!G.sal;
     var stat=S&&S!=="gone"?(play?'<span class="lvS p">⚔️ Partie en cours · '+S.n+' joueur'+(S.n>1?'s':'')+'</span>':'<span class="lvS">🟢 Salle d’attente · '+S.n+(G.max?'/'+G.max:'')+' joueur'+(S.n>1?'s':'')+'</span>'):'<span class="lvS">Salon '+esc(L.code)+'</span>';
     var btn=opts.prev?'<button class="btn go" type="button" disabled>▶ Rejoindre</button>'
-      :mine?'<button class="btn go" data-join="'+esc(L.code)+'" type="button">↩ Revenir</button>'
-      :play?'<button class="btn" type="button" disabled title="La manche a commencé : réessaie à la fin">⏳ En cours…</button>'
+      :mine&&!G.sal?'<button class="btn go" data-join="'+esc(L.code)+'" type="button">↩ Revenir</button>'
+      :att?'<button class="btn" type="button" disabled title="La manche a commencé : réessaie à la fin">⏳ En cours…</button>'
       :'<button class="btn go" data-join="'+esc(L.code)+'" type="button">▶ Rejoindre</button>';
     return '<div class="nw live" style="--k:#22c55e" data-id="'+esc(id)+'"><span class="ni">'+esc(G.ico)+'</span><div class="nb"><span class="nk"><b class="lvDot"></b>EN DIRECT'+(v.ts?' <i>· '+ago(v.ts)+'</i>':'')+'</span><h3>'+esc(v.title||"")+'</h3>'+(v.text?'<p>'+esc(v.text)+'</p>':'')+'<div class="lvMeta"><span class="lvG">'+esc(G.ico+" "+G.name)+'</span>'+stat+'</div></div><div class="na">'+btn+'</div></div>';
   }
@@ -9022,7 +9036,7 @@ window.SFX=SFXC;
   var F={kind:"maj",icon:"🆕",editing:null};
   function form(){
     var box=$("admVE");if(!box||box.__built)return;box.__built=1;
-    var OGL=window.ONLINE_GAMES||[];
+    var OGL=(window.ONLINE_GAMES||[]).filter(function(g){return g.fl});
     box.innerHTML='<div class="flTabs"><button type="button" data-sub="info" class="on">📢 Flash info</button><button type="button" data-sub="jeux">🎮 Flash jeux</button></div>'
       +'<div id="flJeux" hidden><div class="admBar"><span class="muted">Choisis un jeu en ligne puis envoie : <b>la partie se lance directement chez toi</b> et tous les joueurs voient un flash « EN DIRECT » avec un bouton vert <b>Rejoindre</b> qui les met dans ton salon (public ou privé). Le flash disparaît tout seul quand tu fermes le salon.</span></div>'
       +'<div class="flGames">'+OGL.map(function(g,i){return '<button type="button" class="flG'+(i?'':' on')+'" data-lg="'+g.id+'"><span class="flI">'+((typeof artIcon==="function"&&artOn(g.id))?artOn(g.id).replace(/(id="|url\(#|href="#)io/g,"$1ix"):g.ico)+'</span><b>'+esc(g.name)+'</b><small>'+esc(g.tag||"")+'</small></button>'}).join("")+(OGL.length?'':'<p class="muted">Aucun jeu en ligne disponible.</p>')+'</div>'

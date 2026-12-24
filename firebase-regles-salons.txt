@@ -1,12 +1,13 @@
 RÈGLES FIREBASE — SALONS EN LIGNE DES JEUX CARTOON (24/12/2026)
 DERNIER COLIS et HARD DELIVERY (compétition, 2 à 4), MINI CHEF, RANIQUE et PROF EN PÉTARD (équipe, 2).
-Console Firebase > Realtime Database > Règles. Ajouts seulement : 3 nouveaux blocs à la racine de "rules", rien n'est retiré.
+Console Firebase > Realtime Database > Règles. Ajouts seulement : 4 nouveaux blocs à la racine de "rules", rien n'est retiré.
 Le code côté jeu est dans salon.js.
 
 - jeuxRooms/<CODE> : un salon. Seul l'hôte crée / supprime le salon, lance la manche (r), envoie le monde (w).
   Un joueur ne prend qu'une place libre (sl), son pseudo doit être le sien (m), il n'écrit que SA position (p)
   et des messages signés de son identifiant (e). Il écrit aussi l'heure du serveur (h) pour régler son horloge. Bannis exclus.
 - jeuxList/<CODE> : liste des salons publics. Écrite par l'hôte ; une entrée dont le salon n'existe plus peut être effacée.
+- jeuxAdmin/<CODE> : tous les salons, publics et privés. Lisible seulement par les admins (panel admin, « Salons en ligne »).
 - jeuxSaves/<jeu>/<groupe> : sauvegarde d'un groupe. <groupe> = les identifiants de tous les joueurs, triés et reliés par « _ ».
   Seuls les joueurs du groupe peuvent la lire ou l'écrire.
 
@@ -145,6 +146,37 @@ Blocs ajoutés :
       },
       "ts": {
         ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  },
+  "jeuxAdmin": {
+    ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    "$code": {
+      ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || root.child('jeuxRooms').child($code).child('host').val() === auth.uid || (!newData.exists() && !root.child('jeuxRooms').child($code).exists()))",
+      ".validate": "$code.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['g','hn','n','max','st','ts','pub'])",
+      "g": {
+        ".validate": "newData.isString() && newData.val().matches(/^(derniercolis|harddelivery|minichef|ranique|prof)$/)"
+      },
+      "hn": {
+        ".validate": "newData.isString() && newData.val().length <= 16"
+      },
+      "n": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+      },
+      "max": {
+        ".validate": "newData.val() === 2 || newData.val() === 4"
+      },
+      "st": {
+        ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'"
+      },
+      "ts": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "pub": {
+        ".validate": "newData.isBoolean()"
       },
       "$other": {
         ".validate": "false"

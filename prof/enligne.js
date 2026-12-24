@@ -108,11 +108,11 @@ S.init({id:"prof",nom:"PROF EN PÉTARD",max:2,sous:"À deux, en équipe : rempli
   menuOuvert:function(o){X.INP.t={};X.INP.md=X.INP.rd=0;if(o)X.delock()},
   preparer:preparer,partir:function(){S.dire({k:"look",p:X.SV.perso})},bip:function(c){X.AU.play(c?"clic":"cloche")},
   recevoir:recoit,position:recoitPos,mondeRecu:lisMonde,
-  parti:function(){if(!lui)return;lui.parti=true;if(S.hote&&sim.js[moi].st==="coin")sim.finCoin(sim.js[moi])},
+  parti:function(){if(!lui)return;lui.parti=true;if(S.hote)sim.avecJ(lui.n,function(j){sim.prendre(null);j.use=null;j.boul=0});if(S.hote&&sim.js[moi].st==="coin")sim.finCoin(sim.js[moi])},
   fini:function(r){S.xp(r.v?10:5);X.delock()},
   reprendre:function(){if(S.live){X.INP.t={};X.INP.p={};J.relock()}},
   arreter:function(){P=null;sim=null;lui=null;J.attend=0;J.titre()}
 });
-S.boucle(function(dt){if(P&&J.S===sim&&sim){J.pas(Math.min(.25,dt));tic()}});
+S.boucle(function(dt){if(P&&J.S===sim&&sim){J.pas(dt);tic()}});
 window.__LIGNE={get sim(){return sim},get lui(){return lui}};
 })();

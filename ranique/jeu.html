@@ -196,7 +196,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:800;padding:6px 0}.tch
 <div id="cine"><div class="noir"></div><div class="avance"></div><div class="etoilesC"></div><div class="jetons"></div><h1>Ranique</h1><p class="sous" aria-live="polite"></p><button id="passer" type="button">Passer <kbd>Espace</kbd></button></div>
 <div id="ecran"></div>
 <div id="charge">On met la table…</div>
-<script src="salon.js"></script>
+<script src="salon.js?v=2"></script>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -1908,7 +1908,7 @@ function creerCine(vue,son,O) {
     vue.image((mode==="pause"||mode==="nid")&&!sim.duo?0:dt*(mode==="jeu"?echelleT:1),clamp(acc/PAS,0,1),mode==="titre"?"titre":"jeu"); if (mode!=="titre") hud(dt); son.tick(mode==="titre"?.2:sim.alerte,{x:vue.cam.position.x,z:vue.cam.position.z,yaw:vue.yaw},mode!=="pause"); }
 
   /* ---------- lien avec le site ---------- */
-  window.__quit=()=>({score:Math.max(sim&&mode!=="titre"?Math.floor(sim.score):0,0),played:!!(sim&&mode!=="titre"&&sim.stats.temps>5)}); window.__flushSave=()=>sauver();
+  window.__quit=()=>({score:Math.max(sim&&!sim.duo&&mode!=="titre"?Math.floor(sim.score):0,0),played:!!(sim&&mode!=="titre"&&sim.stats.temps>5)}); window.__flushSave=()=>sauver();
   /* partie à deux en ligne (voir ranique/enligne.js) */
   function duo(o) { son.reveil(); sim=creerSim(o); vue.charger(sim); bulles.forEach(b=>b.e.remove()); bulles=[]; bestEtoile=5; acc=0; ralenti=0; mode="attente"; fermer(); relache(); document.body.classList.add("enjeu"); hudInit(); vue.yaw=sim.rat.yaw; vue.pit=.2; return sim; }
   function modeDuo(m) { mode=m; if (m==="jeu") prendreSouris(); else { relache(); lacherSouris(); } }
@@ -1921,6 +1921,6 @@ function creerCine(vue,son,O) {
 }
 var p=document.fonts?Promise.race([Promise.all([document.fonts.load("40px Lilita"),document.fonts.load("800 20px Nunito"),document.fonts.load("700 20px Nunito")]),new Promise(function(r){setTimeout(r,2500)})]):Promise.resolve();p.then(function(){setTimeout(function(){try{lancer()}catch(e){console.error(e);var c=document.getElementById("charge");if(c){c.style.fontSize="22px";c.style.padding="30px";c.textContent="Le jeu ne peut pas démarrer : la 3D (WebGL) semble désactivée sur ce navigateur."}}},30)})})();
 </script>
-<script src="ranique/enligne.js"></script>
+<script src="ranique/enligne.js?v=2"></script>
 </body>
 </html>

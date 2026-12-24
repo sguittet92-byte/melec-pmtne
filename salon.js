@@ -3,6 +3,7 @@
    un hôte qui arbitre, des salons publics ou privés.
      jeuxRooms/<CODE>        le salon : joueurs (sl, m), positions (p), monde de l'hôte (w), messages (e), manche en cours (r)
      jeuxList/<CODE>         la liste des salons publics
+     jeuxAdmin/<CODE>        tous les salons, publics et privés (lisible seulement par les admins : panel, « Salons en ligne »)
      jeuxSaves/<jeu>/<clé>   la sauvegarde d'un groupe : la clé contient tous les joueurs, elle ne s'ouvre donc
                              que si exactement les mêmes sont dans le salon (comme CYBER MARKET)
    Le jeu donne ses réglages à SALON.init({...}) puis parle au réseau avec pos(), monde(), dire(). */
@@ -21,6 +22,8 @@ function now(){return Date.now()+off}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function R(p){return db.ref("jeuxRooms/"+N.code+(p?"/"+p:""))}
 function rien(){}
+/* ce qui vient d'un autre joueur (messages, monde, sauvegarde) ne peut jamais contenir de balise HTML */
+function net(t){return typeof t==="string"?t.replace(/</g,"‹"):t}
 function ecoute(L,ref,cb,type){type=type||"value";var f=ref.on(type,function(s){cb(s.val(),s)},function(){if(type==="value")cb(null,null)});L.push(function(){try{ref.off(type,f)}catch(e){}})}
 function appel(k){if(!C||typeof C[k]!=="function")return;try{return C[k].apply(C,[].slice.call(arguments,1))}catch(e){console.error("[salon] "+k,e)}}
 function code5(){var a=new Uint32Array(5),s="";crypto.getRandomValues(a);for(var i=0;i<5;i++)s+=ALPHA[a[i]%32];return s}
@@ -100,33 +103,37 @@ function liste(){
   L.sort(function(a,b){return(a.v.st==="lobby"?0:1)-(b.v.st==="lobby"?0:1)||(b.v.ts-a.v.ts)});
   u.innerHTML=L.length?L.map(function(o){var pl=o.v.n>=o.v.max;return"<li><b>"+esc(o.v.hn)+"<small>"+(o.v.st==="playing"?"En partie":"Salle d’attente")+" · "+(o.v.n|0)+"/"+(o.v.max|0)+" joueurs</small></b><button class='s"+(pl?"":" p")+"' data-a='join' data-v='"+esc(o.k)+"'"+(pl?" disabled":"")+">"+(pl?"Complet":"Rejoindre")+"</button></li>"}).join(""):"<li class='v'><b>Aucun salon public. Crée le tien !</b></li>";
 }
+/* une seule demande à la fois (double clic) */
+var occT=0;function occupe(){if(performance.now()<occT)return true;occT=performance.now()+9000;return false}
+function libre(t){occT=0;msg(t)}
 function defauts(){var o={};(C.options||[]).forEach(function(q){o[q.k]=q.def});return o}
-function creer(pub,n){
-  if(!ctx())return msg("Connecte-toi sur le site.");if(N.code)return;if(n>5)return msg("Impossible de créer le salon, réessaie.");
-  msg("Création du salon…",true);var code=code5(),ref=db.ref("jeuxRooms/"+code),o=defauts();
+function creer(pub,n,voulu){
+  if(!ctx())return msg("Connecte-toi sur le site.");if(N.code)return;if(n>5)return libre("Impossible de créer le salon, réessaie.");if(!n&&occupe())return;
+  msg("Création du salon…",true);var code=voulu||code5(),ref=db.ref("jeuxRooms/"+code),o=defauts();
   ref.child("host").once("value").then(function(s){
-    if(s.exists())return creer(pub,n+1);
+    if(N.code)return;if(s.exists())return creer(pub,n+1);
     var r={g:C.id,host:U.uid,hn:U.pseudo||"?",pub:!!pub,st:"lobby",ts:TS(),max:C.max,opt:JSON.stringify(o),sl:{0:U.uid},m:{}};r.m[U.uid]={n:U.pseudo||"?",s:"0"};
-    return ref.set(r).then(function(){entrer(code,true,0,!!pub,o)},function(){msg("Création refusée. Réessaie dans un instant.")});
-  }).catch(function(){msg("Connexion impossible. Vérifie internet puis réessaie.")});
+    return ref.set(r).then(function(){if(N.code){ref.remove().catch(rien);return}occT=0;entrer(code,true,0,!!pub,o)},function(){libre("Création refusée. Réessaie dans un instant.")});
+  }).catch(function(){libre("Connexion impossible. Vérifie internet puis réessaie.")});
 }
 function rejoindre(code){
   if(!ctx())return msg("Connecte-toi sur le site.");if(N.code)return;
-  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length!==5)return msg("Le code fait 5 caractères.");
+  code=String(code||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(code.length!==5)return msg("Le code fait 5 caractères.");if(occupe())return;
   msg("Recherche du salon…",true);var r=db.ref("jeuxRooms/"+code);
-  Promise.all(["g","host","sl","m","pub","opt","max"].map(function(k){return r.child(k).once("value").then(function(s){return s.val()})})).then(function(v){
+  Promise.all(["g","host","sl","m","pub","opt","max","r/id"].map(function(k){return r.child(k).once("value").then(function(s){return s.val()})})).then(function(v){
     var g=v[0],host=v[1],sl=v[2]||{},m=v[3]||{},max=+v[6]||C.max;
-    if(!host)return msg("Salon introuvable (il a peut-être été fermé).");
-    if(g!==C.id)return msg("Ce code est celui d’un autre jeu.");
-    if(host===U.uid)return msg("Ce salon est ouvert dans un autre onglet.");
-    if(m[U.uid])return msg("Tu es déjà dans ce salon, dans un autre onglet.");
+    if(!host)return libre("Salon introuvable (il a peut-être été fermé).");
+    if(g!==C.id)return libre("Ce code est celui d’un autre jeu.");
+    if(host===U.uid)return libre("Ce salon est ouvert dans un autre onglet.");
     var o={};try{o=JSON.parse(v[5]||"{}")}catch(e){}
+    /* déjà inscrit : c'est l'ancienne connexion (coupure d'internet, page rechargée) que Firebase n'a pas encore effacée. On reprend sa place. */
+    if(m[U.uid]){occT=0;entrer(code,false,+m[U.uid].s||0,!!v[4],o,v[7]);return}
     (function essai(s){
-      while(s<max&&sl[s])s++;if(s>=max)return msg("Le salon est complet ("+max+" joueurs).");
+      while(s<max&&sl[s])s++;if(s>=max)return libre("Le salon est complet ("+max+" joueurs).");
       var up={};up["sl/"+s]=U.uid;up["m/"+U.uid]={n:U.pseudo||"?",s:String(s)};
-      r.update(up).then(function(){entrer(code,false,s,!!v[4],o)},function(){if(s+1<max)essai(s+1);else msg("Impossible d’entrer dans ce salon, réessaie.")});
+      r.update(up).then(function(){occT=0;entrer(code,false,s,!!v[4],o,v[7])},function(){if(s+1<max)essai(s+1);else libre("Impossible d’entrer dans ce salon, réessaie.")});
     })(0);
-  }).catch(function(){msg("Impossible de rejoindre ce salon.")});
+  }).catch(function(){libre("Impossible de rejoindre ce salon.")});
 }
 
 /* ---------- dans le salon ---------- */
@@ -136,22 +143,36 @@ function heure(code,n,mieux){
   r.set(TS()).then(function(){t=performance.now();var d0=Date.now(),v=db.ref("jeuxRooms/"+code+"/h/"+U.uid);return v.set(TS()).then(function(){var a=performance.now()-t,d1=d0+a;return v.once("value").then(function(s){var x=+s.val();if(x&&a<mieux&&!N.live){mieux=a;off=x-(d0+d1)/2}})})})
     .then(function(){setTimeout(function(){heure(code,n+1,mieux)},700)}).catch(rien);
 }
-function publie(){if(!N.hote||!N.code||!N.pub)return;db.ref("jeuxList/"+N.code).set({g:C.id,hn:U.pseudo||"?",n:uids().length||1,max:C.max,st:N.st,ts:TS()}).catch(rien)}
-function entrer(code,hote,slot,pub,opt){
-  finListe();N.code=code;N.hote=hote;N.slot=slot;N.pub=pub;N.opt=Object.assign(defauts(),opt);N.m={};N.m[U.uid]={n:U.pseudo||"?",s:String(slot)};N.hostUid=hote?U.uid:null;N.st="lobby";N.r=null;N.live=N.pret=false;N.groupe=null;N.cle="";N.vu=false;
+function publie(){
+  if(!N.hote||!N.code)return;var o={g:C.id,hn:U.pseudo||"?",n:uids().length||1,max:C.max,st:N.st,ts:TS()};
+  if(N.pub)db.ref("jeuxList/"+N.code).set(o).catch(rien);db.ref("jeuxAdmin/"+N.code).set(Object.assign({pub:!!N.pub},o)).catch(rien);
+}
+function place(s){var u={};u["sl/"+s]=null;u["m/"+U.uid]=null;u["p/"+U.uid]=null;return u}
+function entrer(code,hote,slot,pub,opt,r0){
+  finListe();N.r0=r0||null;N.code=code;N.hote=hote;N.slot=slot;N.pub=pub;N.opt=Object.assign(defauts(),opt);N.m={};N.m[U.uid]={n:U.pseudo||"?",s:String(slot)};N.hostUid=hote?U.uid:null;N.st="lobby";N.r=null;N.live=N.pret=false;N.groupe=null;N.cle="";N.vu=false;
   try{db.ref(".info/serverTimeOffset").once("value").then(function(s){off=+s.val()||0;heure(code,0,1e9)})}catch(e){}
-  if(hote){R().onDisconnect().remove();if(pub)db.ref("jeuxList/"+code).onDisconnect().remove();publie()}
-  else{var u={};u["sl/"+slot]=null;u["m/"+U.uid]=null;u["p/"+U.uid]=null;R().onDisconnect().update(u)}
-  ecoute(offs,R("host"),function(v){if(!N.code)return;if(v==null)viré(N.hote?"La connexion a été coupée : ton salon est fermé.":"Le salon a été fermé par l’hôte.");else N.hostUid=v});
+  N.t0e=performance.now();N.repris=false;N.vie=performance.now();
+  if(hote){db.ref("jeuxList/"+code).onDisconnect().remove().catch(rien);db.ref("jeuxAdmin/"+code).onDisconnect().remove().catch(rien);R().onDisconnect().remove().catch(rien);publie()}
+  else R().onDisconnect().update(place(slot)).catch(rien);
+  ecoute(offs,R("host"),function(v){if(!N.code)return;if(v==null)viré(N.hote?"La connexion a été coupée : ton salon est fermé.":"Le salon a été fermé par l’hôte.",!N.hote);else N.hostUid=v});
   ecoute(offs,R("m"),membres);
   if(!hote)ecoute(offs,R("opt"),function(v){if(v==null)return;try{N.opt=Object.assign(defauts(),JSON.parse(v))}catch(e){}if(N.ecran==="attente")attente()});
   ecoute(offs,R("st"),function(v){if(v){N.st=v;if(N.ecran==="attente")attente()}});
-  ecoute(offs,R("r/id"),function(v){if(N.code&&v&&(!N.r||N.r.id!==v))manche(v)});
-  clearInterval(hb);hb=setInterval(function(){if(N.hote&&N.code){R("ts").set(TS()).catch(rien);publie()}},45000);
+  ecoute(offs,R("r/id"),function(v){if(N.code&&v&&v===N.r0)return; /* manche déjà lancée quand on est arrivé : on joue à la suivante */
+    if(N.code&&v&&(!N.r||N.r.id!==v))manche(v);
+    /* manche effacée par l'hôte : retour au salon même si son message s'est perdu */
+    else if(N.code&&!v&&!N.hote&&N.r){var q=N.r;setTimeout(function(){if(N.code&&N.r===q)retourSalon("L’hôte a arrêté la partie.")},1500)}});
+  /* l'hôte donne signe de vie toutes les 45 s ; sans nouvelles pendant 2 min 30, le salon est mort */
+  if(!hote)ecoute(offs,R("ts"),function(v){if(v)N.vie=performance.now()});
+  clearInterval(hb);hb=setInterval(function(){if(!N.code)return;if(N.hote){R("ts").set(TS()).catch(rien);publie()}else if(performance.now()-N.vie>150000)quitter("L’hôte ne répond plus : le salon est fermé.")},45000);
   attente();
 }
 function membres(v){
-  if(!N.code)return;v=v||{};if(v[U.uid])N.vu=true;else if(N.vu&&!N.hote){viré("Ta connexion a été coupée : tu as quitté le salon.");return}else if(!v[U.uid])return;
+  if(!N.code)return;v=v||{};if(v[U.uid])N.vu=true;else if(N.vu&&!N.hote){
+    /* effacé juste après être revenu : c'est l'ancienne connexion qui vient de se fermer. On se réinscrit une fois. */
+    if(!N.repris&&!N.r&&performance.now()-N.t0e<150000){N.repris=true;var c0=N.code,up={};up["sl/"+N.slot]=U.uid;up["m/"+U.uid]={n:U.pseudo||"?",s:String(N.slot)};N.vu=false;
+      R().update(up).then(function(){if(N.code===c0)R().onDisconnect().update(place(N.slot)).catch(rien)},function(){if(N.code===c0)viré("Ta connexion a été coupée : tu as quitté le salon.")});return}
+    viré("Ta connexion a été coupée : tu as quitté le salon.");return}else if(!v[U.uid])return;
   var avant=N.m;N.m=v;
   for(var u in avant)if(!v[u]&&u!==U.uid){
     if(N.r&&N.r.pl.some(function(j){return j.uid===u&&!j.parti})){N.r.pl.forEach(function(j){if(j.uid===u)j.parti=true});N.partis++;var n=avant[u].n;if(N.live||N.pret){toast(n+" a quitté la partie.");if(N.live)appel("parti",u,n);if(N.r.sv!==undefined)N.sansSv=true}}
@@ -163,7 +184,7 @@ function membres(v){
 function cle(L){return L.slice().sort().join("_")}
 function groupe(){
   var L=uids(),k=L.length>1?cle(L):"";if(k===N.cle)return;N.cle=k;N.groupe=null;if(!k)return;
-  db.ref("jeuxSaves/"+C.id+"/"+k).once("value").then(function(s){if(N.cle!==k)return;var o=null;try{o=JSON.parse(s.val()||"null")}catch(e){}N.groupe=o&&o.d?o:{neuf:true};if(N.ecran==="attente")attente()},function(){if(N.cle===k){N.groupe={err:true};if(N.ecran==="attente")attente()}});
+  db.ref("jeuxSaves/"+C.id+"/"+k).once("value").then(function(s){if(N.cle!==k)return;var o=null;try{o=JSON.parse(net(s.val())||"null")}catch(e){}N.groupe=o&&o.d?o:{neuf:true};if(N.ecran==="attente")attente()},function(){if(N.cle===k){N.groupe={err:true};if(N.ecran==="attente")attente()}});
 }
 function optTxt(){return(C.options||[]).map(function(q){var x=q.val.filter(function(a){return a[0]===N.opt[q.k]})[0];return esc(q.nom)+" : <b>"+esc(x?x[1]:"?")+"</b>"}).join("<br>")}
 function attente(t){
@@ -183,25 +204,25 @@ function lancer(){
   if(!N.hote||!N.code)return;var L=uids();if(L.length<2)return msg("Il faut au moins 2 joueurs.");
   if(!N.groupe)return msg("Recherche de votre sauvegarde…",true);
   var id=Math.random().toString(36).slice(2,10),r={id:id,seed:(Math.random()*1e9)|0,opt:JSON.stringify(N.opt),pl:JSON.stringify(L.map(function(u){return[u,N.m[u].n,+N.m[u].s||0]})),sv:JSON.stringify(N.groupe.d||null)};
-  N.st="playing";var up={st:"playing",e:null,w:null,p:null,r:r};
+  N.svErr=!!N.groupe.err;N.st="playing";var up={st:"playing",e:null,w:null,p:null,r:r};
   R().update(up).then(publie,function(){N.st="lobby";msg("Lancement refusé, réessaie.")});
 }
 function manche(id){
   finManche();
   R("r").once("value").then(function(s){
     var v=s.val();if(!v||v.id!==id||!N.code)return;var pl=[],o={},sv=null;
-    try{pl=JSON.parse(v.pl).map(function(a){return{uid:a[0],n:a[1],s:a[2],coul:CSSJ[a[2]]}});o=JSON.parse(v.opt)||{};sv=JSON.parse(v.sv||"null")}catch(e){return}
+    try{pl=JSON.parse(v.pl).map(function(a){return{uid:a[0],n:a[1],s:a[2],coul:CSSJ[a[2]]}});o=JSON.parse(v.opt)||{};sv=JSON.parse(net(v.sv)||"null")}catch(e){return}
     var moi=-1;pl.forEach(function(j,i){if(j.uid===U.uid)moi=i});
-    N.r={id:id,seed:v.seed,opt:o,pl:pl,moi:moi,sv:sv,cle:cle(pl.map(function(j){return j.uid}))};N.sansSv=false;N.partis=0;
+    N.r={id:id,seed:v.seed,opt:o,pl:pl,moi:moi,sv:sv,cle:cle(pl.map(function(j){return j.uid}))};N.sansSv=N.hote&&!!N.svErr;N.partis=0;
     if(moi<0){N.r=null;attente();return}
     N.pret=true;montre("charge","<h2>"+esc(C.nom)+"</h2><p>La manche se prépare…</p>");
-    ecoute(offsR,R("e"),function(x){if(!x||x.u===U.uid||!N.r)return;var q;try{q=JSON.parse(x.d)}catch(e){return}if(q.i!==N.r.id)return;q.l.forEach(function(m){if(m&&m._)interne(m,x.u);else appel("recevoir",x.u,m)})},"child_added");
-    pl.forEach(function(j){if(j.uid!==U.uid)ecoute(offsR,R("p/"+j.uid),function(x){if(x!=null&&N.live)appel("position",j.uid,x)})});
-    if(!N.hote)ecoute(offsR,R("w"),function(x){if(x!=null&&N.pret)appel("mondeRecu",x)});
+    ecoute(offsR,R("e"),function(x){if(!x||x.u===U.uid||!N.r)return;var q;try{q=JSON.parse(net(x.d))}catch(e){return}if(!q||q.i!==N.r.id||!Array.isArray(q.l))return;q.l.forEach(function(m){if(m&&m._)interne(m,x.u);else appel("recevoir",x.u,m)})},"child_added");
+    pl.forEach(function(j){if(j.uid!==U.uid)ecoute(offsR,R("p/"+j.uid),function(x){if(typeof x==="string"&&N.live)appel("position",j.uid,net(x))})});
+    if(!N.hote)ecoute(offsR,R("w"),function(x){if(typeof x==="string"&&N.pret)appel("mondeRecu",net(x))});
     ecoute(offsR,R("r/t0"),function(t){if(t&&N.pret&&!N.live)depart(t)});
     setTimeout(function(){
-      Promise.resolve().then(function(){return C.preparer({id:id,seed:v.seed,opt:o,joueurs:pl,moi:moi,hote:N.hote,save:sv})}).then(function(){if(N.r&&N.r.id===id){N.charge=true;R("m/"+U.uid+"/r").set(id).catch(rien);if(N.hote){tLoad=Date.now();clearInterval(N.iv);N.iv=setInterval(tousPrets,1000)}if(N.t0)depart(N.t0)}},
-        function(e){console.error("[salon] préparation",e);if(N.hote)retourSalon("Le niveau n’a pas chargé, réessaie.");else quitter("Le niveau n’a pas chargé.")});
+      if(!N.r||N.r.id!==id)return;Promise.resolve().then(function(){return C.preparer({id:id,seed:v.seed,opt:o,joueurs:pl,moi:moi,hote:N.hote,save:sv})}).then(function(){if(N.r&&N.r.id===id){N.charge=true;R("m/"+U.uid+"/r").set(id).catch(rien);if(N.hote){tLoad=Date.now();clearInterval(N.iv);N.iv=setInterval(tousPrets,1000)}if(N.t0)depart(N.t0)}},
+        function(e){console.error("[salon] préparation",e);if(!N.r||N.r.id!==id)return;if(N.hote)retourSalon("Le niveau n’a pas chargé, réessaie.");else quitter("Le niveau n’a pas chargé.")});
     },60);
   });
 }
@@ -213,6 +234,7 @@ function tousPrets(){
 function depart(t0){
   if(!N.charge){N.t0=t0;return}
   N.live=true;N.debut=t0;clearInterval(N.iv);ferme();appel("partir",t0);
+  N.r.pl.forEach(function(j){if(j.parti)appel("parti",j.uid,j.n)});
   var der=null;(function tic(){if(!N.live||N.debut!==t0){cpt.classList.remove("on");return}var r=(t0-now())/1000;
     if(r<=-.9){cpt.classList.remove("on");cpt.innerHTML="";return}
     var s=r>3?"":r>0?String(Math.ceil(r)):(C.go||"GO !");if(s!==der){der=s;cpt.innerHTML=s?"<b"+(s.length>2?" style='font-size:.62em'":"")+">"+esc(s)+"</b>":"";cpt.classList.add("on");if(s)appel("bip",r>0)}
@@ -223,7 +245,7 @@ function interne(m,u){
   if(m._==="fin"&&u===N.hostUid)finRecue(m.r);
   else if((m._==="stop"||m._==="salon")&&u===N.hostUid)retourSalon(m._==="stop"?"L’hôte a arrêté la partie.":"");
 }
-function retourSalon(t){var l=N.live||N.pret||N.res;finManche();if(l)appel("arreter");if(N.hote){N.st="lobby";R().update({st:"lobby",r:null,e:null,w:null,p:null}).catch(rien);publie()}groupe();attente(t)}
+function retourSalon(t){if(N.live)appel("avant");var l=N.live||N.pret||N.res;finManche();if(l)appel("arreter");if(N.hote){N.st="lobby";R().update({st:"lobby",r:null,e:null,w:null,p:null}).catch(rien);publie()}groupe();attente(t)}
 /* fin de manche : l'hôte envoie le résultat, tout le monde voit le même tableau */
 function terminer(res){if(!N.hote||!N.live)return;dire({_:"fin",r:res});videDire();finRecue(res)}
 function finRecue(res){
@@ -235,7 +257,7 @@ function finVue(){
   var r=N.res;if(!r)return;var L=uids();
   montre("fin","<h2>"+esc(r.titre||"Manche terminée")+"</h2>"+(r.texte?"<p>"+esc(r.texte)+"</p>":"")+(r.lignes&&r.lignes.length?"<ul class='pod' style='margin-top:12px'>"+r.lignes.map(function(l){return"<li>"+(l.c?"<i style='background:"+esc(l.c)+"'></i>":"")+"<b>"+esc(l.n)+(l.d?"<small>"+esc(l.d)+"</small>":"")+"</b><em>"+esc(l.v==null?"":l.v)+"</em></li>"}).join("")+"</ul>":"")+
     (r.sauve?"<div class='sv'>"+esc(r.sauve)+"</div>":"")+
-    (N.hote?"<div class='r'>"+(r.suivant?"<button class='p' data-a='opt2'"+(L.length<2?" disabled":"")+">"+esc(r.suivant.t)+"</button>":"")+"<button class='"+(r.suivant?"":"p")+"' data-a='re'"+(L.length<2?" disabled":"")+">"+esc(r.rejouer||"Revanche")+"</button><button data-a='salon'>Choisir un autre niveau</button></div>":"<p style='margin-top:14px'><b>L’hôte choisit la suite…</b></p>")+
+    (N.hote?"<div class='r'>"+(r.suivant?"<button class='p' data-a='opt2'"+(L.length<2?" disabled":"")+">"+esc(r.suivant.t)+"</button>":"")+"<button class='"+(r.suivant?"":"p")+"' data-a='re'"+(L.length<2?" disabled":"")+">"+esc(r.rejouer||"Revanche")+"</button><button data-a='salon'>Retour au salon</button></div>":"<p style='margin-top:14px'><b>L’hôte choisit la suite…</b></p>")+
     "<div class='r'><button data-a='quitter'>Quitter le salon</button></div><div class='m ok'></div>");
 }
 function lancerMeme(){msg("C’est reparti…",true);N.cle="";groupe();var n=0,t=setInterval(function(){if(!N.code||++n>60){clearInterval(t);return}if(N.groupe){clearInterval(t);lancer()}},100)}
@@ -243,12 +265,21 @@ function lancerMeme(){msg("C’est reparti…",true);N.cle="";groupe();var n=0,t
 function pause(){if(!N.live)return;montre("pause","<h2>La partie continue !</h2><p>En ligne, on ne peut pas mettre en pause.</p><button class='p t' data-a='cont'>Continuer à jouer</button><div class='r'>"+(N.hote?"<button data-a='stop'>Arrêter et revenir au salon</button>":"")+"<button data-a='quitter'>Quitter le salon</button></div>"+(N.hote?"<p class='g' style='margin-top:10px'>Tu es l’hôte : si tu quittes le salon, il ferme pour tout le monde.</p>":"")+"<div class='m'></div>")}
 function reprendre(){ferme();appel("reprendre")}
 function coupe(){offs.forEach(function(f){f()});offs=[];clearInterval(hb);finManche();N.code=null;N.hote=false;N.m={};N.groupe=null;N.cle=""}
-function quitter(t){
-  var c=N.code,h=N.hote,s=N.slot,jeu=N.live||N.pret||N.res,pub=N.pub;if(!c)return;var ref=db.ref("jeuxRooms/"+c);videDire();coupe();
-  try{ref.onDisconnect().cancel();if(h){if(pub){var l=db.ref("jeuxList/"+c);l.onDisconnect().cancel();l.remove().catch(rien)}ref.remove().catch(rien)}else{var u={};u["sl/"+s]=null;u["m/"+U.uid]=null;u["p/"+U.uid]=null;ref.update(u).catch(rien)}}catch(e){}
-  if(jeu)appel("arreter");ouvrir();if(t)msg(t);
+function quitter(t,muet){
+  var c=N.code,h=N.hote,s=N.slot,jeu=N.live||N.pret||N.res;if(!c)return;if(N.live)appel("avant");var ref=db.ref("jeuxRooms/"+c);videDire();coupe();
+  efface(c,h,s);
+  if(jeu)appel("arreter");if(muet)return;ouvrir();if(typeof t==="string"&&t)msg(t);
 }
-function viré(t){var jeu=N.live||N.pret||N.res,c=N.code;try{db.ref("jeuxRooms/"+c).onDisconnect().cancel()}catch(e){}coupe();if(jeu)appel("arreter");ouvrir();msg(t)}
+/* retire le salon (hôte) ou sa place (invité) de Firebase */
+function efface(c,h,s){
+  /* d'abord effacer, ensuite annuler l'effacement automatique : si la page se ferme entre les deux, rien ne reste */
+  try{var ref=db.ref("jeuxRooms/"+c);
+    if(h){["jeuxList/","jeuxAdmin/"].forEach(function(k){var l=db.ref(k+c);l.remove().catch(rien);l.onDisconnect().cancel().catch(rien)});ref.remove().catch(rien)}else ref.update(place(s)).catch(rien);
+    ref.onDisconnect().cancel().catch(rien)}catch(e){}
+}
+/* le jeu est fermé (onglet, blocage par un admin, compte ouvert ailleurs) : le salon ne doit pas rester ouvert tout seul */
+addEventListener("pagehide",function(){if(N.code&&db)try{quitter(null,true)}catch(e){}});
+function viré(t,ferme){var jeu=N.live||N.pret||N.res,c=N.code,h=N.hote,s=N.slot;coupe();if(ferme)try{db.ref("jeuxRooms/"+c).onDisconnect().cancel().catch(rien)}catch(e){}else efface(c,h,s);if(jeu)appel("arreter");ouvrir();msg(t)}
 
 /* ---------- échanges pendant la partie ---------- */
 var posT=0,posD="",posE="",file=[],fT=0,mT={};
@@ -256,14 +287,14 @@ function pos(s){if(!N.live)return;posD=s;var t=performance.now();if(t-posT<95||p
 function du(k,ms){var t=performance.now();if(t-(mT[k]||0)<ms)return false;mT[k]=t;return true}
 function monde(s){if(N.live&&N.hote)R("w").set(s).catch(rien)}
 function dire(o){if(!N.r)return;file.push(o);if(!fT)fT=setTimeout(videDire,45)}
-function videDire(){clearTimeout(fT);fT=0;if(!file.length||!N.r||!N.code){file=[];return}var l=file;file=[];
+function videDire(){clearTimeout(fT);if(file.length&&N.r)file=file.filter(function(x){return JSON.stringify(x).length<7000});fT=0;if(!file.length||!N.r||!N.code){file=[];return}var l=file;file=[];
   while(l.length){var p=[],t=0;while(l.length&&t<5200){var x=l.shift();t+=JSON.stringify(x).length+1;p.push(x)}
     (function(ref){ref.set({u:U.uid,d:JSON.stringify({i:N.r.id,l:p})}).catch(rien);setTimeout(function(){ref.remove().catch(rien)},9000)})(R("e").push())}}
 function sauver(d){if(!N.hote||!N.r||N.sansSv||N.partis)return false;var s=JSON.stringify({v:1,ts:Math.round(now()),n:N.r.pl.map(function(j){return j.n}),d:d});if(s.length>19000)return false;N.r.sv=d;N.groupe={ts:now(),d:d};db.ref("jeuxSaves/"+C.id+"/"+N.r.cle).set(s).catch(function(){toast("La sauvegarde du groupe n’a pas marché.")});return true}
 function xp(n){try{var M=MEL();if(M&&M.addXp){var p=M.addXp(C.id,Math.max(1,Math.min(15,Math.floor(n))),true);p&&p.catch&&p.catch(rien)}}catch(e){}}
 /* onglet caché : le navigateur coupe l'affichage, un petit minuteur à part garde le monde vivant pour les autres */
 var bF=null,bW=null,bT=0;
-function boucle(fn){bF=fn;if(bW)return;try{bW=new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},33)"],{type:"text/javascript"})));bW.onmessage=function(){var t=performance.now(),dt=Math.min(.25,(t-bT)/1000);bT=t;if(D.hidden&&N.live&&bF)try{bF(dt)}catch(e){console.error(e)}}}catch(e){}}
+function boucle(fn){bF=fn;if(bW)return;try{bW=new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},33)"],{type:"text/javascript"})));bW.onmessage=function(){var t=performance.now(),dt=Math.min(1,(t-bT)/1000);bT=t;if(!D.hidden)return;if(file.length)videDire();if(N.live&&bF)try{for(;dt>.001;dt-=.1)bF(Math.min(.1,dt))}catch(e){console.error(e)}}}catch(e){}}
 
 /* ---------- outils pour l'affichage des autres joueurs ---------- */
 /* Suivi : reçoit des positions espacées (≈10 par seconde) et les rend fluides.
@@ -336,7 +367,7 @@ function init(cf){
   var q=null;try{q=new URLSearchParams(par().location.search)}catch(e){}
   var s=q&&q.get("salon");if(!s)return;
   var c=q.get("code"),p=q.get("pub")==="1";try{par().history.replaceState(null,"",par().location.pathname)}catch(e){}
-  var n=0,t=setInterval(function(){if(++n>200){clearInterval(t);return}if(C.pretMenu&&!C.pretMenu())return;clearInterval(t);ouvrir();if(!ctx())return;if(s==="create")creer(p,0);else if(s==="join"&&c)rejoindre(c)},150);
+  var n=0,t=setInterval(function(){if(++n>200){clearInterval(t);return}if(C.pretMenu&&!C.pretMenu())return;clearInterval(t);ouvrir();if(!ctx())return;if(s==="create")creer(p,0,/^[A-HJ-NP-Z2-9]{5}$/.test(c||"")?c:null);else if(s==="join"&&c)rejoindre(c)},150);
 }
 window.SALON={init:init,ouvrir:ouvrir,pause:pause,pos:pos,monde:monde,dire:dire,du:du,terminer:terminer,sauver:sauver,xp:xp,toast:toast,now:now,boucle:boucle,quitter:quitter,
   get live(){return N.live},get hote(){return N.hote},get enSalon(){return!!N.code},get ouvert(){return ouvert},get moi(){return U&&U.uid},get manche(){return N.r},get debut(){return N.debut},get _(){return N},couleurs:CSSJ,Suivi:Suivi,Replique:Replique,Champs:Champs,etiquette:etiquette,classement:classement,victoires:victoires,esc:esc,nom:nom};

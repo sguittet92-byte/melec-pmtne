@@ -62,11 +62,11 @@ var dodo=function(){return new Promise(function(r){setTimeout(r,20)})};
 async function preparer(p){
   nettoie();P=p;moi=p.joueurs[p.moi];arr={};tArr=0;fini=false;choc=0;
   var n=Math.max(0,Math.min(4,(+p.opt.niv||1)-1)),G=J.game,sv=Object.assign({},J.save,{parts:{}});
-  J.ui.none();J.ui.load(.15,NOMS[n]);J.state="charge";J.au.music(null);await dodo();
-  if(G.i!==n||!G.W){G.load(n);J.ui.load(.6);await dodo()}
+  J.ui.none();J.ui.load(.15,NOMS[n]);J.state="charge";J.au.music(null);await dodo();if(P!==p)return;
+  if(G.i!==n||!G.W){G.load(n);J.ui.load(.6);await dodo();if(P!==p)return}
   J.i=n;J.studio.release();G.start(sv,"stagiaire");
   p.joueurs.forEach(function(q){if(q.uid!==moi.uid)A[q.uid]=heros(q)});
-  J.ui.load(.8);await dodo();J.warm();
+  J.ui.load(.8);await dodo();if(P!==p)return;J.warm();
   G.start(sv,"stagiaire");var s=G.S,k=p.moi-(p.joueurs.length-1)/2;s.p.x=k*1.7;s.auto=s.o.autoGo;s.o.autoGo=false;
   var pas=s.step.bind(s);s.step=function(e){if(S.live&&!attente)chocs(s);pas(e)};
   attente=true;ret=0;J.ui.load(1);J.ui.none();J.ui.hud(true);J.ui.chase(0);J.ui.tuto(null);J.state="jeu";J.inp.active=false;J.inp.k.clear();G.camSnap();J.last=performance.now();
@@ -122,6 +122,7 @@ S.init({id:"harddelivery",nom:"HARD DELIVERY",max:4,sous:"Course de scooters, de
   reprendre:function(){if(S.live&&!attente){J.inp.active=true}},
   arreter:function(){nettoie();P=null;attente=false;J.au.hush();J.toMenu();J.game.dress(J.save);J.go("titre")}
 });
-S.boucle(function(dt){if(P&&J.state==="jeu")J.tick(Math.min(.1,dt))});
+/* onglet caché : on fait avancer la course sans rien dessiner */
+S.boucle(function(dt){if(!P||J.state!=="jeu")return;var G=J.game,rien=function(){};G.render=rien;G.renderPip=rien;try{J.tick(dt)}finally{delete G.render;delete G.renderPip}});
 window.__LIGNE={avatars:function(){return A},etat:function(){return{P:P,arr:arr,fini:fini,attente:attente}}};
 })();

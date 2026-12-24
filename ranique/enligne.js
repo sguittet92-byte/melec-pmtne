@@ -122,7 +122,7 @@ function tic(){
   if(S.live){envoieRat();if(S.hote){if(S.du("rq",125))S.monde(codeMonde());if(pf()-tS>40){tS=pf();sauve()}}}
 }
 function branche(){
-  var im=Q.vue.image;Q.vue.image=function(a,b,c){im(a,b,c);if(P&&sim&&autre){tic();if(!autre.parti&&autre.st!=="nid"){S.etiquette("ami",P.joueurs[autre.n].n+(autre.st==="cage"?" (en cage)":autre.st==="pris"?" (attrapé !)":""),P.joueurs[autre.n].coul,Q.vue.cam,autre.x,autre.y+3,autre.z,{pres:26})}}};
+  var im=Q.vue.image;Q.vue.image=function(a,b,c){if(!(P&&document.hidden))im(a,b,c);if(P&&sim&&autre){tic();if(!autre.parti&&autre.st!=="nid"){S.etiquette("ami",P.joueurs[autre.n].n+(autre.st==="cage"?" (en cage)":autre.st==="pris"?" (attrapé !)":""),P.joueurs[autre.n].coul,Q.vue.cam,autre.x,autre.y+3,autre.z,{pres:26})}}};
 }
 var tB=setInterval(function(){if(window.__ranique){clearInterval(tB);Q=window.__ranique;branche();pret=true}},60);
 S.init({id:"ranique",nom:"RANIQUE",max:2,sous:"À deux, en équipe : semez le bazar dans la même pizzeria. Si ton ami se fait attraper, va ronger sa cage. Si vous êtes tous les deux en cage, c'est perdu.",
@@ -134,9 +134,10 @@ S.init({id:"ranique",nom:"RANIQUE",max:2,sous:"À deux, en équipe : semez le ba
   preparer:preparer,partir:function(){tS=pf()},bip:function(c){Q.son.ui(c?"combo":"ok")},
   recevoir:recoit,position:recoitRat,mondeRecu:lisMonde,
   parti:function(){if(!autre)return;autre.parti=true;if(autre.porte){autre.porte.st="dyn";autre.porte=null}if(sim.rat.st==="cage")sim.liberer(sim.rat)},
+  avant:function(){if(S.hote&&sim&&!finie)sauve()},
   fini:function(r){S.xp(r.v?12:5);Q.modeDuo("fin")},
   reprendre:function(){if(P&&S.live&&Q.mode==="pause")Q.modeDuo(sim.rat.st==="nid"?"nid":"jeu")},
-  arreter:function(){if(S.hote&&sim&&!finie)sauve();P=null;autre=null;sim=null;if(cageM)Q.vue.scene.remove(cageM);Q.versTitre()}
+  arreter:function(){P=null;autre=null;sim=null;if(cageM)Q.vue.scene.remove(cageM);Q.versTitre()}
 });
 S.boucle(function(dt){if(P)Q.tour(dt)});
 window.__LIGNE={get sim(){return sim},get autre(){return autre},force:force};
