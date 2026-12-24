@@ -1032,15 +1032,11 @@ html.lite .si.r-myth .rar{animation:none}
 #scrBtn .scN[hidden],#scrHome[hidden]{display:none}
 .saleX.scrX{--s1:#e0243e;--s2:#ff7a18;--s3:#ffd45e;display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:12px 0 0;padding:10px 16px;border-color:rgba(255,212,94,.6);background:radial-gradient(120% 240% at 0% 0%,rgba(255,178,31,.4),transparent 58%),linear-gradient(115deg,#4a0714,#7d1022 55%,#8f3a10)}
 /* sans ticket, le bandeau (compte à rebours) ne sert que sur téléphone, où la barre du bas n'a pas la place pour un bouton de plus */
-.saleX.scrX.z{display:none}@media(max-width:760px){#scrPop{bottom:96px!important}.saleX.scrX.z:not([hidden]){display:flex}html.v3 .nav #scrBtn{display:none}}
+.saleX.scrX.z{display:none}@media(max-width:760px){.saleX.scrX.z:not([hidden]){display:flex}html.v3 .nav #scrBtn{display:none}}
 .scrX .shI{flex:none;display:grid;place-items:center;animation:scWig 2.6s ease-in-out infinite}
 .scrX .shT{flex:1 1 200px;min-width:0;font-size:15px;line-height:1.3}.scrX .shT b{font-weight:900}.scrX .shT small{display:block;opacity:.88;font-size:12.5px}
 .scrX .btn{flex:none;padding:9px 18px;font-size:14px;font-weight:900;border:0;color:#3a0710;background:linear-gradient(180deg,#ffe58a,#ffb21f)}
 @keyframes scWig{0%,70%,100%{transform:none}76%{transform:rotate(-9deg) scale(1.08)}84%{transform:rotate(8deg) scale(1.08)}92%{transform:rotate(-4deg)}}
-#scrPop{position:fixed;left:50%;bottom:24px;z-index:2147480000;width:min(370px,92vw);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 14px;box-sizing:border-box;border-radius:20px;cursor:pointer;color:#fff;background:linear-gradient(120deg,#6b0d1d,#a3172c 60%,#a8480f);border:2px solid #ffd45e;box-shadow:0 18px 50px rgba(0,0,0,.6);transform:translate(-50%,190%);opacity:0;visibility:hidden;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s,visibility 0s .45s}
-#scrPop.on{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s}
-#scrPop svg{flex:none}#scrPop b{display:block;font-size:17px;font-weight:900;line-height:1.2}#scrPop span{display:block;margin-top:3px;font-size:13.5px;color:#ffe3ad}
-#scrPop button{position:absolute;top:6px;right:8px;padding:4px 6px;background:none;border:0;color:rgba(255,255,255,.75);font-size:14px;cursor:pointer}
 #scrDlg{position:fixed;inset:0;width:100vw!important;height:100vh;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;overflow:hidden!important;color:#fff;background:radial-gradient(circle at 50% 45%,#3a0c18 0,#1c060d 46%,#0b0306 100%)!important;box-shadow:none!important;--rc:#ffd45e;animation:skIn .25s ease-out;-webkit-user-select:none;user-select:none}
 #scrDlg.r-com{--rc:#b9c6dd}#scrDlg.r-rare{--rc:#3b9cff}#scrDlg.r-epi{--rc:#b264ff}#scrDlg.r-leg{--rc:#ffb21f}#scrDlg.r-myth{--rc:#ff3dc8}
 #scrDlg::backdrop{background:#0b0306}
@@ -1096,7 +1092,7 @@ html.lite .si.r-myth .rar{animation:none}
 #scrDlg .skGo{border:0;color:#3a0710;background:linear-gradient(180deg,#ffe58a,#ffb21f);box-shadow:0 5px 0 #a8600a,0 14px 30px rgba(0,0,0,.4)}#scrDlg .skGo:active{transform:translateY(3px);box-shadow:0 2px 0 #a8600a}#scrDlg .skGo:disabled{opacity:.75;cursor:default}
 #scrDlg .skB2{background:rgba(0,0,0,.4);border:2px solid #ffe58a;color:#ffe58a}
 #scrDlg .skRow .btn{padding:11px 20px;font-size:15.5px}
-#scrDlg .skMsg{margin:10px 0 0;font-size:16px;color:#ffe9c9}#scrDlg .skMsg b{color:#ffe58a}#scrDlg .skMsg.sm{margin-top:4px;font-size:13px;opacity:.8}
+#scrDlg .skMsg{margin:10px 0 0;font-size:16px;color:#ffe9c9}#scrDlg .skMsg b{color:#ffe58a}#scrDlg .skMsg.sm{margin:4px auto 0;max-width:350px;text-wrap:balance;font-size:13px;opacity:.8}
 #scrDlg .skWin{margin:0;font-size:17px;font-weight:800;animation:skStar .4s cubic-bezier(.2,1.8,.4,1)}#scrDlg .skPl{font-size:23px;font-weight:900;color:#ffd45e;font-variant-numeric:tabular-nums}
 #scrDlg .skCoin{display:none;position:absolute;left:0;top:0;z-index:5;width:46px;height:46px;pointer-events:none}#scrDlg .skCoin i{display:grid;place-items:center;width:46px;height:46px;box-sizing:border-box;border-radius:50%;font:900 23px system-ui,sans-serif;color:#a8600a;background:radial-gradient(circle at 35% 30%,#fff3c0,#ffc22e 55%,#d98a12);border:3px solid #ffe58a;box-shadow:0 5px 12px rgba(0,0,0,.5)}
 #scrDlg.scr.mv .skCoin{display:block}#scrDlg.scr.mv .skT{cursor:none}
@@ -1113,8 +1109,32 @@ html.lite .si.r-myth .rar{animation:none}
 @keyframes skNo{25%{transform:translateX(-7px)}50%{transform:translateX(7px)}75%{transform:translateX(-4px)}}
 @keyframes skShake{20%{transform:scale(var(--k,1)) translate(-6px,4px)}40%{transform:scale(var(--k,1)) translate(6px,-4px)}60%{transform:scale(var(--k,1)) translate(-4px,-3px)}80%{transform:scale(var(--k,1)) translate(3px,2px)}0%,100%{transform:scale(var(--k,1))}}
 #scrDlg.lt .skRays{animation:none!important}html.lite .scrX .shI{animation:none}
-@media(prefers-reduced-motion:reduce){#scrDlg *,#scrDlg,.scrX .shI,#scrPop{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){#scrDlg *,#scrDlg,.scrX .shI{animation:none!important;transition:none!important}}
+/* ticket truqué */
+#scrDlg.glt .skS{animation:skGl .22s steps(2) infinite}#scrDlg.glt .skIc{animation:skGi .3s steps(3) infinite}#scrDlg.glt .skHalo,#scrDlg.torn .skHalo{opacity:.12}#scrDlg.glt .skRays{opacity:0}
+#scrDlg .skTear{position:absolute;left:0;top:0;width:380px;height:478px}
+/* opacity et pas visibility : les dégradés des icônes copiées sont lus dans l'original */
+#scrDlg .skS:has(.skTear) .skT{opacity:0;pointer-events:none}
+#scrDlg .skTear .skBk{transform:none;transition:transform .8s cubic-bezier(.2,.9,.3,1),filter .5s}#scrDlg .skTear .skIc{animation:none}
+#scrDlg .skTear .a{clip-path:polygon(0 0,52% 0,47% 7%,53% 15%,48% 23%,52% 31%,46% 40%,53% 49%,47% 57%,52% 66%,47% 74%,53% 83%,48% 91%,51% 100%,0 100%)}
+#scrDlg .skTear .b{clip-path:polygon(100% 0,52% 0,47% 7%,53% 15%,48% 23%,52% 31%,46% 40%,53% 49%,47% 57%,52% 66%,47% 74%,53% 83%,48% 91%,51% 100%,100% 100%)}
+#scrDlg.torn .skTear .a{transform:translate(-52px,14px) rotate(-9deg);filter:grayscale(.75) brightness(.62)}#scrDlg.torn .skTear .b{transform:translate(52px,14px) rotate(9deg);filter:grayscale(.75) brightness(.62)}
+#scrDlg.torn .skAct{top:446px}#scrDlg.torn .skTear .skFt{opacity:0}
+#scrDlg .skFk{position:absolute;left:-10px;right:-10px;top:150px;text-align:center}#scrDlg .skFk svg{display:block;width:170px;height:170px;margin:0 auto -6px;opacity:0;transform:scale(.2)}
+#scrDlg .skFk b{display:inline-block;padding:6px 20px;border:6px solid #ff3b5c;border-radius:16px;background:rgba(255,244,220,.97);color:#e0243e;font:900 42px/1.15 system-ui,sans-serif;white-space:nowrap;transform:rotate(-9deg);box-shadow:0 14px 34px rgba(0,0,0,.5);animation:skFs .28s cubic-bezier(.3,0,.4,1)}
+#scrDlg.torn .skFk svg{opacity:1;transform:none;animation:skJk .55s cubic-bezier(.2,1.7,.4,1),skLol .42s .55s ease-in-out 5}
+@keyframes skGl{0%{transform:scale(var(--k,1)) translate(-5px,2px) skewX(3deg);filter:hue-rotate(70deg) contrast(1.3)}50%{transform:scale(var(--k,1)) translate(6px,-3px) skewX(-4deg);filter:hue-rotate(-90deg) saturate(2)}100%{transform:scale(var(--k,1)) translate(-3px,-2px)}}
+@keyframes skGi{0%{clip-path:inset(0 0 62% 0);transform:translateX(-14px)}50%{clip-path:inset(30% 0 24% 0);transform:translateX(13px)}100%{clip-path:inset(0);opacity:.6}}
+@keyframes skFs{from{opacity:0;transform:rotate(-9deg) scale(3.4)}}@keyframes skJk{from{opacity:0;transform:scale(.2) rotate(-60deg)}}@keyframes skLol{50%{transform:translateY(-9px) rotate(5deg)}}
 /* admin */
+.sgFx{margin:0 0 14px;padding:12px;border:1px solid var(--line2);border-radius:14px;background:var(--inset)}.sgFx p{margin:0 0 10px}.sgFx input{width:100%;margin:0 0 8px}
+.sgCur{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:14px}.sgCur svg{flex:none;border-radius:12px}.sgCur small{display:block;color:var(--muted)}
+#sgIcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:7px;max-height:232px;overflow:auto;padding:3px}#sgIcs button{padding:0;border:3px solid transparent;border-radius:15px;background:none;cursor:pointer;line-height:0}#sgIcs button svg{width:100%;height:auto;border-radius:11px}#sgIcs button:hover{border-color:var(--line2)}#sgIcs button.on{border-color:var(--accent)}
+.sgKs{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:10px;margin:0 0 16px}.sgKs span{padding:12px 14px;border-radius:14px;background:var(--inset);border:1px solid var(--line);font-size:12.5px;color:var(--muted)}.sgKs b{display:block;margin:0 0 2px;font-size:25px;line-height:1.15;color:var(--text)}
+.sgBars{display:flex;align-items:flex-end;gap:4px;height:150px;padding:18px 0 0;border-bottom:1px solid var(--line2)}.sgBars div{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;outline:0}.sgBars i{display:block;width:min(24px,100%);border-radius:4px 4px 0 0;background:#e0503a}.sgBars div:hover i,.sgBars div:focus i{background:#ff8a6b}.sgBars u{position:absolute;left:50%;bottom:calc(100% - 14px);transform:translateX(-50%);z-index:3;padding:4px 9px;border-radius:8px;background:#000;color:#fff;font-size:12px;white-space:nowrap;text-decoration:none;opacity:0;pointer-events:none}.sgBars div:hover u,.sgBars div:focus u{opacity:1}.sgBars div:first-child u{left:0;transform:none}.sgBars div:last-child u{left:auto;right:0;transform:none}
+.sgAx{display:flex;gap:4px;margin:5px 0 0;font-size:11px;color:var(--muted)}.sgAx span{flex:1;text-align:center;white-space:nowrap}
+.sgRr{display:grid;grid-template-columns:104px minmax(0,1fr) 96px;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}.sgRr>span{display:flex;align-items:center;gap:8px;font-weight:700}.sgRr>span i{width:10px;height:10px;border-radius:3px;transform:rotate(45deg);background:var(--rc)}.sgRr div{position:relative;height:12px;border-radius:4px;background:var(--tint2)}.sgRr div i{display:block;height:100%;border-radius:0 4px 4px 0;background:#e0503a}.sgRr div u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--text)}.sgRr em{font-style:normal;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.sgRr em b{color:var(--text)}
+.sgFd{list-style:none;margin:0;padding:0;max-height:360px;overflow:auto}.sgFd li{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px}.sgFd svg{flex:none;border-radius:9px}.sgFd div{flex:1;min-width:0;line-height:1.3}.sgFd small{display:block;color:var(--muted)}.sgFd time,.sgFd em{flex:none;font-style:normal;color:var(--muted);font-size:12.5px}
 #sgPick input[type=text]{width:100%;margin:0 0 8px}#sgChips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#sgChips:empty{display:none}#sgChips button{padding:5px 11px;border:0;border-radius:99px;background:var(--grad);color:#fff;font-size:12.5px;font-weight:700;cursor:pointer}
 #sgList{max-height:270px;overflow:auto;margin:0 0 14px;border:1px solid var(--line2);border-radius:14px;background:var(--inset)}#sgList label{display:flex;align-items:center;gap:10px;padding:7px 12px;cursor:pointer;border-bottom:1px solid var(--line);font-size:14px}#sgList label:hover{background:var(--tint2)}#sgList input{flex:none;width:17px;height:17px;margin:0}#sgList svg{flex:none;border-radius:50%}#sgList b{min-width:0;overflow:hidden;text-overflow:ellipsis}#sgList small{margin-left:auto;color:var(--muted);white-space:nowrap}
 .sgN{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:14px;font-weight:700}.sgN span{margin-right:auto}.sgN b{min-width:26px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
@@ -4979,7 +4999,7 @@ function tombPlay(a,num){
    ============================================================================================ */
 var SCR_START=Date.parse("2027-01-01T00:00:00+01:00"),SCR_WEEK=6048e5,SCR_N=1e6,SCR_K=618033,SCR_W={com:60,rare:28,epi:9,leg:2.5,myth:.5};
 var SCR_R={com:["Commune",1,"#b9c6dd"],rare:["Rare",2,"#3b9cff"],epi:["Épique",3,"#b264ff"],leg:["Légendaire",4,"#ffb21f"],myth:["Mythique",5,"#ff3dc8"]};
-var SC={ref:null,uid:"",t:{},ok:false,err:false,pool:null,pRef:null,busy:false,tm:null,gen:0,T:[],res:null,stage:"cover",win:null,P:[],raf:0,lastSnd:0};
+var SC={ref:null,uid:"",t:{},ok:false,err:false,pool:null,pRef:null,busy:false,tm:null,gen:0,T:[],res:null,stage:"cover",win:null,P:[],raf:0,lastSnd:0,ig:{},gd:null,gi:null,gn:0};
 function scrSnd(k){try{SFXC.play(k)}catch(e){}}
 function scrMix(ts){return ((Math.floor(+ts)||0)%SCR_N)*SCR_K%SCR_N}
 function scrFind(pool,ts){var r=scrMix(ts),k;for(k in pool)if(r>=pool[k].a&&r<pool[k].b)return k;return ""}
@@ -5024,7 +5044,7 @@ function scrStart(){
 function scrStop(){
   if(SC.ref){SC.ref.off();SC.ref=null}if(SC.pRef){SC.pRef.off();SC.pRef=null}clearInterval(SC.tm);
   SC.t={};SC.ok=SC.err=false;SC.pool=null;SC.uid="";SC.res=null;SC.busy=false;
-  var d=$("scrDlg");if(d&&d.open)d.close();var p=$("scrPop");if(p)p.className="";scrUi();
+  var d=$("scrDlg");if(d&&d.open)d.close();scrGiftEnd();SC.ig={};scrUi();
 }
 /* bouton du menu, bandeau d'accueil et couverture du ticket */
 function scrUi(){
@@ -5036,34 +5056,84 @@ function scrUi(){
 }
 document.addEventListener("click",function(e){if(e.target.closest&&e.target.closest("[data-scr]"))scrOpen()});
 
-/* ---- Prévenir le joueur : dans son jeu s'il joue, sinon petite carte sur l'accueil. Une seule fois par ticket. ---- */
+/* ---- Prévenir le joueur : GROSSE pop-up « ticket reçu ». Une seule fois par ticket. ----
+   Sur le site : plein écran, par-dessus tout (même la boutique ou le panel), avec « Gratter maintenant ».
+   En pleine partie : grande annonce par-dessus le jeu, qui ne prend ni les clics ni le clavier (sinon on perdrait la partie),
+   puis la pop-up plein écran s'ouvre dès le retour sur le site (SC.ig = déjà annoncés en jeu, scrSeen = déjà vus sur le site). */
+var SCG_CSS='.melecGift{all:initial;position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;box-sizing:border-box!important;border-radius:0!important;background:none!important;color:#fff!important;font:600 18px/1.4 Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif!important;text-align:center!important;z-index:2147483640!important;outline:0!important}'
+ +'.melecGift:not([open]):not(:popover-open):not(.on){display:none!important}.melecGift *{box-sizing:border-box!important}'
+ +'.melecGift.dl{background:radial-gradient(circle at 50% 42%,#8d1228 0,#3a0711 48%,#0d0205 100%)!important;animation:gfIn .25s ease-out}.melecGift.dl::backdrop{background:#0d0205!important}.melecGift.ig::backdrop{background:none!important}.melecGift.ig,.melecGift.ig *{pointer-events:none!important}'
+ +'.melecGift .gY{position:absolute;left:50%;top:40%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;background:repeating-conic-gradient(rgba(255,212,94,.2) 0 9deg,transparent 9deg 22.5deg);-webkit-mask:radial-gradient(circle,#000 5%,transparent 52%);mask:radial-gradient(circle,#000 5%,transparent 52%);animation:gfSpin 30s linear infinite}.melecGift.ig .gY{display:none}'
+ +'.melecGift .gB{position:absolute;left:50%;top:50%;width:min(680px,94vw);transform:translate(-50%,-50%)}'
+ +'.melecGift.ig .gB{top:5vh;width:min(600px,92vw);transform:translate(-50%,0);padding:14px 22px 20px;border-radius:26px;background:linear-gradient(120deg,rgba(107,13,29,.95),rgba(163,23,44,.95) 60%,rgba(168,72,15,.95));border:4px solid #ffd45e;box-shadow:0 24px 80px rgba(0,0,0,.7),0 0 60px rgba(255,190,60,.4);animation:gfDrop .5s cubic-bezier(.2,1.4,.4,1)}'
+ +'.melecGift.ig.out .gB{opacity:0;transform:translate(-50%,-40px) scale(.9);transition:opacity .35s,transform .35s}'
+ +'.melecGift .gT{position:relative;height:min(270px,36vh);display:grid;grid-template-rows:100%;justify-items:center}.melecGift.ig .gT{height:min(130px,18vh)}'
+ +'.melecGift .gT svg{grid-area:1/1;display:block;width:auto;height:100%;max-width:86vw;filter:drop-shadow(0 18px 26px rgba(0,0,0,.5))}.melecGift .gT i{grid-area:1/1;height:100%;display:block;animation:gfTk .7s cubic-bezier(.2,1.3,.4,1) backwards}'
+ +'.melecGift .gT i:nth-child(1):not(:last-child){transform:translateX(-22%) rotate(-13deg) scale(.86)}.melecGift .gT i:nth-child(2):not(:last-child){transform:translateX(22%) rotate(13deg) scale(.86)}.melecGift .gT i:last-child{animation:gfTk .7s .12s cubic-bezier(.2,1.3,.4,1) backwards,gfSw 2.4s 1s ease-in-out infinite}'
+ +'.melecGift .gT em{position:absolute;left:calc(50% + min(92px,13vh));top:4%;padding:4px 14px;border-radius:99px;background:#ffd45e;color:#5a0816;font:900 clamp(20px,4vh,30px)/1.25 system-ui,sans-serif;box-shadow:0 6px 16px rgba(0,0,0,.45);animation:gfPop .4s .7s cubic-bezier(.2,1.7,.4,1) backwards}.melecGift.ig .gT em{font-size:20px;left:calc(50% + min(48px,7vh))}'
+ +'.melecGift .gH{margin:10px 0 0;font-weight:900;font-size:clamp(30px,6.2vw,54px);line-height:1.08;color:#ffe58a;text-shadow:0 3px 0 #5a0816,0 10px 30px rgba(0,0,0,.5);text-wrap:balance;animation:gfPop .45s .4s cubic-bezier(.2,1.6,.4,1) backwards}.melecGift.ig .gH{margin-top:4px;font-size:clamp(22px,4.4vw,34px)}'
+ +'.melecGift .gP{margin:14px auto 0;max-width:460px;text-wrap:balance;font-size:18px;color:#ffe9c9}.melecGift.ig .gP{margin-top:6px;font-size:15.5px}'
+ +'.melecGift .gA{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:26px 0 0}.melecGift button{all:unset;box-sizing:border-box;padding:17px 32px;border-radius:16px;font:900 20px/1.2 Inter,system-ui,sans-serif;cursor:pointer;color:#3a0710;background:linear-gradient(180deg,#ffe58a,#ffb21f);box-shadow:0 6px 0 #a8600a,0 16px 34px rgba(0,0,0,.45)}.melecGift button:active{transform:translateY(3px)}.melecGift button:focus-visible{outline:3px solid #fff;outline-offset:3px}.melecGift button.l{background:rgba(0,0,0,.35);color:#ffe3ad;box-shadow:inset 0 0 0 2px rgba(255,227,173,.5);font-size:17px}.melecGift button:disabled{cursor:default}'
+ +'@keyframes gfIn{from{opacity:0}}@keyframes gfSpin{to{transform:rotate(360deg)}}@keyframes gfDrop{from{opacity:0;transform:translate(-50%,-130%)}}@keyframes gfTk{from{opacity:0;transform:translateY(-70vh) rotate(-50deg)}}@keyframes gfSw{25%{transform:rotate(-5deg) scale(1.03)}75%{transform:rotate(5deg) scale(1.03)}}@keyframes gfPop{from{opacity:0;transform:scale(.4)}}'
+ +'@media(prefers-reduced-motion:reduce){.melecGift,.melecGift *{animation:none!important;transition:none!important}}.melecGift.lt .gY,.melecGift.lt .gT i:last-child{animation:none}';
 function scrSeen(v){var k="melec_scr_seen_"+SC.uid;try{if(v)localStorage.setItem(k,JSON.stringify(v));else return JSON.parse(localStorage.getItem(k)||"[]")||[]}catch(e){return SC.seen||[]}SC.seen=v}
+function scrGiftHtml(n,gift,ig){
+  var k=Math.min(3,n),t="";while(k--)t+="<i>"+scrTicketSvg(240)+"</i>";
+  return '<div class="gY"></div><div class="gB"><div class="gT">'+t+(n>1?"<em>× "+n+"</em>":"")+'</div><div class="gH">'+(gift?"Tu as reçu "+(n>1?n+" tickets":"un ticket")+" à gratter !":"Ton ticket de la semaine est arrivé !")+'</div><div class="gP">'
+    +(ig?(n>1?"Ils t’attendent":"Il t’attend")+" sur l’accueil. Finis ta partie !":(gift?"Cadeau d’un admin ! ":"")+"Une icône au hasard se cache "+(n>1?"dans chacun.":"dedans."))+'</div>'
+    +(ig?"":'<div class="gA"><button type="button" data-g="go" disabled>🎫 Gratter maintenant</button><button type="button" class="l" data-g="no" disabled>Plus tard</button></div>')+'</div>';
+}
+function scrGiftCss(D){if(!D.getElementById("melecGiftCss")){var s=D.createElement("style");s.id="melecGiftCss";s.textContent=SCG_CSS;(D.head||D.documentElement).appendChild(s)}}
+function scrGiftEnd(){clearTimeout(SC.gt);if(SC.gd){var d=SC.gd;SC.gd=null;try{if(d.open)d.close()}catch(e){}d.remove()}if(SC.gi){try{SC.gi.remove()}catch(e){}SC.gi=null}}
+/* plein écran, sur le site */
+function scrGift(n,gift){
+  if(SC.gd){n+=SC.gn;gift=gift||SC.gg}scrGiftEnd();SC.gn=n;SC.gg=gift;scrGiftCss(document);
+  var d=document.createElement("dialog");SC.gd=d;d.className="melecGift dl"+(bpLite()?" lt":"");d.tabIndex=-1;d.setAttribute("aria-label","Ticket à gratter reçu");d.innerHTML=scrGiftHtml(n,gift,false);document.body.appendChild(d);
+  d.addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b||b.disabled)return;var go=b.getAttribute("data-g")==="go";scrGiftEnd();if(go){scrOpen();scrGo()}});
+  /* boutons actifs après un instant : une touche ou un clic déjà partis ne la ferment pas sans qu'on l'ait vue */
+  d.addEventListener("cancel",function(e){e.preventDefault();if(!d.querySelector("button").disabled)scrGiftEnd()});
+  try{d.showModal();d.focus()}catch(e){scrGiftEnd();return false}
+  SC.gt=setTimeout(function(){[].forEach.call(d.querySelectorAll("button"),function(b){b.disabled=false})},700);
+  scrSnd("whoosh");setTimeout(function(){if(SC.gd===d)scrSnd("win")},450);return true;
+}
+/* en grand par-dessus le jeu, sans gêner les commandes */
+function scrGiftGame(W,n,gift){
+  if(SC.gi){try{SC.gi.remove()}catch(e){}}
+  var D=W.document,d=D.createElement("div");SC.gi=d;scrGiftCss(D);d.className="melecGift ig on"+(bpLite()?" lt":"");d.setAttribute("role","status");d.innerHTML=scrGiftHtml(n,gift,true);
+  if(d.showPopover)d.setAttribute("popover","manual");D.body.appendChild(d);igTop(d);scrSnd("win");
+  W.setTimeout(function(){d.classList.add("out")},5200);W.setTimeout(function(){d.remove();if(SC.gi===d)SC.gi=null},5600);
+}
 function scrNotify(){
   if(!me||!SC.ok||sessDead||SC.busy)return;
   var ks=scrKeys(),seen=scrSeen(),nw=ks.filter(function(k){return seen.indexOf(k)<0});if(!nw.length)return;
-  var n=nw.length,t=n>1?n+" tickets à gratter t’attendent !":"Un ticket à gratter t’attend !",W=igWin(),d=$("scrDlg");
+  var isG=function(k){return k.indexOf("free@")!==0},W=igWin(),d=$("scrDlg");
   if(d&&d.open){scrSeen(ks);return}
   if(W){
-    scrSeen(ks);igAdd(W,'<span class="igA">'+scrTicketSvg(22)+'</span><span class="igT"><b>'+t+'</b>Il'+(n>1?"s sont":" est")+' sur l’accueil : finis ta partie tranquillement.</span>',null,12000,"hit");
-    scrSnd("coin");return;
+    var a=nw.filter(function(k){return !SC.ig[k]});if(!a.length)return;a.forEach(function(k){SC.ig[k]=1});
+    try{scrGiftGame(W,a.length,a.some(isG))}catch(e){}return;
   }
-  if(menuBusy()||document.querySelector("dialog[open]")||($("bpUp")&&$("bpUp").className==="on"))return; /* réessayé chaque seconde */
-  scrSeen(ks);
-  var p=$("scrPop");if(!p){p=document.createElement("div");p.id="scrPop";p.setAttribute("role","status");document.body.appendChild(p);p.addEventListener("click",function(e){p.className="";if(!e.target.closest("[data-x]"))scrOpen()})}
-  p.innerHTML='<button type="button" data-x="1" aria-label="Fermer">✕</button>'+scrTicketSvg(74)+'<div><b>'+t+'</b><span>Clique pour gratter</span></div>';
-  void p.offsetWidth;p.className="on";clearTimeout(SC.pt);SC.pt=setTimeout(function(){p.className=""},9000);scrSnd("coin");
+  if(menuBusy()||document.querySelector("#tomDlg[open],.melecBig[open]"))return; /* réessayé chaque seconde */
+  if(scrGift(nw.length,nw.some(isG)))scrSeen(ks);
 }
 
 /* ---- Serveur : tirer puis encaisser ---- */
+/* Ticket truqué (blague d'un admin) : son identifiant contient l'icône choisie, « fk » + 7 caractères + icône.
+   Il se gratte comme un vrai mais n'écrit ni icône ni XP : la fin révèle que c'était un faux. */
+function scrFake(id){var m=/^fk[a-z0-9]{7}([a-z0-9]{2,20})$/.exec(id||"");return m?m[1]:""}
+function scrClaimFake(uid,id,ts,ic,tries){
+  var b="scratch/"+uid+"/",R={icon:ic,fake:true,dup:false,h:0,ts:ts},up={};up[b+"t/"+id]=-ts;up[b+"c"]=id;
+  return db.ref(b+"t/"+id).once("value").then(function(s){if(s.val()===-ts)return R;return db.ref().update(up).then(function(){return R})})
+    .catch(function(e){if(tries>=2)throw e;return scrWait(900).then(function(){return scrClaimFake(uid,id,ts,ic,tries+1)})});
+}
 function scrWait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function scrDraw(){
-  var ks=scrKeys(),uid=SC.uid;if(!ks.length)return Promise.reject({m:"Tu n’as pas de ticket pour le moment."});
-  if(!SC.pool)return Promise.reject({m:"Ticket gardé : il s’active dès qu’un admin vient."});
+  var ks=scrKeys(),uid=SC.uid;if(!ks.length)return Promise.reject({m:"Tu n’as pas de ticket pour le moment."});var fk=scrFake(scrId(ks[0]));
+  if(!SC.pool&&!fk)return Promise.reject({m:"Ticket gardé : il s’active dès qu’un admin vient."});
   var id=scrId(ks[0]),r=db.ref("scratch/"+uid+"/t/"+id);
   /* compte tout neuf : la fiche doit exister (pseudo + xp) pour recevoir une icône */
-  var pre=(meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():db.ref("users/"+uid).once("value").then(function(s){var d=s.val()||{};if(d.pseudo&&d.xp!=null)return;var u={pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0};if(typeof d.xt!=="number")u.xt=firebase.database.ServerValue.TIMESTAMP;return db.ref("users/"+uid).update(u)});
+  var pre=(fk||meData&&meData.pseudo&&meData.xp!=null)?Promise.resolve():db.ref("users/"+uid).once("value").then(function(s){var d=s.val()||{};if(d.pseudo&&d.xp!=null)return;var u={pseudo:d.pseudo||me.pseudo,xp:d.xp!=null?d.xp:0};if(typeof d.xt!=="number")u.xt=firebase.database.ServerValue.TIMESTAMP;return db.ref("users/"+uid).update(u)});
   return pre.then(function(){if(!(SC.t[id]>1))return r.set(firebase.database.ServerValue.TIMESTAMP)}).then(function(){return r.once("value")}).then(function(s){
-    var ts=+s.val()||0;if(!(ts>1))throw {m:"Ce ticket vient d’être gratté ailleurs."};return scrClaim(uid,id,ts,0);
+    var ts=+s.val()||0;if(!(ts>1))throw {m:"Ce ticket vient d’être gratté ailleurs."};return fk?scrClaimFake(uid,id,ts,fk,0):scrClaim(uid,id,ts,0);
   });
 }
 function scrClaim(uid,id,ts,tries){
@@ -5080,7 +5150,7 @@ function scrClaim(uid,id,ts,tries){
     return db.ref().update(up).then(function(){return SC.last});
   }).catch(function(e){if((e&&e.m)||tries>=2)throw e;return scrWait(900).then(function(){return scrClaim(uid,id,ts,tries+1)})});
 }
-function scrResTxt(o){var n=avatarById(o.icon).name;return o.dup?"🎫 Ticket : « "+n+" », déjà à toi. +"+o.h+" XP à dépenser !":"🎫 Ticket : tu as gagné l’icône « "+n+" » !"}
+function scrResTxt(o){if(o.fake)return "🎭 C’était un faux ticket ! Un admin t’a bien eu.";var n=avatarById(o.icon).name;return o.dup?"🎫 Ticket : « "+n+" », déjà à toi. +"+o.h+" XP à dépenser !":"🎫 Ticket : tu as gagné l’icône « "+n+" » !"}
 
 /* ---- Fenêtre ---- */
 function scrDlgEl(){
@@ -5106,7 +5176,7 @@ function scrFit(){
 }
 function scrOpen(){
   if(!me){toast("Connecte-toi pour gratter un ticket.");openAuth("login");return}
-  var p=$("scrPop");if(p)p.className="";
+  scrGiftEnd();
   var d=scrDlgEl();if(d.open)return;
   d.classList.toggle("lt",bpLite());d.classList.remove("mv");scrReset();SC.stage="cover";SC.res=null;SC.msg="";scrFit();
   try{d.showModal()}catch(e){return}
@@ -5114,7 +5184,7 @@ function scrOpen(){
 }
 function scrReset(){
   SC.gen++;SC.T.forEach(clearTimeout);SC.T=[];SC.win=null;SC.on=false;var d=$("scrDlg");if(!d)return;
-  d.className=d.className.replace(/\b(sus|boom|flip|shk|scr|r-\w+)\b/g,"").trim();d.querySelector(".skAll").hidden=true;d.querySelector(".skLive").textContent="";d.__h="";
+  d.className=d.className.replace(/\b(sus|boom|flip|shk|scr|won|glt|torn|r-\w+)\b/g,"").trim();d.querySelector(".skAll").hidden=true;d.querySelector(".skLive").textContent="";[].forEach.call(d.querySelectorAll(".skTear"),function(e){e.remove()});d.__h="";
 }
 function scrLater(f,ms){var g=SC.gen;SC.T.push(setTimeout(function(){if(g===SC.gen)f()},ms))}
 /* couverture : ticket fermé, chances, ou compte à rebours du prochain ticket gratuit */
@@ -5129,7 +5199,7 @@ function scrCover(){
   var a=(SC.busy?'<button type="button" class="btn skGo" disabled>Ton ticket arrive…</button>':n?'<button type="button" class="btn skGo" data-k="go">Gratter mon ticket</button>':'')+(msg?'<p class="skMsg">'+msg+'</p>':'')+(n?'':'<p class="skMsg sm">1 ticket gratuit par semaine, et parfois des cadeaux pendant les événements.</p>');
   var key=h+a;if(d.__h===key)return;d.__h=key;d.querySelector(".skFr").innerHTML=h;d.querySelector(".skAct").innerHTML=a;d.querySelector(".skT").classList.toggle("none",!n&&!SC.busy);
 }
-function scrOpenMark(r){try{if(r)localStorage.setItem("melec_scr_open",JSON.stringify({u:SC.uid,icon:r.icon,dup:r.dup,h:r.h}));else localStorage.removeItem("melec_scr_open")}catch(e){}}
+function scrOpenMark(r){try{if(r)localStorage.setItem("melec_scr_open",JSON.stringify({u:SC.uid,icon:r.icon,dup:r.dup,h:r.h,fake:r.fake}));else localStorage.removeItem("melec_scr_open")}catch(e){}}
 function scrGo(){
   if(SC.busy||SC.stage!=="cover")return;var d=$("scrDlg"),g=SC.gen,uid=SC.uid;SC.busy=true;SC.msg="";scrCover();d.classList.add("shk");scrSnd("whoosh");
   var slow=setTimeout(function(){if(SC.busy)SC.msg="Connexion lente… ton ticket est gardé."},7000);
@@ -5233,11 +5303,12 @@ function scrSuspense(){
 }
 function scrReveal(){
   var d=$("scrDlg"),r=SC.res,a=avatarById(r.icon),R=SCR_R[SC.rk],ic=d.querySelector(".skIc"),b=ic.getBoundingClientRect(),cx=b.left+b.width/2,cy=b.top+b.height/2;
-  SC.stage="done";scrOpenMark(null);d.classList.remove("sus");d.classList.add("boom","won");ic.className="skIc in";ic.style.filter="";
+  SC.stage=r.fake?"fake":"done";if(!r.fake)scrOpenMark(null);d.classList.remove("sus");d.classList.add("boom","won");ic.className="skIc in";ic.style.filter="";
   scrBurst(cx,cy,[0,40,70,110,170,240][R[1]],SC.rk==="myth"?BP_RCOL.myth:[R[2],"#ffffff","#ffd45e"]);
   if(R[1]>3){scrSnd("boom");scrSnd("fanfare");scrLater(function(){scrBurst(cx,cy,120,BP_RCOL[SC.rk])},450)}else scrSnd(R[1]>2?"levelup":"win");
   scrLater(function(){d.classList.remove("boom")},420);
   scrHint('<b class="skNm">'+esc(a.name)+'</b><span class="skRl">'+R[0]+'</span>');
+  if(r.fake){d.querySelector(".skAct").innerHTML='<p class="skWin">Nouvelle icône débloquée !</p>';scrLater(scrFakeEnd,bpRM()?1200:2100);return}
   d.querySelector(".skLive").textContent=scrResTxt(r);
   if(!r.dup){scrActs('<p class="skWin">Nouvelle icône débloquée !</p>');return}
   scrLater(function(){d.querySelector(".skDp").classList.add("on");scrSnd("act")},650);
@@ -5245,6 +5316,23 @@ function scrReveal(){
     scrActs('<p class="skWin"><b class="skPl">+0 XP</b> à dépenser</p>');scrSnd("coin");
     var e=d.querySelector(".skPl"),t0=performance.now(),g=SC.gen,du=bpRM()?1:900;(function f(t){if(g!==SC.gen)return;var k=Math.min(1,Math.max(0,(t-t0)/du));e.textContent="+"+Math.round(r.h*(1-Math.pow(1-k,3)))+" XP";if(k<1)requestAnimationFrame(f);else{scrSnd("buy");var q=e.getBoundingClientRect();scrBurst(q.left+q.width/2,q.top,30,["#ffd45e","#ffb21f","#ffffff"])}})(t0);
   },1150);
+}
+/* fin d'un ticket truqué : le ticket bugue, coup de tampon, il se déchire et le bouffon apparaît */
+var SCR_JOKER='<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#1d1433" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"><path d="M32 56Q8 52 9 28q14 0 25 13Q40 14 60 9q20 5 26 32 11-13 25-13 1 24-23 28Z" fill="#8f3bff"/><path d="M60 9q20 5 26 32 11-13 25-13 1 24-23 28H60Z" fill="#17c3b2"/><circle cx="9" cy="28" r="6" fill="#ffd45e"/><circle cx="60" cy="9" r="6" fill="#ffd45e"/><circle cx="111" cy="28" r="6" fill="#ffd45e"/><circle cx="60" cy="76" r="33" fill="#ffd45e"/><path d="M27 57q33-13 66 0l-3 9q-30-11-60 0Z" fill="#ff3b5c"/><path d="M38 76q6-8 13 0M69 76q7-8 13 0" fill="none" stroke-width="4"/><path d="M39 84h42q-2 21-21 21T39 84Z" fill="#7d0c20"/><path d="M50 99q10-9 20 0-4 6-10 6t-10-6Z" fill="#ff7a9c" stroke="none"/></g><circle cx="35" cy="86" r="4.500" fill="#ff8a5c" opacity=".8"/><circle cx="85" cy="86" r="4.500" fill="#ff8a5c" opacity=".8"/></svg>';
+function scrFakeEnd(){
+  var d=$("scrDlg"),q=bpRM(),S=d.querySelector(".skS"),bk=d.querySelector(".skBk");
+  d.querySelector(".skAct").innerHTML="";d.classList.remove("boom");d.classList.add("glt");scrHint("<b>Attends… quoi ?!</b>");scrSnd("glitch");
+  scrLater(function(){
+    var t=document.createElement("div"),h='';t.className="skTear";
+    ["a","b"].forEach(function(c){var x=bk.cloneNode(true);x.className="skBk "+c;t.appendChild(x)});
+    h=document.createElement("div");h.className="skFk";h.innerHTML=SCR_JOKER+'<b>FAUX TICKET</b>';t.appendChild(h);S.insertBefore(t,d.querySelector(".skAct"));
+    d.classList.remove("glt");d.classList.add("boom");scrSnd("boom");
+  },q?100:950);
+  scrLater(function(){d.classList.remove("boom","won");d.classList.add("torn");scrSnd("rip");var b=d.querySelector(".skTear").getBoundingClientRect();scrBurst(b.left+b.width/2,b.top+b.height/2,110,["#c91a35","#7d0c20","#fff4dc","#ffd45e"])},q?200:1900);
+  scrLater(function(){
+    SC.stage="done";scrOpenMark(null);scrSnd("wah");var t=scrResTxt(SC.res);d.querySelector(".skLive").textContent=t;var n=scrKeys().length;
+    d.querySelector(".skAct").innerHTML='<p class="skWin">C’était un faux ticket !</p><p class="skMsg sm">Un admin t’a bien eu. Pas d’icône cette fois, mais tu n’as rien perdu.</p><div class="skRow">'+(n?'<button type="button" class="btn skGo" data-k="next">Ticket suivant ('+n+')</button>':'<button type="button" class="btn skGo" data-k="close">Bien joué…</button>')+'</div>';
+  },q?300:2500);
 }
 function scrActs(h){
   var d=$("scrDlg"),r=SC.res,n=scrKeys().length;
@@ -5274,17 +5362,19 @@ function scrFx(){
 /* ---- Admin : donner des tickets (à tous, aux joueurs en ligne ou à des joueurs précis) ----
    Un ticket donné = scratch/<uid>/t/<id> = 1. Tout l'envoi part en une seule écriture : tout le monde le reçoit, ou personne.
    Les identifiants sont choisis AVANT l'envoi et gardés si l'on doit réessayer : un double clic ou une coupure ne donne jamais deux fois. */
-var SG={who:"all",sel:{},n:1,id:"",busy:false,all:null};
+var SG={who:"all",sel:{},n:1,id:"",busy:false,fake:false,icon:"",view:"give"};
 function scrNewId(){var o="",A="abcdefghijkmnpqrstuvwxyz23456789",v=new Uint32Array(6);try{crypto.getRandomValues(v)}catch(e){for(var j=0;j<6;j++)v[j]=Math.random()*4294967296}for(var i=0;i<6;i++)o+=A.charAt(v[i]%A.length);return "g"+Math.floor(srvNow()).toString(36)+o}
 function scrRowsOk(){return admRows().filter(function(r){return r.exists&&!r.ban})}
 function scrTargets(){var R=scrRowsOk();return SG.who==="all"?R:SG.who==="on"?R.filter(function(r){return r.on}):R.filter(function(r){return SG.sel[r.uid]})}
-function scrSend(list,n,id){
-  var up={};list.forEach(function(u){for(var i=1;i<=n;i++)up["scratch/"+u+"/t/"+id+"n"+i]=1});return db.ref().update(up);
+function scrSend(list,n,id,ic){
+  var up={};list.forEach(function(u){for(var i=1;i<=n;i++)up["scratch/"+u+"/t/"+(ic?"fk"+id.slice(-6)+"abcdefghij".charAt(i-1)+ic:id+"n"+i)]=1});return db.ref().update(up);
 }
 function scrGMsg(t,bad){var m=$("sgMsg");m.textContent=t;m.className="admMsg"+(bad?" bad":"")}
 function scrAdmOpen(){
   var v=$("admVW");
-  if(!v.__ok){v.__ok=1;v.innerHTML='<div class="aCols"><section class="prSec"><div class="prh">🎫 Donner des tickets</div><p class="muted prHelp">Chaque ticket contient une icône de la boutique au hasard. Les joueurs connectés sont prévenus tout de suite, même en pleine partie ; les autres à leur prochaine visite.</p>'
+  if(!v.__ok){v.__ok=1;v.innerHTML='<div class="aSeg" id="sgView"><button type="button" data-v="give">🎁 Donner</button><button type="button" data-v="stat">📊 Statistiques</button></div><div id="sgStat" hidden></div><div class="aCols" id="sgGive"><section class="prSec"><div class="prh">🎫 Donner des tickets</div><p class="muted prHelp">Chaque ticket contient une icône de la boutique au hasard. Les joueurs connectés sont prévenus tout de suite, même en pleine partie ; les autres à leur prochaine visite.</p>'
+    +'<div class="aSeg" id="sgKind"><button type="button" data-f="0">🎫 Vrai ticket</button><button type="button" data-f="1">🎭 Ticket truqué</button></div>'
+    +'<div class="sgFx" id="sgFx" hidden><p class="muted prHelp">Le joueur gratte et croit gagner l’icône que tu choisis, puis le ticket se déchire : c’était un faux ! Il ne gagne et ne perd rien.</p><div class="sgCur" id="sgCur"></div><input id="sgIq" type="text" maxlength="30" placeholder="Rechercher une icône…" autocomplete="off" aria-label="Rechercher une icône"><div id="sgIcs"></div></div>'
     +'<div class="aSeg" id="sgWho"><button type="button" data-w="all">👥 Tous</button><button type="button" data-w="on">🟢 En ligne</button><button type="button" data-w="sel">🎯 Précis</button></div>'
     +'<div id="sgPick" hidden><input id="sgQ" type="text" maxlength="40" placeholder="Rechercher un pseudo…" autocomplete="off" aria-label="Rechercher un joueur"><div id="sgChips"></div><div id="sgList"></div></div>'
     +'<div class="sgN"><span>Tickets par joueur</span><button type="button" class="btn sm" data-d="-1" aria-label="Moins">−</button><b id="sgNb">1</b><button type="button" class="btn sm" data-d="1" aria-label="Plus">+</button></div>'
@@ -5292,20 +5382,31 @@ function scrAdmOpen(){
     +'<section class="prSec"><div class="prh">📋 Tickets chez les joueurs <button class="btn sm" id="sgRe" type="button" title="Actualiser">🔄</button></div><p class="muted prHelp">Pour retirer des tickets pas encore grattés : ouvre sa fiche (clique sur son pseudo).</p><div id="sgTb"></div></section></div>';
     v.addEventListener("click",function(e){
       var b=e.target.closest("button");if(!b||SG.busy)return;
-      if(b.dataset.w){SG.who=b.dataset.w;SG.id="";scrAdmDraw()}
+      if(b.dataset.v){SG.view=b.dataset.v;scrAdmDraw();if(SG.view==="stat")scrAdmStats()}
+      else if(b.dataset.f){SG.fake=b.dataset.f==="1";SG.id="";scrAdmDraw()}
+      else if(b.dataset.ic){SG.icon=b.dataset.ic;SG.id="";scrAdmIcons();scrAdmDraw(true)}
+      else if(b.dataset.w){SG.who=b.dataset.w;SG.id="";scrAdmDraw()}
       else if(b.dataset.d){SG.n=Math.max(1,Math.min(10,SG.n+ +b.dataset.d));SG.id="";scrAdmDraw()}
       else if(b.dataset.rm){delete SG.sel[b.dataset.rm];SG.id="";scrAdmDraw()}
       else if(b.dataset.open)admOpenPlayer(b.dataset.open,"c");
-      else if(b.id==="sgRe")scrAdmStats();else if(b.id==="sgGo")scrAdmSend();
+      else if(b.id==="sgRe"||b.id==="sgRe2")scrAdmStats();else if(b.id==="sgGo")scrAdmSend();
     });
     v.addEventListener("change",function(e){var u=e.target.getAttribute&&e.target.getAttribute("data-u");if(!u)return;if(e.target.checked)SG.sel[u]=1;else delete SG.sel[u];SG.id="";scrAdmDraw(true)});
-    $("sgQ").addEventListener("input",function(){scrAdmDraw()});
+    $("sgQ").addEventListener("input",function(){scrAdmDraw()});$("sgIq").addEventListener("input",scrAdmIcons);scrAdmIcons();
   }
   scrGMsg("");scrSync();scrAdmDraw();scrAdmStats();
+}
+/* icônes proposées pour un ticket truqué : toutes celles qui ont un prix, de la plus rare à la plus commune */
+function scrAdmIcons(){
+  var q=$("sgIq").value.trim().toLowerCase(),L=AVATARS.filter(function(a){return a.price>0&&(!q||a.name.toLowerCase().indexOf(q)>=0)}).sort(function(a,b){return b.price-a.price});
+  $("sgIcs").innerHTML=L.map(function(a){return '<button type="button" data-ic="'+a.id+'" title="'+esc(a.name)+' · '+avRar(a.price)[1]+'" aria-label="'+esc(a.name)+'" aria-pressed="'+(a.id===SG.icon)+'"'+(a.id===SG.icon?' class="on"':'')+'>'+avatarSvg(a.id,52)+'</button>'}).join("")||'<p class="aNone">Aucune icône trouvée.</p>';
 }
 function scrAdmDraw(keep){
   if(!$("admVW").__ok)return;var R=scrRowsOk(),on=R.filter(function(r){return r.on}).length,T=scrTargets(),c=T.length,sel=SG.who==="sel";
   [].forEach.call($("sgWho").children,function(b){var w=b.dataset.w;b.classList.toggle("on",w===SG.who);b.setAttribute("aria-pressed",w===SG.who);b.textContent=w==="all"?"👥 Tous ("+R.length+")":w==="on"?"🟢 En ligne ("+on+")":"🎯 Précis"+(Object.keys(SG.sel).length?" ("+Object.keys(SG.sel).length+")":"")});
+  [].forEach.call($("sgView").children,function(b){var o=b.dataset.v===SG.view;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});$("sgGive").hidden=SG.view!=="give";$("sgGive").style.display=SG.view==="give"?"":"none";$("sgStat").hidden=SG.view!=="stat";
+  [].forEach.call($("sgKind").children,function(b){var o=(b.dataset.f==="1")===SG.fake;b.classList.toggle("on",o);b.setAttribute("aria-pressed",o)});$("sgFx").hidden=!SG.fake;
+  var fi=SG.icon&&avatarById(SG.icon);$("sgCur").innerHTML=fi?avatarSvg(fi.id,54)+'<span><b>'+esc(fi.name)+'</b><small>'+avRar(fi.price)[1]+' · le joueur croira la gagner</small></span>':'<span><b>Choisis l’icône à cacher dedans</b></span>';
   $("sgPick").hidden=!sel;$("sgNb").textContent=SG.n;
   if(sel){
     $("sgChips").innerHTML=T.map(function(r){return '<button type="button" data-rm="'+esc(r.uid)+'" title="Retirer de la sélection">'+esc(r.pseudo)+' ✕</button>'}).join("");
@@ -5313,29 +5414,47 @@ function scrAdmDraw(keep){
       $("sgList").innerHTML=L.slice(0,80).map(function(r){return '<label><input type="checkbox" data-u="'+esc(r.uid)+'"'+(SG.sel[r.uid]?" checked":"")+'>'+avatarSvg((adm.users[r.uid]||{}).avatar,26)+'<b>'+esc(r.pseudo)+'</b><small>'+(r.on?"🟢 en ligne":r.xp+" XP")+'</small></label>'}).join("")+(m>80?'<p class="aNone">… et '+(m-80)+' autres : précise ta recherche.</p>':m?"":'<p class="aNone">Aucun joueur trouvé.</p>')}
   }
   $("sgSum").innerHTML=c?"<b>"+c+"</b> joueur"+(c>1?"s":"")+" × <b>"+SG.n+"</b> ticket"+(SG.n>1?"s":"")+" = <b>"+c*SG.n+"</b> ticket"+(c*SG.n>1?"s":""):sel?"Coche au moins un joueur.":"Aucun joueur.";
-  $("sgGo").disabled=SG.busy||!c;
+  $("sgGo").disabled=SG.busy||!c||(SG.fake&&!SG.icon);$("sgGo").textContent=SG.fake?"🎭 Envoyer le faux ticket":"🎫 Envoyer";
 }
 function scrAdmSend(){
-  if(!adm.on||!db||SG.busy)return;var who=SG.who;
+  if(!adm.on||!db||SG.busy)return;var who=SG.who,ic=SG.fake?SG.icon:"";if(SG.fake&&!ic)return;
   SG.busy=true;$("sgGo").disabled=true;scrGMsg("Préparation…");
   /* liste relue juste avant : un compte créé il y a une minute n'est pas oublié */
   (who==="all"?admUsers(true)||Promise.resolve():Promise.resolve()).then(function(){
     var T=scrTargets(),n=SG.n,c=T.length,nm=who==="sel"&&c<=3?T.map(function(r){return r.pseudo}).join(", "):c+" joueur"+(c>1?"s":"");
     if(!c)throw {m:"Aucun joueur à qui envoyer."};
-    if(!confirm("Donner "+n+" ticket"+(n>1?"s":"")+" à gratter à "+(who==="all"?"TOUS les joueurs ("+c+")":nm)+" ?"))throw {m:""};
+    if(!confirm("Donner "+n+(ic?" FAUX":"")+" ticket"+(n>1?"s":"")+(ic?" (« "+avatarById(ic).name+" »)":" à gratter")+" à "+(who==="all"?"TOUS les joueurs ("+c+")":nm)+" ?"))throw {m:""};
     if(!SG.id)SG.id=scrNewId();scrGMsg("Envoi…");
-    return scrSend(T.map(function(r){return r.uid}),n,SG.id).then(function(){SG.id="";if(who==="sel")SG.sel={};var t="🎫 "+n+" ticket"+(n>1?"s":"")+" envoyé"+(n>1?"s":"")+" à "+nm+".";scrGMsg(t);toast(t)});
+    return scrSend(T.map(function(r){return r.uid}),n,SG.id,ic).then(function(){SG.id="";if(who==="sel")SG.sel={};var t=(ic?"🎭 ":"🎫 ")+n+(ic?" faux":"")+" ticket"+(n>1?"s":"")+" envoyé"+(n>1?"s":"")+" à "+nm+".";scrGMsg(t);toast(t)});
   }).catch(function(e){scrGMsg(e&&e.m!=null?e.m:/permission/i.test((e&&(e.message||e.code))||"")?"Refusé par Firebase : règles des tickets non publiées, ou envoi déjà passé (actualise la liste à droite).":"Échec : "+((e&&e.message)||e)+". Tu peux réessayer sans risque de doublon.",true)})
     .then(function(){SG.busy=false;scrAdmDraw();scrAdmStats()});
 }
+/* Statistiques : tout est recalculé depuis les tickets eux-mêmes (heure du tirage → icône avec scratchPool).
+   Le ticket gratuit est réutilisé chaque semaine : seul son dernier tirage compte dans l'historique. */
 function scrAdmStats(){
   var b=$("sgTb");if(!b)return;
-  db.ref("scratch").once("value").then(function(s){
-    var v=s.val()||{},L=[],w=0,g=0;
-    Object.keys(v).forEach(function(u){var t=v[u].t||{},a=0,d=0;Object.keys(t).forEach(function(k){if(t[k]>=1)a++;else if(t[k]<0)d++});w+=a;g+=d;if(a||d)L.push({u:u,a:a,d:d,w:v[u].w})});
-    L.sort(function(x,y){return y.a-x.a||y.d-x.d});
-    b.innerHTML='<div class="sgK"><span><b>'+w+'</b>à gratter</span><span><b>'+g+'</b>grattés</span></div>'+(L.length?'<ul>'+L.slice(0,60).map(function(x){var p=(adm.users[x.u]||{}).pseudo;return '<li><button type="button" data-open="'+esc(x.u)+'">'+esc(p||"compte supprimé")+'</button><small>'+(x.w?'dernier gain : '+esc(avatarById(x.w).name):'')+'</small><em'+(x.a?' class="on"':'')+'>'+x.a+' 🎫</em></li>'}).join("")+'</ul>':'<p class="aNone">Aucun ticket pour l’instant.</p>');
-  },function(){b.innerHTML='<p class="aNone">Lecture refusée : les règles Firebase des tickets ne sont pas publiées.</p>'});
+  Promise.all([db.ref("scratch").once("value"),db.ref("scratchPool").once("value")]).then(function(a){
+    var v=a[0].val()||{},pool=a[1].val()||{},L=[],F=[],w=0,wf=0,g=0,f=0,day=864e5,now=srvNow();
+    Object.keys(v).forEach(function(u){var t=v[u].t||{},x={u:u,a:0,d:0,z:0,w:v[u].w};
+      Object.keys(t).forEach(function(k){var fk=scrFake(k);if(t[k]>=1){x.a++;w++;if(fk){x.z++;wf++}}else if(t[k]<0){x.d++;if(fk)f++;else g++;F.push({u:u,ts:-t[k],k:fk?"f":k==="free"?"w":"g",ic:fk||scrFind(pool,-t[k])})}});
+      if(x.a||x.d)L.push(x)});
+    L.sort(function(x,y){return y.a-x.a||y.d-x.d});F.sort(function(x,y){return y.ts-x.ts});
+    var nm=function(u){return esc((adm.users[u]||{}).pseudo||"compte supprimé")},n2=function(n){return n.toLocaleString("fr-FR")};
+    b.innerHTML='<div class="sgK"><span><b>'+n2(w)+'</b>à gratter'+(wf?" (dont "+wf+" 🎭)":"")+'</span><span><b>'+n2(g+f)+'</b>grattés</span></div>'+(L.length?'<ul>'+L.slice(0,60).map(function(x){return '<li><button type="button" data-open="'+esc(x.u)+'">'+nm(x.u)+'</button><small>'+(x.w?'dernier gain : '+esc(avatarById(x.w).name):'')+'</small><em'+(x.a?' class="on"':'')+'>'+x.a+' 🎫'+(x.z?' (dont '+x.z+' 🎭)':'')+'</em></li>'}).join("")+'</ul>':'<p class="aNone">Aucun ticket pour l’instant.</p>');
+    /* page Statistiques */
+    var R=F.filter(function(x){return x.k!=="f"&&x.ic}),d0=new Date(now);d0.setHours(0,0,0,0);var cr=0,B=[],i,mx=1,rc={},tot=R.length,ci={};
+    Object.keys(adm.users).forEach(function(u){cr+=+(adm.users[u]||{}).cred||0});
+    for(i=13;i>=0;i--){var s=new Date(d0);s.setDate(s.getDate()-i);var e=new Date(s);e.setDate(e.getDate()+1);var c=F.filter(function(x){return x.ts>=+s&&x.ts<+e}).length;mx=Math.max(mx,c);B.push({d:s,c:c})}
+    R.forEach(function(x){var k=avRar(avatarById(x.ic).price)[0];rc[k]=(rc[k]||0)+1;ci[x.ic]=(ci[x.ic]||0)+1});
+    var top=Object.keys(ci).sort(function(x,y){return ci[y]-ci[x]||avatarById(y).price-avatarById(x).price}).slice(0,6),mr=70;
+    Object.keys(SCR_R).forEach(function(k){if(tot)mr=Math.max(mr,(rc[k]||0)/tot*100)});
+    var pc=function(x){return x.toLocaleString("fr-FR",{maximumFractionDigits:1})+" %"},pl=L.filter(function(x){return x.d}).length;
+    $("sgStat").innerHTML='<div class="sgKs"><span><b>'+n2(g)+'</b>vrais tickets grattés</span><span><b>'+n2(B[13].c)+'</b>grattés aujourd’hui</span><span><b>'+n2(w)+'</b>en attente</span><span><b>'+n2(f)+'</b>faux tickets grattés</span><span><b>'+n2(pl)+'</b>joueur'+(pl>1?"s ont":" a")+' gratté</span><span><b>'+n2(cr)+'</b>XP rendus pour des doublons</span></div>'
+      +'<div class="aCols"><div><section class="prSec"><div class="prh">📅 Tickets grattés par jour <button class="btn sm" id="sgRe2" type="button" title="Actualiser">🔄</button></div><div class="sgBars">'+B.map(function(x){var t=x.d.toLocaleDateString("fr-FR",{weekday:"short",day:"numeric",month:"short"})+" : "+x.c;return '<div tabindex="0" aria-label="'+esc(t)+'"><i style="height:'+(x.c?Math.max(2,x.c/mx*100):0)+'%"></i><u>'+esc(t)+'</u></div>'}).join("")+'</div><div class="sgAx">'+B.map(function(x,i){return '<span>'+(i%3===1?x.d.getDate()+"/"+(x.d.getMonth()+1):"")+'</span>'}).join("")+'</div></section>'
+      +'<section class="prSec"><div class="prh">💎 Raretés obtenues</div><p class="muted prHelp">Barre : ce qui est vraiment sorti. Trait vertical : la chance prévue.</p>'+Object.keys(SCR_R).map(function(k){var p=tot?(rc[k]||0)/tot*100:0;return '<div class="sgRr" style="--rc:'+SCR_R[k][2]+'"><span><i></i>'+SCR_R[k][0]+'</span><div title="Prévu : '+pc(SCR_W[k])+'"><i style="width:'+(p/mr*100).toFixed(1)+'%"></i><u style="left:'+(SCR_W[k]/mr*100).toFixed(1)+'%"></u></div><em><b>'+n2(rc[k]||0)+'</b> · '+pc(p)+'</em></div>'}).join("")+'</section></div>'
+      +'<div><section class="prSec"><div class="prh">🕐 Derniers tickets grattés</div>'+(F.length?'<ul class="sgFd">'+F.slice(0,40).map(function(x){var a=x.ic?avatarById(x.ic):null;return '<li>'+(a?avatarSvg(a.id,34):"")+'<div><b>'+nm(x.u)+'</b><small>'+(a?esc(a.name)+" · "+avRar(a.price)[1]:"icône inconnue")+(x.k==="f"?" · 🎭 faux":x.k==="w"?" · gratuit":"")+'</small></div><time>'+new Date(x.ts).toLocaleString("fr-FR",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})+'</time></li>'}).join("")+'</ul>':'<p class="aNone">Personne n’a encore gratté de ticket.</p>')+'</section>'
+      +'<section class="prSec"><div class="prh">🏆 Icônes les plus sorties</div>'+(top.length?'<ul class="sgFd">'+top.map(function(k){var a=avatarById(k);return '<li>'+avatarSvg(k,34)+'<div><b>'+esc(a.name)+'</b><small>'+avRar(a.price)[1]+'</small></div><em>'+ci[k]+' fois</em></li>'}).join("")+'</ul>':'<p class="aNone">Rien pour l’instant.</p>')+'</section></div></div>';
+  }).catch(function(){b.innerHTML='<p class="aNone">Lecture refusée ou impossible. Réessaie avec 🔄.</p>';$("sgStat").innerHTML=b.innerHTML});
 }
 /* fiche d'un joueur : donner / retirer */
 var SF1={ref:null,uid:"",t:null,busy:false,id:""};
@@ -10148,6 +10267,9 @@ var NS={
   levelup:function(){[523,587,659,784,880,1047,1175,1319].forEach(function(f,i){tn(f,.14,"triangle",.2,i*.055);tn(f*2,.1,"sine",.06,i*.055)});chord([1047,1319,1568,2093],1,"sine",.1,.48);nz(.8,.1,.4,"highpass",6000)},
   sparkle:function(){sparkle(0,6)},
   scratch:function(){nz(.08,.13,0,"bandpass",2200+Math.random()*900,3600,.9)},
+  glitch:function(){for(var i=0;i<9;i++)tn(120+Math.random()*1500,.05,"square",.1,i*.09+Math.random()*.03);nz(.8,.1,0,"bandpass",900,4000,3)},
+  rip:function(){nz(.16,.35,0,"highpass",1500,5000);nz(.34,.4,.12,"bandpass",2600,900,.8)},
+  wah:function(){[[392,370],[349,330],[330,311],[294,196]].forEach(function(f,i){tn(f[0],i===3?.8:.24,"sawtooth",.15,i*.27,f[1])})},
   heart:function(){tn(78,.13,"sine",.75,0,46);tn(64,.16,"sine",.5,.14,40)}
 };
 function sparkle(at,n){for(var i=0;i<n;i++)tn(2000+Math.random()*2600,.09,"sine",.05,at+i*.06+Math.random()*.03)}
