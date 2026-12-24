@@ -324,7 +324,7 @@ kick (ajout) :
   }
 }
 
-=== 6. VERSION 3.5 : mentions dans le chat et sondages ===
+=== 6. VERSIONS 3.5 et 3.6 : mentions dans le chat et sondages (vote définitif) ===
 (à appliquer après les sections 1 à 5)
 
 users > .indexOn (modifié) :
@@ -418,7 +418,7 @@ pollVotes (ajout) :
   "$uid": {
     ".read": "auth != null && auth.uid === $uid",
     "$pid": {
-      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && root.child('polls').child($pid).child('end').val() > now",
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && !data.exists() && newData.exists() && root.child('polls').child($pid).child('end').val() > now",
       ".validate": "newData.isString() && newData.val().matches(/^[a-f]$/) && newData.val() !== data.val() && root.child('polls').child($pid).child('o').child(newData.val()).exists() && newData.parent().parent().parent().child('pollN').child($pid).child(newData.val()).val() === (root.child('pollN').child($pid).child(newData.val()).exists() ? root.child('pollN').child($pid).child(newData.val()).val() : 0) + 1 && (!data.exists() || newData.parent().parent().parent().child('pollN').child($pid).child(data.val()).val() === root.child('pollN').child($pid).child(data.val()).val() - 1)"
     }
   }

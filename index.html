@@ -1986,8 +1986,8 @@ html.v3 .gearwrap{flex:none}
 /* sondages */
 .pollHome{display:grid;gap:12px;margin:14px 0 0}.pollHome[hidden]{display:none}.poC{min-width:0;padding:16px 18px;border-radius:20px;border:1px solid var(--line2);background:var(--panel)}
 .poH{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted)}.poH small{flex:1;font-size:12.5px;font-weight:600}.poX{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 8px;margin:-6px -8px -6px 0;cursor:pointer}
-.poC h3{margin:8px 0 18px!important;font-size:19px;line-height:1.3;color:var(--text);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}.poC>.btn{margin-top:18px!important}.poC p{margin:10px 0 0;font-size:13px}
-.poO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px 10px}.poO .btn{white-space:normal;overflow-wrap:anywhere;min-height:46px;line-height:1.3}.poO .btn.on{border-color:var(--accent)}
+.poC h3{margin:8px 0 18px!important;font-size:19px;line-height:1.3;color:var(--text);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}.poV{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:18px}.poC .poV p{margin:0;flex:1 1 220px}.poC p{margin:10px 0 0;font-size:13px}
+.poO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px 10px}.poO .btn{white-space:normal;overflow-wrap:anywhere;min-height:46px;line-height:1.3}.poO .btn.on{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}
 .poB{display:grid;gap:8px}.poR{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 13px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--inset)}.poR i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.26;transition:width .5s}.poR span,.poR b{position:relative}.poR span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:14.5px}.poR em{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap}.poR b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.poR b small{margin-left:6px;font-size:12px;font-weight:600;color:var(--muted)}.poR.mine,.poR.win{border-color:var(--accent)}
 .poI{display:flex;gap:6px;margin:0 0 7px}.poI input{flex:1;min-width:0;width:100%}.poA{padding:14px 0;border-bottom:1px solid var(--line)}.poA:first-child{padding-top:0}.poA:last-child{border:0;padding-bottom:0}#admDlg .poA h4{margin:7px 0 10px;font-size:15.5px;color:var(--text);overflow-wrap:anywhere}.poA .admRow{margin-top:10px}#poAdd{justify-self:start;align-self:flex-start}
 /* petites fenêtres : déblocage, refus d'une idée, notification */
@@ -2121,7 +2121,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.5</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.6</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -7136,8 +7136,9 @@ function schHomeClock(now){
 /* ============ Sondages ============
    polls/<id> = {q, o:{a..f}, ts, end, by} ; pollVotes/<uid>/<id> = "a" (lisible par le joueur seul : vote anonyme) ;
    pollN/<id>/<réponse> = nombre de voix (lisible après avoir voté, une fois le sondage fini, ou par un admin).
-   Un vote et son compteur changent dans la même écriture, vérifiée par les règles. */
-var POLLS={},PV=null,PN={},pnR={},pollRef=null,pvRef=null,pollT0=0,pollBusy={},pollEd={},POLL_AFTER=2*864e5;
+   Un vote et son compteur changent dans la même écriture, vérifiée par les règles. Un vote est définitif : les résultats
+   ne s'affichent qu'après, et les règles refusent tout changement. */
+var POLLS={},PV=null,PN={},pnR={},pollRef=null,pvRef=null,pollT0=0,pollBusy={},pollPick={},POLL_AFTER=2*864e5;
 function pollStart(uid){
   pollStop();pollT0=srvNow();
   pollRef=db.ref("polls").orderByChild("end").startAt(pollT0-POLL_AFTER).limitToLast(6);
@@ -7148,7 +7149,7 @@ function pollStart(uid){
   },function(){});
   pvRef=db.ref("pollVotes/"+uid);pvRef.on("value",function(s){PV=s.val()||{};pollHome()},function(){});
 }
-function pollStop(){if(pollRef){pollRef.off();pollRef=null}if(pvRef){pvRef.off();pvRef=null}Object.keys(pnR).forEach(pnOff);POLLS={};PV=null;PN={};pollBusy={};pollEd={};pollHome()}
+function pollStop(){if(pollRef){pollRef.off();pollRef=null}if(pvRef){pvRef.off();pvRef=null}Object.keys(pnR).forEach(pnOff);POLLS={};PV=null;PN={};pollBusy={};pollPick={};pollHome()}
 function pollOpen(p){return p.end>srvNow()}
 /* compteurs : écoutés seulement quand on a le droit de les voir */
 function pnOff(k){if(pnR[k]){pnR[k].off();delete pnR[k]}}
@@ -7170,22 +7171,21 @@ function pollHome(){
   L.sort(function(a,b){var x=POLLS[a],y=POLLS[b];return (pollOpen(y)-pollOpen(x))||(!!PV[a]-!!PV[b])||y.ts-x.ts});L=L.slice(0,3);
   el.hidden=!L.length;
   setH(el,L.map(function(k){
-    var p=POLLS[k],mine=PV[k],op=pollOpen(p),see=!op||(mine&&!pollEd[k]);if(!op||mine)pnOn(k);
+    var p=POLLS[k],mine=PV[k],op=pollOpen(p),see=!op||!!mine;if(!op||mine)pnOn(k);
     return '<section class="poC" data-p="'+esc(k)+'"><div class="poH"><span>📊 Sondage</span><small>'+(op?'fin dans '+pollLeft(p):'terminé')+(see&&PN[k]?' · '+pollTot(k):'')+'</small>'+(see?'<button type="button" class="poX" data-ph aria-label="Masquer ce sondage" title="Masquer">✕</button>':'')+'</div><h3>'+esc(p.q)+'</h3>'
-      +(see?(PN[k]?pollBars(p,k,mine):'<p class="muted">Résultats en cours de chargement…</p>')+(op?'<button type="button" class="btn sm" data-pe>Changer mon vote</button>':'')
-      :'<div class="poO">'+Object.keys(p.o).map(function(o){return '<button type="button" class="btn'+(o===mine?' on':'')+'" data-po="'+o+'"'+(pollBusy[k]?' disabled':'')+'>'+esc(p.o[o])+(o===mine?' ✓':'')+'</button>'}).join("")+'</div><p class="muted">'+(mine?'Choisis ta nouvelle réponse, ou touche ton vote actuel pour le garder.':'Vote anonyme. Les résultats s’affichent dès que tu as voté.')+'</p>')+'</section>'}).join(""));
+      +(see?(PN[k]?pollBars(p,k,mine):'<p class="muted">Résultats en cours de chargement…</p>')
+      :'<div class="poO" role="radiogroup" aria-label="'+esc(p.q)+'">'+Object.keys(p.o).map(function(o){var c=pollPick[k]===o;return '<button type="button" role="radio" aria-checked="'+c+'" class="btn'+(c?' on':'')+'" data-po="'+o+'"'+(pollBusy[k]?' disabled':'')+'>'+(c?'✓ ':'')+esc(p.o[o])+'</button>'}).join("")+'</div><div class="poV"><button type="button" class="btn primary" data-pv'+(pollPick[k]&&!pollBusy[k]?'':' disabled')+'>Valider mon vote</button><p class="muted">Vote anonyme et définitif. Les résultats s’affichent juste après.</p></div>')+'</section>'}).join(""));
 }
-function pollVote(k,o){
-  var p=POLLS[k],old=PV&&PV[k],up={},inc=firebase.database.ServerValue.increment;if(!p||!me||pollBusy[k])return;
+function pollVote(k){
+  var p=POLLS[k],o=pollPick[k],up={};if(!p||!me||!PV||PV[k]||pollBusy[k]||!p.o[o])return;
   if(!pollOpen(p)){toast("Ce sondage est terminé.");pollHome();return}
-  if(old===o){delete pollEd[k];pollHome();return}
-  up["pollVotes/"+me.uid+"/"+k]=o;up["pollN/"+k+"/"+o]=inc(1);if(old)up["pollN/"+k+"/"+old]=inc(-1);
-  pollBusy[k]=1;delete pollEd[k];
-  db.ref().update(up).then(function(){toast("📊 Vote enregistré")},function(){toast("Vote refusé : le sondage est peut-être terminé.")}).then(function(){delete pollBusy[k];pollHome()});pollHome();
+  up["pollVotes/"+me.uid+"/"+k]=o;up["pollN/"+k+"/"+o]=firebase.database.ServerValue.increment(1);pollBusy[k]=1;
+  db.ref().update(up).then(function(){delete pollPick[k];toast("📊 Vote enregistré")},function(){toast("Vote refusé : le sondage est peut-être terminé.")}).then(function(){delete pollBusy[k];pollHome()});pollHome();
 }
 $("pollHome").addEventListener("click",function(e){
   var c=e.target.closest("[data-p]"),b=e.target.closest("button");if(!c||!b)return;var k=c.dataset.p;
-  if(b.dataset.po)pollVote(k,b.dataset.po);else if(b.hasAttribute("data-pe")){pollEd[k]=1;pollHome()}
+  if(b.dataset.po){pollPick[k]=b.dataset.po;pollHome();var n=$("pollHome").querySelector('[data-p="'+k+'"] [data-po="'+b.dataset.po+'"]');if(n)n.focus({preventScroll:true})}
+  else if(b.hasAttribute("data-pv"))pollVote(k)
   else if(b.hasAttribute("data-ph")){var h=pollHid();h.push(k);try{localStorage.setItem("melec_pollhide",JSON.stringify(h.slice(-20)))}catch(x){}pollHome()}
 });
 setInterval(function(){if(me&&Object.keys(POLLS).length&&!document.hidden&&!menuBusy())pollHome()},5000);
