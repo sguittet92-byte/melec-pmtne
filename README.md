@@ -134,7 +134,7 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 
 - **Chat général** : discute avec tout le monde (un message toutes les 20 secondes, pour éviter le spam).
 - **Mentions** : écris `@pseudo` dans le chat pour prévenir quelqu'un, même en pleine partie. S'il est absent, il le verra à sa prochaine visite. `@everyone` est réservé aux admins.
-- **📊 Sondages** : quand les admins posent une question, elle s'affiche sur l'accueil. Le vote est anonyme et définitif, et tu vois les résultats dès que tu as voté.
+- **📊 Sondages** : quand les admins posent une question, une fenêtre s'ouvre à ton arrivée et un grand bandeau reste en haut de l'accueil tant que tu n'as pas voté. Le vote est anonyme et définitif, et tu vois les résultats dès que tu as voté.
 - **En ligne maintenant** : vois qui est connecté.
 - **Salons** : crée une partie **publique** (visible par tous) ou **privée** (avec un code de 5 caractères à donner à tes potes).
 - **⚔️ Duels** : défie un joueur en ligne sur un jeu d'arcade. Le meilleur score dans le temps imparti gagne.

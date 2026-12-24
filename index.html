@@ -1986,8 +1986,22 @@ html.v3 .gearwrap{flex:none}
 /* sondages */
 .pollHome{display:grid;gap:12px;margin:14px 0 0}.pollHome[hidden]{display:none}.poC{min-width:0;padding:16px 18px;border-radius:20px;border:1px solid var(--line2);background:var(--panel)}
 .poH{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:800;color:var(--muted)}.poH small{flex:1;font-size:12.5px;font-weight:600}.poX{border:0;background:none;color:var(--muted);font-size:15px;padding:6px 8px;margin:-6px -8px -6px 0;cursor:pointer}
-.poC h3{margin:8px 0 18px!important;font-size:19px;line-height:1.3;color:var(--text);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}.poV{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:18px}.poC .poV p{margin:0;flex:1 1 220px}.poC p{margin:10px 0 0;font-size:13px}
-.poO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:16px 10px}.poO .btn{white-space:normal;overflow-wrap:anywhere;min-height:46px;line-height:1.3}.poO .btn.on{border-color:var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}
+.poC h3{margin:8px 0 18px!important;font-size:19px;line-height:1.3;color:var(--text);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}.poV{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:18px;flex:none}.poV p{margin:0;flex:1 1 240px;font-size:13px}.poC p{margin:10px 0 0;font-size:13px}
+/* bandeau tout en haut de l'accueil */
+#pollTop{display:grid;gap:12px;margin:14px 0 0}#pollTop[hidden]{display:none}
+.poT{display:flex;align-items:center;gap:20px;padding:20px 24px;border-radius:24px;cursor:pointer;color:#fff;background:linear-gradient(110deg,#5b21d6,#b01e8f 55%,#d9480f);box-shadow:0 14px 44px rgba(150,40,190,.45),inset 0 0 0 2px rgba(255,255,255,.28);animation:poGlow 2.6s ease-in-out infinite}@keyframes poGlow{50%{box-shadow:0 14px 56px rgba(217,72,15,.6),inset 0 0 0 2px rgba(255,255,255,.6)}}
+.poTx{flex:1;min-width:0}.poTg{display:inline-block;padding:4px 12px;border-radius:99px;background:rgba(0,0,0,.32);font-size:13px;font-weight:800}.poT h3{margin:9px 0 5px!important;font-size:clamp(21px,3vw,30px);line-height:1.2;color:#fff!important;text-transform:none;letter-spacing:-.01em;overflow-wrap:anywhere}.poT small{font-size:14px;font-weight:600;color:#fff}
+.poTa{display:flex;flex:none}.poTa span{width:92px;height:62px;margin-left:-26px;border-radius:13px;overflow:hidden;background:#10101e;border:2px solid #fff;display:grid;place-items:center;font-size:26px;transform:rotate(-3deg)}.poTa span:nth-child(even){transform:rotate(4deg)}.poTa span:first-child{margin-left:0}.poTa svg{width:100%;height:100%;display:block}
+.poTb{flex:none;padding:16px 30px;border:0;border-radius:16px;background:#fff;color:#3b0f7a;font:inherit;font-size:19px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.3)}.poTb:hover{transform:translateY(-2px)}
+@media(max-width:760px){.poT{flex-wrap:wrap;padding:18px;gap:14px}.poTx{flex:1 1 100%}.poTa{flex:1}.poTa span{width:66px;height:46px;margin-left:-20px}.poTa span:nth-child(4){display:none}.poTb{flex:1 1 130px}}
+@media(prefers-reduced-motion:reduce){.poT{animation:none}}
+/* fenêtre de vote */
+.poD{width:min(900px,95vw);outline:0;max-height:92vh;padding:24px;overflow:hidden}.poD[open]{display:flex;flex-direction:column}#pollDB,#pollDB>div{display:flex;flex-direction:column;min-height:0;flex:1}#pollDB .poH{flex:none}#pollDB h2{flex:none}.poAll{margin-top:12px!important}.poD h2{margin:8px 0 16px!important;font-size:clamp(22px,3.4vw,30px)!important;line-height:1.2;color:var(--text)!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:-.01em!important;overflow-wrap:anywhere}.poS{min-height:0;overflow:auto}
+.poO{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;grid-auto-rows:max-content;min-height:0;overflow:auto;padding:4px}.poO.img{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.poK{display:flex;flex-direction:column;align-items:stretch;justify-content:center;min-height:54px;padding:0;border:2px solid var(--line2);border-radius:16px;overflow:hidden;background:var(--inset);color:var(--text);font:inherit;cursor:pointer;text-align:center}.poO.img .poK{justify-content:flex-start}.poK b{padding:11px 10px;font-size:15px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}.poK:hover{border-color:var(--muted)}.poK.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}.poK.on b:before{content:"✓ "}.poK:disabled{opacity:.6}
+.poA2{display:grid;place-items:center;height:104px;flex:none;overflow:hidden;background:#10101e;font-size:34px}.poA2 svg{width:100%;height:100%;display:block}
+@media(max-width:560px){.poD{padding:18px 14px}.poO.img{grid-template-columns:1fr 1fr}.poA2{height:82px}.poK b{font-size:13.5px;padding:9px 6px}}
+#admDlg #poGs{max-height:330px;overflow:auto;padding:4px 10px 10px;border:1px solid var(--line2);border-radius:14px;background:var(--inset2)}#poGs h5{margin:9px 0 7px;font-size:12.5px;color:var(--muted)}.poGl{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:6px}.poGl button{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 9px 5px 5px;border:1px solid var(--line2);border-radius:10px;background:var(--tint);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;text-align:left;cursor:pointer}.poGl span:not(.gI){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.poGl i{font-style:normal}.poGl button.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.poI{align-items:center}
 .poB{display:grid;gap:8px}.poR{position:relative;display:flex;align-items:center;gap:10px;min-height:42px;padding:8px 13px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--inset)}.poR i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);opacity:.26;transition:width .5s}.poR span,.poR b{position:relative}.poR span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700;font-size:14.5px}.poR em{font-style:normal;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:99px;border:1px solid var(--line2);white-space:nowrap}.poR b{font-size:15px;white-space:nowrap;font-variant-numeric:tabular-nums}.poR b small{margin-left:6px;font-size:12px;font-weight:600;color:var(--muted)}.poR.mine,.poR.win{border-color:var(--accent)}
 .poI{display:flex;gap:6px;margin:0 0 7px}.poI input{flex:1;min-width:0;width:100%}.poA{padding:14px 0;border-bottom:1px solid var(--line)}.poA:first-child{padding-top:0}.poA:last-child{border:0;padding-bottom:0}#admDlg .poA h4{margin:7px 0 10px;font-size:15.5px;color:var(--text);overflow-wrap:anywhere}.poA .admRow{margin-top:10px}#poAdd{justify-self:start;align-self:flex-start}
 /* petites fenêtres : déblocage, refus d'une idée, notification */
@@ -2057,6 +2071,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
     <div class="nav"><button class="btn" id="lbBtn">🏆 Classement</button><button class="btn" id="ideaBtn">💡 Idées</button><button class="btn" id="rulesBtn" type="button">📜 Règles</button><button class="btn" id="wheelBtn">🎡 Roue</button><button class="btn" id="installBtn" type="button" hidden>📲 Installer</button><button class="btn" id="bpBtn" type="button" data-bp="1">🎟️ Pass<span class="bpN" id="bpBtnN" hidden></span></button><button class="btn" id="shopBtn">🛍️ Boutique</button><button class="btn" id="admBtn" hidden>🛡️ Admin</button><button class="btn" id="dmBtn" hidden>💬 Privé<span class="dmBadge" id="dmBadge" hidden></span></button><div id="account"></div></div>
   </header>
 
+  <div id="pollTop" hidden></div>
   <div id="newsBar" aria-live="polite"></div>
   <div id="bpHome" hidden></div>
   <div id="saleHome" class="saleX" hidden></div>
@@ -2121,7 +2136,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
       </div>
     </div>
   </main>
-  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.6</span></footer>
+  <footer id="siteFoot"><span class="sfC" id="sfCopy">© 2026 MELEC-MTNE</span><span class="sfD">·</span><span class="sfV" id="sfVer">v3.7</span></footer>
 </div>
 
 <div id="roleOv" aria-live="polite"></div>
@@ -2324,6 +2339,7 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
   <div class="admRow" style="justify-content:flex-end;gap:8px"><button class="btn primary" id="dmSend" type="button">Envoyer</button><button class="btn" id="dmClose" type="button">Fermer</button></div>
 </dialog>
 <section id="mentBox" class="mentBox" aria-live="polite" hidden><h3 id="mentT"></h3><ul id="mentR"></ul><div><button class="btn sm" id="mentGo" type="button">Voir le chat</button><button class="btn sm primary" id="mentX" type="button">OK</button></div></section>
+<dialog id="pollDlg" class="poD" aria-labelledby="pollDT"><div id="pollDB"></div></dialog>
 <dialog id="lkAsk" class="qDlg" aria-labelledby="lkAskT">
   <h2 id="lkAskT"></h2>
   <p>Un événement est prévu au déblocage de ce jeu. On le lance ?</p>
@@ -7134,22 +7150,21 @@ function schHomeClock(now){
 }
 
 /* ============ Sondages ============
-   polls/<id> = {q, o:{a..f}, ts, end, by} ; pollVotes/<uid>/<id> = "a" (lisible par le joueur seul : vote anonyme) ;
+   polls/<id> = {q, o:{a..l}, ts, end, by} ; pollVotes/<uid>/<id> = "a" (lisible par le joueur seul : vote anonyme) ;
    pollN/<id>/<réponse> = nombre de voix (lisible après avoir voté, une fois le sondage fini, ou par un admin).
    Un vote et son compteur changent dans la même écriture, vérifiée par les règles. Un vote est définitif : les résultats
    ne s'affichent qu'après, et les règles refusent tout changement. */
-var POLLS={},PV=null,PN={},pnR={},pollRef=null,pvRef=null,pollT0=0,pollBusy={},pollPick={},POLL_AFTER=2*864e5;
+var POLLS={},PV=null,PN={},pnR={},pollRef=null,pvRef=null,pollT0=0,pollBusy={},pollPick={},pollDk=null,pollDT=null,POLL_AFTER=2*864e5;
 function pollStart(uid){
   pollStop();pollT0=srvNow();
   pollRef=db.ref("polls").orderByChild("end").startAt(pollT0-POLL_AFTER).limitToLast(6);
   pollRef.on("value",function(s){
     var old=POLLS,o={};s.forEach(function(c){o[c.key]=c.val()});POLLS=o;
-    Object.keys(o).forEach(function(k){if(!old[k]&&o[k].ts>pollT0+3000&&pollOpen(o[k])&&!menuBusy()&&!document.hidden)toast("📊 Nouveau sondage : "+o[k].q)});
-    pollHome();try{admBadges();pollAdmList()}catch(e){}
+    pollHome();pollPop(3000);try{admBadges();pollAdmList()}catch(e){}
   },function(){});
-  pvRef=db.ref("pollVotes/"+uid);pvRef.on("value",function(s){PV=s.val()||{};pollHome()},function(){});
+  pvRef=db.ref("pollVotes/"+uid);pvRef.on("value",function(s){PV=s.val()||{};pollHome();pollPop(3000)},function(){});
 }
-function pollStop(){if(pollRef){pollRef.off();pollRef=null}if(pvRef){pvRef.off();pvRef=null}Object.keys(pnR).forEach(pnOff);POLLS={};PV=null;PN={};pollBusy={};pollPick={};pollHome()}
+function pollStop(){if(pollRef){pollRef.off();pollRef=null}if(pvRef){pvRef.off();pvRef=null}Object.keys(pnR).forEach(pnOff);POLLS={};PV=null;PN={};pollBusy={};pollPick={};clearTimeout(pollDT);pollDT=null;pollHome();if($("pollDlg").open)$("pollDlg").close()}
 function pollOpen(p){return p.end>srvNow()}
 /* compteurs : écoutés seulement quand on a le droit de les voir */
 function pnOff(k){if(pnR[k]){pnR[k].off();delete pnR[k]}}
@@ -7158,24 +7173,56 @@ function pnOn(k,n){
   r.on("value",function(s){PN[k]=s.val()||{};pollHome();try{pollAdmList()}catch(e){}},function(){if(pnR[k]===r)delete pnR[k];if((n||0)<4)setTimeout(function(){if(me&&POLLS[k])pnOn(k,(n||0)+1)},2000)});
 }
 function pollHid(){try{return JSON.parse(localStorage.getItem("melec_pollhide")||"[]")}catch(e){return []}}
-function pollBars(p,k,mine){
-  var n=PN[k]||{},K=Object.keys(p.o),T=0,M=0,end=!pollOpen(p);K.forEach(function(o){var v=+n[o]||0;T+=v;M=Math.max(M,v)});
+/* du plus voté au moins voté ; max : nombre de lignes montrées (mon vote y est toujours) */
+function pollBars(p,k,mine,max){
+  var n=PN[k]||{},K=Object.keys(p.o),T=0,M=0,end=!pollOpen(p);K.forEach(function(o){var v=+n[o]||0;T+=v;M=Math.max(M,v)});K.sort(function(a,b){return (+n[b]||0)-(+n[a]||0)||(a<b?-1:1)});if(max&&K.length>max){var C=K.slice(0,max);if(mine&&C.indexOf(mine)<0)C[max-1]=mine;K=C}
   return '<div class="poB">'+K.map(function(o){var v=+n[o]||0,c=T?Math.round(v/T*100):0,w=end&&T&&v===M;
-    return '<div class="poR'+(o===mine?' mine':'')+(w?' win':'')+'"><i style="width:'+c+'%"></i><span>'+(w?'🏆 ':'')+esc(p.o[o])+(o===mine?' <em>ton vote</em>':'')+'</span><b>'+c+' %<small>'+v+'</small></b></div>'}).join("")+'</div>';
+    return '<div class="poR'+(o===mine?' mine':'')+(w?' win':'')+'"><i style="width:'+c+'%"></i><span>'+(w?'🏆 ':'')+(pollGame(p.o[o])?gIc(pollGame(p.o[o]))+' ':'')+esc(p.o[o])+(o===mine?' <em>ton vote</em>':'')+'</span><b>'+c+' %<small>'+v+'</small></b></div>'}).join("")+'</div>';
 }
 function pollTot(k){var n=PN[k]||{},T=0;Object.keys(n).forEach(function(o){T+=+n[o]||0});return T+" vote"+(T>1?"s":"")}
 function pollLeft(p){var l=p.end-srvNow();return l>36e5?inFr(l):l>6e4?Math.ceil(l/6e4)+" min":"moins d’une minute"}
+/* réponse qui porte le nom d'un jeu -> son image (accents, points et majuscules ignorés) */
+var pollGM=null;
+function pollNorm(t){return String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function pollGame(t){var I=gameIds();if(!pollGM||pollGM.n!==I.length){pollGM={n:I.length,m:{}};I.forEach(function(id){pollGM.m[pollNorm(gameName(id))]=id})}return pollGM.m[pollNorm(t)]||""}
+function pollHead(p,k,see){return '<div class="poH"><span>📊 Sondage</span><small>'+(pollOpen(p)?'fin dans '+pollLeft(p):'terminé')+(see&&PN[k]?' · '+pollTot(k):'')+'</small>'}
+/* accueil : grand bandeau tout en haut tant qu'on n'a pas voté, puis carte des résultats plus bas */
 function pollHome(){
-  var el=$("pollHome");if(!el)return;var hid=pollHid(),now=srvNow();
-  var L=me&&PV?Object.keys(POLLS).filter(function(k){var p=POLLS[k];return p&&p.o&&(pollOpen(p)||(p.end>now-POLL_AFTER&&hid.indexOf(k)<0))&&!(PV[k]&&hid.indexOf(k)>=0)}):[];
-  L.sort(function(a,b){var x=POLLS[a],y=POLLS[b];return (pollOpen(y)-pollOpen(x))||(!!PV[a]-!!PV[b])||y.ts-x.ts});L=L.slice(0,3);
-  el.hidden=!L.length;
-  setH(el,L.map(function(k){
-    var p=POLLS[k],mine=PV[k],op=pollOpen(p),see=!op||!!mine;if(!op||mine)pnOn(k);
-    return '<section class="poC" data-p="'+esc(k)+'"><div class="poH"><span>📊 Sondage</span><small>'+(op?'fin dans '+pollLeft(p):'terminé')+(see&&PN[k]?' · '+pollTot(k):'')+'</small>'+(see?'<button type="button" class="poX" data-ph aria-label="Masquer ce sondage" title="Masquer">✕</button>':'')+'</div><h3>'+esc(p.q)+'</h3>'
-      +(see?(PN[k]?pollBars(p,k,mine):'<p class="muted">Résultats en cours de chargement…</p>')
-      :'<div class="poO" role="radiogroup" aria-label="'+esc(p.q)+'">'+Object.keys(p.o).map(function(o){var c=pollPick[k]===o;return '<button type="button" role="radio" aria-checked="'+c+'" class="btn'+(c?' on':'')+'" data-po="'+o+'"'+(pollBusy[k]?' disabled':'')+'>'+(c?'✓ ':'')+esc(p.o[o])+'</button>'}).join("")+'</div><div class="poV"><button type="button" class="btn primary" data-pv'+(pollPick[k]&&!pollBusy[k]?'':' disabled')+'>Valider mon vote</button><p class="muted">Vote anonyme et définitif. Les résultats s’affichent juste après.</p></div>')+'</section>'}).join(""));
+  var el=$("pollHome"),tp=$("pollTop");if(!el||!tp)return;var hid=pollHid(),now=srvNow(),K=me&&PV?Object.keys(POLLS).filter(function(k){return POLLS[k]&&POLLS[k].o}):[];
+  var A=K.filter(function(k){return pollOpen(POLLS[k])&&!PV[k]}).sort(function(a,b){return POLLS[b].ts-POLLS[a].ts}).slice(0,3);
+  var L=K.filter(function(k){var p=POLLS[k];return (PV[k]||!pollOpen(p))&&p.end>now-POLL_AFTER&&hid.indexOf(k)<0}).sort(function(a,b){return POLLS[b].ts-POLLS[a].ts}).slice(0,3);
+  tp.hidden=!A.length;el.hidden=!L.length;
+  setH(tp,A.map(function(k){var p=POLLS[k],O=Object.keys(p.o),G=O.map(function(o){return pollGame(p.o[o])}).filter(Boolean);
+    return '<section class="poT" data-p="'+esc(k)+'"><div class="poTx"><span class="poTg">📊 Sondage · ton avis compte</span><h3>'+esc(p.q)+'</h3><small>'+O.length+' réponses · fin dans '+pollLeft(p)+'</small></div>'
+      +(G.length?'<div class="poTa" aria-hidden="true">'+G.slice(0,4).map(function(g){return '<span>'+gMiniArt(g)+'</span>'}).join("")+'</div>':'')+'<button type="button" class="poTb" data-vo>🗳️ Voter</button></section>'}).join(""));
+  setH(el,L.map(function(k){var p=POLLS[k];pnOn(k);
+    return '<section class="poC" data-p="'+esc(k)+'">'+pollHead(p,k,true)+'<button type="button" class="poX" data-ph aria-label="Masquer ce sondage" title="Masquer">✕</button></div><h3>'+esc(p.q)+'</h3>'+(PN[k]?pollBars(p,k,PV[k],4)+(Object.keys(p.o).length>4?'<button type="button" class="btn sm poAll" data-pa>Voir les '+Object.keys(p.o).length+' réponses</button>':''):'<p class="muted">Résultats en cours de chargement…</p>')+'</section>'}).join(""));
+  pollDraw();
 }
+/* fenêtre de vote */
+function pollDraw(){
+  if(!pollDk||!$("pollDlg").open)return;var k=pollDk,p=POLLS[k];if(!p||!me||!PV){$("pollDlg").close();return}
+  var mine=PV[k],see=!!mine||!pollOpen(p),O=Object.keys(p.o),img=O.some(function(o){return pollGame(p.o[o])});if(see)pnOn(k);
+  setH($("pollDB"),'<div data-p="'+esc(k)+'">'+pollHead(p,k,see)+'</div><h2 id="pollDT">'+esc(p.q)+'</h2>'
+    +(see?'<div class="poS">'+(PN[k]?pollBars(p,k,mine):'<p class="muted">Résultats en cours de chargement…</p>')+'</div><div class="poV"><p class="muted">'+(mine?'Merci, ton vote est enregistré.':'Ce sondage est terminé.')+'</p><button type="button" class="btn primary" data-px>Fermer</button></div>'
+    :'<div class="poO'+(img?' img':'')+'" role="radiogroup" aria-label="'+esc(p.q)+'">'+O.map(function(o){var c=pollPick[k]===o,g=pollGame(p.o[o]);return '<button type="button" role="radio" aria-checked="'+c+'" class="poK'+(c?' on':'')+'" data-po="'+o+'"'+(pollBusy[k]?' disabled':'')+'>'+(img?'<span class="poA2">'+(g?gMiniArt(g):'💬')+'</span>':'')+'<b>'+esc(p.o[o])+'</b></button>'}).join("")
+      +'</div><div class="poV"><p class="muted">Vote anonyme et définitif. Les résultats s’affichent juste après.</p><button type="button" class="btn" data-px>Plus tard</button><button type="button" class="btn primary" data-pv'+(pollPick[k]&&!pollBusy[k]?'':' disabled')+'>Valider mon vote</button></div>')+'</div>');
+}
+function pollShow(k){if(!POLLS[k])return;pollDk=k;$("pollDB").__h=null;$("pollDB").innerHTML="";try{$("pollDlg").showModal()}catch(e){$("pollDlg").setAttribute("open","")}pollSeen(k);pollDraw()}
+function pollSeenL(){try{return JSON.parse(localStorage.getItem("melec_pollpop_"+(me?me.uid:""))||"[]")}catch(e){return []}}
+function pollSeen(k){var l=pollSeenL();if(l.indexOf(k)>=0)return;l.push(k);try{localStorage.setItem("melec_pollpop_"+me.uid,JSON.stringify(l.slice(-30)))}catch(e){}}
+/* ouverture automatique : une seule fois par sondage, quand l'accueil est libre (pas en jeu, pas par-dessus une autre fenêtre) */
+function pollPop(ms){
+  clearTimeout(pollDT);pollDT=null;if(!me||!PV)return;var l=pollSeenL(),k=Object.keys(POLLS).filter(function(k){return pollOpen(POLLS[k])&&!PV[k]&&l.indexOf(k)<0}).sort(function(a,b){return POLLS[b].ts-POLLS[a].ts})[0];if(!k)return;
+  pollDT=setTimeout(function(){if(!me||!PV||sessDead)return;if(menuBusy()||document.querySelector("dialog[open]"))pollPop(1500);else if(POLLS[k]&&pollOpen(POLLS[k])&&!PV[k])pollShow(k)},ms);
+}
+$("pollDlg").addEventListener("close",function(){pollDk=null;pollPop(1200)});
+$("pollDlg").addEventListener("click",function(e){
+  var b=e.target.closest("button"),k=pollDk;if(e.target===$("pollDlg")&&!pollPick[k]){$("pollDlg").close();return}if(!b||!k)return;
+  if(b.dataset.po){pollPick[k]=b.dataset.po;var y=$("pollDB").querySelector(".poO").scrollTop;pollDraw();var g=$("pollDB").querySelector(".poO");if(g){g.scrollTop=y;var n=g.querySelector('[data-po="'+pollPick[k]+'"]');if(n)n.focus({preventScroll:true})}}
+  else if(b.hasAttribute("data-pv"))pollVote(k);else if(b.hasAttribute("data-px"))$("pollDlg").close();
+});
+$("pollTop").addEventListener("click",function(e){var c=e.target.closest("[data-p]");if(c)pollShow(c.dataset.p)});
 function pollVote(k){
   var p=POLLS[k],o=pollPick[k],up={};if(!p||!me||!PV||PV[k]||pollBusy[k]||!p.o[o])return;
   if(!pollOpen(p)){toast("Ce sondage est terminé.");pollHome();return}
@@ -7184,9 +7231,7 @@ function pollVote(k){
 }
 $("pollHome").addEventListener("click",function(e){
   var c=e.target.closest("[data-p]"),b=e.target.closest("button");if(!c||!b)return;var k=c.dataset.p;
-  if(b.dataset.po){pollPick[k]=b.dataset.po;pollHome();var n=$("pollHome").querySelector('[data-p="'+k+'"] [data-po="'+b.dataset.po+'"]');if(n)n.focus({preventScroll:true})}
-  else if(b.hasAttribute("data-pv"))pollVote(k)
-  else if(b.hasAttribute("data-ph")){var h=pollHid();h.push(k);try{localStorage.setItem("melec_pollhide",JSON.stringify(h.slice(-20)))}catch(x){}pollHome()}
+  if(b.hasAttribute("data-pa"))pollShow(k);else if(b.hasAttribute("data-ph")){var h=pollHid();h.push(k);try{localStorage.setItem("melec_pollhide",JSON.stringify(h.slice(-20)))}catch(x){}pollHome()}
 });
 setInterval(function(){if(me&&Object.keys(POLLS).length&&!document.hidden&&!menuBusy())pollHome()},5000);
 
@@ -7278,18 +7323,19 @@ function admUserUnwatch(){if(adm.uRef){adm.uRef.off();adm.uRef=null}}
 $("admURe").onclick=function(){var b=$("admURe");b.disabled=true;admUsers(true).then(function(){b.disabled=false;toast("Liste des joueurs à jour")})};
 
 /* ---- Onglet Sondages ---- */
-var PA={ref:null,all:null,n:2};
+var PA={ref:null,all:null,n:2},POLL_MAX=12;
 function pollAdmStop(){if(PA.ref){PA.ref.off();PA.ref=null}PA.all=null;Object.keys(pnR).forEach(function(k){if(!POLLS[k])pnOff(k)})}
 function pollAdmOpen(){
   var el=$("admVQ");
   if(!el.__b){el.__b=1;
     el.innerHTML='<div class="aCols"><section class="prSec" id="poF"><div class="prh">Nouveau sondage</div><label class="prF wide"><span>Question</span><input id="poQ" type="text" maxlength="120" placeholder="Ex. Quel jeu débloquer en premier ?"></label>'
-      +'<div class="prF wide"><span>Réponses (2 à 6)</span><div id="poOs"></div><button class="btn sm" id="poAdd" type="button">➕ Ajouter une réponse</button></div>'
+      +'<div class="prF wide"><span id="poCt">Réponses</span><div id="poOs"></div><button class="btn sm" id="poAdd" type="button">➕ Ajouter une réponse</button></div><div class="prF wide"><span>🎮 Ou choisis des jeux <small class="muted">(clique pour ajouter ou retirer)</small></span><div id="poGs"></div></div>'
       +'<label class="prF wide"><span>Durée</span><span class="prIn"><input class="admNum" id="poN" type="number" min="1" value="1"><select class="admSel" id="poU"><option value="1440">jours</option><option value="60">heures</option><option value="1">minutes</option></select></span></label>'
       +'<div class="scPv" id="poPv"></div><div class="admRow"><button class="btn primary" id="poGo" type="button">📊 Lancer le sondage</button></div><div class="admMsg" id="poMsg"></div></section><section class="prSec"><div class="prh">Mes sondages</div><div id="poList"></div></section></div>';
     pollAdmReset();
-    $("poAdd").onclick=function(){if(PA.n<6){PA.n++;pollAdmOpts();$("poOs").lastElementChild.querySelector("input").focus()}};
+    $("poAdd").onclick=function(){if(PA.n<POLL_MAX){PA.n++;pollAdmOpts();$("poOs").lastElementChild.querySelector("input").focus()}};
     $("poOs").addEventListener("click",function(e){var b=e.target.closest("[data-x]");if(!b)return;var v=pollAdmVals();v.splice(+b.dataset.x,1);PA.n--;pollAdmOpts(v)});
+    $("poGs").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(b){var y=$("poGs").scrollTop,g=b.dataset.g;pollAdmGame(g);$("poGs").scrollTop=y;var n=$("poGs").querySelector('[data-g="'+g+'"]');if(n)n.focus({preventScroll:true})}});
     $("poF").addEventListener("input",pollAdmPrev);$("poF").addEventListener("change",pollAdmPrev);$("poGo").onclick=pollAdmGo;
     $("poList").addEventListener("click",function(e){
       var b=e.target.closest("button[data-a]");if(!b||!PA.all)return;var k=b.dataset.k,p=PA.all[k];if(!p)return;
@@ -7302,19 +7348,33 @@ function pollAdmOpen(){
 }
 function pollAdmFail(e){$("poMsg").textContent=/permission/i.test(e&&e.message||"")?"Refusé par Firebase : les règles « polls » ne sont pas publiées.":"Échec : "+(e&&e.message||e);$("poMsg").className="admMsg bad"}
 function pollAdmVals(){return [].map.call($("poOs").querySelectorAll("input"),function(i){return i.value.replace(/\s+/g," ").trim()})}
-function pollAdmOpts(v){v=v||pollAdmVals();var h="";for(var i=0;i<PA.n;i++)h+='<div class="poI"><input type="text" maxlength="60" aria-label="Réponse '+(i+1)+'" placeholder="Réponse '+(i+1)+'" value="'+esc(v[i]||"")+'">'+(PA.n>2?'<button class="btn sm" type="button" data-x="'+i+'" aria-label="Retirer la réponse '+(i+1)+'">✕</button>':'')+'</div>';$("poOs").innerHTML=h;$("poAdd").hidden=PA.n>=6;pollAdmPrev()}
+function pollAdmOpts(v){v=v||pollAdmVals();var h="";for(var i=0;i<PA.n;i++)h+='<div class="poI"><span class="gI"></span><input type="text" maxlength="60" aria-label="Réponse '+(i+1)+'" placeholder="Réponse '+(i+1)+'" value="'+esc(v[i]||"")+'">'+(PA.n>2?'<button class="btn sm" type="button" data-x="'+i+'" aria-label="Retirer la réponse '+(i+1)+'">✕</button>':'')+'</div>';$("poOs").innerHTML=h;$("poAdd").hidden=PA.n>=POLL_MAX;pollAdmPrev()}
 function pollAdmReset(){PA.n=2;$("poQ").value="";pollAdmOpts(["",""])}
 function pollAdmRead(){
   var q=$("poQ").value.replace(/\s+/g," ").trim(),V=pollAdmVals(),O=V.filter(Boolean),d=+$("poN").value*(+$("poU").value),er="";
   if(!q)er="Écris ta question.";else if(O.length<2)er="Il faut au moins 2 réponses.";else if(O.some(function(x,i){return O.map(function(y){return y.toLowerCase()}).indexOf(x.toLowerCase())!==i}))er="Deux réponses sont identiques.";else if(!(d>=1))er="Choisis une durée.";else if(d>43200)er="Maximum 30 jours.";
   return {q:q,O:O,ms:d*6e4,er:er};
 }
+/* clic sur un jeu : prend la première ligne vide, sinon en ajoute une ; déjà choisi : le retire */
+function pollAdmGame(id){
+  var v=pollAdmVals(),i=v.map(pollGame).indexOf(id);
+  if(i>=0){v.splice(i,1);if(PA.n>2)PA.n--}
+  else{var f=v.indexOf("");if(f>=0)v[f]=gameName(id);else if(PA.n<POLL_MAX){PA.n++;v.push(gameName(id))}else{toast("Maximum "+POLL_MAX+" réponses.");return}}
+  pollAdmOpts(v);
+}
+function pollAdmGames(){
+  var V=pollAdmVals().map(pollGame),I=gameIds().sort(function(a,b){return gameName(a)<gameName(b)?-1:1}),L=I.filter(lkActive),F=I.filter(function(g){return !lkActive(g)});
+  function row(t,A){return A.length?'<h5>'+t+'</h5><div class="poGl">'+A.map(function(g){var on=V.indexOf(g)>=0;return '<button type="button" data-g="'+esc(g)+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+gIc(g)+'<span>'+esc(gameName(g))+'</span>'+(on?'<i>✓</i>':'')+'</button>'}).join("")+'</div>':''}
+  setH($("poGs"),row("🔒 Jeux bloqués",L)+row("Déjà jouables",F));
+}
 function pollAdmPrev(){
-  if(!$("poPv"))return;var r=pollAdmRead();$("poGo").disabled=!!r.er;
+  if(!$("poPv"))return;var r=pollAdmRead();
+  $("poCt").textContent="Réponses ("+r.O.length+" sur "+POLL_MAX+" maximum)";pollAdmGames();
+  [].forEach.call($("poOs").children,function(d){var g=pollGame(d.querySelector("input").value),e=d.querySelector(".gI");setH(e,g?gMiniArt(g):"✏️")});$("poGo").disabled=!!r.er;
   setH($("poPv"),r.er?'<small>'+esc(r.er)+'</small>':'<b>'+esc(r.q)+'</b><ul>'+r.O.map(function(o){return '<li>'+esc(o)+'</li>'}).join("")+'</ul><small>Se termine '+esc(parisFmt(srvNow()+r.ms))+'. La question et les réponses ne pourront plus être modifiées.</small>');
 }
 function pollAdmGo(){
-  var r=pollAdmRead();if(r.er||!adm.on)return;var o={};r.O.forEach(function(x,i){o["abcdef"[i]]=x});$("poGo").disabled=true;$("poMsg").textContent="";
+  var r=pollAdmRead();if(r.er||!adm.on)return;var o={};r.O.forEach(function(x,i){o["abcdefghijkl"[i]]=x});$("poGo").disabled=true;$("poMsg").textContent="";
   db.ref("polls").push({q:r.q,o:o,ts:firebase.database.ServerValue.TIMESTAMP,end:Math.floor(srvNow()+r.ms),by:adm.uid}).then(function(){pollAdmReset();$("poMsg").textContent="✅ Sondage lancé : il est sur l’accueil de tous les joueurs.";$("poMsg").className="admMsg"},function(e){$("poGo").disabled=false;pollAdmFail(e)});
 }
 function pollAdmList(){
