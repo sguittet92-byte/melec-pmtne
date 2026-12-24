@@ -1,0 +1,251 @@
+RÈGLES FIREBASE — NOUVEAUTÉS DU 24/12/2026
+Raison du ban, mute, votes et statuts des idées, joueurs en direct, badge NOUVEAU, favoris, statistiques, événements programmés.
+Rien n'est retiré : ce sont des ajouts, plus 5 lignes existantes complétées. Fichier de référence : les règles en ligne font foi.
+
+=== 1. NOUVEAUX NŒUDS (à la racine de "rules") ===
+
+".read": false,
+
+".write": false,
+
+"muted": {
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "newData.hasChildren(['pseudo','at','until'])",
+    "pseudo": {
+      ".validate": "newData.isString() && newData.val().length <= 16"
+    },
+    "at": {
+      ".validate": "newData.isNumber()"
+    },
+    "until": {
+      ".validate": "newData.isNumber()"
+    },
+    "reason": {
+      ".validate": "newData.isString() && newData.val().length <= 200"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+},
+
+"ideaVotes": {
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid && !newData.exists() && !root.child('users').child($uid).exists()",
+    "$id": {
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && ((!newData.exists() && !root.child('ideas').child($id).exists()) || (!data.exists() && newData.exists() && root.child('ideas').child($id).child('uid').exists() && newData.parent().parent().parent().child('ideas').child($id).child('up').val() === (root.child('ideas').child($id).child('up').exists() ? root.child('ideas').child($id).child('up').val() : 0) + 1) || (data.exists() && !newData.exists() && newData.parent().parent().parent().child('ideas').child($id).child('up').val() === (root.child('ideas').child($id).child('up').exists() && root.child('ideas').child($id).child('up').val() > 0 ? root.child('ideas').child($id).child('up').val() - 1 : 0)))",
+      ".validate": "newData.val() === true"
+    }
+  }
+},
+
+"gameNew": {
+  ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+  "$gid": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "$gid.matches(/^[a-z0-9]{2,20}$/) && newData.isNumber()"
+  }
+},
+
+"prefs": {
+  "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now))",
+    "fav": {
+      ".validate": "newData.isString() && newData.val().length <= 900 && newData.val().matches(/^[a-z0-9,]*$/)"
+    },
+    "last": {
+      ".validate": "newData.isString() && newData.val().length <= 200 && newData.val().matches(/^[a-z0-9,]*$/)"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+},
+
+"stats": {
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$d": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    "$uid": {
+      ".read": "auth != null && auth.uid === $uid",
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+      ".validate": "$d.matches(/^2[01][0-9][0-9][0-9]$/) && newData.hasChildren(['d'])",
+      "d": {
+        ".validate": "newData.isNumber() && newData.val() % 1 === 0 && (root.child('admin').child(auth.uid).val() === true || (newData.val() * 86400000 <= now + 7200000 && newData.val() * 86400000 > now - 180000000))"
+      },
+      "m": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440"
+      },
+      "p": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+      },
+      "x": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100000"
+      },
+      "c": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+      },
+      "h": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 16777215"
+      },
+      "g": {
+        "$g": {
+          ".validate": "$g.matches(/^[a-z0-9]{2,20}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() <= 1440"
+        }
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  }
+},
+
+"statsSum": {
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$d": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "$d.matches(/^[0-9]{5}$/)"
+  }
+},
+
+"sched": {
+  ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+  "$id": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "$id.matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.hasChildren(['t','v','rep','time','dur','on','by','ts'])",
+    "t": {
+      ".validate": "newData.val() === 'xp' || newData.val() === 'sale'"
+    },
+    "v": {
+      ".validate": "newData.isNumber() && newData.val() % 1 === 0 && (newData.parent().child('t').val() === 'xp' ? (newData.val() >= 2 && newData.val() <= 10) : (newData.val() >= 1 && newData.val() <= 99))"
+    },
+    "title": {
+      ".validate": "newData.isString() && newData.val().length <= 60"
+    },
+    "games": {
+      ".validate": "newData.hasChildren()",
+      "$g": {
+        ".validate": "$g.matches(/^[a-z0-9]{2,20}$/) && newData.val() === true"
+      }
+    },
+    "rep": {
+      ".validate": "newData.isString() && newData.val().matches(/^(once|day|week)$/)"
+    },
+    "date": {
+      ".validate": "newData.isString() && newData.val().matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)"
+    },
+    "time": {
+      ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+    },
+    "dow": {
+      ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 7"
+    },
+    "dur": {
+      ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 1440"
+    },
+    "tease": {
+      ".validate": "newData.isBoolean()"
+    },
+    "on": {
+      ".validate": "newData.isBoolean()"
+    },
+    "skip": {
+      ".validate": "newData.isString() && newData.val().length <= 20"
+    },
+    "by": {
+      ".validate": "newData.isString()"
+    },
+    "ts": {
+      ".validate": "newData.isNumber()"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+},
+
+"schedOcc": {
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$id": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    "$s": {
+      ".validate": "$s.matches(/^[0-9]{13}$/) && newData.hasChildren(['s','e'])",
+      "s": {
+        ".validate": "newData.isNumber()"
+      },
+      "e": {
+        ".validate": "newData.isNumber() && newData.val() > newData.parent().child('s').val() && newData.val() <= newData.parent().child('s').val() + 86400000"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  }
+},
+
+=== 2. AJOUTS DANS DES NŒUDS EXISTANTS ===
+
+banned > $uid > reason :
+{
+  ".validate": "newData.isString() && newData.val().length <= 200"
+}
+
+presence > $uid > g :
+{
+  ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,20}$/)"
+}
+
+ideas > $id > up :
+{
+  ".write": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && root.child('ideas').child($id).child('uid').exists() && ((!root.child('ideaVotes').child(auth.uid).child($id).exists() && newData.parent().parent().parent().child('ideaVotes').child(auth.uid).child($id).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1) || (root.child('ideaVotes').child(auth.uid).child($id).exists() && !newData.parent().parent().parent().child('ideaVotes').child(auth.uid).child($id).exists() && newData.val() === (data.exists() && data.val() > 0 ? data.val() - 1 : 0)))",
+  ".validate": "newData.isNumber() && ((data.exists() && newData.val() === data.val()) || ((!root.child('ideaVotes').child(auth.uid).child($id).exists() && newData.parent().parent().parent().child('ideaVotes').child(auth.uid).child($id).exists() && newData.val() === (data.exists() ? data.val() : 0) + 1) || (root.child('ideaVotes').child(auth.uid).child($id).exists() && !newData.parent().parent().parent().child('ideaVotes').child(auth.uid).child($id).exists() && newData.val() === (data.exists() && data.val() > 0 ? data.val() - 1 : 0))))"
+}
+
+ideas > $id > st :
+{
+  ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  ".validate": "newData.isString() && newData.val().matches(/^(plan|wip|done)$/) && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val())"
+}
+
+sale > ev (et evs) :
+{
+  "ev": {
+    ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{6,30}$/)"
+  },
+  "evs": {
+    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{13}$/)"
+  }
+}
+
+xpBoost > ev (et evs) :
+{
+  "ev": {
+    ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{6,30}$/)"
+  },
+  "evs": {
+    ".validate": "newData.isString() && newData.val().matches(/^[0-9]{13}$/)"
+  }
+}
+
+=== 3. LIGNES EXISTANTES COMPLÉTÉES ===
+
+chat > $id > .write (refuse un joueur mute) :
+"auth != null && (root.child('admin').child(auth.uid).val() === true || (!data.exists() && newData.exists() && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && (!root.child('muted').child(auth.uid).exists() || root.child('muted').child(auth.uid).child('until').val() < now)) || (data.exists() && !newData.exists() && data.child('uid').val() === auth.uid))"
+
+ideas > $id > .write (refuse un joueur mute) :
+"auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && ((root.child('admin').child(auth.uid).val() === true && !newData.exists()) || ((!data.exists() ? newData.child('uid').val() === auth.uid : data.child('uid').val() === auth.uid) && (!newData.exists() || (!root.child('muted').child(auth.uid).exists() || root.child('muted').child(auth.uid).child('until').val() < now))))"
+
+xpBoost > .write (événement programmé) :
+"auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && (!data.exists() || data.child('until').val() <= now) && newData.child('ev').isString() && newData.child('ev').val().matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.child('evs').isString() && newData.child('evs').val().matches(/^[0-9]{13}$/) && root.child('sched').child(newData.child('ev').val()).child('on').val() === true && root.child('sched').child(newData.child('ev').val()).child('t').val() === 'xp' && root.child('sched').child(newData.child('ev').val()).child('v').val() === newData.child('mult').val() && root.child('sched').child(newData.child('ev').val()).child('title').val() === newData.child('title').val() && root.child('sched').child(newData.child('ev').val()).child('games').exists() === newData.child('games').exists() && root.child('sched').child(newData.child('ev').val()).child('skip').val() !== newData.child('evs').val() && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('s').val() <= now && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('e').val() === newData.child('until').val()))"
+
+sale > .write (événement programmé) :
+"auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists() && (!data.exists() || data.child('until').val() <= now) && newData.child('ev').isString() && newData.child('ev').val().matches(/^[A-Za-z0-9_-]{6,30}$/) && newData.child('evs').isString() && newData.child('evs').val().matches(/^[0-9]{13}$/) && root.child('sched').child(newData.child('ev').val()).child('on').val() === true && root.child('sched').child(newData.child('ev').val()).child('t').val() === 'sale' && root.child('sched').child(newData.child('ev').val()).child('v').val() === newData.child('pct').val() && root.child('sched').child(newData.child('ev').val()).child('title').val() === newData.child('title').val() && root.child('sched').child(newData.child('ev').val()).child('games').exists() === newData.child('games').exists() && root.child('sched').child(newData.child('ev').val()).child('skip').val() !== newData.child('evs').val() && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('s').val() <= now && root.child('schedOcc').child(newData.child('ev').val()).child(newData.child('evs').val()).child('e').val() === newData.child('until').val()))"
+
+xpBoost > games > $g > .validate :
+"(root.child('admin').child(auth.uid).val() === true || root.child('sched').child(newData.parent().parent().child('ev').val()).child('games').child($g).val() === true) && $g.matches(/^(cyberstrike|breaker|defense|drift|snake|memory|casino|runner|asteroids|puzzle|flappy|tower|blast|among|race|pcshop|chambre115|hitpay|ranique|prof|aerostyle|harddelivery|supernul|sauvequiglisse|zoobidon|colo|grosdodo|taupe|minichef|fantome|derniercolis|maire|canape|market|roulette|cartes|melecracing|unsungvale|ironline|railrush|cassette7)$/) && newData.val() === true"
+

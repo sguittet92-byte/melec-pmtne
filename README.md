@@ -1,6 +1,6 @@
 # 🎮 MELEC-MTNE
 
-**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
+**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **41 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
 
 👉 **Jouer maintenant : https://sguittet92-byte.github.io/melec-pmtne/**
 
@@ -29,6 +29,13 @@ Le site marche directement dans le navigateur, sans rien télécharger. Il est r
 2. **Crée ton compte** avec un pseudo et un mot de passe. Le pseudo fait de 3 à 16 caractères : lettres minuscules, chiffres, `_` ou `-`.
 3. **Lis et accepte les règles** (elles s'affichent à la première connexion).
 4. **Choisis un jeu** et clique sur **Jouer**.
+
+Sur chaque carte de jeu :
+- **☆** ajoute le jeu à tes **favoris** : ils ont leur propre bouton au-dessus de la liste ;
+- **● 3** indique combien de joueurs y jouent **en ce moment** ;
+- **NOUVEAU** apparaît pendant 3 jours après la sortie d'un jeu.
+
+Tes 3 derniers jeux restent à portée de clic dans **↩ Reprendre**, à côté du titre « Choisis un jeu ».
 
 💡 **Astuce :** tu peux installer le site comme une appli (bouton « Installer » du navigateur). Il s'ouvre alors dans sa propre fenêtre, comme un vrai jeu.
 
@@ -73,6 +80,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **UNSUNG VALE** | RPG fantasy 3D | Explore la vallée, combats monstres et mini-boss, ramasse du butin. Mode Arène infini. |
 | **IRON LINE** | FPS tactique 3D | Vise juste, avance prudemment et élimine les ennemis. |
 | **CHAMBRE 115** | Horreur 3D | Internat Saint-Aubin, 21h45 : Julie, la CPE, fait sa ronde. Cache-toi, trouve les objets et échappe-toi. 6 fins. Seul ou en coop de 2 à 4. ⚠️ Jeu qui fait peur. |
+| **CASSETTE 7** | Horreur 3D | Une vieille cassette, le caméscope de ton enfance et la maison de Mémé : ce que tu vois à l'œil nu n'est pas toute la maison. Solo. ⚠️ Jeu qui fait peur : images clignotantes, cris et sursauts. |
 | **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. Style cartoon : pas de sang, des étoiles et des « POF ! ». |
 | **RANIQUE** | Bêtises 3D | Tu es un petit rat dans une grande pizzeria : fais des bêtises devant les clients pour faire tomber sa réputation à 0 %. Combos, cachettes, fromage et pouvoirs. |
 | **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. Étoiles, bêtises secrètes, gadgets et boss. |
@@ -101,6 +109,7 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **CYBER MARKET** | 2 à 4 (coop) | Gérez ensemble le même supermarché, sauvegardé pour votre groupe. |
 | **CYBER.ROULETTE** | 1 contre 1 | Cartouches réelles et vides dans un ordre secret : bluff et objets. |
 | **CYBER.CARTES** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
+| **IRON LINE** | 1 à 4 | Le FPS tactique en ligne : crée ou rejoins un salon, ou entraîne-toi contre des bots. |
 | **CHAMBRE 115** | 2 à 4 (coop) | Échappez-vous ensemble de l’internat : objets, portes et pages sont partagés, Julie chasse le plus proche. Un joueur attrapé regarde les autres puis se réveille dans la chambre 115. Si tout le monde est attrapé, la nuit est perdue. On peut rejoindre en cours de partie. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
@@ -112,12 +121,12 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 - **XP et niveaux** : tu gagnes de l'XP en lançant un jeu, puis à chaque minute de vraie partie. Il y a un plafond par jour pour que ça reste équitable. Ton XP te fait monter de niveau.
 - **Records** : chaque jeu garde ton meilleur score.
 - **Classements** : le classement général (XP) et un classement par jeu (bouton 🏆 sur chaque carte).
-- **🔥 Défi du jour** : chaque jour, un jeu est mis en avant (le même pour tous). Joues-y 3 minutes pour valider le défi, gagner de l'XP en plus et allonger ta série de jours.
+- **🔥 Défi du jour** : chaque jour, un jeu est mis en avant (le même pour tous), tiré parmi tous les jeux solo ouverts. Joues-y 3 minutes pour valider le défi, gagner de l'XP en plus et allonger ta série de jours.
 - **🏆 Tournoi de la semaine** : un jeu par semaine. Le meilleur score de la semaine gagne.
 - **🎡 Roue de la Fortune** : un tour gratuit toutes les 24 heures pour gagner de l'XP en plus.
 - **🛍️ Boutique d'icônes** : utilise tes points pour acheter des icônes de profil (animaux, héros, monstres, objets…). C'est aussi là que tu entres les **codes promo**.
 - **🎟️ Pass de combat** : à chaque saison, des récompenses à débloquer en jouant (icônes, tags, couleurs de pseudo). Le **Pass Premium** débloque les récompenses exclusives.
-- **⚡ Événements** : les admins lancent parfois des boosts d'XP, des soldes dans la boutique ou des annonces.
+- **⚡ Événements** : boosts d'XP et soldes dans la boutique, lancés par les admins ou **programmés à l'heure de Paris**. Un compte à rebours s'affiche parfois sur l'accueil… et parfois c'est une surprise.
 
 ---
 
@@ -127,7 +136,7 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 - **En ligne maintenant** : vois qui est connecté.
 - **Salons** : crée une partie **publique** (visible par tous) ou **privée** (avec un code de 5 caractères à donner à tes potes).
 - **⚔️ Duels** : défie un joueur en ligne sur un jeu d'arcade. Le meilleur score dans le temps imparti gagne.
-- **💡 Idées** : propose des idées de jeux ou d'améliorations pour le site.
+- **💡 Idées** : propose des idées et **vote 👍** pour celles des autres. Les admins indiquent où ça en est : 📌 Prévu, 🛠️ En cours ou ✅ Ajouté.
 
 ---
 
@@ -149,7 +158,7 @@ Les règles complètes sont sur le site (elles s'affichent à l'inscription). En
 2. **Fair-play** : pas de « farm » d'XP, pas de parties perdues exprès, pas d'arrangement pour faire gagner quelqu'un. L'AFK est limité à 24 heures et un seul appareil à la fois.
 3. **Pas de triche** : pas de console, de scripts, d'auto-clickers ni de bugs exploités. **Si tu trouves une faille, signale-la à un admin** sans l'utiliser ni l'expliquer aux autres.
 4. **Ton compte** : un seul compte par personne, et tu ne le prêtes pas.
-5. **Sanctions** : selon la gravité, avertissement, retrait d'XP ou de records, ban temporaire ou ban définitif.
+5. **Sanctions** : selon la gravité, avertissement, mute temporaire (plus de chat ni d'idées), retrait d'XP ou de records, ban temporaire ou définitif. La raison est toujours indiquée.
 
 ---
 
@@ -162,7 +171,10 @@ Ton navigateur a peut-être bloqué la nouvelle fenêtre. Autorise les « fenêt
 Garde l'onglet du site principal ouvert pendant que tu joues. C'est lui qui envoie ton XP et tes records.
 
 **Un jeu est marqué « 🔒 Bloqué ».**
-Un admin l'a bloqué pour un moment (maintenance, événement…). Il sera rouvert plus tard.
+Un admin l'a bloqué pour un moment (maintenance, événement…). Il sera rouvert plus tard, et s'il est tout neuf, il portera alors le badge NOUVEAU.
+
+**« Tu es mute ».**
+Un admin t'a retiré le droit d'écrire pour un moment. La raison et le temps restant s'affichent sous le chat ; tu peux continuer à jouer.
 
 **Le jeu rame.**
 Ferme les autres onglets lourds. Les jeux 3D baissent leur qualité tout seuls au bout de quelques secondes si l'ordinateur a du mal.
@@ -181,6 +193,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
+- **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là.
+- **Statistiques :** chaque joueur envoie une petite fiche par jour (temps de jeu, parties). Les jours passés sont résumés, puis les fiches sont effacées.
 - **Sécurité :** ce qui compte (XP, achats, records, bannissements…) est vérifié par les **règles de sécurité Firebase**, côté serveur. Modifier le code dans son navigateur ne permet pas de tricher, et c'est interdit par les règles.
 
 ### Organisation du dépôt
@@ -195,6 +209,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `course/` | MELEC RACING (basé sur LibreCorsa, voir les crédits). |
 | `vale/` | UNSUNG VALE. |
 | `fps/` | IRON LINE. |
+| `cassette7/` | CASSETTE 7. |
 | `chambre115/` | CHAMBRE 115 : le jeu (`jeu.html`, modèles et sons intégrés) et son mode coop (salons `c115Rooms` dans Firebase). |
 | `hitpay/` | HITPAY : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
 | `ranique/` | RANIQUE : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
@@ -212,7 +227,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
-| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les neuf jeux ci-dessus. |
+| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `canape/`). |
+| `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-nouveautes.txt`. |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 
