@@ -1,0 +1,88 @@
+RÈGLES FIREBASE — PASS SAISON 2 : tours de roue bonus et boost XP ×2 personnel (24/12/2026)
+======================================================================================
+Les règles EN LIGNE font foi. Ce fichier liste seulement ce qui change ; tout le reste est identique.
+Publiées dans la console le 24/12/2026. Compatible avec l'ancienne version du site.
+
+Pourquoi :
+- bpItems n'acceptait que i, t, c : la config de la saison 2 (w = roue, b = boost) aurait été refusée en entier.
+- Le Premium de la saison 1 pouvait être recopié dans la saison 2 sans payer.
+- Les tags et couleurs des anciennes saisons ne pouvaient plus être équipés une fois la saison changée.
+- XP : le boost personnel double l'XP autorisée pendant 10 min ; le gain d'un tour bonus est recalculé par le serveur.
+
+=== 1. REMPLACEMENTS (chaque texte existe une seule fois dans les règles) ===
+
+--- 1) type des récompenses
+CHERCHER :
+newData.val().matches(/^(i|t|c)$/)
+REMPLACER PAR :
+newData.val().matches(/^(i|t|c|w|b)$/)
+
+--- 2) Premium par saison
+CHERCHER :
+"newData.val() === true && (root.child('admin').child(auth.uid).val() === true || data.val() === true ||
+REMPLACER PAR :
+"newData.val() === true && (root.child('admin').child(auth.uid).val() === true || (data.val() === true && data.parent().child('s').val() === newData.parent().child('s').val()) ||
+
+--- 3) tags des anciennes saisons
+CHERCHER :
+root.child('bpItems').child(newData.val()).child('k').val() === 't'
+REMPLACER PAR :
+!newData.val().matches(/^c/)
+
+--- 4) couleurs des anciennes saisons
+CHERCHER :
+root.child('bpItems').child(newData.val()).child('k').val() === 'c'
+REMPLACER PAR :
+newData.val().matches(/^c/)
+
+--- 5) XP : boost personnel
+CHERCHER :
+root.child('xpBoost').child('mult').val() <= 10 ? root.child('xpBoost').child('mult').val() : 1)) || (data.exists() && root.child('wheel')
+REMPLACER PAR :
+root.child('xpBoost').child('mult').val() <= 10 ? root.child('xpBoost').child('mult').val() : 1) / (root.child('bonus').child($uid).child('at').isNumber() && root.child('bonus').child($uid).child('at').val() > now - 600000 ? 2 : 1)) || (data.exists() && root.child('wheel')
+
+--- 6) XP : tour de roue bonus
+CHERCHER :
+((data.exists() && data.parent().child('xt').isNumber()
+REMPLACER PAR :
+((data.exists() && newData.parent().parent().parent().child('bonus').child($uid).child('c').isString() && root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).isNumber() && root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() > 1 && newData.parent().parent().parent().child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() + root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() === 0 && newData.val() - data.val() === (root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 22 ? 50 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 36 ? 125 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 39 ? 300 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 59 ? 75 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 64 ? 200 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 80 ? 100 : root.child('bonus').child($uid).child('w').child(newData.parent().parent().parent().child('bonus').child($uid).child('c').val()).val() % 100 < 92 ? 150 : 175)) || (data.exists() && data.parent().child('xt').isNumber()
+
+=== 2. NOUVEAU NŒUD (à la racine de "rules", juste avant "tags") ===
+
+"bonus": {
+  ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+  "$uid": {
+    ".read": "auth != null && (auth.uid === $uid || root.child('admin').child(auth.uid).val() === true) && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+    ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || (auth.uid === $uid && !newData.exists() && !root.child('users').child($uid).exists()))",
+    "w": {
+      "$id": {
+        ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+        ".validate": "$id.matches(/^[a-z0-9]{2,32}$/) && newData.isNumber() && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val() || (!data.exists() && newData.val() === 1 && root.child('bpItems').child($id).child('k').val() === 'w' && root.child('bp').child($uid).child('s').val() === root.child('bpCfg').child('s').val() && root.child('bpCfg').child('end').val() > now && root.child('users').child($uid).child('xp').val() - root.child('bp').child($uid).child('x0').val() >= root.child('bpItems').child($id).child('need').val() && (root.child('bpItems').child($id).child('p').val() !== true || root.child('bp').child($uid).child('prem').val() === true)) || (data.val() === 1 && newData.val() === now) || (data.isNumber() && data.val() > 1 && newData.val() + data.val() === 0))"
+      }
+    },
+    "b": {
+      "$id": {
+        ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+        ".validate": "$id.matches(/^[a-z0-9]{2,32}$/) && newData.isNumber() && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val() || (!data.exists() && newData.val() === 1 && root.child('bpItems').child($id).child('k').val() === 'b' && root.child('bp').child($uid).child('s').val() === root.child('bpCfg').child('s').val() && root.child('bpCfg').child('end').val() > now && root.child('users').child($uid).child('xp').val() - root.child('bp').child($uid).child('x0').val() >= root.child('bpItems').child($id).child('need').val() && (root.child('bpItems').child($id).child('p').val() !== true || root.child('bp').child($uid).child('prem').val() === true)) || (data.val() === 1 && newData.val() === 2 && newData.parent().parent().child('at').val() === now && newData.parent().parent().child('bi').val() === $id))"
+      }
+    },
+    "at": {
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+      ".validate": "newData.isNumber() && (root.child('admin').child(auth.uid).val() === true || newData.val() === data.val() || (newData.val() === now && (!data.exists() || data.val() + 600000 <= now) && newData.parent().child('bi').isString() && root.child('bonus').child($uid).child('b').child(newData.parent().child('bi').val()).val() === 1 && newData.parent().child('b').child(newData.parent().child('bi').val()).val() === 2))"
+    },
+    "bi": {
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+      ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,32}$/)"
+    },
+    "c": {
+      ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && newData.exists()",
+      ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{2,32}$/)"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+},
+
+Lecture : bonus/<uid>/w/<id> = 1 (à utiliser), puis heure du tour, puis valeur négative (gain encaissé).
+bonus/<uid>/b/<id> = 1 (à utiliser), puis 2 (utilisé) ; at = heure de lancement du boost ; bi / c = boost / tour en cours.
