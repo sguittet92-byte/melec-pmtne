@@ -1882,15 +1882,39 @@ html.v3.sk-pirate.lite .hmain,html.v3.sk-pirate.lite .bpHomeC{background-color:v
 .game .ribbon.rtour~.art .gnew{top:44px}
 .game.locked .gdeco .gfav{display:none}
 #games[data-cat=fav]>:not(.isfav){display:none!important}
-.gquick{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto;overflow:hidden}.gquick[hidden]{display:none}
-.gqL{font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap}
-.gqB{display:flex;align-items:center;gap:7px;height:36px;padding:0 11px 0 4px;border-radius:12px;border:1px solid var(--line2);background:var(--tint);color:var(--text);font-size:12.5px;font-weight:700;white-space:nowrap;min-width:0;flex:0 1 auto}
-.gqB:hover{border-color:rgb(var(--g-rgb)/.6);background:var(--tint2)}
-.gqI{flex:none;width:38px;height:28px;border-radius:8px;overflow:hidden;background:#10101e;display:grid;place-items:center}.gqI svg{width:38px;height:28px;display:block}
-.gqN{overflow:hidden;text-overflow:ellipsis}
+/* « Reprendre » : bande de 3 boutons au-dessus de la liste (le dernier jeu joué est le plus gros) */
+.gquick{--qT:#fff;container-type:inline-size;display:flex;gap:10px;margin:0 0 18px;min-width:0}.gquick[hidden]{display:none}
+.gqB{position:relative;display:flex;align-items:center;gap:12px;height:64px;padding:0 12px 0 8px;border-radius:18px;border:1px solid rgb(var(--g-rgb)/.5);background:linear-gradient(120deg,rgb(var(--g-rgb)/.2),rgb(var(--g-rgb)/.07)),var(--solid,var(--panel));color:var(--text);text-align:left;cursor:pointer;min-width:0;flex:1 1 0;transition:transform .2s,box-shadow .2s,border-color .2s}
+.gqB:hover{transform:translateY(-2px);border-color:var(--g1);box-shadow:0 8px 22px rgb(var(--g-rgb)/.3)}
+.gqB:active{transform:none}.gqB:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+.gqB.big{flex:1.5 1 0;border-color:transparent;background:var(--grad,linear-gradient(120deg,var(--g1),var(--g2)));color:var(--qT);box-shadow:0 6px 22px rgb(var(--g-rgb)/.4),inset 0 1px 0 rgba(255,255,255,.3)}
+.gqB.big:hover{box-shadow:0 10px 30px rgb(var(--g-rgb)/.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.gqB.big:only-child{max-width:480px}
+.gqI{flex:none;width:66px;height:48px;border-radius:12px;overflow:hidden;background:#10101e;display:grid;place-items:center;font-size:24px}.gqI svg{width:66px;height:48px;display:block}
+.gqT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.15}
+.gqL{font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}.big .gqL{color:inherit}
+.gqN{font-size:15px;font-weight:800;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:break-word}.big .gqN{font-size:18px}
+.gqP{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgb(var(--g-rgb)/.24);color:var(--text)}.gqP svg{width:14px;height:14px;display:block;margin-left:2px}
+.big .gqP{width:40px;height:40px;background:#fff;color:#14142b}.big .gqP svg{width:17px;height:17px}
+/* colonne moyenne : les deux petits boutons perdent le rond ▶ ; téléphone : ils deviennent des vignettes, tout tient sur une ligne */
+@container (max-width:760px){
+ .gqB{gap:8px;padding:0 8px 0 7px}.gqB:not(.big) .gqP{display:none}.gqN{font-size:14px}.big .gqN{font-size:16px}
+ .gqI,.gqI svg{width:50px;height:46px}.big .gqI,.big .gqI svg{width:58px;height:48px}.big .gqP{width:34px;height:34px}
+}
+@container (max-width:560px){
+ .big .gqI,.big .gqI svg{width:42px;height:46px}.big .gqP{width:28px;height:28px}.big .gqP svg{width:12px;height:12px}.big .gqL{font-size:11px}.big .gqN{font-size:13.5px}
+ .gqB:not(.big){flex:0 0 80px;flex-direction:column;justify-content:center;gap:2px;padding:2px}
+ .gqB:not(.big) .gqI,.gqB:not(.big) .gqI svg{width:46px;height:30px}.gqB:not(.big) .gqI{border-radius:9px}.gqB:not(.big) .gqT{flex:none;width:100%;text-align:center}
+ .gqB:not(.big) .gqL{display:none}.gqB:not(.big) .gqN{font-size:11px;line-height:1.08}
+}
+@container (max-width:340px){.gqB.big .gqP{display:none}.big .gqN{font-size:12.5px}.gqB:not(.big){flex-basis:72px}.gqB:not(.big) .gqN{font-size:10.5px}}
+@media(max-width:560px){.gquick{gap:8px;margin-bottom:14px}}
+@media(prefers-reduced-motion:reduce){.gqB,.gqB:hover{transition:none;transform:none}}
+html.v3.sk-sunset .gquick{--qT:#3a0a30}
+html.v3.sk-retro .gquick{--qT:#06240f}html.v3.sk-retro .gqB{border-radius:0;border:3px solid #ffc83d;box-shadow:4px 4px 0 #000}html.v3.sk-retro .gqB.big{background:#39ff6a;border-color:#fff}html.v3.sk-retro .gqI,html.v3.sk-retro .gqP{border-radius:0}
+html.v3.sk-pirate .gquick{--qT:#001a08}html.v3.sk-pirate .gqB{border-radius:2px}html.v3.sk-pirate .gqB.big{background:#00ff66}html.v3.sk-pirate .gqI,html.v3.sk-pirate .gqP{border-radius:2px}
 html.v3 .gearwrap{flex:none}
-@media(max-width:1180px){.gqL{display:none}}
-@media(max-width:820px){html.v3 .shead{flex-wrap:wrap}.gquick{order:5;flex:1 1 100%}.gqL{display:block}.gqB{flex:1 1 0;justify-content:flex-start}}
+@media(max-width:820px){html.v3 .shead{flex-wrap:wrap}}
 /* ===== Accueil : événement à venir ===== */
 .schHome{display:flex;align-items:center;gap:12px;margin:14px 0 0;padding:10px 16px;border-radius:18px;border:1px solid var(--line2);background:var(--panel)}.schHome[hidden]{display:none}
 .scI{font-size:22px;line-height:1}.scT{flex:1;min-width:0}.scT b{display:block;font-weight:800;font-size:15px}.scT small{color:var(--muted);font-size:12.5px}
@@ -1910,7 +1934,7 @@ html.v3 .gearwrap{flex:none}
 #ideaMeta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}#ideaMeta:empty{display:none}#ideaMeta .admSel{flex:0 1 190px}
 #ideaList{grid-template-columns:minmax(0,1fr)!important}
 @media(max-height:900px){.banSym{width:112px}.banT{font-size:clamp(30px,6vw,46px)}.banIn{gap:10px}}
-@media(max-width:820px){html.v3 main{grid-template-columns:minmax(0,1fr)!important}main>section,html.v3 .shead{min-width:0}.gquick{max-width:100%}.gqL{flex:none}}
+@media(max-width:820px){html.v3 main{grid-template-columns:minmax(0,1fr)!important}main>section,html.v3 .shead{min-width:0}}
 /* ===== Panel admin : menu à gauche, contenu à droite ===== */
 #admDlg{--s1:#338ced;--s2:#e76624;--s3:#00a888;--aB:var(--solid,#121221);width:min(1380px,97vw);max-width:none;height:min(940px,95vh);max-height:none;padding:0;overflow:hidden;color:var(--text)}
 :root[data-theme="light"] #admDlg{--s1:#257de0;--s2:#d95a18;--s3:#00937a}
@@ -2083,9 +2107,9 @@ html.v3.sk-pirate .dC,html.v3.sk-pirate .dT,html.v3.sk-pirate #admDlg .prSec{bor
 
   <main>
     <section>
+      <div class="gquick" id="gQuick" role="group" aria-label="Reprendre un jeu" hidden></div>
       <div class="shead">
         <h2>Choisis un jeu</h2><span class="chip" id="gcount"></span>
-        <div class="gquick" id="gQuick" hidden></div>
         <div class="gearwrap">
           <button class="gear" id="gearBtn" aria-label="Paramètres" aria-expanded="false" aria-controls="cpop" title="Paramètres"><span>⚙️</span></button>
           <div class="cpop" id="cpop" hidden>
@@ -6776,11 +6800,11 @@ function favToggle(id){
 function gTabsAgain(){gTabs(gTabs.on||0,gTabs.small||GAMES.length)}
 function gLastAdd(id){var l=[id].concat(PREF.last.filter(function(x){return x!==id})).slice(0,3);if(l.join()===PREF.last.join())return;PREF.last=l;prefSave();gQuick()}
 function gMiniArt(id){return artIcon(id)||artIcon("on_"+id)||"🎮"}
-/* petite ligne « Reprendre » dans l'en-tête de la liste des jeux */
+/* bande « Reprendre » au-dessus de la liste des jeux : le dernier jeu joué en grand, les deux d'avant à côté */
 function gQuick(){
   var q=$("gQuick");if(!q)return;
   var l=me?PREF.last:[];q.hidden=!l.length;
-  setH(q,l.length?'<span class="gqL">↩ Reprendre</span>'+l.map(function(id){return '<button type="button" class="gqB" data-q="'+id+'" title="Reprendre '+esc(gameName(id))+'"><span class="gqI">'+gMiniArt(id)+'</span><span class="gqN">'+esc(xpbShort({id:id}))+'</span></button>'}).join(""):"");
+  setH(q,l.map(function(id,i){var n=esc(gameName(id));return '<button type="button" class="gqB'+(i?'':' big')+'" data-q="'+id+'" title="Reprendre '+n+'" aria-label="Reprendre '+n+'"><span class="gqI" aria-hidden="true">'+gMiniArt(id)+'</span><span class="gqT"><span class="gqL">Reprendre</span><span class="gqN">'+esc(xpbShort({id:id}).replace(/ (LE|LA|DE|DU|EN|À)(?= )/g,function(m){return m.toLowerCase()}))+'</span></span><span class="gqP" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2 1.2v11.6L12.4 7z" fill="currentColor"/></svg></span></button>'}).join(""));
 }
 function gCardOf(id){return document.querySelector('#games .game[data-gid="'+id+'"]')||document.querySelector('#games .game[data-gid="on-'+id+'"]')}
 function gPlay(id){

@@ -35,7 +35,7 @@ Sur chaque carte de jeu :
 - **● 3** indique combien de joueurs y jouent **en ce moment** ;
 - **NOUVEAU** apparaît pendant 3 jours après la sortie d'un jeu.
 
-Tes 3 derniers jeux restent à portée de clic dans **↩ Reprendre**, à côté du titre « Choisis un jeu ».
+Tes 3 derniers jeux restent à portée de clic grâce aux boutons **Reprendre**, juste au-dessus de « Choisis un jeu ». Le plus gros relance ton dernier jeu.
 
 💡 **Astuce :** tu peux installer le site comme une appli (bouton « Installer » du navigateur). Il s'ouvre alors dans sa propre fenêtre, comme un vrai jeu.
 
