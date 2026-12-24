@@ -111,8 +111,15 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **CYBER.CARTES** | 2 à 6 | Le jeu de cartes où il faut crier « UN ! ». Des bots peuvent compléter la table. |
 | **IRON LINE** | 1 à 4 | Le FPS tactique en ligne : crée ou rejoins un salon, ou entraîne-toi contre des bots. |
 | **CHAMBRE 115** | 2 à 4 (coop) | Échappez-vous ensemble de l’internat : objets, portes et pages sont partagés, Julie chasse le plus proche. Un joueur attrapé regarde les autres puis se réveille dans la chambre 115. Si tout le monde est attrapé, la nuit est perdue. On peut rejoindre en cours de partie. |
+| **DERNIER COLIS** | 2 à 4 (course) | Course au sommet : tout le monde grimpe la même tour qui s’écroule, on se voit et on se bouscule. Le premier qui livre son colis gagne. |
+| **HARD DELIVERY** | 2 à 4 (course) | Même ville, mêmes pizzas, même départ. On peut se pousser en scooter, le premier arrivé gagne. |
+| **MINI CHEF** | 2 (coop) | Deux robots préparent le même plat dans la même cuisine : les 10 recettes et le Coup de feu (servir le plus de plats possible avant la fin du chrono, chaque plat servi rajoute du temps). |
+| **RANIQUE** | 2 (coop) | Deux rats contre Gaston. Si l’un est mis en cage, l’autre peut le libérer. Les deux en cage : perdu. |
+| **PROF EN PÉTARD** | 2 (coop) | Deux cancres dans la même classe. Celui qui se fait prendre part en colle 25 secondes, l’autre continue. Les deux en colle : perdu. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
+
+**Sauvegarde de groupe (les 5 jeux ci-dessus) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
 
 ---
 
@@ -196,6 +203,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **Hébergement :** GitHub Pages sert les fichiers de ce dépôt.
 - **Comptes et données en direct :** Firebase (connexion et base de données en temps réel). Ça gère l'XP, les classements, le chat, les salons, les duels et les sauvegardes.
 - **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
+- **Jeux cartoon en ligne (`salon.js`) :** un seul système de salons pour les 5 jeux (`jeuxRooms`, `jeuxList` et `jeuxSaves` dans Firebase). Dans les courses, chaque joueur fait tourner sa partie, les positions sont partagées et l’hôte juge l’arrivée. Dans les jeux en équipe, l’hôte fait vivre le monde ; l’invité calcule son personnage et demande ses actions à l’hôte. Le code en ligne de chaque jeu est dans son `enligne.js`.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
 - **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là. Un événement peut aussi partir **au déblocage d'un jeu** : si la date de déblocage change, il suit.
@@ -217,23 +225,24 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `cassette7/` | CASSETTE 7. |
 | `chambre115/` | CHAMBRE 115 : le jeu (`jeu.html`, modèles et sons intégrés) et son mode coop (salons `c115Rooms` dans Firebase). |
 | `hitpay/` | HITPAY : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
-| `ranique/` | RANIQUE : le jeu (`jeu.html`, modèles, voix et décors intégrés). |
-| `prof/` | PROF EN PÉTARD : le jeu (`jeu.html`, modèles et sons intégrés). |
+| `ranique/` | RANIQUE : le jeu (`jeu.html`, modèles, voix et décors intégrés). Mode en ligne : `enligne.js`. |
+| `prof/` | PROF EN PÉTARD : le jeu (`jeu.html`, modèles et sons intégrés). Mode en ligne : `enligne.js`. |
 | `aerostyle/` | AEROSTYLE : le jeu (`jeu.html`, modèles et sons intégrés). |
-| `harddelivery/` | HARD DELIVERY : le jeu (`jeu.html`, modèles et sons intégrés). |
+| `harddelivery/` | HARD DELIVERY : le jeu (`jeu.html`, modèles et sons intégrés). Mode en ligne : `enligne.js`. |
 | `supernul/` | SUPER NUL : le jeu (`jeu.html`, modèles et voix intégrés). |
 | `sauvequiglisse/` | SAUVE QUI GLISSE ! : le jeu (`jeu.html`, tout est intégré). |
 | `zoobidon/` | ZOO BIDON : le jeu (`jeu.html`, tout est intégré). |
 | `colo/` | COLO CATASTROPHE : le jeu (`jeu.html`, tout est intégré). |
 | `grosdodo/` | GROS DODO : le jeu (`jeu.html`, tout est intégré). |
 | `taupe/` | TAUPE SECRÈTE : le jeu (`jeu.html`, tout est intégré). |
-| `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). |
+| `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
-| `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). |
+| `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
+| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE et PROF EN PÉTARD. |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `canape/`). |
-| `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-nouveautes.txt`. |
+| `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
 

@@ -1,0 +1,162 @@
+RÈGLES FIREBASE — SALONS EN LIGNE DES JEUX CARTOON (24/12/2026)
+DERNIER COLIS et HARD DELIVERY (compétition, 2 à 4), MINI CHEF, RANIQUE et PROF EN PÉTARD (équipe, 2).
+Console Firebase > Realtime Database > Règles. Ajouts seulement : 3 nouveaux blocs à la racine de "rules", rien n'est retiré.
+Le code côté jeu est dans salon.js.
+
+- jeuxRooms/<CODE> : un salon. Seul l'hôte crée / supprime le salon, lance la manche (r), envoie le monde (w).
+  Un joueur ne prend qu'une place libre (sl), son pseudo doit être le sien (m), il n'écrit que SA position (p)
+  et des messages signés de son identifiant (e). Il écrit aussi l'heure du serveur (h) pour régler son horloge. Bannis exclus.
+- jeuxList/<CODE> : liste des salons publics. Écrite par l'hôte ; une entrée dont le salon n'existe plus peut être effacée.
+- jeuxSaves/<jeu>/<groupe> : sauvegarde d'un groupe. <groupe> = les identifiants de tous les joueurs, triés et reliés par « _ ».
+  Seuls les joueurs du groupe peuvent la lire ou l'écrire.
+
+Blocs ajoutés :
+  "jeuxRooms": {
+    "$code": {
+      ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+      ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && ((!data.exists() && newData.child('host').val() === auth.uid) || (data.exists() && data.child('host').val() === auth.uid))))",
+      ".validate": "$code.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['g','host','hn','pub','st','ts','max'])",
+      "g": {
+        ".validate": "newData.isString() && newData.val().matches(/^(derniercolis|harddelivery|minichef|ranique|prof)$/) && (!data.exists() || data.val() === newData.val())"
+      },
+      "host": {
+        ".validate": "newData.isString() && newData.val() === (data.exists() ? data.val() : auth.uid)"
+      },
+      "hn": {
+        ".validate": "newData.isString() && newData.val().length <= 16"
+      },
+      "pub": {
+        ".validate": "newData.isBoolean()"
+      },
+      "st": {
+        ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'"
+      },
+      "ts": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "max": {
+        ".validate": "newData.val() === 2 || newData.val() === 4"
+      },
+      "opt": {
+        ".validate": "newData.isString() && newData.val().length <= 300"
+      },
+      "sl": {
+        "$s": {
+          ".write": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && root.child('jeuxRooms').child($code).child('host').exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))",
+          ".validate": "$s.matches(/^[0-3]$/) && newData.isString() && ($s.matches(/^[01]$/) || newData.parent().parent().child('max').val() === 4)"
+        }
+      },
+      "m": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && root.child('jeuxRooms').child($code).child('host').exists()",
+          ".validate": "newData.hasChildren(['n','s']) && newData.parent().parent().child('sl').child(newData.child('s').val()).val() === $uid",
+          "n": {
+            ".validate": "newData.isString() && ((data.exists() && data.val() === newData.val()) || auth.token.email === newData.val() + '@melec-pmtne.local')"
+          },
+          "s": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-3]$/)"
+          },
+          "r": {
+            ".validate": "newData.isString() && newData.val().length <= 12"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
+      "p": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || ((!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && root.child('jeuxRooms').child($code).child('m').child(auth.uid).exists()))",
+          ".validate": "newData.isString() && newData.val().length <= 400"
+        }
+      },
+      "h": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && root.child('jeuxRooms').child($code).child('m').child(auth.uid).exists()",
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        }
+      },
+      "w": {
+        ".validate": "newData.isString() && newData.val().length <= 16000"
+      },
+      "e": {
+        "$k": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now) && root.child('jeuxRooms').child($code).child('m').child(auth.uid).exists()) || (!newData.exists() && (!data.exists() || data.child('u').val() === auth.uid)))",
+          ".validate": "newData.hasChildren(['u','d']) && newData.child('u').val() === auth.uid",
+          "u": {
+            ".validate": "newData.isString()"
+          },
+          "d": {
+            ".validate": "newData.isString() && newData.val().length <= 8000"
+          },
+          "$other": {
+            ".validate": "false"
+          }
+        }
+      },
+      "r": {
+        ".validate": "newData.hasChildren(['id','seed','opt','pl'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length <= 12"
+        },
+        "seed": {
+          ".validate": "newData.isNumber()"
+        },
+        "opt": {
+          ".validate": "newData.isString() && newData.val().length <= 300"
+        },
+        "pl": {
+          ".validate": "newData.isString() && newData.val().length <= 400"
+        },
+        "sv": {
+          ".validate": "newData.isString() && newData.val().length <= 20000"
+        },
+        "t0": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  },
+  "jeuxList": {
+    ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+    "$code": {
+      ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || root.child('jeuxRooms').child($code).child('host').val() === auth.uid || (!newData.exists() && !root.child('jeuxRooms').child($code).exists()))",
+      ".validate": "$code.matches(/^[A-Z0-9]{5}$/) && newData.hasChildren(['g','hn','n','max','st','ts'])",
+      "g": {
+        ".validate": "newData.isString() && newData.val().matches(/^(derniercolis|harddelivery|minichef|ranique|prof)$/)"
+      },
+      "hn": {
+        ".validate": "newData.isString() && newData.val().length <= 16"
+      },
+      "n": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 4"
+      },
+      "max": {
+        ".validate": "newData.val() === 2 || newData.val() === 4"
+      },
+      "st": {
+        ".validate": "newData.val() === 'lobby' || newData.val() === 'playing'"
+      },
+      "ts": {
+        ".validate": "newData.isNumber() && newData.val() <= now"
+      },
+      "$other": {
+        ".validate": "false"
+      }
+    }
+  },
+  "jeuxSaves": {
+    "$jeu": {
+      "$groupe": {
+        ".read": "auth != null && $groupe.contains(auth.uid)",
+        ".write": "auth != null && (root.child('admin').child(auth.uid).val() === true || ($groupe.contains(auth.uid) && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)))",
+        ".validate": "$jeu.matches(/^(derniercolis|harddelivery|minichef|ranique|prof)$/) && $groupe.matches(/^[A-Za-z0-9]+(_[A-Za-z0-9]+)+$/) && $groupe.length <= 200 && newData.isString() && newData.val().length <= 20000"
+      }
+    }
+  }

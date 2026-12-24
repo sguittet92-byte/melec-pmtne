@@ -196,6 +196,7 @@ details{margin-top:8px}summary{cursor:pointer;font-weight:800;padding:6px 0}.tch
 <div id="cine"><div class="noir"></div><div class="avance"></div><div class="etoilesC"></div><div class="jetons"></div><h1>Ranique</h1><p class="sous" aria-live="polite"></p><button id="passer" type="button">Passer <kbd>Espace</kbd></button></div>
 <div id="ecran"></div>
 <div id="charge">On met la table…</div>
+<script src="salon.js"></script>
 <script>/**
  * @license
  * Copyright 2010-2023 Three.js Authors
@@ -401,15 +402,17 @@ function creerSim(opt) {
   const rnd = () => { graine=(graine+0x6D2B79F5)|0; let t=Math.imul(graine^graine>>>15,1|graine); t=t+Math.imul(t^t>>>7,61|t)^t; return((t^t>>>14)>>>0)/4294967296; };
   const pick = a => a[Math.floor(rnd()*a.length)];
   const D = DIFF[opt.diff||0];
+  /* à deux en ligne : INV = chez l'invité (il ne calcule que son rat, l'hôte fait vivre le reste) ; rpc = demande envoyée à l'hôte */
+  const DUO=!!opt.duo, INV=!!opt.invite, rpc=o=>opt.rpc&&opt.rpc(o), CAGE={x:22.6,y:0,z:-14};
   const sim = {W, t:0, ev:[], props:[], gens:[], flaques:[], rep:100, alerte:0, alerteVue:0, combo:0, comboT:0, comboMax:0, comboPts:0, meilleur:null,
     score:0, sac:0, banque:opt.banque||0, pouvoirs:opt.pouvoirs||{}, carnet:opt.carnet||{}, faites:{}, noir:0, pluie:0, fumee:0, echecs:0, captures:0, chaine:[],
     obj:0, objFlags:{}, fini:null, stats:{chutes:0,fuites:0,casse:0,temps:0,projectiles:0}, dehors:0, diff:opt.diff||0, geste:0};
   let nid = 1; const uid = () => nid++;
-  const ev = (k,o) => sim.ev.push(Object.assign({k},o||{}));
+  const ev = (k,o) => sim.ev.push(DUO?Object.assign({k,r:sim.ri},o||{}):Object.assign({k},o||{}));
   const son = (n,x,y,z,v) => ev("son",{n,x,y,z,v:v===undefined?1:v});
   const mot = (w,x,y,z) => ev("mot",{w,x,y,z});
   const part = (p,x,y,z,n,o) => ev("part",Object.assign({p,x,y,z,n:n||8},o||{}));
-  const bulle = (p,t,d) => { if (p.bulleT>sim.t) return; p.bulleT = sim.t+(d||2.2); ev("bulle",{id:p.id,t,d:d||2.2,voix:p.voix}); };
+  const bulle = (p,t,d) => { if (INV||p.bulleT>sim.t) return; p.bulleT = sim.t+(d||2.2); ev("bulle",{id:p.id,t,d:d||2.2,voix:p.voix}); };
 
   /* ---------- géométrie ---------- */
   function segBox(ax,ay,az,bx,by,bz,b,m) {
@@ -496,7 +499,7 @@ function creerSim(opt) {
     } else {
       part("farine",x,y+1,z,26); mot("POUF !",x,y+4,z); effet("nuage",x,y+3,z,null,20);
       for (const g of sim.gens) if (hyp(g.x-x,g.z-z)<7.5) aveugler(g,2.8,"farine");
-      if (hyp(R.x-x,R.z-z)<7) R.farine=8;
+      for (const r of sim.rats) if (hyp(r.x-x,r.z-z)<7) r.farine=8;
     }
   }
 
@@ -535,7 +538,14 @@ function creerSim(opt) {
   }
 
   /* ---------- le rat ---------- */
-  const R = sim.rat = {id:uid(),x:-58,y:0,z:-11,vx:0,vy:0,vz:0,yaw:Math.PI/2,st:"norm",sol:1,coy:0,saut:0,sauts:0,porte:null,cache:null,tete:0,invul:2,mord:0,mordT:0,etour:0,anim:"",farine:0,traces:null,tracesT:0,flair:0,petCd:0,petT:0,elec:0,rire:0,trou:0,dist:0,peur:0,derap:0,surface:""};
+  let R = sim.rat = {n:0,id:uid(),x:-58,y:0,z:-11,vx:0,vy:0,vz:0,yaw:Math.PI/2,st:"norm",sol:1,coy:0,saut:0,sauts:0,porte:null,cache:null,tete:0,invul:2,mord:0,mordT:0,etour:0,anim:"",farine:0,traces:null,tracesT:0,flair:0,petCd:0,petT:0,elec:0,rire:0,trou:0,dist:0,peur:0,derap:0,surface:""};
+  sim.rats=[R]; sim.ri=0; sim.CAGE=CAGE;
+  if (DUO) { sim.duo=true; sim.rats.push(Object.assign({},R,{n:1,id:uid()})); sim.ri=opt.moi||0; R=sim.rat=sim.rats[sim.ri]; }
+  const avecRat=(r,f)=>{ const o=R,i=sim.ri; R=r; sim.ri=r.n; try { return f(); } finally { R=o; sim.ri=i; } };
+  const portee=p=>sim.rats.some(r=>r.porte===p), loinR=(x,z,d)=>sim.rats.every(r=>r.parti||hyp(r.x-x,r.z-z)>d);
+  /* quel rat ce personnage regarde-t-il ? celui qu'il tient, celui qu'il voit, sinon le plus proche */
+  const choixRat=g=>{ const L=sim.rats.filter(r=>!r.parti); if (L.length<2) return L[0]||R; if (g.tient) { const q=L.find(r=>r.st==="pris"&&r.cap&&r.cap.par===g.id); if (q) return q; }
+    if (!(g.rT>sim.t)) { g.rT=sim.t+.2; let b=L[0],bs=-1e9; for (const r of L) avecRat(r,()=>{ const ok=!["nid","cage","pris","fige"].includes(r.st), v=ok?voitRat(g,36,g.chasse?-.2:.5):0, s=(ok?100:0)+v*60-hyp(r.x-g.x,r.z-g.z)*.5+(g.rc===r.n?12:0)-(r.st==="cache"&&g.chasse?20:0); if (s>bs) { bs=s; b=r; } }); g.rc=b.n; } return sim.rats[g.rc]; };
   const RR=.62, RH=1.25;
   function solideRat(b){ return !b.off&&!b.fantome&&!b.planche; }
   function bougerRat(dt) {
@@ -573,7 +583,7 @@ function creerSim(opt) {
       if (d<bd) { bd=d; best={b,nx,nz}; } }
     return best;
   }
-  function lacher(vx,vy,vz) { const p=R.porte; if(!p) return null; R.porte=null; p.st="dyn"; p.vx=p.vy=p.vz=0; p.touches=null; reveiller(p,vx,vy,vz); p.parRat=sim.t; return p; }
+  function lacher(vx,vy,vz) { const p=R.porte; if(!p||INV) return null; R.porte=null; p.st="dyn"; p.vx=p.vy=p.vz=0; p.touches=null; reveiller(p,vx,vy,vz); p.parRat=sim.t; return p; }
   function prendre(p) {
     if (R.porte) lacher(-Math.sin(R.yaw)*4,6,-Math.cos(R.yaw)*4);
     let client=null; for (const g of sim.gens) if (g.kind==="client"&&g.plat===p.id) { client=g; g.plat=0; }
@@ -582,7 +592,14 @@ function creerSim(opt) {
     if (client) { betise("assiette",R.x,R.z); effet("vol",R.x,R.y+3,R.z,"MIAM !",30); client.vole=1; client.ai="attend"; client.aiT=0; peur(client,1.1,R.x,R.z); bulle(client,pick(CHARABIA.colere)); }
     if (p.t==="toque") { betise("toque",R.x,R.z); effet("toque",R.x,R.y+3,R.z,"À MOI !",40); R.rire=1.5; const c=sim.gens.find(g=>g.kind==="chef"); if(c){ sim.alerte=Math.max(sim.alerte,3.1); bulle(c,"MA TOQUE !!"); } }
   }
+  function mettreEnCage() { const perdu=Math.floor(sim.sac/2); sim.sac-=perdu; const g=sim.gens.find(q=>q.id===(R.cap&&R.cap.par)); R.cap=null; R.etour=0; if (g) g.tient=0; if (R.porte) { const p=R.porte; R.porte=null; p.st="dyn"; p.vx=p.vy=p.vz=0; }
+    for (const h of sim.gens) if (h.rc===R.n) { h.chasse=0; h.sus=0; } sim.alerte=Math.min(sim.alerte,1); R.st="cage"; R.cageN=0; R.cache=null; R.x=CAGE.x; R.y=.3; R.z=CAGE.z; R.vx=R.vy=R.vz=R.vit=0; R.sol=1; sim.echecs++; son("bong",CAGE.x,3,CAGE.z,.8); part("pouss",CAGE.x,1,CAGE.z,10); ev("cage",{perdu});
+    if (sim.rats.every(r=>r.parti||r.st==="cage")&&!sim.fini) { sim.fini="defaite"; sim.finT=0; ev("fini",{v:0}); } }
+  function liberer(r) { r.st="norm"; r.invul=3; r.vy=18; r.vx=9; r.vz=2; r.y=.6; r.sol=0; r.rire=1.4; r.x=CAGE.x+1.6; son("bong",CAGE.x,3,CAGE.z,1); mot("CLAC !",CAGE.x,6,CAGE.z); part("etoile",CAGE.x,3,CAGE.z,8); effet("cage",CAGE.x,6,CAGE.z,null,40); ev("libre",{q:r.n}); if (opt.force) opt.force(r); }
+  sim.liberer=liberer;
   function finirCapture(ok) {
+    if (INV) { rpc({a:"evade",ok:ok?1:0}); R.st="fige"; R.cap=null; return; }
+    if (DUO&&!ok) { mettreEnCage(); return; }
     const c=R.cap, g=sim.gens.find(q=>q.id===c.par); R.cap=null; R.etour=0;
     if (ok) { R.st="norm"; R.invul=3; R.x=g.x+Math.sin(g.yaw)*2.6; R.z=g.z+Math.cos(g.yaw)*2.6; const q=plusProche(R.x,R.z,6); if(q){R.x=q.x;R.z=q.z} R.y=4; R.vy=20; const a=rnd()*6.28; R.vx=Math.sin(a)*14; R.vz=Math.cos(a)*14; R.rire=1.6;
       assommer(g,3); g.chasse=0; g.sus=0; mot(c.type==="mord"?"CRONCH !":"FLOUTCH !",g.x,14,g.z); son("ouille",g.x,10,g.z); effet("evasion",g.x,12,g.z,null,50); ev("evade",{ok:1}); }
@@ -591,18 +608,18 @@ function creerSim(opt) {
       if (sim.echecs>=3) { sim.fini="defaite"; sim.finT=0; ev("fini",{v:0}); } }
   }
   function capturer(g) {
-    if (R.st==="pris"||R.invul>0||sim.fini) return; sim.captures++; if(R.cache)R.cache=null;
+    if (INV||R.st==="pris"||R.st==="cage"||R.st==="nid"||R.st==="fige"||R.invul>0||sim.fini) return; sim.captures++; if(R.cache)R.cache=null;
     const dur=(1+.18*(sim.captures-1))*D.evas*(opt.facile?.6:1);
     R.st="pris"; R.vx=R.vy=R.vz=0; R.cap=g.kind==="chef"?{type:"mord",par:g.id,t:0,max:8,n:0,but:3,cur:0,sens:1,vit:1.15*dur,zone:clamp(.2/dur,.1,.34),z:.5,rate:0}:{type:"glisse",par:g.id,t:0,max:7,v:.18,perte:.24*dur,plus:.085};
-    g.st="norm"; g.att=0; g.tient=1; bulle(g,g.kind==="chef"?"JE TE TIENS !":"Je l'ai ! Je l'ai !"); son("pris",R.x,R.y,R.z); ev("pris",{type:R.cap.type});
+    g.st="norm"; g.att=0; g.tient=1; bulle(g,g.kind==="chef"?"JE TE TIENS !":"Je l'ai ! Je l'ai !"); son("pris",R.x,R.y,R.z); ev("pris",{type:R.cap.type}); if (DUO&&opt.force) opt.force(R);
   }
-  function sortirDuTrou(i) { const h=W.trous[i]; R.trou=i; R.st="norm"; R.x=h.x+h.nx*2.6; R.z=h.z+h.nz*2.6; R.y=0; R.vx=h.nx*6; R.vz=h.nz*6; R.vy=0; R.yaw=Math.atan2(h.nx,h.nz); R.invul=1.5; R.cache=null; ev("sortie",{i}); }
+  function sortirDuTrou(i) { if (INV) { rpc({a:"sortir",i}); return; } const h=W.trous[i]; R.trou=i; R.st="norm"; R.x=h.x+h.nx*2.6; R.z=h.z+h.nz*2.6; R.y=0; R.vx=h.nx*6; R.vz=h.nz*6; R.vy=0; R.yaw=Math.atan2(h.nx,h.nz); R.invul=1.5; R.cache=null; ev("sortie",{i}); }
   sim.sortirDuTrou=sortirDuTrou;
   function entrerTrou(h) {
     let gain=sim.sac; let nom=null; if (R.porte) { if (R.porte.T.food) { gain+=R.porte.T.food; nom=R.porte.T.nom; sim.objFlags.nid=1; } if (R.porte.T.food) retirer(R.porte); else lacher(0,3,0); R.porte=null; }
     sim.banque+=gain; sim.sac=0; R.st="nid"; R.trou=h.id; R.vx=R.vy=R.vz=0; son("nid",R.x,R.y,R.z); ev("nid",{gain,nom,i:h.id});
   }
-  sim.acheter = id => { const p=POUVOIRS.find(q=>q.id===id); if(!p||sim.pouvoirs[id]||sim.banque<p.prix) return false; sim.banque-=p.prix; sim.pouvoirs[id]=1; ev("achat",{id}); return true; };
+  sim.acheter = id => { const p=POUVOIRS.find(q=>q.id===id); if(!p||sim.pouvoirs[id]||sim.banque<p.prix) return false; if (INV) rpc({a:"achat",id}); sim.banque-=p.prix; sim.pouvoirs[id]=1; ev("achat",{id}); return true; };
 
   function secouer(t,dx,dz,f,qui) { // table bousculée
     let n=0; for (const p of sim.props) if (p.st==="pose"&&p.table===t.id) { if(p.t==="soupiere"&&f<1.1) { p.wob=1; continue; } reveiller(p,dx*f*(7+rnd()*9)+(rnd()-.5)*10,12+rnd()*11*f,dz*f*(7+rnd()*9)+(rnd()-.5)*10); if(p.T.soda&&rnd()<.6)p.fuse=.5; n++; }
@@ -639,11 +656,13 @@ function creerSim(opt) {
       if (!F.cale.libre) M(note(F.cale.x,.6,F.cale.z,3.2,2.4,.8),{k:"cale",t:"Ronger la cale",x:F.cale.x,y:2.4,z:F.cale.z,p:F.cale.coups/2});
       for (const g of sim.gens) if (g.st==="norm"&&!g.assis&&g.z<34) M(note(g.x,.6,g.z,3.2,2,.2),{k:"cheville",o:g,t:"Mordre la cheville",x:g.x,y:2.4,z:g.z});
     }
+    for (const r of sim.rats) if (r!==R&&r.st==="cage"&&!r.parti) M(note(CAGE.x,.6,CAGE.z,4.4,3,2),{k:"cage",o:r,t:"Ronger la cage de ton ami",x:CAGE.x,y:4.6,z:CAGE.z,p:(r.cageN||0)/5});
     if (e&&R.porte&&!["trou","cache","robinet","four"].includes(e.k)&&e.k!=="nappe"&&e.k!=="pied"&&R.porte.T.food&&e.k==="prend"&&e.o.T.food<=R.porte.T.food) e=null;
     R.cE=e; R.cF=f;
   }
+  const idCible=c=>!c?null:["prend","sac","pied","cheville","trou","cache","nappe","chaise"].includes(c.k)?c.o.id:0;
   function utiliser() {
-    const c=R.cE; if (!c) { if (R.porte) lacher(Math.sin(R.yaw)*3,3,Math.cos(R.yaw)*3); return; }
+    const c=R.cE; if (INV) { if (c||R.porte) rpc({a:"e",q:c?c.k:"",i:idCible(c)}); return; } if (!c) { if (R.porte) lacher(Math.sin(R.yaw)*3,3,Math.cos(R.yaw)*3); return; }
     if (c.k==="prend") prendre(c.o);
     else if (c.k==="trou") entrerTrou(c.o);
     else if (c.k==="cache") { R.st="cache"; R.cache=c.o; c.o.n++; R.vx=R.vz=R.vy=0; son("pouf",R.x,R.y,R.z,.4); c.o.vuPar=sim.gens.find(g=>g.chasse&&g.voit)?1:0; ev("cache",{i:c.o.id}); }
@@ -657,7 +676,8 @@ function creerSim(opt) {
     ev("nappe",{t:t.id,dx:dx/d,dz:dz/d}); betise("nappe",t.x,t.z); secouer(t,dx/d,dz/d,1.35); son("drap",t.x,7,t.z);
   }
   function mordre() {
-    if (R.mordT>0) return; R.mordT=.27; R.mord=.2; son("croc",R.x,R.y,R.z,.7); const c=R.cF;
+    if (R.mordT>0) return; R.mordT=.27; R.mord=.2; const c=R.cF; if (INV) { rpc({a:"f",q:c?c.k:"",i:idCible(c)}); return; } son("croc",R.x,R.y,R.z,.7);
+    if (c&&c.k==="cage") { part("miette",CAGE.x,2,CAGE.z,5); son("bois",CAGE.x,2,CAGE.z,.6); c.o.cageN=(c.o.cageN||0)+1; if (c.o.cageN>=5) liberer(c.o); return; }
     if (!c) { // coup de dents dans le vide : pousse les objets proches
       const sx=Math.sin(R.yaw),cz=Math.cos(R.yaw); for (const p of sim.props) if ((p.st==="pose"||p.st==="dyn")&&!p.T.solid&&!p.etag) { const dx=p.x-R.x,dz=p.z-R.z,d=hyp(dx,dz); if (d<2.6&&Math.abs(p.y-R.y-.6)<2&&(dx*sx+dz*cz)/(d||1)>.2) { reveiller(p,sx*15,7,cz*15); p.parRat=sim.t; if(p.T.soda){p.fuse=.6} } } return; }
     part("miette",c.x,Math.min(c.y,R.y+1),c.z,4); ev("mord",{});
@@ -674,19 +694,20 @@ function creerSim(opt) {
     else effet("chaise",c.x,6,c.z,null,10);
   }
   function pet() {
-    if (!sim.pouvoirs.pet||R.petCd>0) return; R.petCd=14; son("pet",R.x,R.y,R.z); mot("PROUUUT !",R.x,R.y+4,R.z); part("pet",R.x,R.y+1,R.z,26); R.vy=Math.max(R.vy,14); effet("pet",R.x,R.y+4,R.z,null,30);
+    if (!sim.pouvoirs.pet||R.petCd>0) return; R.petCd=14; if (INV) { rpc({a:"r"}); return; } son("pet",R.x,R.y,R.z); mot("PROUUUT !",R.x,R.y+4,R.z); part("pet",R.x,R.y+1,R.z,26); R.vy=Math.max(R.vy,14); effet("pet",R.x,R.y+4,R.z,null,30);
     for (const g of sim.gens) { const d=hyp(g.x-R.x,g.z-R.z); if (d>12||g.st!=="norm") continue; if (g.kind==="client") { bulle(g,pick(CHARABIA.pet)); g.panique=2; fuir(g); } else if (d<8) { assommer(g,4); g.chasse=0; bulle(g,"Zzz… beurk…"); } }
     if (temoins(R.x,R.z)) reput(-1.2);
   }
   function stepRat(dt,c) {
     for (const k of ["mord","mordT","etour","elec","rire","invul","farine","flair","petCd","tracesT","derap"]) if (R[k]>0) R[k]=Math.max(0,R[k]-dt);
-    if (R.st==="nid") return;
+    if (R.st==="nid"||R.st==="fige") return;
+    if (R.st==="cage") { R.x=CAGE.x; R.y=.3; R.z=CAGE.z; R.vit=0; R.sol=1; R.cE=R.cF=null; if (c.x1) { if (INV) rpc({a:"x"}); son("couine",R.x,R.y,R.z,1); bruit(R.x,R.z,.75); part("note",R.x,R.y+2,R.z,3); R.mord=.25; } return; }
     if (R.st==="pris") { const q=R.cap, g=sim.gens.find(h=>h.id===q.par); if(!g){finirCapture(true);return} g.vx=g.vz=0; g.sursaut=.1; R.x=g.x+Math.sin(g.yaw)*3.1; R.z=g.z+Math.cos(g.yaw)*3.1; R.y=9.6; R.yaw=g.yaw+Math.PI; q.t+=dt;
       if (q.type==="glisse") { q.v-=q.perte*dt; if (c.e1) { q.v+=q.plus; son("couine",R.x,R.y,R.z,.4); ev("effort",{}); } q.v=clamp(q.v,0,1); if (q.v>=1) return finirCapture(true); if (q.t>=q.max) return finirCapture(false); }
       else { q.cur+=q.sens*q.vit*dt; if(q.cur>1){q.cur=1;q.sens=-1} if(q.cur<0){q.cur=0;q.sens=1} if (c.f1||c.e1) { if (Math.abs(q.cur-q.z)<q.zone/2+.02) { q.n++; son("croc",R.x,R.y,R.z); ev("effort",{ok:1}); q.z=.2+rnd()*.6; if (q.n>=q.but) return finirCapture(true); } else { q.rate++; q.t+=.7; ev("effort",{ok:0}); son("toc",R.x,R.y,R.z); } } if (q.t>=q.max) return finirCapture(false); }
       return; }
     if (c.q1) { R.flair=5; ev("flair",{}); }
-    if (c.x1) { son("couine",R.x,R.y,R.z,1); ev("couine",{}); bruit(R.x,R.z,.75); part("note",R.x,R.y+2,R.z,3); R.mord=.25; }
+    if (c.x1) { if (INV) rpc({a:"x"}); son("couine",R.x,R.y,R.z,1); ev("couine",{}); bruit(R.x,R.z,.75); part("note",R.x,R.y+2,R.z,3); R.mord=.25; }
     if (R.st==="cache") { const h=R.cache; R.x=h.x;R.y=h.y;R.z=h.z; R.dist=0; if (c.e1||c.j1) { R.st="norm"; R.cache=null; R.vy=17; const g=plusProche(h.x,h.z,14)||{x:0,z:0},dx=g.x-h.x,dz=g.z-h.z,d=hyp(dx,dz)||1; R.vx=dx/d*9; R.vz=dz/d*9; R.y=h.y+1; } cibles(); return; }
     if (c.t1) { son("pouf",R.x,R.y,R.z); part("pouss",R.x,R.y,R.z,8); if(R.porte)lacher(0,3,0); R.soupe=null; sortirDuTrou(R.trou); return; }
     // direction voulue, dans le repère de la caméra
@@ -713,14 +734,36 @@ function creerSim(opt) {
     const ax=R.x,az=R.z; bougerRat(dt); const dd=hyp(R.x-ax,R.z-az); R.dist+=dd; sim.stats.course=(sim.stats.course||0)+dd; if (sim.stats.course>45) sim.objFlags.bouge=1; if (R.sol&&R.y>7&&R.x<8&&R.y<8) sim.objFlags.grimpe=1;
     if (R.tracesT>0&&R.sol&&R.y<.3) { R.pasT=(R.pasT||0)+dd; if (R.pasT>1.5) { R.pasT=0; ev("trace",{x:R.x,z:R.z,yaw:R.yaw,type:R.traces,a:clamp(R.tracesT/4,0,1)}); } }
     // interactions de passage
-    for (const p of sim.props) { if (p.st==="fini"||p.st==="tenu"||p.etag) continue; const dx=p.x-R.x,dz=p.z-R.z,d=hyp(dx,dz);
-      if (p.t==="soupiere"&&p.st==="pose"&&d<1.5&&R.vy<0&&R.y<p.y+1.2&&R.y>p.y-.6&&!(R.soupeCd>0)) { R.st="soupe"; R.soupe=p.id; R.soupeT=0; R.soupeOk=0; if (R.porte) lacher(6,10,0); son("plouf",p.x,p.y,p.z,1); mot("SPLASH !",p.x,p.y+4,p.z); part("sauce",p.x,p.y+1,p.z,16); break; }
-      if (p.T.solid||d>p.T.r+RR||Math.abs(p.y-R.y-.6)>p.T.h/2+.7) continue; if (R.vit>11&&p.st==="pose"&&p.t!=="farine") { reveiller(p,R.vx*.65,5+rnd()*4,R.vz*.65); p.parRat=sim.t; son("tinte",p.x,p.y,p.z,.6); } }
+    if (!INV) passage();
     cibles();
     if (c.e1) utiliser(); else if (c.f1) mordre(); if (c.g1) lancer(c); if (c.r1) pet();
   }
+  function passage() {
+    for (const p of sim.props) { if (p.st==="fini"||p.st==="tenu"||p.etag) continue; const dx=p.x-R.x,dz=p.z-R.z,d=hyp(dx,dz);
+      if (p.t==="soupiere"&&p.st==="pose"&&d<1.5&&R.vy<0&&R.y<p.y+1.2&&R.y>p.y-.6&&!(R.soupeCd>0)) { R.st="soupe"; R.soupe=p.id; R.soupeT=0; R.soupeOk=0; if (R.porte) lacher(6,10,0); son("plouf",p.x,p.y,p.z,1); mot("SPLASH !",p.x,p.y+4,p.z); part("sauce",p.x,p.y+1,p.z,16); break; }
+      if (p.T.solid||d>p.T.r+RR||Math.abs(p.y-R.y-.6)>p.T.h/2+.7) continue; if (R.vit>11&&p.st==="pose"&&p.t!=="farine") { reveiller(p,R.vx*.65,5+rnd()*4,R.vz*.65); p.parRat=sim.t; son("tinte",p.x,p.y,p.z,.6); } }
+  }
+  /* chez l'hôte : le rat de l'ami (sa position vient du réseau) agit quand même sur le monde */
+  function stepAutre(dt) {
+    for (const k of ["mord","mordT","etour","elec","rire","invul","farine","petCd","derap"]) if (R[k]>0) R[k]=Math.max(0,R[k]-dt);
+    if (R.st==="pris") { const g=sim.gens.find(h=>h.id===R.cap.par); R.cap.t+=dt; if (!g||R.cap.t>R.cap.max+4) { finirCapture(!g); opt.force&&opt.force(R); return; } g.vx=g.vz=0; g.sursaut=.1; R.x=g.x+Math.sin(g.yaw)*3.1; R.z=g.z+Math.cos(g.yaw)*3.1; R.y=9.6; R.yaw=g.yaw+Math.PI; return; }
+    if (R.st==="nid"||R.st==="cage") return;
+    if (R.soupeCd>0) R.soupeCd-=dt;
+    if (R.st==="soupe") { const p=sim.props.find(q=>q.id===R.soupe); if (!p||p.st!=="pose") return; R.soupeT+=dt; if (R.soupeT>.5&&!R.soupeOk) { R.soupeOk=1; betise("soupe",p.x,p.z); effet("soupe",p.x,p.y+4,p.z,null,30); const t=W.T[p.table]; if(t)for(const q of t.places)if(q.client){peur(q.client,1.2,R.x,R.z);bulle(q.client,"Garçon ! Il y a un rat dans ma soupe !")} } if (Math.floor(R.soupeT*3)!==Math.floor((R.soupeT-dt)*3)&&temoins(R.x,R.z)) reput(-.05); return; }
+    if (R.st==="norm") { passage(); if (R.st!=="norm"&&opt.force) opt.force(R); }
+  }
+  const resoudre=(k,i)=>{ const o=k==="prend"||k==="sac"?sim.props.find(p=>p.id===i&&p.st!=="fini"&&p.st!=="tenu"):k==="trou"?W.trous[i]:k==="cache"?W.caches[i]:k==="nappe"?W.T.find(t=>t.id===i&&t.nappe):k==="chaise"?W.C.find(c=>c.id===i&&!c.casse):k==="pied"||k==="cheville"?sim.gens.find(g=>g.id===i&&g.st==="norm"&&(k!=="pied"||g.assis&&g.siege)):k==="cage"?sim.rats.find(r=>r!==R&&r.st==="cage"):k==="cable"?!F.cable.casse&&{x:F.cable.x,y:1,z:F.cable.z}:k==="cale"?!F.cale.libre&&{x:F.cale.x,y:1,z:F.cale.z}:k==="robinet"||k==="four"?{x:R.x,y:R.y,z:R.z}:null; return o?{k,o,x:o.x,y:o.y||1,z:o.z}:null; };
+  /* une demande de l'invité, exécutée à sa place par l'hôte */
+  sim.demande=(r,m)=>avecRat(r,()=>{ if (sim.fini) return; const a={st:R.st,vx:R.vx,vy:R.vy,vz:R.vz};
+    if (m.a==="e") { if (["norm","soupe","grimpe"].includes(R.st)) { R.cE=m.q?resoudre(m.q,m.i):null; if (R.cE||!m.q) utiliser(); } }
+    else if (m.a==="f") { if (R.st==="norm") { R.mordT=0; R.cF=m.q?resoudre(m.q,m.i):null; if (R.cF||!m.q) mordre(); } }
+    else if (m.a==="g") lancer({cam:+m.cam||0,pit:+m.pit||0}); else if (m.a==="r") { R.petCd=0; pet(); }
+    else if (m.a==="x") { bruit(R.x,R.z,.75); son("couine",R.x,R.y,R.z,1); part("note",R.x,R.y+2,R.z,3); R.mord=.25; }
+    else if (m.a==="sortir") { if (R.st!=="cage"&&R.st!=="pris") { if (R.porte) lacher(0,3,0); sortirDuTrou(m.i===1?1:0); } }
+    else if (m.a==="evade") { if (R.st==="pris"&&R.cap) finirCapture(!!m.ok); } else if (m.a==="achat") sim.acheter(m.id);
+    if (opt.force&&(R.st!==a.st||m.a==="evade"||m.a==="sortir"||Math.abs(R.vx-a.vx)+Math.abs(R.vy-a.vy)+Math.abs(R.vz-a.vz)>.5)) opt.force(R); });
   function lancer(c) {
-    const p=R.porte; if (!p) return; const cy=c.cam, v=30/(1+p.T.m*.12); p.x=R.x+Math.sin(cy)*1.2; p.z=R.z+Math.cos(cy)*1.2; p.y=R.y+2.2;
+    const p=R.porte; if (!p) return; if (INV) { rpc({a:"g",cam:c.cam,pit:c.pit||0}); R.yaw=c.cam; R.mord=.2; return; } const cy=c.cam, v=30/(1+p.T.m*.12); p.x=R.x+Math.sin(cy)*1.2; p.z=R.z+Math.cos(cy)*1.2; p.y=R.y+2.2;
     let vx=Math.sin(cy)*v,vz=Math.cos(cy)*v,vy=11+clamp(c.pit||0,-.6,.7)*22;
     let best=null,bs=.86; for (const g of sim.gens) { const dx=g.x-R.x,dz=g.z-R.z,d=hyp(dx,dz); if (d<4||d>34||g.z>34) continue; const k=(dx*Math.sin(cy)+dz*Math.cos(cy))/d; if (k>bs&&vue(R.x,R.y+2,R.z,g.x,8,g.z)) { bs=k; best=g; } }
     R.porte=null; p.st="dyn"; p.touches=null; R.yaw=cy; R.mord=.2; son("lance",R.x,R.y,R.z);
@@ -874,7 +917,7 @@ function creerSim(opt) {
     if (g.pause>0) { g.pause-=dt; g.vit=0; g.vx=g.vz=0; return; } if (aller(g,g.ronde.x,g.ronde.z,8.5,dt)) { g.pause=1.5+rnd()*2; }
   }
   function stepChef(g,dt) {
-    const S=W.spots; if (g.sansToque&&!g.chercheT) { g.chercheT=sim.t+24; } if (g.sansToque&&sim.t>g.chercheT) { g.sansToque=0; g.chercheT=0; for (const p of sim.props) if (p.t==="toque"&&p!==R.porte) retirer(p); ev("toqueOk",{}); }
+    const S=W.spots; if (g.sansToque&&!g.chercheT) { g.chercheT=sim.t+24; } if (g.sansToque&&sim.t>g.chercheT) { g.sansToque=0; g.chercheT=0; for (const p of sim.props) if (p.t==="toque"&&!portee(p)) retirer(p); ev("toqueOk",{}); }
     if (!g.etape) { g.etape="ilot"; g.aiT=0; g.travail=0; }
     const P={ilot:S.ilot,four:S.four,passe:S.passeCuisine}[g.etape]; if (g.travail>0) { g.travail-=dt; g.vit=0; g.vx=g.vz=0; g.yaw=angTo(g.yaw,g.etape==="ilot"?Math.PI:g.etape==="four"?Math.PI/2:-Math.PI/2,5*dt); g.bosse=1;
       if (g.travail<=0) { g.bosse=0; if (g.etape==="ilot") g.etape="four"; else if (g.etape==="four") { g.etape="passe"; } else { g.etape="ilot"; for (let k=cmdes.length>2?2:1;k-->0&&cmdes.length;) { const id=cmdes.shift(), libreP=sim.props.filter(p=>p.pour&&p.st==="pose").length; const c=sim.gens.find(q=>q.id===id); if (c&&c.assis) { const p=creerObjet("pizza",16.5,10,17.4+libreP*3.3); p.pour=id; son("cloche",16,11,20); } } } } return; }
@@ -925,13 +968,15 @@ function creerSim(opt) {
   const vide={mx:0,mz:0,cam:0,pit:0};
   let spawnT=0, lent=0;
   sim.step = function(dt,c) {
-    c=c||vide; sim.t+=dt; if (!sim.fini) sim.stats.temps+=dt; else sim.finT+=dt;
-    if (R.st==="nid") { sim.alerte=Math.max(0,sim.alerte-dt*.6); }
+    c=c||vide; if (INV) { sim.t+=dt; if (sim.comboT>0) sim.comboT-=dt; if (sim.noir>0) sim.noir-=dt; stepRat(dt,c); for (const r of sim.rats) if (r.porte) { const p=r.porte; p.x=r.x+Math.sin(r.yaw)*1.1; p.z=r.z+Math.cos(r.yaw)*1.1; p.y=r.y+1.9+p.T.h*.35; p.ry=r.yaw; p.rx=p.rz=0; } opt.pasInvite&&opt.pasInvite(dt); return; }
+    sim.t+=dt; if (!sim.fini) sim.stats.temps+=dt; else sim.finT+=dt;
+    if (sim.rats.every(r=>r.parti||r.st==="nid")) { sim.alerte=Math.max(0,sim.alerte-dt*.6); }
     if (sim.comboT>0) { sim.comboT-=dt; if (sim.comboT<=0) { ev("comboFin",{n:sim.combo,pts:sim.comboPts}); } }
     stepRat(dt,c);
+    if (DUO) for (const r of sim.rats) if (r!==R&&!r.parti) { opt.pasAutre&&opt.pasAutre(r,dt); avecRat(r,()=>stepAutre(dt)); if (r.porte) { const p=r.porte; p.x=r.x+Math.sin(r.yaw)*1.1; p.z=r.z+Math.cos(r.yaw)*1.1; p.y=r.y+1.9+p.T.h*.35; p.ry=r.yaw; p.rx=p.rz=0; } }
     if (R.porte) { const p=R.porte; p.x=R.x+Math.sin(R.yaw)*1.1; p.z=R.z+Math.cos(R.yaw)*1.1; p.y=R.y+1.9+p.T.h*.35; p.ry=R.yaw; p.rx=p.rz=0; }
     // humains
-    for (const g of sim.gens) stepPersonne(g,dt);
+    for (const g of sim.gens) if (DUO) avecRat(choixRat(g),()=>stepPersonne(g,dt)); else stepPersonne(g,dt);
     for (let i=0;i<sim.gens.length;i++) { const a=sim.gens[i]; if (a.assis||a.st==="parti"||a.tient) continue; for (let j=i+1;j<sim.gens.length;j++) { const b=sim.gens[j]; if (b.assis||b.st==="parti"||b.tient) continue; const dx=b.x-a.x,dz=b.z-a.z,d=hyp(dx,dz); if (d<3.4&&d>.01) { const k=(3.4-d)*.5*Math.min(1,dt*9),ux=dx/d,uz=dz/d; glisse2(a,-ux*k-uz*k*.6,-uz*k+ux*k*.6); glisse2(b,ux*k+uz*k*.6,uz*k-ux*k*.6); } } }
     for (const g of sim.gens) if (g.tient_) { const cx=g.x+Math.sin(g.yaw)*2.7+Math.cos(g.yaw)*1.4, cz=g.z+Math.cos(g.yaw)*2.7-Math.sin(g.yaw)*1.4; for (const p of g.tient_) { p.x=cx; p.z=cz; p.y=11.6+(p.t==="plateau"?0:.35)+Math.sin(g.phase*8)*.08; p.ry=g.yaw; p.rx=p.rz=0; } }
     if (sim.gens.some(g=>g.st==="parti")) { for (const g of sim.gens) if (g.st==="parti"&&g.siege&&g.siege.reserve===g.id) g.siege.reserve=null; sim.gens=sim.gens.filter(g=>g.st!=="parti"); }
@@ -951,13 +996,13 @@ function creerSim(opt) {
     if (sim.tempete&&(sim.tempete.t-=dt)<=0) sim.tempete=null;
     if (F.etagere.tombe>0) { F.etagere.tombe-=dt; }
     // porte battante
-    { const P=F.porte; let cible=0; for (const g of sim.gens) { const d=Math.abs(g.x-19); if (d<6.5&&Math.abs(g.z)<5.6) cible=(g.vx||0)>=0?1:-1; } for (const p of sim.props) if (p.t==="meule"&&p.st==="dyn"&&Math.abs(p.x-19)<6&&Math.abs(p.z)<6) cible=p.vx>0?1.2:-1.2; if (Math.abs(R.x-19)<1.6&&Math.abs(R.z)<5&&R.y<3) cible=cible||Math.sign(R.vx)*.4; P.va+=((cible*1.35-P.a)*60-P.va*7)*dt; P.a+=P.va*dt; }
+    { const P=F.porte; let cible=0; for (const g of sim.gens) { const d=Math.abs(g.x-19); if (d<6.5&&Math.abs(g.z)<5.6) cible=(g.vx||0)>=0?1:-1; } for (const p of sim.props) if (p.t==="meule"&&p.st==="dyn"&&Math.abs(p.x-19)<6&&Math.abs(p.z)<6) cible=p.vx>0?1.2:-1.2; for (const r of sim.rats) if (Math.abs(r.x-19)<1.6&&Math.abs(r.z)<5&&r.y<3) cible=cible||Math.sign(r.vx)*.4; P.va+=((cible*1.35-P.a)*60-P.va*7)*dt; P.a+=P.va*dt; }
     // tables, chaises, réassort
     for (const t of W.T) { if (t.choc) { t.choc=Math.max(0,t.choc-dt*2); } if (t.nappeT>0) { t.nappeT-=dt; if (t.nappeT<=0) { t.nappe=true; ev("nappeOk",{t:t.id}); } } }
     for (const c of W.C) if (c.casse>0) { c.casse-=dt; if (c.casse<=0) { c.casse=0; c.siege.off=c.dos.off=0; ev("chaiseOk",{id:c.id}); } }
-    if ((sim.restT=(sim.restT||0)+dt)>5) { sim.restT=0; for (const s of W.S) { if (["assiette","verre","meule"].includes(s.t)) continue; const p=sim.props.find(q=>q.slot===s); const bon=p&&p.st==="pose"&&hyp(p.x-s.x,p.z-s.z)<1.5&&(!s.etag||p.etag); if (bon) { s.vide=0; continue; } s.vide=(s.vide||0)+5; if (s.vide>=(s.t==="huile"?22:s.etag?42:38)&&hyp(R.x-s.x,R.z-s.z)>16&&p!==R.porte&&(s.table===undefined||W.T[s.table].nappe)) { if (p) retirer(p); const {t,x,y,z,vide:_v,...o}=s; const q=creerObjet(t,x,y,z,o); q.slot=s; s.vide=0; } }
-      const m=sim.props.find(p=>p.t==="meule"); if (m&&!m.cale&&m.st==="pose") { m.att=(m.att||0)+5; if (m.att>50&&hyp(R.x-58,R.z+4)>16&&hyp(R.x-m.x,R.z-m.z)>10) { Object.assign(m,{x:58.5,y:4,z:-4,cale:1,libre:0,att:0,rx:0,rz:0,roul:0,tab:null}); F.cale.libre=0; F.cale.coups=0; } } else if (m) m.att=0;
-      const epars=sim.props.filter(p=>!p.slot&&p.st==="pose"&&p.y<2&&p!==R.porte); if (epars.length>14) retirer(epars[0]); }
+    if ((sim.restT=(sim.restT||0)+dt)>5) { sim.restT=0; for (const s of W.S) { if (["assiette","verre","meule"].includes(s.t)) continue; const p=sim.props.find(q=>q.slot===s); const bon=p&&p.st==="pose"&&hyp(p.x-s.x,p.z-s.z)<1.5&&(!s.etag||p.etag); if (bon) { s.vide=0; continue; } s.vide=(s.vide||0)+5; if (s.vide>=(s.t==="huile"?22:s.etag?42:38)&&loinR(s.x,s.z,16)&&!(p&&portee(p))&&(s.table===undefined||W.T[s.table].nappe)) { if (p) retirer(p); const {t,x,y,z,vide:_v,...o}=s; const q=creerObjet(t,x,y,z,o); q.slot=s; s.vide=0; } }
+      const m=sim.props.find(p=>p.t==="meule"); if (m&&!m.cale&&m.st==="pose") { m.att=(m.att||0)+5; if (m.att>50&&loinR(58,-4,16)&&loinR(m.x,m.z,10)) { Object.assign(m,{x:58.5,y:4,z:-4,cale:1,libre:0,att:0,rx:0,rz:0,roul:0,tab:null}); F.cale.libre=0; F.cale.coups=0; } } else if (m) m.att=0;
+      const epars=sim.props.filter(p=>!p.slot&&p.st==="pose"&&p.y<2&&!portee(p)); if (epars.length>14) retirer(epars[0]); }
     // clients
     spawnT-=dt; const nc=sim.gens.filter(g=>g.kind==="client").length, but=sim.rep>60?11:sim.rep>25?9:7; if (spawnT<=0&&!sim.fini&&nc<but) { spawnT=3.5+rnd()*4; nouveauClient(); }
     // alerte
@@ -966,7 +1011,9 @@ function creerSim(opt) {
     const o=OBJECTIFS[sim.obj]; if (o&&o.id!=="ferme"&&sim.objFlags[o.id]) { sim.obj++; sim.sac+=8; ev("objectif",{id:o.id,suivant:OBJECTIFS[sim.obj]}); }
   };
   sim.finEvs = () => { const e=sim.ev; sim.ev=[]; return e; };
-  sim.api = {creerObjet,flaque,glisser,aveugler,capturer,secouer,tirerNappe,casserChaise,casser,electrocuter,entrerTrou,renverserEtagere,prendre,mordre,nouveauClient,reput,peur,cmdes};
+  if (INV) { bruit=effet=betise=reput=secouer=casser=peur=reveiller=repere=()=>{}; }
+  sim.avecRat=avecRat;
+  sim.api = {personne,retirer,creerObjet,flaque,glisser,aveugler,capturer,secouer,tirerNappe,casserChaise,casser,electrocuter,entrerTrou,renverserEtagere,prendre,mordre,nouveauClient,reput,peur,cmdes};
 
   /* ---------- mise en place ---------- */
   personne("serveur",{n:"marcel",voix:1.05},11.5,8); personne("serveur",{n:"odile",voix:1.45},-14,2); const chef=personne("chef",{n:"gaston",voix:.6},41,27.6); chef.yaw=Math.PI;
@@ -1078,7 +1125,7 @@ function humain(look) { return perso(OSH,geoHumain(LOOK3D[look]||LOOK3D.homme),M
 /* ---------- Ranique ---------- */
 const OSR=[["root",0,0,0,0],["corps","root",0,.55,-.4],["tete","corps",0,.95,.62],["oreL","tete",.36,1.5,.55],["oreR","tete",-.36,1.5,.55],["bouche","tete",0,.86,1.28],["pau","tete",0,1.25,1.1],["pup","tete",0,1.22,1.12],["avL","corps",.33,.55,.42],["avR","corps",-.33,.55,.42],["arL","root",.36,.45,-.42],["arR","root",-.36,.45,-.42],["q1","corps",0,.45,-.85],["q2","q1",0,.42,-1.25],["q3","q2",0,.42,-1.65],["q4","q3",0,.42,-2.05],["q5","q4",0,.42,-2.4],["sourL","tete",.26,1.52,1.05],["sourR","tete",-.26,1.52,1.05]];
 const RI={}; OSR.forEach((o,i)=>RI[o[0]]=i);
-function rat3D() { const B=new Bati(),b=RI,g=0x7c829b,gc=0xd9dbe6,r=0xf59bb0,gf=0x656b84;
+function rat3D(brun) { const B=new Bati(),b=RI,g=brun?0xc98a4e:0x7c829b,gc=brun?0xf6dfb8:0xd9dbe6,r=0xf59bb0,gf=brun?0x9c6532:0x656b84;
   B.add(sph(.62,14,11),g,{p:[0,.68,-.35],s:[1,.95,1.12],b:b.corps}); B.add(sph(.5,14,10),g,{p:[0,.78,.28],s:[.98,.95,1.05],b:b.corps}); B.add(sph(.5,12,9),gc,{p:[0,.56,-.1],s:[.86,.82,1.3],b:b.corps});
   B.add(sph(.56,16,12),g,{p:[0,1.12,.78],s:[1.05,.95,1],b:b.tete}); B.add(sph(.36,12,9),gc,{p:[0,.98,1.16],s:[1.05,.82,1.15],b:b.tete}); B.add(sph(.15,9,7),r,{p:[0,1.1,1.58],b:b.tete});
   B.sym(cyl(.42,.36,.1,14),g,{p:[.5,1.66,.52],r:[Math.PI/2-.12,0,-.35],b:b.oreL,b2:b.oreR}); B.sym(cyl(.3,.27,.12,14),r,{p:[.5,1.65,.545],r:[Math.PI/2-.12,0,-.35],b:b.oreL,b2:b.oreR});
@@ -1364,8 +1411,10 @@ function creerVue(canvas) {
     if (m.voile!==g.voile) { m.mesh.material=g.voile?MAT.voile:MAT.toon; m.voile=g.voile; } m.mesh.castShadow=!g.voile&&d2<30*30; m.trait.visible=V.contours&&!g.voile&&d2<26*26;
   }
   let rp={ph:0,deb:0,rx:0,clin:2};
-  function poseRat(dt,al) {
-    const R=sim.rat,O=rat.O,k=1-Math.exp(-16*dt),t=sim.t; const x=lerp(R.px===undefined?R.x:R.px,R.x,al),y=lerp(R.py===undefined?R.y:R.py,R.y,al),z=lerp(R.pz===undefined?R.z:R.pz,R.z,al),yaw=R.pyaw===undefined?R.yaw:R.pyaw+angDiff(R.pyaw,R.yaw)*al;
+  /* à deux : le rat 1 est gris, le rat 2 est brun, sur les deux écrans */
+  const corps=[rat,null], poses=[rp,{ph:0,deb:0,rx:0,clin:2}], corpsDe=n=>{ if (!corps[n]) { corps[n]=rat3D(1); scene.add(corps[n].mesh); } return corps[n]; };
+  function poseRat(dt,al,R=sim.rat,rat=corpsDe(sim.rat.n|0),rp=poses[sim.rat.n|0]) {
+    const O=rat.O,k=1-Math.exp(-16*dt),t=sim.t; const x=lerp(R.px===undefined?R.x:R.px,R.x,al),y=lerp(R.py===undefined?R.y:R.py,R.y,al),z=lerp(R.pz===undefined?R.z:R.pz,R.z,al),yaw=R.pyaw===undefined?R.yaw:R.pyaw+angDiff(R.pyaw,R.yaw)*al;
     rat.mesh.visible=R.st!=="nid"&&R.st!=="cache"&&!(sim.captures>0&&R.invul>0&&R.invul<4&&R.st==="norm"&&Math.sin(t*28)>.6); rat.trait.visible=V.contours; const v=R.vit||0; rp.ph+=v*dt*(R.court?.62:.85); const c=Math.sin(rp.ph),d=Math.cos(rp.ph);
     const porte=!!R.porte, immobile=v<1.2&&R.sol&&R.st==="norm"; let deb=porte?.98:immobile?(R.furtif?.25:.85):R.furtif?-.08:0, ox=0,oy=0,rx=0,rz=0,sy=1, av=[c*.95,c*.95],ar=[-c*.95,-c*.95],hx=0,hy=0,mo=.35,ore=0,so=0,qx=-.28,qa=.18,qv=6;
     if (v>17&&!porte) { av=[c*1.25,c*1.25-.3]; ar=[-c*1.25,-c*1.25+.3]; oy=Math.max(0,d)*.28; rx=-d*.16; ore=-.75; } else if (!porte&&v>1) { av=[c*.8,-c*.8]; ar=[-c*.8,c*.8]; oy=Math.abs(d)*.08; ore=-.2; }
@@ -1377,7 +1426,7 @@ function creerVue(canvas) {
     if (R.st==="pris") { deb=1.25; const q=Math.sin(t*26); av=[-1.9+q*.7,-1.9-q*.7]; ar=[q*.9,-q*.9]; mo=2; so=.12; rz=Math.sin(t*13)*.18; ore=.4; }
     if (R.mord>0) { mo=2.3; hx=-.3+R.mord*2.4; } if (R.rire>0) { deb=.95; const q=Math.sin(t*22); oy+=Math.abs(q)*.13; mo=1.7; hx=-.3; av=[-1.1+q*.2,-1.1+q*.2]; } if (R.elec>0) { const q=Math.sin(t*70); sy=1+q*.16; ore=.8; mo=2.2; av=[-1.5+q,-1.5-q]; } if (sim.enChasse&&R.st==="norm") { so=.07; mo=Math.max(mo,.8); }
     if (R.pose) { const q=R.pose; if(q.deb!==undefined)deb=q.deb;if(q.av)av=q.av;if(q.ar)ar=q.ar;if(q.hx!==undefined)hx=q.hx;if(q.hy!==undefined)hy=q.hy;if(q.ore!==undefined)ore=q.ore;if(q.so!==undefined)so=q.so;if(q.mo!==undefined)mo=q.mo; }
-    const vb=V.bouche?V.bouche("rat"):-1; if (vb>=0&&!(R.mord>0)) mo=.25+vb*2.1;
+    const vb=V.bouche&&R===sim.rat?V.bouche("rat"):-1; if (vb>=0&&!(R.mord>0)) mo=.25+vb*2.1;
     rp.deb+=(deb-rp.deb)*k; rp.rx+=(rx-rp.rx)*k; const m=rat.mesh; m.position.set(x,y,z); m.rotation.y=yaw; m.scale.set(1.12,1.12,1.12);
     O.root.position.y=O.root.base.y+oy; O.root.rotation.x=rp.rx; O.root.rotation.z+=(rz+(R.derap>0?.3:0)-O.root.rotation.z)*k; O.root.scale.set(1/Math.sqrt(sy),sy,1/Math.sqrt(sy)); if (R.st==="grimpe") { O.root.position.z=-.15; } else O.root.position.z=0;
     O.corps.rotation.x=-rp.deb; O.corps.position.y=O.corps.base.y+Math.max(0,rp.deb)*.12; O.corps.scale.z=1+Math.max(0,1-Math.abs(rp.deb))*(v>17?Math.abs(c)*.12:0); mix(O.tete,rp.deb*.92+hx,hy,0,k);
@@ -1411,9 +1460,9 @@ function creerVue(canvas) {
     if (V.nuit) { hemi.color.setHex(0xaab8f4); hemi.intensity=.66; dir.color.setHex(0xb8c6ff); dir.intensity=.5; } else dir.color.setHex(0xfff0d0);
     // personnages
     for (const g of s.gens) { let m=gens.get(g.id); if (!m) { m=humain(g.look.n); gens.set(g.id,m); scene.add(m.mesh); } m.t=t; poseHumain(g,m,dt,al); m.mesh.visible=(g.z<44||!!V.nuit)&&!(mode==="titre"&&Math.hypot(g.x-TX,g.z-TZ)<13&&g.z>-1); } for (const [id,m] of gens) if (m.t!==t&&!s.gens.some(g=>g.id===id)) { scene.remove(m.mesh); m.mesh.skeleton.dispose(); gens.delete(id); }
-    if (mode==="titre") { Object.assign(R,{st:"norm",x:TX,y:7.55,z:TZ,px:TX,py:7.55,pz:TZ,vit:0,sol:1,yaw:.55,pyaw:.55,invul:9}); poseRat(dt,al); R.st="nid"; } else poseRat(dt,al);
+    if (mode==="titre") { Object.assign(R,{st:"norm",x:TX,y:7.55,z:TZ,px:TX,py:7.55,pz:TZ,vit:0,sol:1,yaw:.55,pyaw:.55,invul:9}); poseRat(dt,al); R.st="nid"; if (corps[1]) corps[1].mesh.visible=false; } else { poseRat(dt,al); const q=s.duo&&s.rats.find(z=>z!==R&&!z.parti); if (q) poseRat(dt,al,q,corpsDe(q.n),poses[q.n]); else if (corps[1-(R.n|0)]) corps[1-(R.n|0)].mesh.visible=false; }
     // objets
-    for (const k in inst) inst[k].n=0; for (const p of s.props) { const I=inst[p.t]; if (!I||I.n>=CAP[p.t]) continue; const u=p.st==="dyn"||p.st==="tenu"; T.set(u&&p.px!==undefined?lerp(p.px,p.x,al):p.x,(u&&p.py!==undefined?lerp(p.py,p.y,al):p.y),u&&p.pz!==undefined?lerp(p.pz,p.z,al):p.z); let e=1; if (p===R.porte) { e=p.T.r>1.2?.62:.8; T.y=lerp(R.py===undefined?R.y:R.py,R.y,al)+1.95+p.T.h*.5*e; }
+    for (const k in inst) inst[k].n=0; for (const p of s.props) { const I=inst[p.t]; if (!I||I.n>=CAP[p.t]) continue; const u=p.st==="dyn"||p.st==="tenu"; T.set(u&&p.px!==undefined?lerp(p.px,p.x,al):p.x,(u&&p.py!==undefined?lerp(p.py,p.y,al):p.y),u&&p.pz!==undefined?lerp(p.pz,p.z,al):p.z); let e=1; const pr=p===R.porte?R:s.duo&&s.rats.find(z=>z.porte===p); if (pr) { e=p.T.r>1.2?.62:.8; T.y=lerp(pr.py===undefined?pr.y:pr.py,pr.y,al)+1.95+p.T.h*.5*e; }
       if (p.t==="meule") Eu.set(p.roul||0,p.ry||Math.PI/2,p.st==="dyn"?Math.sin((p.roul||0)*.7)*.06:0,"YXZ"); else Eu.set(p.rx,p.ry,p.rz,"YXZ"); if (p.t==="meule"&&p.cale) Eu.set(0,Math.PI/2,0); Q.setFromEuler(Eu); if (p.boum&&p.fuse>0) e=1+Math.sin(t*40)*.12; S.setScalar(e); M.compose(T,Q,S); I.m.setMatrixAt(I.n++,M); }
     for (const k in inst) { const I=inst[k]; I.m.count=I.t.count=I.n; I.m.instanceMatrix.needsUpdate=true; I.m.visible=I.n>0; I.t.visible=I.n>0&&V.contours; }
     // chaises et nappes
@@ -1710,7 +1759,7 @@ function creerCine(vue,son,O) {
   const CLE="ranique_v1"; const D0={v:1,banque:0,pouvoirs:{},carnet:{},obj:0,record:0,victoires:0,histoire:0,carnetVu:0,vus:{},diff:0,opt:{musique:.7,effets:.9,voix:.8,sens:1,inverse:false,reduit:false,facile:false,texte:1,leger:"auto"},touches:null};
   let sv=JSON.parse(JSON.stringify(D0)); try { const s=JSON.parse(localStorage.getItem(CLE)||"null"); if (s&&s.v===1) sv=Object.assign(sv,s,{opt:Object.assign({},D0.opt,s.opt)}); } catch(e) {}
   if (sv.touches) T=Object.assign({},TOUCHES0,sv.touches); let stockOk=true;
-  function sauver() { try { if (sim&&mode!=="titre"&&mode!=="cine") { sv.banque=sim.banque; sv.pouvoirs=sim.pouvoirs; sv.obj=Math.max(sv.obj,Math.min(sim.obj,OBJECTIFS.length-1)); sv.record=Math.max(sv.record,Math.floor(sim.score)); } sv.touches=T; localStorage.setItem(CLE,JSON.stringify(sv)); } catch(e) { stockOk=false; } }
+  function sauver() { try { if (sim&&!sim.duo&&mode!=="titre"&&mode!=="cine") { sv.banque=sim.banque; sv.pouvoirs=sim.pouvoirs; sv.obj=Math.max(sv.obj,Math.min(sim.obj,OBJECTIFS.length-1)); sv.record=Math.max(sv.record,Math.floor(sim.score)); } sv.touches=T; localStorage.setItem(CLE,JSON.stringify(sv)); } catch(e) { stockOk=false; } }
   const cv=$("#jeu"), O=sv.opt, son=creerSon(O), vue=creerVue(cv); const cine=creerCine(vue,son,O); vue.bouche=son.bouche; let sim=null, mode="titre", acc=0, dern=0, bulles=[], echelleT=1, ralenti=0, bestEtoile=5;
   const k={}, front={}; let souris={t:-9,seule:false}, verrou=false, combT=0;
 
@@ -1731,7 +1780,7 @@ function creerCine(vue,son,O) {
   function lacherSouris() { try { if (document.pointerLockElement) document.exitPointerLock(); } catch(e) {} }
   document.addEventListener("pointerlockchange",()=>{ const v=document.pointerLockElement===cv; if (verrou&&!v&&mode==="jeu") pause(); verrou=v; if (v) souris.seule=false; });
   document.addEventListener("pointerlockerror",()=>{souris.seule=true});
-  function pause() { if (mode==="cine") { gelerCine(true); return; } if (mode!=="jeu") return; mode="pause"; relache(); lacherSouris(); sauver(); ecranPause(); }
+  function pause() { if (mode==="cine") { gelerCine(true); return; } if (mode!=="jeu") return; if (sim.duo) { relache(); if (document.hasFocus()&&!document.hidden) window.SALON&&SALON.pause(); return; } mode="pause"; relache(); lacherSouris(); sauver(); ecranPause(); }
   function reprendre() { if (sim.fini) return; fermer(); mode=sim.rat.st==="nid"?"nid":"jeu"; majObj(); if (mode==="nid") ecranNid(); else prendreSouris(); }
   const relache=()=>{ for (const a in k) k[a]=0; };
 
@@ -1761,7 +1810,7 @@ function creerCine(vue,son,O) {
   const mettre=(n,e,v)=>{ if (H.dern[n]!==v) { H.dern[n]=v; e.innerHTML=v; } };
   function touchesTexte(s) { const m={ZQSD:"avancer gauche reculer droite",Maj:"courir",Espace:"sauter",Tab:"carnet",E:"utiliser",G:"lancer"}; return s.replace(/\b(ZQSD|Maj|Espace|Tab|E|G)\b/g,x=>`<kbd>${m[x].split(" ").map(tch).join("")}</kbd>`); }
   /* une fois le Carnet ouvert, la consigne « Tab » laisse la place à une idée de bêtise */
-  const fr=s=>s.replace(/ ([:!?;»])/g,"\u00a0$1"); let objVu=""; function consigne() { const o=OBJECTIFS[sim.obj]; if (!o) return null; if (o.id!=="ferme"||!sv.carnetVu) return {c:o.id,t:o.t,k:touchesTexte(o.k),dit:o.t}; const id=IDEES.find(q=>!sv.carnet[q])||IDEES.find(q=>!sim.faites[q]); if (!id) return {c:"fin",t:o.t,k:"Toutes les bêtises y sont passées ! Refais les meilleures devant les clients",dit:o.t}; const b=BETISE[id]; return {c:"i_"+id,t:b.ind,k:"<b>Idée de bêtise.</b> "+fr(b.aide),dit:b.aide}; }
+  const fr=s=>s.replace(/ ([:!?;»])/g,"\u00a0$1"); let objVu=""; function carnetEnCours() { return sim.duo?{carnet:sim.carnet,carnetVu:1}:sv; } function consigne() { const o=OBJECTIFS[sim.obj], sv=carnetEnCours(); if (!o) return null; if (o.id!=="ferme"||!sv.carnetVu) return {c:o.id,t:o.t,k:touchesTexte(o.k),dit:o.t}; const id=IDEES.find(q=>!sv.carnet[q])||IDEES.find(q=>!sim.faites[q]); if (!id) return {c:"fin",t:o.t,k:"Toutes les bêtises y sont passées ! Refais les meilleures devant les clients",dit:o.t}; const b=BETISE[id]; return {c:"i_"+id,t:b.ind,k:"<b>Idée de bêtise.</b> "+fr(b.aide),dit:b.aide}; }
   function majObj(force) { const o=consigne(); if (!o||!force&&o.c===objVu) return; objVu=o.c; H.ob.textContent=o.t; H.ok.innerHTML=o.k; ranique(o.dit); const z=$("#objectif"); z.classList.remove("neuf"); void z.offsetWidth; z.classList.add("neuf"); }
   /* astuces : une seule fois chacune, jamais deux à la fois */
   let astFile=[], ast=null; function astuce(id,...a) { if (sv.vus[id]||mode!=="jeu") return; sv.vus[id]=1; astFile.push(ASTUCES[id](...a)); }
@@ -1771,14 +1820,14 @@ function creerCine(vue,son,O) {
   function hud(dt) { const s=sim,R=s.rat; [...H.et.children].forEach((e,i)=>{ const v=clamp(s.rep/20-i,0,1); e.style.setProperty("--p",(v*100).toFixed(0)+"%"); e.classList.toggle("vide",v<=0); }); mettre("rp",H.rp,Math.ceil(s.rep)+" %");
     const n=Math.min(3,Math.floor(s.alerte+.001)); $("#tqR").setAttribute("y",(60-clamp(s.alerte/3,0,1)*62).toFixed(1)); mettre("al",H.alt,NIV[n]); H.al.dataset.n=n; mettre("fr",H.fr,String(s.sac)); mettre("pt",H.pt,R.porte?"Tu portes "+R.porte.T.nom+` <span><kbd>${tch("lancer")}</kbd> lancer</span>`:"");
     mettre("pou",H.pou,s.pouvoirs.pet?`<kbd>${tch("pouvoir")}</kbd> Pet toxique <b style="--c:${clamp(1-R.petCd/14,0,1).toFixed(2)}"></b>`:"");
-    let h=""; if (mode==="jeu"&&["norm","cache","soupe","grimpe"].includes(R.st)) { if (R.st==="cache") h=`<p><kbd>${tch("utiliser")}</kbd>Sortir de la cachette</p>`; else if (R.st==="soupe") h=`<p><kbd>${tch("sauter")}</kbd>Sortir du bain</p>`; else if (R.st==="norm") { if (R.cE) h+=`<p><kbd>${tch("utiliser")}</kbd>${R.cE.t}</p>`; if (R.cF) h+=`<p><kbd>${tch("mordre")}</kbd>${R.cF.t}${R.cF.p!==undefined?`<b style="--c:${R.cF.p.toFixed(2)}"></b>`:""}</p>`; } } mettre("inv",H.inv,h); const q=R.st==="norm"&&mode==="jeu"&&(R.cE||R.cF); vue.marque=q?{x:q.x,y:q.y,z:q.z}:null;
+    let h=""; if (R.st==="cage") h=`<p><kbd>${tch("couiner")}</kbd>En cage ! Couine pour appeler ton ami, il peut ronger les barreaux</p>`; else if (mode==="jeu"&&["norm","cache","soupe","grimpe"].includes(R.st)) { if (R.st==="cache") h=`<p><kbd>${tch("utiliser")}</kbd>Sortir de la cachette</p>`; else if (R.st==="soupe") h=`<p><kbd>${tch("sauter")}</kbd>Sortir du bain</p>`; else if (R.st==="norm") { if (R.cE) h+=`<p><kbd>${tch("utiliser")}</kbd>${R.cE.t}</p>`; if (R.cF) h+=`<p><kbd>${tch("mordre")}</kbd>${R.cF.t}${R.cF.p!==undefined?`<b style="--c:${R.cF.p.toFixed(2)}"></b>`:""}</p>`; } } mettre("inv",H.inv,h); const q=R.st==="norm"&&mode==="jeu"&&(R.cE||R.cF); vue.marque=q?{x:q.x,y:q.y,z:q.z}:null;
     if (s.combo>1&&s.comboT>0) { H.co.classList.add("on"); mettre("co",H.co,`<strong>x${s.combo}</strong><span>${s.comboPts} pts</span><b style="--c:${(s.comboT/4).toFixed(2)}"></b>`); H.co.style.setProperty("--e",(1+s.combo*.06).toFixed(2)); } else H.co.classList.remove("on");
     vue.repere=reperer(); minijeu(); dangers(); majAstuce(dt); ranParle();
     for (let i=bulles.length-1;i>=0;i--) { const b=bulles[i]; b.t-=dt; const g=s.gens.find(q=>q.id===b.id); if (b.t<=0||!g) { b.e.remove(); bulles.splice(i,1); continue; } const p=vue.projeter(g.x,g.assis?(g.debout>0?22:17):g.st==="bas"?6:20.5,g.z), d=Math.hypot(g.x-R.x,g.z-R.z); const vis=p.ok&&d<52&&p.x>-60&&p.x<vue.w+60&&p.y>-40&&p.y<vue.h; b.e.style.display=vis?"":"none"; if (vis) b.e.style.transform=`translate(${clamp(p.x,90,vue.w-90)|0}px,${Math.max(112,p.y)|0}px) translate(-50%,-100%) scale(${clamp(26/d,.62,1).toFixed(2)})`; }
   }
   const bordE=[0,1,2].map(()=>{const e=el("div","bord");$("#hud").append(e);return e});
   function dangers() { let n=0; if (mode==="jeu"&&sim.rat.st!=="pris") for (const g of sim.gens) { if (g.kind==="client"||n>2||!(g.chasse||g.sus>.25)) continue; const p=vue.projeter(g.x,Math.min(14,vue.cam.position.y+4),g.z); if (p.ok&&p.x>20&&p.x<vue.w-20) continue; const a=angDiff(vue.yaw,Math.atan2(g.x-vue.cam.position.x,g.z-vue.cam.position.z)),e=bordE[n++]; e.className="bord on"+(g.chasse?" rouge":""); e.textContent=g.chasse?"!":"?"; e.style.left=(a>0?34:vue.w-34)+"px"; e.style.top=(vue.h*(.5+Math.max(0,Math.abs(a)-1.4)*.16)|0)+"px"; } for (;n<3;n++) bordE[n].className="bord"; }
-  function reperer() { const s=sim,R=s.rat,o=OBJECTIFS[s.obj]; if (!o||R.st==="nid") return null; const pr=(L,f)=>{let b=null,bd=1e9;for(const q of L){const d=Math.hypot(q.x-R.x,q.z-R.z);if(d<bd){bd=d;b=q}}return b&&f(b)}; const trou=()=>pr(s.W.trous,h=>({x:h.x+h.nx,y:6,z:h.z}));
+  function reperer() { const s=sim,R=s.rat,o=OBJECTIFS[s.obj]; if (s.duo&&R.st!=="cage"&&R.st!=="nid"&&s.rats.some(q=>q!==R&&!q.parti&&q.st==="cage")) return {x:s.CAGE.x,y:7,z:s.CAGE.z}; if (!o||R.st==="nid") return null; const pr=(L,f)=>{let b=null,bd=1e9;for(const q of L){const d=Math.hypot(q.x-R.x,q.z-R.z);if(d<bd){bd=d;b=q}}return b&&f(b)}; const trou=()=>pr(s.W.trous,h=>({x:h.x+h.nx,y:6,z:h.z}));
     if (o.id==="grimpe") return pr(s.W.T,t=>({x:t.x,y:13,z:t.z})); if (o.id==="vole") { if (R.porte&&R.porte.T.food) return trou(); return pr(s.props.filter(p=>p.T.food&&p.st==="pose"&&p.t!=="meule"&&p.y<14&&(p.x>19)===(R.x>19)),p=>({x:p.x,y:p.y+3.4,z:p.z})); } if (o.id==="nid") return R.porte&&R.porte.T.food?trou():pr(s.props.filter(p=>p.T.food&&p.st==="pose"&&p.t!=="meule"&&(p.x>19)===(R.x>19)),p=>({x:p.x,y:p.y+3.4,z:p.z}));
     if (o.id==="huile"||o.id==="glisse"&&!(R.porte&&R.porte.t==="huile")&&!s.flaques.some(f=>f.type==="huile")) { if (R.x<17) return pr([{x:18,z:-26},{x:18,z:0}],q=>({x:q.x,y:q.z?5:8,z:q.z})); return pr(s.props.filter(p=>p.t==="huile"&&p.st==="pose"),p=>({x:p.x,y:p.y+3.6,z:p.z})); } if (o.id==="glisse"&&R.porte) return pr(s.gens.filter(g=>g.kind!=="client"&&g.st==="norm"),g=>({x:g.x,y:22,z:g.z})); return null; }
 
@@ -1790,12 +1839,15 @@ function creerCine(vue,son,O) {
   /* ---------- messages ---------- */
   function annonce(t,s) { const e=el("div","annonce",`<strong>${t}</strong><span>${s||""}</span>`); $("#annonces").append(e); setTimeout(()=>e.remove(),3400); while ($("#annonces").children.length>2) $("#annonces").firstChild.remove(); }
   const CRIS={cri:.8,ouille:1,rire:1,grogne:1,effort:.7};
-  function evenement(e) { vue.evenement(e);
+  const LOCAUX={prise:1,nid:1,evade:1,effort:1,flair:1,pris:1,sortie:1,cache:1,mord:1,couine:1};
+  function evenement(e) { if (sim.duo&&LOCAUX[e.k]&&e.r!==sim.rat.n) return; vue.evenement(e);
+    if (e.k==="cage") { const m=e.r===sim.rat.n; son.ui("non"); annonce(m?"En cage !":"Ton ami est en cage !",m?"Ton ami peut venir te libérer":"Va ronger les barreaux, près du mur de la cuisine"); return; }
+    if (e.k==="libre") { son.ui("ok"); annonce(e.q===sim.rat.n?"Libre !":"Ami libéré !","À deux, on ne lâche rien"); return; }
     if (e.k==="son") { if (CRIS[e.n]) { let g=null,bd=16; for (const q of sim.gens) { const d=(q.x-e.x)**2+(q.z-e.z)**2; if (d<bd) { bd=d; g=q; } } if (g&&mode!=="titre"&&!son.occupe(g.id)) son.dire(e.n,g.look.n,g.x,g.z,g.id,CRIS[e.n]*(e.v===undefined?1:e.v)); } else son.joue(e.n,e.x,e.y,e.z,e.v); }
     else if (e.k==="bulle") { const g=sim.gens.find(q=>q.id===e.id); if (!g||mode==="titre") return; const d=Math.hypot(g.x-sim.rat.x,g.z-sim.rat.z); if (d>50) return; if (d<40) son.dire(g.look.n,e.t,g.x,g.z,g.id); const i=bulles.findIndex(b=>b.id===e.id); if (i>=0) { bulles[i].e.remove(); bulles.splice(i,1); } if (bulles.length>=5) { bulles[0].e.remove(); bulles.shift(); } const b=el("div","bulle"); b.textContent=e.t; $("#bulles").append(b); bulles.push({id:e.id,t:e.d,e:b}); }
     else if (e.k==="combo") { son.nc=e.n; if (e.n>1) son.ui("combo"); }
     else if (e.k==="titre") { const t=$("#titreC"); t.textContent=e.t; t.className=""; void t.offsetWidth; t.className="on"; son.ui("titre"); ralenti=O.reduit?.5:1.15; }
-    else if (e.k==="betise") { if (e.nouv) { son.ui("carnet"); const b=BETISE[e.id], c=el("div","trouvee",`${dessin(e.id)}<div><small>Bêtise ${Object.keys(sv.carnet).length} sur ${BETISES.length}</small><strong>${b.nom}</strong><span>« ${b.com} »</span></div>`); $("#trouvees").append(c); setTimeout(()=>c.remove(),4600); while ($("#trouvees").children.length>2) $("#trouvees").firstChild.remove(); sauver(); ranique(b.com,1); } const nb=sim.faites[e.id]||1, gain=Math.round((e.nouv?14:6)/(1+.45*(nb-1))+4); astuce("betise",gain); if (!e.vu) astuce("temoin"); if (nb>=3) astuce("repete"); majObj(); }
+    else if (e.k==="betise") { if (e.nouv) { son.ui("carnet"); const b=BETISE[e.id], c=el("div","trouvee",`${dessin(e.id)}<div><small>Bêtise ${Object.keys(carnetEnCours().carnet).length} sur ${BETISES.length}</small><strong>${b.nom}</strong><span>« ${b.com} »</span></div>`); $("#trouvees").append(c); setTimeout(()=>c.remove(),4600); while ($("#trouvees").children.length>2) $("#trouvees").firstChild.remove(); sauver(); ranique(b.com,1); } const nb=sim.faites[e.id]||1, gain=Math.round((e.nouv?14:6)/(1+.45*(nb-1))+4); astuce("betise",gain); if (!e.vu) astuce("temoin"); if (nb>=3) astuce("repete"); majObj(); }
     else if (e.k==="prise") { const q=PT[e.t]; if (q.food) astuce("vole",q.food,q.nom[0].toUpperCase()+q.nom.slice(1)); }
     else if (e.k==="comboFin") { if (e.n>=3) astuce("combo"); }
     else if (e.k==="etoile") { if (e.n<bestEtoile) { bestEtoile=e.n; son.ui("etoile"); const x=H.et.children[e.n]; if (x) { x.classList.add("tombe"); } if (e.n>0) annonce(e.n>1?`Plus que ${e.n} étoiles`:"Plus qu'une étoile !","La Pizza Grobidon perd de sa superbe"); } }
@@ -1803,6 +1855,7 @@ function creerCine(vue,son,O) {
     else if (e.k==="nid") { sauver(); mode="nid"; relache(); lacherSouris(); nidGain=e; setTimeout(()=>{ if (mode==="nid") ecranNid(); },250); }
     else if (e.k==="evade") { if (e.ok) annonce("Évadé !","Il est sonné 3 secondes. Cours !"); else annonce(`Jeté dehors (${e.n}/3)`,e.perdu?`${e.perdu} fromages perdus en route`:"Tu reviens par un autre trou"); }
     else if (e.k==="noir"&&e.on) annonce("Plus de courant !","Dans le noir, le personnel voit mal");
+    else if (e.k==="fini"&&sim.duo) { son.ui(e.v?"gagne":"perd"); if (window.__rqFin) __rqFin(e.v); }
     else if (e.k==="fini") { sauver(); if (e.v) sv.victoires++; ralenti=1.6; son.ui(e.v?"gagne":"perd"); setTimeout(()=>{ mode="fin"; relache(); lacherSouris(); ecranFin(e.v); sauver(); },e.v?2300:1500); }
   }
 
@@ -1813,8 +1866,8 @@ function creerCine(vue,son,O) {
   const clic=(id,f)=>{ const b=E.querySelector("#"+id); if (b) b.onclick=()=>{ son.reveil(); son.ui("ok"); f(); }; };
   function ecranTitre() { ouvrir("titre",`<div class="carte"><h1>Ranique</h1><p class="sous">Un petit rat. Un grand restaurant. Aucune hygiène.</p><p>Gaston Grobidon a bouché ton trou avec du ciment et jeté ton fromage. Ce soir, tu fermes sa pizzeria.</p>
       <div class="diffs" role="group" aria-label="Difficulté">${DIFF.map((d,i)=>`<button class="${i===sv.diff?"act":""}" data-d="${i}">${d.nom}</button>`).join("")}</div><p class="dtx" id="dtx">${DIFF[sv.diff].txt}</p>
-      <button class="gros" id="bj" data-f>${sv.obj>0||sv.victoires?"Continuer le sabotage":"Jouer"}</button>${aProgres()?'<div class="rang"><button id="bn">Nouvelle partie</button></div>':""}<div class="rang"><button id="bc">Carnet (${Object.keys(sv.carnet).length}/${BETISES.length})</button><button id="bt">Touches</button><button id="bo">Options</button></div><div class="rang"><button id="ba">Comment jouer</button>${sv.histoire?'<button id="bh">Revoir l\'histoire</button>':""}</div>${sv.record?`<p class="petit">Record : ${sv.record} pts · ${sv.banque} fromages au nid</p>`:""}</div>`);
-    E.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ son.reveil(); son.ui("ok"); sv.diff=+b.dataset.d; E.querySelectorAll("[data-d]").forEach(q=>q.classList.toggle("act",q===b)); $("#dtx").textContent=DIFF[sv.diff].txt; sauver(); }); clic("bj",()=>aProgres()||TUTO.vu()?jouer():TUTO.film(()=>{sv.histoire=1;sauver();jouer()})); clic("bn",ecranNouvelle); clic("ba",()=>TUTO.film()); clic("bh",()=>histoire(versTitre)); clic("bc",()=>ecranCarnet(ecranTitre)); clic("bt",()=>ecranTouches(ecranTitre)); clic("bo",()=>{optRet=ecranTitre;ecranOptions()}); }
+      <button class="gros" id="bj" data-f>${sv.obj>0||sv.victoires?"Continuer le sabotage":"Jouer"}</button>${aProgres()?'<div class="rang"><button id="bn">Nouvelle partie</button></div>':""}<div class="rang"><button id="bl">Jouer en ligne à deux</button></div><div class="rang"><button id="bc">Carnet (${Object.keys(sv.carnet).length}/${BETISES.length})</button><button id="bt">Touches</button><button id="bo">Options</button></div><div class="rang"><button id="ba">Comment jouer</button>${sv.histoire?'<button id="bh">Revoir l\'histoire</button>':""}</div>${sv.record?`<p class="petit">Record : ${sv.record} pts · ${sv.banque} fromages au nid</p>`:""}</div>`);
+    E.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{ son.reveil(); son.ui("ok"); sv.diff=+b.dataset.d; E.querySelectorAll("[data-d]").forEach(q=>q.classList.toggle("act",q===b)); $("#dtx").textContent=DIFF[sv.diff].txt; sauver(); }); clic("bj",()=>aProgres()||TUTO.vu()?jouer():TUTO.film(()=>{sv.histoire=1;sauver();jouer()})); clic("bn",ecranNouvelle); clic("bl",()=>window.SALON&&SALON.ouvrir()); clic("ba",()=>TUTO.film()); clic("bh",()=>histoire(versTitre)); clic("bc",()=>ecranCarnet(ecranTitre)); clic("bt",()=>ecranTouches(ecranTitre)); clic("bo",()=>{optRet=ecranTitre;ecranOptions()}); }
   /* nouvelle partie : efface toute la progression, garde options, touches et difficulté */
   const aProgres=()=>!!(sv.histoire||sv.obj||sv.banque||sv.record||sv.victoires||Object.keys(sv.carnet).length||Object.keys(sv.pouvoirs).length);
   function ecranNouvelle() { const n=Object.keys(sv.carnet).length, p=POUVOIRS.filter(q=>sv.pouvoirs[q.id]).map(q=>q.nom); ouvrir("nouvelle",`<div class="carte"><h2>Tout recommencer ?</h2><p>Ta progression sera effacée pour de bon, et l'histoire reprendra depuis le début. Tu perdras :</p><ul class="perte"><li><b>${sv.banque}</b> fromage${sv.banque>1?"s":""} au nid</li><li>${p.length?`<b>${p.length}</b> pouvoir${p.length>1?"s":""} (${p.join(", ")})`:"tes pouvoirs (aucun pour l'instant)"}</li><li><b>${n}</b> bêtise${n>1?"s":""} du Carnet</li><li>ton record de <b>${sv.record}</b> points</li></ul><p>Tes options et tes touches sont gardées.</p><button class="gros" id="br" data-f>Garder ma partie</button><div class="rang"><button id="bz">Tout effacer et recommencer</button></div></div>`,ecranTitre);
@@ -1844,19 +1897,22 @@ function creerCine(vue,son,O) {
   function taille() { vue.taille(innerWidth,innerHeight); } addEventListener("resize",taille);
 
   /* ---------- boucle ---------- */
-  const memo=()=>{ const R=sim.rat; R.px=R.x;R.py=R.y;R.pz=R.z;R.pyaw=R.yaw; for (const g of sim.gens) { g.px=g.x;g.pz=g.z;g.pyaw=g.yaw; } for (const p of sim.props) if (p.st==="dyn"||p.st==="tenu") { p.px=p.x;p.py=p.y;p.pz=p.z; } else p.px=undefined; };
+  const memo=()=>{ for (const R of sim.rats) { R.px=R.x;R.py=R.y;R.pz=R.z;R.pyaw=R.yaw; } for (const g of sim.gens) { g.px=g.x;g.pz=g.z;g.pyaw=g.yaw; } for (const p of sim.props) if (p.st==="dyn"||p.st==="tenu") { p.px=p.x;p.py=p.y;p.pz=p.z; } else p.px=undefined; };
   const PAS=1/60; let ms=16, mesT=0, coefT=0; 
-  function avancer(dt,cmd) { let v=dt; if (ralenti>0) { ralenti-=dt; echelleT+=(.3-echelleT)*Math.min(1,dt*14); } else echelleT+=(1-echelleT)*Math.min(1,dt*7); if (sim.rat.st==="pris") echelleT=1; acc+=v*echelleT; let n=0; while (acc>=PAS&&n<5) { memo(); sim.step(PAS,n===0?bords(cmd):Object.assign(cmd,{j1:0,e1:0,f1:0,g1:0,q1:0,x1:0,r1:0,t1:0})); acc-=PAS; n++; } if (n>=5) acc=0; for (const e of sim.finEvs()) evenement(e); }
+  function avancer(dt,cmd) { let v=dt; if (sim.duo) { ralenti=0; echelleT=1; } if (ralenti>0) { ralenti-=dt; echelleT+=(.3-echelleT)*Math.min(1,dt*14); } else echelleT+=(1-echelleT)*Math.min(1,dt*7); if (sim.rat.st==="pris") echelleT=1; acc+=v*echelleT; let n=0; while (acc>=PAS&&n<(sim.duo?16:5)) { memo(); sim.step(PAS,n===0?bords(cmd):Object.assign(cmd,{j1:0,e1:0,f1:0,g1:0,q1:0,x1:0,r1:0,t1:0})); acc-=PAS; n++; } if (n>=5&&!sim.duo) acc=0; for (const e of sim.finEvs()) { if (sim.surEv) sim.surEv(e); evenement(e); } }
   function image(t) { requestAnimationFrame(image); if (window.__arret) return; t/=1000; const reel=t-dern||.016; let dt=Math.min(.1,reel); dern=t; if (mode==="cine") tourCine(Math.min(reel,.5)); else tour(dt); 
     // qualité automatique
     ms+=(dt*1000-ms)*.04; mesT+=dt; if (mesT>3&&(mode==="jeu"||mode==="titre")) { mesT=0; if (ms>30&&vue.qual>.6) { vue.qual=Math.max(.6,vue.qual-.13); taille(); } else if (ms>34&&!vue.leger&&O.leger==="auto") { vue.setLeger(true); } else if (ms<18.5&&vue.qual<1) { if (++coefT>3) { coefT=0; vue.qual=Math.min(1,vue.qual+.1); taille(); } } } }
   function tourCine(dt) { if (cineGele) dt=0; cineT+=dt; if (dt&&!cine.avancer(dt)) return; vue.image(dt,1,"cine"); son.tick(.15,{x:vue.cam.position.x,z:vue.cam.position.z,yaw:0},!cineGele); }
-  function tour(dt) { if (mode==="jeu") { const c=commandes(dt); avancer(dt,c); } else if (mode==="titre") { acc+=dt; let n=0; while (acc>=PAS&&n<4) { memo(); sim.step(PAS); acc-=PAS; n++; } sim.finEvs(); } else if (mode==="fin") avancer(dt*.5,{mx:0,mz:0,cam:0});
-    vue.image(mode==="pause"||mode==="nid"?0:dt*(mode==="jeu"?echelleT:1),clamp(acc/PAS,0,1),mode==="titre"?"titre":"jeu"); if (mode!=="titre") hud(dt); son.tick(mode==="titre"?.2:sim.alerte,{x:vue.cam.position.x,z:vue.cam.position.z,yaw:vue.yaw},mode!=="pause"); }
+  function tour(dt) { if (mode==="jeu") { const c=commandes(dt); avancer(dt,c); } else if (mode==="titre") { acc+=dt; let n=0; while (acc>=PAS&&n<4) { memo(); sim.step(PAS); acc-=PAS; n++; } sim.finEvs(); } else if (mode==="fin") avancer(dt*.5,{mx:0,mz:0,cam:0}); else if (sim.duo&&(mode==="nid"||mode==="pause")) { for (const a in front) front[a]=0; avancer(dt,{mx:0,mz:0,cam:vue.yaw}); }
+    vue.image((mode==="pause"||mode==="nid")&&!sim.duo?0:dt*(mode==="jeu"?echelleT:1),clamp(acc/PAS,0,1),mode==="titre"?"titre":"jeu"); if (mode!=="titre") hud(dt); son.tick(mode==="titre"?.2:sim.alerte,{x:vue.cam.position.x,z:vue.cam.position.z,yaw:vue.yaw},mode!=="pause"); }
 
   /* ---------- lien avec le site ---------- */
   window.__quit=()=>({score:Math.max(sim&&mode!=="titre"?Math.floor(sim.score):0,0),played:!!(sim&&mode!=="titre"&&sim.stats.temps>5)}); window.__flushSave=()=>sauver();
-  window.__ranique={VOIX,cine,histoire,tourCine,get objVu(){return objVu},ranique,get sim(){return sim},vue,get mode(){return mode},tour,jouer,sv,son,front,k,sortir,pause,evenement};
+  /* partie à deux en ligne (voir ranique/enligne.js) */
+  function duo(o) { son.reveil(); sim=creerSim(o); vue.charger(sim); bulles.forEach(b=>b.e.remove()); bulles=[]; bestEtoile=5; acc=0; ralenti=0; mode="attente"; fermer(); relache(); document.body.classList.add("enjeu"); hudInit(); vue.yaw=sim.rat.yaw; vue.pit=.2; return sim; }
+  function modeDuo(m) { mode=m; if (m==="jeu") prendreSouris(); else { relache(); lacherSouris(); } }
+  window.__ranique={duo,modeDuo,versTitre,relache,prendreSouris,Bati,MAT,cyl,rbox,VOIX,cine,histoire,tourCine,get objVu(){return objVu},ranique,get sim(){return sim},vue,get mode(){return mode},tour,jouer,sv,son,front,k,sortir,pause,evenement};
 
   const demarrer=()=>{ appliquer(); versTitreInit(); requestAnimationFrame(image); $("#charge").remove(); }; const versTitreInit=()=>{ nouvelle(true); ecranTitre(); };
   demarrer();
@@ -1865,5 +1921,6 @@ function creerCine(vue,son,O) {
 }
 var p=document.fonts?Promise.race([Promise.all([document.fonts.load("40px Lilita"),document.fonts.load("800 20px Nunito"),document.fonts.load("700 20px Nunito")]),new Promise(function(r){setTimeout(r,2500)})]):Promise.resolve();p.then(function(){setTimeout(function(){try{lancer()}catch(e){console.error(e);var c=document.getElementById("charge");if(c){c.style.fontSize="22px";c.style.padding="30px";c.textContent="Le jeu ne peut pas démarrer : la 3D (WebGL) semble désactivée sur ce navigateur."}}},30)})})();
 </script>
+<script src="ranique/enligne.js"></script>
 </body>
 </html>

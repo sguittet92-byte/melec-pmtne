@@ -160,6 +160,7 @@ body.ecr #hud,body.ecr #bulles{visibility:hidden}
 <div id="bulles"></div>
 <div id="ecran"></div>
 <div id="charge"><p>Distribution des copies…</p></div>
+<script src="salon.js"></script>
 <script>
 /**
  * @license
@@ -732,6 +733,8 @@ const PROFS={
  surveillant:{nom:'M. Roupillon',voix:150,vit:1,ouie:1,h:1.12,agenda:['dort'],ph:{signal:['Zzz… hein ?','Mmh… quoi ?'],scan:['Je dors pas !','Pas bouger !'],vu:['HÉ ! ASSIS !'],colere:['Oh là là…'],poursuite:'',ouf:['Zzz…'],feinte:['Zzz… maman…']}}
 };
 const INCAP={eternue:1,glisse:1,sol:1,etourdi:1,colle:1,surpris:1,vol:1,essouffle:1,distrait:1,dort:1,vulnerable:1,finale:1};
+/* à deux : ces messages ne concernent que le joueur qui les déclenche */
+const LOCAUX={info:1,vide:1,useStart:1,useStop:1,fait:1,recu:1,attrape:1,mot:1};
 const PRENOMS=['Hugolin','Sacha','Naïma','Tibo','Kenza','Rémi','Lou','Yanis','Clémence','Oscar','Maïa','Victor','Jade','Noé','Salomé','Eliott'];
 const TYPES=['fayot','dormeur','bavard','stratege','maladroit','rieur'];
 const NTYPE={fayot:'le fayot',dormeur:'le dormeur',bavard:'le bavard',stratege:'la stratège',maladroit:'le maladroit',rieur:'le rieur',eleve:''};
@@ -753,11 +756,45 @@ class Sim{
     this.j={x:s.x,z:s.z,y:0,rot:s.rot,st:'assis',t:0,held:null,nb:0,boul:lv.boul==null?3:lv.boul,bmax:6,innoc:1,pose:null,poses:{},lastPose:null,use:null,vx:0,vz:0,inv:0,mv:0,run:false,vu:false,sprintT:0,lanceT:9,saut:0};
     if(this.P){const p=R.prof.ecrit[0];this.p={type:lv.prof,x:p[0],z:p[1],y:0,rot:R.prof.rotE||0,st:'pause',t:0,tl:.5,turn:this.rng.r(...this.D.it)+3,alerte:0,path:null,act:null,scanC:PI,energie:1,nEcrit:0,vx:0,vz:0,dos:null,grace:0,cible:null,colle:0};
       if(lv.prof==='surveillant'){Object.assign(this.p,R.prof.assis,{st:'dort',tl:7})}}
+    if(o.duo)this.duoInit(o);
     this.grille();this.spotsInit();
     if(lv.init)lv.init(this);
     if(lv.boss)this.bossInit();
   }
-  emit(t,d){this.bus.emit(t,d)}
+  emit(t,d){if(this.js){if(this.surEmit)this.surEmit(t,d,this.ji);if(LOCAUX[t]&&this.ji>=0&&this.ji!==this.moi)return}this.bus.emit(t,d)}
+  /* ---- à deux en ligne : js[0] l'hôte, js[1] l'invité. this.j, this.siege et this.gu sont ceux du joueur « en cours » ---- */
+  duoInit(o){this.moi=o.moi||0;this.inv=!!o.invite;this.rpc=o.rpc||(()=>{});this.ji=-1;const a=this.j,s0=this.siege;let e=null,bd=1e9;for(const q of this.eleves){if(q.type!=='eleve')continue;const d=dist(q,a);if(d<bd){bd=d;e=q}}
+    if(!e)e=this.eleves[this.eleves.length-1];this.eleves=this.eleves.filter(q=>q!==e);const s=this.sieges[e.siege],b={...a,poses:{},x:s.x,z:s.z,rot:s.rot,siege:e.siege,gu:{},n:1};a.siege=s0;a.gu={};a.n=0;this.js=[a,b];let c=this.js[this.moi];
+    Object.defineProperty(this,'siege',{get:()=>this.j.siege,set:v=>{this.j.siege=v}});Object.defineProperty(this,'gu',{get:()=>this.j.gu,set:v=>{this.j.gu=v}});this.j=c;
+    const q=this.R.cache?[this.R.x0+.55,this.R.z1-.5]:[this.R.x0+.6,this.R.z1-.6];this.coin=q;
+    if(this.inv){const rien=()=>{};for(const k of['bruit','maillon','betise','renverse','bz','pts','humeur','mefie','etat','nuage','tombe','profChoc','attrape','touche','trouve'])this[k]=rien;this.rire=rien;
+      this.lance=(c,o={})=>{const j=this.j;if((j.st!=='debout'&&j.st!=='assis')||j.lanceT<.45)return;if(!this.munition()){this.emit('vide',{});return}j.lanceT=0;if(c.yaw!=null)j.rot=c.yaw;this.rpc({a:'la',yaw:c.yaw==null?j.rot:c.yaw,c:c.cible?{x:c.cible.x,y:c.cible.y,z:c.cible.z,id:c.cible.id||null,arc:c.cible.arc?1:0}:null})};
+      this.gadget=c=>{const id=this.o.gadget?this.o.gadget():null,j=this.j;if(!id){this.emit('info',{txt:'Aucun gadget équipé.'});return}if(id==='sarbacane'){if(j.lanceT<.45)return;j.lanceT=0}this.rpc({a:'ga',id,nv:this.o.nivGad?this.o.nivGad(id):1,yaw:c.yaw==null?j.rot:c.yaw,c:c.cible?{x:c.cible.x,y:c.cible.y==null?1:c.cible.y,z:c.cible.z,id:c.cible.id||null}:null})};
+      this.complice=id=>this.rpc({a:'co',id});this.poseTenu=()=>{const k=this.j.held;if(k!=='savon'&&k!=='poudre')return false;this.rpc({a:'po'});return true}}}
+  avecJ(n,f){const a=this.j,i=this.ji;this.j=this.js[n];this.ji=n;try{return f(this.j)}finally{this.j=a;this.ji=i}}
+  tousJ(f){for(const q of this.js)if(!q.parti)this.avecJ(q.n,f)}
+  /* qui le prof surveille-t-il ? celui qu'il a vu, sinon le plus proche ; jamais celui qui est déjà en colle */
+  cibleJ(){const p=this.p,L=this.js.filter(q=>!q.parti&&q.st!=='coin');if(L.length<2)return L[0]||this.js[0];const v=L.find(q=>q.vu&&!this.avecJ(q.n,()=>this.innocent()));if(v)return v;let b=L[0],bs=1e9;for(const q of L){const s=dist(q,p)+(q.st==='cache'?20:0)+(this.innocentDe(q)?3:0)-(this.cj===q.n?1.5:0);if(s<bs){bs=s;b=q}}this.cj=b.n;return b}
+  innocentDe(q){return this.avecJ(q.n,()=>this.innocent())}
+  auCoin(){const j=this.j,p=this.p;if(j.st==='coin'||this.fin||this.complet)return;this.prises++;this.mots++;this.motsTot++;if(p.st==='petard')this.finPetard();this.prendre(null);Object.assign(j,{boul:0,st:'coin',t:0,coinT:25,innoc:1,vu:false,use:null,pose:null,saut:0,x:this.coin[0],z:this.coin[1],rot:Math.atan2(-1,1),vx:0,vz:0,mv:0});
+    p.grace=4;p.lock=0;p.alerte=0;const c=this.objs.chaise;if(c)c.occ=false;if(!this.lv.boss){const q=this.pointLibre(p.x,p.z);p.x=q[0];p.z=q[1];this.etat('distrait',2)}this.emit('enColle',{n:j.n,d:25});if(this.o.force)this.o.force(j);
+    if(this.js.every(q=>q.parti||q.st==='coin'))this.termine(false,'Vous êtes tous les deux en colle : plus personne pour semer le bazar.')}
+  finCoin(j){const s=this.sieges[j.siege];Object.assign(j,{x:s.x,z:s.z,rot:s.rot,st:'assis',t:0,innoc:1,inv:3,coinT:0,y:0});this.emit('finColle',{n:j.n});if(this.o.force)this.o.force(j)}
+  /* chez l'hôte : l'élève de l'ami, dont la position vient du réseau */
+  pasDistant(dt){const j=this.j,av=j.st;if(j.inv>0)j.inv-=dt;j.t+=dt;j.lanceT+=dt;if(j.st==='coin'){j.coinT-=dt;if(j.coinT<=0)this.finCoin(j);return}
+    if(this.o.lisDistant)this.o.lisDistant(j,dt);if(j.st!==av){j.t=0;if(j.st==='assis'&&av==='dash')this.bruit(j.x,j.z,1.6,'j');if(j.st==='pose')j.poseD=9}
+    if(j.st==='debout'&&j.mv>.05){j.pas=(j.pas||0)+j.mv*dt;if(j.pas>(j.run?1.5:1.1)){j.pas=0;if(j.run)this.bruit(j.x,j.z,3.4*(this.lv.silence?1.2:1),'j');else if(!j.sn&&this.lv.silence)this.bruit(j.x,j.z,1.4,'j')}if(j.run)this.renverse(j.x,j.z,.36,j.vx,j.vz)}
+    if(j.st==='glisse')this.renverse(j.x,j.z,.5,j.vx,j.vz);j.y=damp(j.y,this.sol(j.x,j.z),14,dt)}
+  /* une demande de l'invité, exécutée par l'hôte à sa place */
+  demande(n,m){if(this.fin||this.complet&&m.a!=='go')return;this.avecJ(n,j=>{if(j.st==='coin')return;const st=j.st,x=j.x,z=j.z,o=this.o;
+    if(m.a==='go'){const s=this.spots.find(q=>q.id===m.id);if(s&&s.txt()){s.go();if(m.id!=='boulettes')j.use=null}}
+    else if(m.a==='la'){j.lanceT=9;this.lance({yaw:+m.yaw||0,cible:m.c?{...m.c,arc:!!m.c.arc}:null})}
+    else if(m.a==='ga'&&GADGETS[m.id]){const a=o.gadget,b=o.nivGad;o.gadget=()=>m.id;o.nivGad=()=>clamp(m.nv|0,1,3);j.lanceT=9;try{this.gadget({yaw:+m.yaw||0,cible:m.c})}finally{o.gadget=a;o.nivGad=b}}
+    else if(m.a==='co'&&COMPLICES[m.id])this.complice(m.id);else if(m.a==='po')this.poseTenu();
+    else if(m.a==='gl'){this.bruit(j.x,j.z,4,'j');this.maillon('Glissade incontrôlée',j.x,j.z,{bz:1,pts:40});this.rire(2,j.x,j.z)}
+    else if(m.a==='tr'){this.flags.jVol=1;this.flags.trampo=0;this.maillon('Décollage',j.x,j.z)}
+    else if(m.a==='pas')this.emit('pas',{run:1});
+    if(this.o.force&&(j.st!==st||hyp(j.x-x,j.z-z)>.05))this.o.force(j)})}
   apres(d,f){this.sch.push({t:this.t+d,f})}
   sol(x,z){const e=this.R.estrade;return e&&x>e.x0&&x<e.x1&&z<e.z1?e.y:0}
   /* ---- navigation : grille + A* ---- */
@@ -864,7 +901,7 @@ class Sim{
     if(r==='assis'){this.etat('assis',p.rA);p.rot=0;return}if(r==='ecrit'||r==='etire'){this.etat(r,p.rA);return}if(r==='tapis'||r==='pompes'||r==='corde'){this.etat(r,p.rA);if(r==='tapis')p.haut=.25;return}this.suite()}
   cheminRonde(){const p=this.p,r=p.ronde;if(!r){this.suite();return}const inv=this.flags.fleches>=3&&this.P.coach;const n=r.length,i=inv?(n-p.ri%n)%n:p.ri%n,q=r[i];p.path=this.chemin(p.x,p.z,q[0],q[1])||[q];p.pi=0;if(inv&&p.ri>=1&&!p.murFait){p.murFait=1;p.versMur=1;p.path=[[q[0]<0?this.R.x0+.4:this.R.x1-.4,p.z]]}}
   voitJ(){const p=this.p,j=this.j;let por=0,dem=0;if(p.st==='scan'){por=30;dem=this.lv.colle?.7:.5}else if(p.st==='marche'||p.st==='enquete'||p.st==='poste'){por=4.6;dem=.62}else return false;if(j.st==='cache')return false;const dx=j.x-p.x,dz=j.z-p.z,d=hyp(dx,dz);if(d>por)return false;const y=p.st==='scan'?p.scanY:p.st==='poste'?p.scanY:p.rot;if(Math.abs(angD(y,Math.atan2(dx,dz)))>dem&&d>.8)return false;return this.vue(p.x,p.z,j.x,j.z)}
-  innocent(){const j=this.j;return j.st==='assis'||j.st==='cache'||(j.st==='pose'&&j.poseOK)}
+  innocent(){const j=this.j;return j.st==='assis'||j.st==='coin'||j.st==='cache'||(j.st==='pose'&&j.poseOK)}
   profStep(dt){const p=this.p;if(!p)return;const R=this.R,j=this.j;p.t+=dt;p.y=damp(p.y,this.sol(p.x,p.z),14,dt);if(p.grace>0)p.grace-=dt;if(p.inv>0)p.inv-=dt;if(p.colPied>0)p.colPied-=dt;p.alerte=Math.max(0,p.alerte-dt*.1);
     if(this.momo>0)this.momo-=dt;
     this.colT+=dt;if(this.colT>38&&this.colere>0){this.colere--;this.colT=0}
@@ -913,7 +950,7 @@ class Sim{
   contact(p){this.renverse(p.x,p.z,.52,p.dx||p.vx||0,p.dz||p.vz||1)}
 
   /* ---- se faire attraper ---- */
-  attrape(course){if(this.pause||this.fin||this.complet)return;this.j.use=null;this.prises++;if(this.lv.colle){this.fautes=(this.fautes||0)+1;this.dit('vu');this.emit('colleVu',{n:this.fautes});if(this.fautes>=2){this.termine(false,'Le surveillant t\u2019a attrapé deux fois.');return}this.j.innoc=1;this.dash();this.p.lock=0;return}
+  attrape(course){if(this.pause||this.fin||this.complet)return;if(this.js){if(!course)this.dit('vu');this.auCoin();return}this.j.use=null;this.prises++;if(this.lv.colle){this.fautes=(this.fautes||0)+1;this.dit('vu');this.emit('colleVu',{n:this.fautes});if(this.fautes>=2){this.termine(false,'Le surveillant t\u2019a attrapé deux fois.');return}this.j.innoc=1;this.dash();this.p.lock=0;return}
     this.pause='excuse';if(course)this.emit('dit',{qui:'p',txt:this.rng.pick(['{P}, je te tiens !','Attrapé, {P} !','Terminus, {P} !']),cri:1});else this.dit('vu');this.emit('attrape',{betise:this.derniere||null})}
   excuse(ok){this.pause=null;const p=this.p,j=this.j;j.innoc=1;j.inv=3;p.grace=5;p.lock=0;const c=this.objs.chaise;if(c)c.occ=false;if(ok){this.pts(250);this.mult=Math.min(10,this.mult+1);this.multT=6;this.rire(2,j.x,j.z);this.emit('excuseOK',{})}else{this.mots++;this.motsTot++;this.prendre(null);j.boul=0;this.emit('mot',{n:this.mots,betise:this.derniere})}
     const q=this.pointLibre(p.x,p.z);p.x=q[0];p.z=q[1];this.etat('distrait',ok?4:2);if(j.st!=='assis')this.dash(true);if(this.mots>=3){this.pause='colle';this.emit('colle',{})}}
@@ -929,18 +966,20 @@ class Sim{
   siegeJ(){return this.sieges[this.siege]}
   dash(force){const j=this.j,s=this.siegeJ();if(j.st==='dash'||(j.st==='assis'&&!force))return;if(j.st==='assis')return;const d=hyp(s.x-j.x,s.z-j.z);j.st='dash';j.t=0;j.dd=.32+d/(this.o.vdash||11);j.x0=j.x;j.z0=j.z;j.use=null;j.pose=null;this.emit('dash',{})}
   pose(){const j=this.j;if(j.st!=='debout')return;let i=0;const L=POSES_ID,last=j.lastPose;let c=L.filter(p=>p!==last);let p=c[this.rng.i(c.length)];j.poses[p]=(j.poses[p]||0)+1;j.st='pose';j.pose=p;j.lastPose=p;j.t=0;j.poseOK=j.poses[p]<=2;j.poseD=3;this.emit('pose',{p,ok:j.poseOK});if(!j.poseOK)this.emit('info',{txt:'Cette pose est usée, plus personne n\u2019y croit !'})}
-  glisseJ(dx,dz){const j=this.j;if(j.st==='glisse'||j.inv>0)return;j.st='glisse';j.t=0;const l=hyp(dx,dz)||1;j.vx=dx/l*4.6;j.vz=dz/l*4.6;j.use=null;this.emit('glissade',{qui:'j'});this.bruit(j.x,j.z,4,'j');this.maillon('Glissade incontrôlée',j.x,j.z,{bz:1,pts:40});this.rire(2,j.x,j.z)}
+  glisseJ(dx,dz){const j=this.j;if(j.st==='glisse'||j.inv>0)return;j.st='glisse';j.t=0;const l=hyp(dx,dz)||1;j.vx=dx/l*4.6;j.vz=dz/l*4.6;j.use=null;this.emit('glissade',{qui:'j'});if(this.inv)this.rpc({a:'gl'});this.bruit(j.x,j.z,4,'j');this.maillon('Glissade incontrôlée',j.x,j.z,{bz:1,pts:40});this.rire(2,j.x,j.z)}
   spotProche(){const j=this.j;if(j.st!=='debout'&&j.st!=='assis')return null;let b=null,bs=1e9;for(const s of this.spots){if(j.st==='assis'&&!s.assis)continue;if(j.st!=='assis'&&s.assis)continue;const x=typeof s.x==='function'?s.x():s.x,z=typeof s.z==='function'?s.z():s.z,d=hyp(x-j.x,z-j.z);if(d>(s.r||.95))continue;const t=s.txt();if(!t)continue;const a=Math.abs(angD(j.rot,Math.atan2(x-j.x,z-j.z))),sc=d+a*.22+(s.prio||0);if(sc<bs){bs=sc;b={s,t,x,z,d:typeof s.t==='function'?s.t():s.t||.3}}}return b}
-  step(dt,c){if(this.pause||this.fin)return;this.t+=dt;const j=this.j;
+  step(dt,c){if(this.pause||this.fin)return;this.t+=dt;const j=this.j;if(this.inv){this.avecJ(this.moi,j=>{if(j.st==='coin'){j.t+=dt;j.coinT=Math.max(0,j.coinT-dt);j.mv=0}else if(j.st!=='fige')this.joueur(dt,c)});if(this.o.pasInvite)this.o.pasInvite(dt);return}
     if(!this.lv.hub&&!this.lv.boss&&!this.lv.tuto&&!this.complet){this.reste-=dt;if(this.reste<=0){if(this.lv.colle)this.termine(false,'La sonnerie a retenti : tu es resté collé.');else if(this.butsOK()&&this.bazar>=60)this.termine(true);else this.termine(false,this.butsOK()?'La sonnerie ! Trop peu de bazar : il en faut 60 %.':'La sonnerie ! La mission n\u2019est pas remplie.');return}}
     for(let i=this.sch.length-1;i>=0;i--)if(this.sch[i].t<=this.t){const f=this.sch[i].f;this.sch.splice(i,1);f()}
     if(this.conf>0)this.conf-=dt;this.multT-=dt;if(this.multT<0)this.mult=Math.max(1,this.mult-dt*.45);this.rireCd-=dt;
-    this.joueur(dt,c);this.profStep(dt);if(this.pause||this.fin)return;this.regard(dt);this.elevesStep(dt);this.monde(dt);if(this.lv.tick)this.lv.tick(this,dt);
+    if(this.js){this.avecJ(this.moi,j=>{if(j.st==='coin'){j.t+=dt;j.coinT-=dt;j.mv=0;if(j.coinT<=0)this.finCoin(j)}else this.joueur(dt,c)});this.tousJ(j=>{if(j.n!==this.moi)this.pasDistant(dt)});if(this.fin)return;
+      const q=this.p&&this.cibleJ(),ex=this.j;if(q)this.j=q;try{this.profStep(dt)}finally{this.j=ex}if(this.fin)return;this.tousJ(()=>this.regard(dt))}
+    else{this.joueur(dt,c);this.profStep(dt);if(this.pause||this.fin)return;this.regard(dt)}this.elevesStep(dt);this.monde(dt);if(this.lv.tick)this.lv.tick(this,dt);
     if(!this.complet&&!this.lv.boss&&!this.lv.colle&&!this.lv.hub&&this.bazar>=100)this.finale();
     if(this.complet){this.finT-=dt;if(this.finT<=0)this.termine(true)}}
   /* Bazar à 100 % : le prof craque, tout s'écroule, puis le cours se termine tout seul */
   finale(){const p=this.p,j=this.j;this.complet=true;this.finT=5.6;this.missionOK=this.butsOK();if(this.missionOK)this.pts(1500);if(p.st==='petard'||p.st==='avantPetard')this.emit('petard',{on:0});this.flags.petardPret=0;p.ruee=null;p.versMur=0;p.boum=false;p.poste=null;
-    if(p.chaise){p.chaise=0;const c=this.objs.chaise;c.x=c.x0;c.z=c.z0;c.slot=0}this.leve();const q=this.pointLibre(p.x,p.z);p.x=q[0];p.z=q[1];this.etat('finale',99);this.colere=5;j.inv=99;j.innoc=1;j.vu=false;this.mot=null;this.emit('complet',{mission:this.missionOK});
+    if(p.chaise){p.chaise=0;const c=this.objs.chaise;c.x=c.x0;c.z=c.z0;c.slot=0}this.leve();const q=this.pointLibre(p.x,p.z);p.x=q[0];p.z=q[1];this.etat('finale',99);this.colere=5;j.inv=99;j.innoc=1;j.vu=false;if(this.js)for(const q of this.js){q.inv=99;q.innoc=1;q.vu=false}this.mot=null;this.emit('complet',{mission:this.missionOK});
     this.apres(.9,()=>this.emit('dit',{qui:'p',txt:this.P.coach?'JE CRAQUE ! JE PRENDS MA RETRAITE ! {P} A GAGNÉ !':'MA CLASSE ! MES NERFS ! {P} M\u2019A ACHEVÉE, POINT FINAL !',cri:1}));
     for(const e of this.eleves)e.rire=9;for(let i=0;i<4;i++)this.apres(.4+i*1.1,()=>this.rire(4,p.x,p.z));let i=0;for(const k in this.objs){const o=this.objs[k];if(o.instable&&o.st==='ok'&&i<5)this.apres(.8+.45*i++,()=>this.tombe(o,o.x>0?-1:1,.3))}}
   joueur(dt,c){const j=this.j;j.t+=dt;j.lanceT+=dt;if(j.inv>0)j.inv-=dt;j.mv=0;j.run=false;const m=hyp(c.mx||0,c.mz||0);
@@ -956,7 +995,7 @@ class Sim{
     if(c.lanceP&&!j.use)this.lance(c);
     if(j.st==='assis'){if(m>.3&&!j.use&&j.t>.25){const s=this.siegeJ();j.st='debout';j.t=0;const sx=(c.mx||0)>=0?1:-1;let q=[s.x+sx*.62,s.z];if(s.banc)q=[s.x,s.z-.5];if(!this.libre(q[0],q[1]))q=s.banc?[s.x,s.z+.6]:[s.x-sx*.62,s.z];j.x=q[0];j.z=q[1];this.pousse(j,.2);this.emit('leve',{});return}}
     /* utiliser : maintien */
-    const sp=j.use||null;if(j.use){if(!c.use){j.use=null;this.emit('useStop',{})}else{const u=j.use;u.p+=dt/u.d*(1);j.rot=dampA(j.rot,Math.atan2(u.x-j.x,u.z-j.z),12,dt);if(j.st!=='assis'&&m>.6&&u.p<.9&&u.d>.45){j.use=null;this.emit('useStop',{})}else if(u.p>=1){j.use=null;const ok=u.s.txt();if(ok){u.s.go();this.emit('fait',{id:u.s.id});if(u.s.id==='boulettes'&&u.s.txt()&&!this.pause)j.use={...u,p:0}}}return}}
+    const sp=j.use||null;if(j.use){if(!c.use){j.use=null;this.emit('useStop',{})}else{const u=j.use;u.p+=dt/u.d*(1);j.rot=dampA(j.rot,Math.atan2(u.x-j.x,u.z-j.z),12,dt);if(j.st!=='assis'&&m>.6&&u.p<.9&&u.d>.45){j.use=null;this.emit('useStop',{})}else if(u.p>=1){j.use=null;const ok=u.s.txt();if(ok){if(this.inv&&u.s.id!=='maPlace'&&u.s.id!=='cache')this.rpc({a:'go',id:u.s.id});else u.s.go();this.emit('fait',{id:u.s.id});if(u.s.id==='boulettes'&&u.s.txt()&&!this.pause)j.use={...u,p:0}}}return}}
     else if(c.useP||(c.use&&j.st==='assis')){const b=this.spotProche();if(b){j.use={s:b.s,p:0,d:Math.max(.12,b.d),x:b.x,z:b.z};this.emit('useStart',{id:b.s.id,d:b.d});return}else if(j.st==='debout'&&this.poseTenu())return}
     if(j.st==='debout'&&m>.05&&!c.fige){const run=c.run&&!c.aim,sn=c.sneak||c.aim;let v=(run?4.3:sn?1.35:2.4)*(j.held==='dicos'?.72:1)*Math.min(1,m);const ux=c.mx/m,uz=c.mz/m;j.dx=ux;j.dz=uz;const cire=this.lv.cire&&!sn;if(cire){const k=run?1.6:3.2;j.vx=damp(j.vx,ux*v*1.12,k,dt);j.vz=damp(j.vz,uz*v*1.12,k,dt)}else{j.vx=ux*v;j.vz=uz*v}
       j.run=run;j.sn=sn;if(!c.aim)j.rot=dampA(j.rot,Math.atan2(ux,uz),14,dt);j.pas=(j.pas||0)+v*dt;if(j.pas>(run?1.5:1.1)){j.pas=0;if(run)this.bruit(j.x,j.z,3.4*(this.lv.silence?1.2:1),'j');else if(!sn&&this.lv.silence)this.bruit(j.x,j.z,1.4,'j');this.emit('pas',{run,sn})}
@@ -965,7 +1004,7 @@ class Sim{
     if(c.aim&&c.yaw!=null)j.rot=dampA(j.rot,c.yaw,18,dt);
     if(j.st==='debout'){j.x+=j.vx*dt;j.z+=j.vz*dt;j.mv=hyp(j.vx,j.vz);this.pousse(j,.2);if(this.p&&!INCAP[this.p.st]){const d=dist(j,this.p);if(d<.45){const a=Math.atan2(j.x-this.p.x,j.z-this.p.z);j.x=this.p.x+Math.sin(a)*.45;j.z=this.p.z+Math.cos(a)*.45}}
       for(const z of this.zones)if(z.t>.9&&hyp(z.x-j.x,z.z-j.z)<z.r&&j.mv>(z.type==='mouille'?2.8:1.7)&&(z.type==='savon'||z.type==='mouille')){if(j.inv<=0){z.usj=(z.usj||0)+1;if(z.usj>=3)z.ttl=Math.min(z.ttl,z.t+1)}this.glisseJ(j.vx,j.vz);break}else if(z.t>1.5&&z.type==='collant'&&hyp(z.x-j.x,z.z-j.z)<z.r*.7&&j.inv<=0){j.st='collé';j.t=0;j.inv=4;this.emit('colleJ',{})}
-      const tr=this.objs.trampo;if(tr&&this.flags.trampo&&hyp(tr.x-j.x,tr.z-j.z)<1.25){this.flags.trampo=0;j.st='vol';j.t=0;j.x0=j.x;j.z0=j.z;this.emit('trampoGo',{});this.emit('envol',{qui:'j'});this.flags.jVol=1;this.maillon('Décollage',j.x,j.z)}
+      const tr=this.objs.trampo;if(tr&&this.flags.trampo&&hyp(tr.x-j.x,tr.z-j.z)<1.25){this.flags.trampo=0;j.st='vol';j.t=0;j.x0=j.x;j.z0=j.z;this.emit('trampoGo',{});this.emit('envol',{qui:'j'});this.flags.jVol=1;if(this.inv)this.rpc({a:'tr'});this.maillon('Décollage',j.x,j.z)}
       if(j.run)this.renverse(j.x,j.z,.36,j.vx,j.vz)}
     j.y=damp(j.y,this.sol(j.x,j.z),14,dt)}
   poseTenu(){const j=this.j,f=[j.x+Math.sin(j.rot)*.6,j.z+Math.cos(j.rot)*.6];if(j.held==='savon'){j.held=null;this.zone('savon',f[0],f[1],.75);this.emit('verse',{k:'savon'});this.bruit(j.x,j.z,1,'j');return true}if(j.held==='poudre'){j.held=null;this.zone('poudre',f[0],f[1],.8);this.emit('verse',{k:'poudre'});return true}return false}
@@ -1004,8 +1043,8 @@ class Sim{
       else if(o.st==='zigzag'){o.tz+=dt;o.dir+=(this.rng()-.5)*dt*16;o.x+=Math.sin(o.dir)*5.2*dt;o.z+=Math.cos(o.dir)*5.2*dt;o.y=.5+Math.abs(Math.sin(o.tz*7))*1.1;if(this.pousse(o,.35,true)){o.dir+=PI*.7+this.rng();this.emit('bong',{x:o.x,z:o.z,p:1})}this.renverse(o.x,o.z,.7,Math.sin(o.dir),Math.cos(o.dir),o);if(p&&dist(p,o)<.65&&!INCAP[p.st]&&!o.hitP){o.hitP=1;this.profChoc('chute',Math.sin(o.dir),Math.cos(o.dir))}if(o.tz>4.2){o.st='plat';o.y=0;this.bruit(o.x,o.z,5,'objet');if(this.lv.recharge)this.apres(40,()=>{o.hitP=0;this.releve(o)})}}}
     this.projStep(dt);
     /* attaques annoncées du boss */
-    for(let i=this.tele.length-1;i>=0;i--){const a=this.tele[i];a.t+=dt;if(a.t>=a.d&&!a.ok){a.ok=1;this.emit('impact',a);const h=a.type==='rond'?hyp(j.x-a.x,j.z-a.z)<a.r+.12:a.type==='ligne'?Math.abs(j.z-a.z)<a.r+.1:false;if(h)this.touche()}if(a.t>a.d+.35){this.tele.splice(i,1);this.emit('teleFin',a)}}}
-  touche(){const j=this.j;if(j.inv>0||j.st==='cache'||this.phase>=3)return;j.inv=2.6;this.derniere=this.P.coach?43:7;this.mots++;this.motsTot++;j.use=null;this.prendre(j.held,j.nb);this.emit('touche',{n:this.mots});if(j.st==='debout'||j.st==='assis'){j.st='glisse';j.t=0;const a=Math.atan2(j.x-this.p.x,j.z-this.p.z);j.vx=Math.sin(a)*4;j.vz=Math.cos(a)*4}if(this.mots>=3){this.pause='colle';this.emit('colle',{})}}
+    for(let i=this.tele.length-1;i>=0;i--){const a=this.tele[i];a.t+=dt;if(a.t>=a.d&&!a.ok){a.ok=1;this.emit('impact',a);const H=j=>a.type==='rond'?hyp(j.x-a.x,j.z-a.z)<a.r+.12:a.type==='ligne'?Math.abs(j.z-a.z)<a.r+.1:false;if(this.js)this.tousJ(q=>{if(H(q))this.touche()});else if(H(j))this.touche()}if(a.t>a.d+.35){this.tele.splice(i,1);this.emit('teleFin',a)}}}
+  touche(){const j=this.j;if(j.inv>0||j.st==='cache'||j.st==='coin'||this.fin||this.phase>=3)return;j.inv=2.6;this.derniere=this.P.coach?43:7;this.mots++;this.motsTot++;j.use=null;this.prendre(j.held,j.nb);this.emit('touche',{n:this.mots});if(j.st==='debout'||j.st==='assis'){j.st='glisse';j.t=0;const a=Math.atan2(j.x-this.p.x,j.z-this.p.z);j.vx=Math.sin(a)*4;j.vz=Math.cos(a)*4}if(this.js){j.mb=(j.mb||0)+1;if(j.mb>=3){j.mb=0;this.auCoin()}else if(this.o.force)this.o.force(j);return}if(this.mots>=3){this.pause='colle';this.emit('colle',{})}}
   projStep(dt){const R=this.R,p=this.p,j=this.j;for(let i=this.proj.length-1;i>=0;i--){const b=this.proj[i];b.t+=dt;if(b.dort){if(b.t>b.dort)this.finProj(i);continue}const px=b.x,pz=b.z;b.vy-=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.k==='avion'){b.x+=Math.sin(b.t*5)*dt*.5;b.y+=Math.sin(b.t*7)*dt*.3}
       const go=b.k!=='virgule';let fin=false;
       if(go&&p&&b.t>.05&&hyp(b.x-p.x,b.z-p.z)<.36&&b.y>p.y+(p.haut||0)&&b.y<p.y+(p.haut||0)+2.05){fin=this.impactProf(b)}
@@ -1115,7 +1154,7 @@ const COLLES=[
 
 /* ============ POINTS D'ACTION ============ */
 Sim.prototype.spotsInit=function(){
-  const S=this,O=this.objs,F=this.flags,L=this.spots=[],lv=this.lv,j=this.j,add=(id,x,z,o)=>L.push({id,x,z,...o}),bloque=()=>S.p&&(S.p.st==='scan');
+  const S=this,O=this.objs,F=this.flags,L=this.spots=[],lv=this.lv,j=this.js?new Proxy({},{get:(_,k)=>S.j[k],set:(_,k,v)=>{S.j[k]=v;return true}}):this.j,add=(id,x,z,o)=>L.push({id,x,z,...o}),bloque=()=>S.p&&(S.p.st==='scan');
   const prise=(id,kind,txt)=>{const o=O[id];if(!o)return;add(id,o.x,o.z,{r:1.05,txt:()=>j.held!==kind?txt:null,go:()=>{S.prendre(kind);S.emit('prend',{kind})}})};
   const mur=lv.hub;
   if(!mur&&!lv.colle){
@@ -1320,16 +1359,17 @@ class Vue{
      .on('plan',({e})=>{this.ono('ON CHANGE DE PLACE !',e.x,2,e.z,'#ffd23a',1.2)})}
   tele(a){let g;if(a.type==='rond'){g=new THREE.CircleGeometry(a.r,28);g.rotateX(-PI/2)}else if(a.type==='ligne'){g=new THREE.PlaneGeometry(this.sim.R.x1-this.sim.R.x0,a.r*2);g.rotateX(-PI/2)}else{g=new THREE.PlaneGeometry(a.r*2,a.l);g.rotateX(-PI/2);g.translate(0,0,a.l/2);g.rotateY(a.a)}
     const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0xf0143c,transparent:true,opacity:.4,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));m.position.set(a.type==='ligne'?(this.sim.R.x0+this.sim.R.x1)/2:a.x,.02+this.sim.sol(a.x,a.z),a.z);m.renderOrder=4;m.userData=a;this.te[a.id]=m;this.sc.add(m)}
-  /* ---- à chaque image ---- */
-  maj(dt,C){const S=this.sim,j=S.j,p=S.p,R=S.R;this.t+=dt;const t=this.t,scan=p&&(p.st==='scan'||p.st==='petard'),men=p&&p.st==='mefie';
-    /* joueur */
-    {const J=this.jo,g=J.grp;g.visible=j.st!=='cache';g.position.set(j.x,j.y+(j.saut||0),j.z);const cr=g.rotation.y;g.rotation.y=j.st==='assis'?dampA(cr,j.rot,18,dt):j.rot;let an='idle',emo='content',o={};
+  eleve3D(dt,J,j,C,scan,men){const S=this.sim,p=S.p,t=this.t,g=J.grp;g.visible=j.st!=='cache';g.position.set(j.x,j.y+(j.saut||0),j.z);const cr=g.rotation.y;g.rotation.y=j.st==='assis'?dampA(cr,j.rot,18,dt):j.rot;let an='idle',emo='content',o={};
       if(j.st==='assis'){an=S.complet?'rireA':C.aim?'lanceA':j.use?'ecritA':scan||men?'innocent':j.lanceT<.35?'lanceA':C.rit>0?'rireA':'assis';emo=S.complet?'hilare':scan||men?'innocent':C.rit>0?'rire':'malin';if(C.aim)o={}}
-      else if(j.st==='dash')an='dash',emo='peur';else if(j.st==='glisse')an='glisse',emo='peur';else if(j.st==='vol')an='vol',emo='surprise';else if(j.st==='collé')an='etourdi',emo='effort';else if(j.st==='pose'){an=j.pose;emo='innocent'}
+      else if(j.st==='dash')an='dash',emo='peur';else if(j.st==='glisse')an='glisse',emo='peur';else if(j.st==='vol')an='vol',emo='surprise';else if(j.st==='coin')an='fige',emo='triste';else if(j.st==='collé')an='etourdi',emo='effort';else if(j.st==='pose'){an=j.pose;emo='innocent'}
       else if(C.fete)an='victoire',emo='hilare';else if(j.use)an='bricole',emo='malin';else if(j.lanceT<.3)an='lance',o={p:j.lanceT/.2},emo='effort';else if(C.aim)an='vise',emo='malin';else if(['dicos','ballons','copies'].includes(j.held))an='porte',o={mv:j.mv>.2};
       else if(j.mv>3.2)an='course',emo='effort';else if(j.mv>.15)an=j.sn?'pointe':'marche',emo=j.sn?'malin':'content',o={cad:9};if(j.vu&&j.st!=='assis')emo='peur';if(p&&!S.lv.boss&&S.pause)emo='innocent';
       const lt=an==='lanceA'?(C.aim?.02:j.lanceT):t;animePerso(J,an,lt,dt,{...o,emo});
-      if(this.itk!==(j.held||'')){if(this.itm)this.itm.parent.remove(this.itm);this.itm=null;this.itk=j.held||'';if(j.held&&KIND[j.held]){const m=meshKind(j.held),gros=['dicos','ballons','copies'].includes(j.held);m.castShadow=false;if(gros){m.position.set(0,.02,.36);J.bones[BI.torso].add(m)}else{m.position.set(0,-.24,.06);m.scale.setScalar(.85);J.bones[BI.aRD].add(m)}this.itm=m}}}
+      if(J.itk!==(j.held||'')){if(J.itm)J.itm.parent.remove(J.itm);J.itm=null;J.itk=j.held||'';if(j.held&&KIND[j.held]){const m=meshKind(j.held),gros=['dicos','ballons','copies'].includes(j.held);m.castShadow=false;if(gros){m.position.set(0,.02,.36);J.bones[BI.torso].add(m)}else{m.position.set(0,-.24,.06);m.scale.setScalar(.85);J.bones[BI.aRD].add(m)}J.itm=m}}}
+  /* ---- à chaque image ---- */
+  maj(dt,C){const S=this.sim,j=S.j,p=S.p,R=S.R;this.t+=dt;const t=this.t,scan=p&&(p.st==='scan'||p.st==='petard'),men=p&&p.st==='mefie';
+    /* joueur(s) */
+    this.eleve3D(dt,this.jo,j,C,scan,men);if(S.js)for(const q of S.js)if(q!==j){const J=this.jo2||(this.jo2=(()=>{const x=creePerso(this.o.specJ2||specJoueur({peau:2,cheveux:3,teinte:3,haut:1,bas:2,chaussures:2,acc:0}));this.sc.add(x.grp);return x})());if(q.parti)J.grp.visible=false;else this.eleve3D(dt,J,q,{aim:q.aim,fete:C.fete,rit:S.complet?1:0},scan,men)}
     /* prof */
     if(p){const P=this.pr,g=P.grp;this.ht=['vol','vulnerable'].includes(p.st)?(p.haut||0):damp(this.ht||0,p.haut||0,10,dt);g.position.set(p.x,p.y+this.ht,p.z);g.rotation.y=p.rot;let an='idle',emo=['neutre','ennui','mefiant','colere','colere','rage'][S.colere],o={};const occ=S.objs.chaise&&S.objs.chaise.occ;const co=S.P.coach;
       switch(p.st){case'va':an='marche';o={cad:co?13:7.5};if(co)an='course';break;case'marche':an=co?'course':'marche';o={cad:7};emo='mefiant';break;case'ecrit':an='tableau';if(p.boum)emo='surprise';break;case'assis':an='lit';break;case'surpris':an='assisP';emo='surprise';break;
@@ -1462,7 +1502,7 @@ const UI={
   mega(t){const m=this.h.mega;m.textContent=t;m.className='';void m.offsetWidth;m.className='on'},
   /* ---- écrans ---- */
   charge(t){const c=$('#charge');c.classList.toggle('cache',!t);if(t)c.firstElementChild.textContent=t},
-  titre(){const n=SV.lv['1-1'],pr=ORDRE.find(id=>ouvert(id)&&!(SV.lv[id]&&SV.lv[id].ok));const e=el('div',{id:'titre'},el('h1',{},el('span',{text:'PROF'}),el('span',{text:'EN PÉTARD'})),el('div.bas',{},el('div.menu',{},btn(n?'Continuer':'Entrer en classe',()=>{const f=()=>pr?JEU.brief(pr):JEU.hub();aProgres()||TUTO.vu()?f():TUTO.film(()=>{SV.bd.avant1=1;sauve();f()})},'r'),aProgres()?btn('Nouvelle partie',()=>UI.nouvelle()):null,btn('La cachette',()=>JEU.hub()),btn('Options',()=>UI.options(()=>JEU.titre()),'p'),btn('Comment jouer',()=>TUTO.film(),'p')),el('button.who',{type:'button',disabled:PSEUDO_SITE,title:PSEUDO_SITE?'':'Changer de pseudo',onclick:()=>UI.pseudo(()=>JEU.titre()),text:PSEUDO+', '+totalEtoiles()+' étoile'+(totalEtoiles()>1?'s':'')+' sur 159'+(PSEUDO_SITE?'':' (changer de pseudo)')})));this.montre(e,false)},
+  titre(){const n=SV.lv['1-1'],pr=ORDRE.find(id=>ouvert(id)&&!(SV.lv[id]&&SV.lv[id].ok));const e=el('div',{id:'titre'},el('h1',{},el('span',{text:'PROF'}),el('span',{text:'EN PÉTARD'})),el('div.bas',{},el('div.menu',{},btn(n?'Continuer':'Entrer en classe',()=>{const f=()=>pr?JEU.brief(pr):JEU.hub();aProgres()||TUTO.vu()?f():TUTO.film(()=>{SV.bd.avant1=1;sauve();f()})},'r'),aProgres()?btn('Nouvelle partie',()=>UI.nouvelle()):null,btn('Jouer en ligne à deux',()=>window.SALON&&SALON.ouvrir()),btn('La cachette',()=>JEU.hub()),btn('Options',()=>UI.options(()=>JEU.titre()),'p'),btn('Comment jouer',()=>TUTO.film(),'p')),el('button.who',{type:'button',disabled:PSEUDO_SITE,title:PSEUDO_SITE?'':'Changer de pseudo',onclick:()=>UI.pseudo(()=>JEU.titre()),text:PSEUDO+', '+totalEtoiles()+' étoile'+(totalEtoiles()>1?'s':'')+' sur 159'+(PSEUDO_SITE?'':' (changer de pseudo)')})));this.montre(e,false)},
   /* nouvelle partie : efface toute la progression, garde pseudo, tête du personnage, options et touches */
   nouvelle(){const e=totalEtoiles();this.montre(el('div.cahier.petit',{},el('h2',{text:'Tout recommencer ?'}),el('p',{text:'Ta progression sera effacée pour de bon et l\u2019histoire reprendra depuis le début.'}),el('p',{style:'margin-top:8px',text:'Tu perdras tes '+e+' étoile'+(e>1?'s':'')+', tes '+SV.bp+' bons points, tes gadgets, tes trophées et ta déco.'}),el('p',{style:'margin-top:8px',text:'Ton pseudo, ton personnage, tes options et tes touches sont gardés.'}),el('div.barre',{},btn('Garder ma partie',()=>JEU.titre(),'r'),btn('Tout effacer et recommencer',()=>{sauveNow();recommence();SV.bd.avant1=1;sauveNow();TUTO.film(()=>JEU.brief('1-1'))},'p'))),true,()=>JEU.titre())},
   /* seulement quand le jeu est ouvert en dehors du site : le site, lui, donne déjà le pseudo */
@@ -1557,7 +1597,7 @@ const JEU={mode:'',S:null,V:null,C:{gi:0,maiT:0},inp:INP,pile:null,capture:null,
   demarre(id){majPseudo();this.vire();this.id=id;const lv={...NIVEAUX[id],id};const S=new Sim(lv,{seed:(Date.now()&0xffffff)|1,diff:SV.opt.diff,gadget:()=>SV.eq[this.C.gi],nivGad:g=>SV.gad[g]||1});const V=new Vue(S,{qual:qualite()});this.photo=null;this.photoN=0;this.installe(S,V,'niveau');AU.style(lv.boss?'boss':S.R.mus);this.prepare(V);if(lv.regle){UI.info(lv.regle,8)}try{cvs.focus()}catch(e){}
     if(lv.boss){S.apres(.4,()=>S.emit('dit',{qui:'p',txt:lv.ch===5?'{P} ! TOI. MOI. LE GYMNASE. MAINTENANT !':'{P} ! CETTE FOIS, C\u2019EST LE POINT FINAL !',cri:1}))}},
   prepare(V){V.maj(.016,this.C);REN.compile(V.sc,V.cam);V.rendu(null)},
-  pause(){if(this.mode!=='niveau'||!this.S||this.S.fin||this.S.pause)return;delock();UI.pause()},
+  pause(){if(this.mode!=='niveau'||!this.S||this.S.fin||this.S.pause)return;if(this.S.js){INP.t={};if(document.hasFocus()&&!document.hidden&&window.SALON)SALON.pause();return}delock();UI.pause()},
   reprend(){UI.cache();INP.p={};INP.t={};try{cvs.focus();if(INP.souris){const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}}catch(e){}},
   relock(){if(!INP.souris||this.sansLock)return;try{const p=cvs.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}},
   /* ---- salle de colle ---- */
@@ -1565,7 +1605,7 @@ const JEU={mode:'',S:null,V:null,C:{gi:0,maiT:0},inp:INP,pile:null,capture:null,
     UI.montre(el('div.cahier.petit',{},el('h2.rouge',{text:'Heure de colle'}),el('p',{text:'Trois mots dans le carnet : direction la salle de colle. M. Roupillon surveille, un œil fermé, l\u2019autre aussi.'}),el('p',{style:'margin-top:8px',text:'Évade-toi et tu retournes en classe avec deux mots. Sinon, le cours est à refaire.'}),el('div.barre',{},btn('Préparer l\u2019évasion',go,'r'))),true)},
   finColle(ok){const p=this.pile;this.V.libere();this.pile=null;this.S=p.S;this.V=p.V;this.C=p.C;this.V.sc.visible=true;this.mode='niveau';INP.p={};UI.hudNiveau(this.S);AU.style(this.S.lv.boss?'boss':this.S.R.mus);this.S.retourColle(ok);if(ok)UI.info('Évasion réussie ! Tu te rassois comme si de rien n\u2019était.',4)},
   /* ---- fin de niveau ---- */
-  fin(e){const S=this.S,id=this.id;if(S.lv.colle){AU.play(e.ok?'fanfare':'rate');this.C.fete=e.ok;setTimeout(()=>this.finColle(e.ok),e.ok?1500:1900);return}
+  fin(e){const S=this.S,id=this.id;if(S.js){this.C.fete=e.ok;this.C.aim=false;AU.play(e.ok?'fanfare':'cloche');if(e.ok)this.V.P.confettis(S.j.x,1.6,S.j.z,80);if(window.__ppFin)__ppFin(e);return}if(S.lv.colle){AU.play(e.ok?'fanfare':'rate');this.C.fete=e.ok;setTimeout(()=>this.finColle(e.ok),e.ok?1500:1900);return}
     const ok=e.ok;this.C.fete=ok;this.C.aim=false;AU.play(ok?'fanfare':'cloche');if(ok){this.V.P.confettis(S.j.x,1.6,S.j.z,80)}if(!this.photo)setTimeout(()=>this.prendPhoto(1),350);
     setTimeout(()=>{delock();const s=ok?[S.lv.boss||S.bazar>=100,S.motsTot===0,S.secret]:[0,0,0];const L=SV.lv[id]||(SV.lv[id]={s:[0,0,0],best:0,ok:0});const n0=etoiles(id),dja=L.ok;const score=Math.min(15000,S.score+(ok?Math.round(clamp(S.lv.boss?.5:S.reste/S.duree)*1500):0));if(ok){L.ok=1;L.best=Math.max(L.best,score);L.s=L.s.map((v,i)=>v||s[i]?1:0)}for(const b in S.fait)SV.bet[b]=1;if(S.secret&&ok)SV.sec[id]=1;if(ok&&S.lv.boss)SV.troph[id]=1;const bp=ok?Math.round(8+score/500+(etoiles(id)-n0)*8):Math.round(score/900);SV.bp+=bp;SV.stat.chaine=Math.max(SV.stat.chaine,S.ch.best);sauveNow();if(ok)SITE.xp(dja?5:10+(etoiles(id)-n0>2?5:0));
       const P=PSEUDO.toUpperCase(),T=ok?TITRES[id]:['{P} COLLÉ POUR L\u2019ÉTERNITÉ','{P} : L\u2019ART DE SE FAIRE PRENDRE'];const titre=(ok?T:T[Math.floor(Math.random()*2)]).replace('{P}',()=>P);
@@ -1579,12 +1619,12 @@ const JEU={mode:'',S:null,V:null,C:{gi:0,maiT:0},inp:INP,pile:null,capture:null,
     b.on('info',o=>UI.info(o.txt)).on('ouvre',o=>this.ouvre(o.e)).on('maillon',m=>{C.maiT=1.5;C.maiTxt=m.nom+(m.n>1?' : '+m.n+' à la suite':'');UI.last.mu=null;if(!SV.opt.secousses)return;const h=UI.h.mult.children[1];h.style.animation='none';void h.offsetWidth;h.style.animation='pop .2s'})
      .on('mega',m=>{if(!S.complet)UI.mega(m.titre);if(S.complet)return;this.ral=1.5;V.coupe=1.5;V.zoomP={x:m.x,z:m.z};setTimeout(()=>{if(this.V===V)this.prendPhoto(2+m.n)},420)}).on('rire',()=>{if(S.j.st==='assis')C.rit=1.1})
      .on('attrape',()=>{delock();C.gros=1;C.aim=false;C.doute=false;setTimeout(()=>{if(this.S===S)lanceExcuse(S,ok=>{C.gros=0;sauve();S.excuse(ok);INP.p={};INP.t={};if(!S.pause)this.relock()})},900)}).on('mot',m=>{UI.info('Mot n° '+m.n+' dans le carnet. Objet confisqué. Au troisième : la colle.',4.5)}).on('colle',()=>{setTimeout(()=>{if(this.S===S)this.colle()},S.lv.boss?700:300)}).on('colleVu',()=>UI.info('Vu ! Encore une erreur et c\u2019est fini.',3))
-     .on('fin',e=>this.fin(e)).on('complet',()=>{AU.play('fanfare');UI.mega('BAZAR TOTAL !');C.fete=true;C.aim=false;C.aimT=false;this.photoN=0;V.zoomP=S.p;V.coupe=5;V.secoue=.6;V.P.confettis(S.j.x,S.j.y+1.6,S.j.z,60);setTimeout(()=>{if(this.V===V)this.prendPhoto(50)},2300)}).on('betise',e=>{if(e.neuve){SV.bet[e.id]=1;if(this.photoN<1)setTimeout(()=>{if(this.V===V&&this.photoN<1)this.prendPhoto(1)},500)}}).on('secret',()=>{UI.info('Bêtise secrète trouvée : '+S.lv.secret.nom+' !',4.5)}).on('plan',()=>UI.info('Nouveau plan de classe ! Ta place a changé.',4.5)).on('classeHilare',()=>UI.info('Toute la classe rit : le prof est distrait 5 secondes !',2.6)).on('vide',()=>UI.info(S.R===SALLES.gymnase?'Rien à lancer. Prends des ballons sur le chariot.':'Plus de boulettes. Assieds-toi et maintiens {utiliser} pour en fabriquer.')).on('complice',o=>{if(o.id==='momo'){C.momo=1;UI.info('Momo compte pour toi : regarde à côté du portrait du prof.')}}).on('gadget',o=>{AU.play('prend')}).on('essouffle',()=>UI.info('Le Coach est à plat : c\u2019est le moment !',2.6)).on('forme0',()=>UI.info(S.P.coach?'Il s\u2019essouffle : la prochaine ruse compte !':'Elle s\u2019essouffle : la prochaine ruse compte !',3)).on('vulnerable',()=>UI.info('Piégé ! Fonce et maintiens {utiliser} !'.replace('Piégé',S.P.coach?'Piégé':'Piégée'),3))},
+     .on('fin',e=>this.fin(e)).on('complet',()=>{AU.play('fanfare');UI.mega('BAZAR TOTAL !');C.fete=true;C.aim=false;C.aimT=false;this.photoN=0;V.zoomP=S.p;V.coupe=5;V.secoue=.6;V.P.confettis(S.j.x,S.j.y+1.6,S.j.z,60);setTimeout(()=>{if(this.V===V)this.prendPhoto(50)},2300)}).on('betise',e=>{if(e.neuve){if(!S.js)SV.bet[e.id]=1;if(this.photoN<1)setTimeout(()=>{if(this.V===V&&this.photoN<1)this.prendPhoto(1)},500)}}).on('secret',()=>{UI.info('Bêtise secrète trouvée : '+S.lv.secret.nom+' !',4.5)}).on('plan',()=>UI.info('Nouveau plan de classe ! Ta place a changé.',4.5)).on('classeHilare',()=>UI.info('Toute la classe rit : le prof est distrait 5 secondes !',2.6)).on('vide',()=>UI.info(S.R===SALLES.gymnase?'Rien à lancer. Prends des ballons sur le chariot.':'Plus de boulettes. Assieds-toi et maintiens {utiliser} pour en fabriquer.')).on('complice',o=>{if(o.id==='momo'){C.momo=1;UI.info('Momo compte pour toi : regarde à côté du portrait du prof.')}}).on('gadget',o=>{AU.play('prend')}).on('essouffle',()=>UI.info('Le Coach est à plat : c\u2019est le moment !',2.6)).on('forme0',()=>UI.info(S.P.coach?'Il s\u2019essouffle : la prochaine ruse compte !':'Elle s\u2019essouffle : la prochaine ruse compte !',3)).on('vulnerable',()=>UI.info('Piégé ! Fonce et maintiens {utiliser} !'.replace('Piégé',S.P.coach?'Piégé':'Piégée'),3))},
   brancheSons(S){const b=S.bus,s=(e,n,...a)=>b.on(e,()=>AU.play(n,...a));if(this.mode==='titre'){b.on('craie',()=>{if(Math.random()<.05)AU.play('craie')});return}
     let cr=0;b.on('craie',({dt})=>{cr-=dt;if(cr<0){cr=.13+Math.random()*.2;AU.play('craie');if(Math.random()<.03)AU.play('grince')}this.V.tab&&this.V.tab.ecrit(dt)});b.on('signal',e=>{AU.play(e.petard?'sirene':'signal');if(SV.opt.signalFort)AU.play('signalFort')});s('scan','regard');s('scanFin','ouf');s('attrape','pris');s('touche','pris');s('colleVu','pris');s('pouet','pouet');s('glissade','glisse');s('bong','boing');s('mur','fracas');s('nuage','pouf');s('craieBoum','pouf');s('atchoum','atchoum');s('splatTableau','splotch');s('splatProf','splotch');s('splatEleve','splotch');s('splat','toc');s('sol','toc');s('recu','splotch');s('panier','bon');s('choc','chute');s('colleP','degonfle');s('envol','boing');s('trampoGo','boing');s('boing','boing');s('rebond','ballon');s('coin','canard');s('sifflet','sifflet');s('tapisMax','moteur');s('tapis','moteur');s('cordeZip','glisse');s('cage','ballon');s('cageBoum','fracas');s('cheval','degonfle');s('eleveTombe','chute');s('meuh','meuh');s('horloge','cloche');s('poseCoussin','pose');s('pose','pose');s('pile','pose');s('fleche','toc');s('dicteeRecette','page');s('fautes','grince');s('poisson','bon');s('prend','prend');s('verse','splash');s('ventilo','souffle');s('papiers','page');s('motPasse','page');s('motFin','bon');s('dash','lance');s('mot','tampon');s('excuseOK','ouf');s('secret','fanfare');s('mega','fanfare');s('bossPhase','fanfare');s('impact','splotch');s('charge','moteur');s('roule','toc');s('toc','toc');s('ouvre','page');s('eEternue','souffle');s('trampoArme','grince');s('sifflCanard','canard');s('essouffle','souffle');
     b.on('zone',z=>AU.play(z.type==='mouille'?'splash':'pose')).on('chute',e=>AU.play(e.o&&(e.o.kind==='planche'||e.o.kind==='dicosPorte')?'fracas':'chute')).on('lance',e=>AU.play(e.sil?'sarb':'lance')).on('pas',e=>{if(e.run)AU.play('pas')}).on('maillon',m=>AU.play('maillon',m.n)).on('ronfle',()=>AU.play('ronfle')).on('petard',e=>{if(e.on)AU.play('sirene')});let rt=0;b.on('rire',e=>{const n=performance.now();if(n-rt>350){rt=n;AU.play('rire',Math.min(6,2+e.n))}})},
   /* ---- commandes ---- */
-  commandes(dt){const S=this.S,V=this.V,C=this.C,j=S.j,c={mx:0,mz:0};if(UI.ouvert||S.fin||S.pause){INP.mx=INP.my=0;INP.p={};INP.clicP=0;return c}
+  commandes(dt){const S=this.S,V=this.V,C=this.C,j=S.j,c={mx:0,mz:0};if(UI.ouvert||S.js&&window.SALON&&SALON.ouvert||S.fin||S.pause){INP.mx=INP.my=0;INP.p={};INP.clicP=0;return c}
     const se=.0024*SV.opt.sensi*(C.aim?.6:1);V.yaw-=INP.mx*se;V.pitch=clamp(V.pitch+INP.my*se,-.55,.85);INP.mx=INP.my=0;INP.repos=(INP.repos||0)+dt;
     if(K('camG'))V.yaw+=dt*2.2;if(K('camD'))V.yaw-=dt*2.2;
     let fx=0,fz=0;if(K('avant'))fz++;if(K('arriere'))fz--;if(K('gauche'))fx--;if(K('droite'))fx++;
@@ -1606,9 +1646,9 @@ const JEU={mode:'',S:null,V:null,C:{gi:0,maiT:0},inp:INP,pile:null,capture:null,
     let t=40;const u=(o,d,a,b)=>{if(d>1e-4)t=Math.min(t,(b-o)/d);else if(d<-1e-4)t=Math.min(t,(a-o)/d)};u(c.x,dx,R.x0,R.x1);u(c.y,dy,.03,R.h);u(c.z,dz,R.z0,R.z1);return{x:c.x+dx*t,y:c.y+dy*t,z:c.z+dz*t}},
   /* ---- boucle ---- */
   pas(dt){const S=this.S,V=this.V,C=this.C;if(!S||!V)return;C.dt=dt;if(this.exTick)this.exTick(dt);
-    const joue=(this.mode==='titre')||(!UI.ouvert);let k=1;if(this.ral>0){this.ral-=dt;V.coupe=Math.max(0,this.ral);k=.32}else if(V.coupe>0)V.coupe-=dt;
-    if(joue){if(this.mode==='niveau')tempsJoue+=dt;const c=this.mode==='titre'?{mx:0,mz:0}:this.commandes(dt);let r=dt*k,g=0;while(r>1e-5&&g++<4){const h=Math.min(r,1/45);S.step(h,c);c.useP=c.lanceP=c.chaise=c.poseP=c.gadgetP=false;r-=h;if(this.S!==S)return}
-      if(S.lv.secret&&S.lv.secret.f&&!S.secret&&!S.fin&&S.lv.secret.f(S))S.trouve();if(S.lv.boss&&S.P&&S.P.coach&&S.p.st==='vulnerable'&&!S.p.faible&&hyp(S.p.x+7.2,S.p.z+1.2)<2.6)S.flags.butBoss=1;
+    const duo=!!S.js,joue=(this.mode==='titre')||(duo?!this.attend:!UI.ouvert);let k=1;if(duo)this.ral=0;if(this.ral>0){this.ral-=dt;V.coupe=Math.max(0,this.ral);k=.32}else if(V.coupe>0)V.coupe-=dt;
+    if(joue){if(this.mode==='niveau')tempsJoue+=dt;const c=this.mode==='titre'?{mx:0,mz:0}:this.commandes(dt);let r=dt*k,g=0;while(r>1e-5&&g++<(duo?14:4)){const h=Math.min(r,1/45);S.step(h,c);c.useP=c.lanceP=c.chaise=c.poseP=c.gadgetP=false;r-=h;if(this.S!==S)return}
+      if(S.inv);else if(S.lv.secret&&S.lv.secret.f&&!S.secret&&!S.fin&&S.lv.secret.f(S))S.trouve();if(S.lv.boss&&S.P&&S.P.coach&&S.p.st==='vulnerable'&&!S.p.faible&&hyp(S.p.x+7.2,S.p.z+1.2)<2.6)S.flags.butBoss=1;
       if(this.mode==='titre'){this.boucleTitre-=dt;if(this.boucleTitre<0){this.boucleTitre=6+Math.random()*5;const e=S.rng.pick(S.eleves);if(S.p.st==='ecrit'){e.st='lance';e.t=0;S.tir('boulette',e.x,1.25,e.z-.3,Math.random()<.5?{x:S.rng.r(-2,1),y:1.9,z:-5.44}:{x:S.p.x,y:1.5,z:S.p.z},'j')}}}}
     for(const t of['maiT','parleP','rit','reperer'])if(C[t]>0)C[t]-=dt;
     const b=S.lv.boss||S.lv.hub||S.lv.colle||S.complet?null:S.butCourant();C.cible=b&&b.cible?(typeof b.cible==='function'?b.cible(S):b.cible):S.lv.colle?this.cibleColle():S.p&&(S.p.st==='petard'||S.p.st==='avantPetard')&&S.R.cache?(S.j.st==='cache'?null:[S.R.cache.x,2.75,S.R.cache.z]):S.lv.boss&&S.p&&S.phase<3?[S.p.x,2.55+(S.p.haut||0),S.p.z]:null;
@@ -1622,6 +1662,9 @@ const JEU={mode:'',S:null,V:null,C:{gi:0,maiT:0},inp:INP,pile:null,capture:null,
   dessine(){const V=this.V;if(!V)return;const med=this.mode==='niveau'&&!this.C.gros&&!$('#hud').classList.contains('cache')?this.rectMed():null;V.rendu(med)},
   rectMed(){const r=$('#polaroid').getBoundingClientRect();return{left:r.left+9,top:r.top+9,width:136,height:110,bottom:r.top+119}}
 };
+/* partie à deux en ligne (voir prof/enligne.js) */
+JEU.duo=function(id,o,specs){majPseudo();this.vire();UI.cache();this.id=id;const S=new Sim({...NIVEAUX[id],id,k:(NIVEAUX[id].k||1)*.8},{...o,duo:1,gadget:()=>SV.eq[this.C.gi],nivGad:g=>SV.gad[g]||1});const V=new Vue(S,{qual:qualite(),specJ:specJoueur(specs[o.moi]),specJ2:specJoueur(specs[1-o.moi])});this.attend=1;this.photo=null;this.photoN=99;this.installe(S,V,'niveau');AU.style(NIVEAUX[id].boss?'boss':S.R.mus);this.prepare(V);try{cvs.focus()}catch(e){}return S};
+window.__pp={JEU,UI,AU,SV,NIVEAUX,ORDRE,CHAPS,BETISES,DIFFS,INP,specJoueur,delock,get mode(){return JEU.mode}};
 const TITRES={'1-1':'{P} FAIT PARLER LA CHAISE DE MME VIRGULE','1-2':'LES COPIES ONT DISPARU, {P} AUSSI','1-3':'{P} SÈME LA PAGAILLE SANS UN BRUIT','1-4':'{P} TRANSFORME LA DICTÉE EN CATASTROPHE','1-5':'{P} MET UN POINT FINAL À MME VIRGULE','5-1':'COIN-COIN AU GYMNASE : {P} SOUPÇONNÉ','5-2':'{P} SAUVE MOMO, LE MUR SAUVE LE COACH','5-3':'{P} FAIT TOMBER TOUTE L\u2019ÉQUIPE','5-4':'{P}, MÉDAILLE D\u2019OR DU N\u2019IMPORTE QUOI','5-5':'{P} ÉPUISE L\u2019HOMME LE PLUS RAPIDE DU LYCÉE'};
 const BD={
   avant1:()=>[{n:'Lycée Jean-Bulldozer, 7 h 59.',d:'La récré, le rire et les frites sont INTERDITS !',img:()=>portrait('prov',SPECS.proviseur,'accuse','rage',{w:640,h:340,fond:'#f2b7b0',cam:{p:[.7,1.45,3.4],t:[-.35,1.2,0],fov:30}})},{n:'{P} arrive en cours d\u2019année.',d:'Euh… bonjour ?',img:()=>portrait('bdmoi'+JSON.stringify(SV.perso),specJoueur(),'idle','surprise',{w:520,h:340,fond:'#bfe3f5',cam:{p:[.4,1.2,2.8],t:[-.25,.9,0],fov:30}})},{n:'Derrière les casiers…',d:'Psst ! Rejoins la Ligue des Cancres !',img:()=>portrait('bdligue',[[COMPLICES.zoe.spec,'main','rire',-.35,0,.25],[COMPLICES.momo.spec,'idle','malin',.42,-.1,-.2]],0,0,{w:640,h:340,fond:'#c9b3ec',cam:{p:[0,1.25,3.6],t:[-.2,.92,0],fov:30}})},{n:'Première cible : la salle de français.',d:'Qui a bougé ? Je vous ai ENTENDU bouger.',img:()=>portrait('bdvir',SPECS.virgule,'mefie','mefiant',{w:520,h:340,fond:'#ffd98a',cam:{p:[.5,1.5,3.2],t:[-.3,1.25,0],fov:30}})}],
@@ -1631,7 +1674,7 @@ const BD={
 };
 /* ---- démarrage ---- */
 let tP=0,acc=0,nI=0,bas=0,haut=0;
-function boucle(t){requestAnimationFrame(boucle);if(TEST&&window.__stop)return;const dt=Math.min(.05,(t-tP)/1000||.016),brut=(t-tP)/1000;tP=t;try{JEU.pas(dt);JEU.dessine()}catch(e){if(!window.__err){window.__err=e;console.error(e)}}
+function boucle(t){requestAnimationFrame(boucle);if(TEST&&window.__stop)return;const dt=Math.min(JEU.S&&JEU.S.js?.25:.05,(t-tP)/1000||.016),brut=(t-tP)/1000;tP=t;try{JEU.pas(dt);JEU.dessine()}catch(e){if(!window.__err){window.__err=e;console.error(e)}}
   /* résolution qui s'adapte */if(brut<.5&&!document.hidden){acc+=brut;nI++;if(acc>2){const f=nI/acc;acc=nI=0;if(f<33){bas++;haut=0}else if(f>54){haut++;bas=0}else bas=haut=0;if(bas>=2&&RATIO>.6){RATIO=Math.max(.6,RATIO-.12);bas=0;taille()}else if(haut>=4&&RATIO<1){RATIO=Math.min(1,RATIO+.08);haut=0;taille()}if(SV.opt.qualite==='auto'&&!SITE.lite()&&JEU.mode==='titre'){if(f>56&&haut>=2&&JEU.autoQ==null&&RATIO===1&&(navigator.hardwareConcurrency||2)>4){JEU.autoQ=2}}}}}
 async function depart(){UI.hudInit();appliqueOptions();try{await Promise.race([Promise.all([document.fonts.load("40px 'Titan One'"),document.fonts.load("20px 'Patrick Hand'")]),new Promise(r=>setTimeout(r,2500))])}catch(e){}
   try{REN=new THREE.WebGLRenderer({canvas:cvs,antialias:!SITE.lite(),powerPreference:'high-performance',preserveDrawingBuffer:false,stencil:false})}catch(e){UI.charge('Impossible de lancer la 3D. Active l\u2019accélération matérielle du navigateur, puis recharge la page.');return}
@@ -1643,5 +1686,6 @@ depart();
 
 })();
 </script>
+<script src="prof/enligne.js"></script>
 </body>
 </html>
