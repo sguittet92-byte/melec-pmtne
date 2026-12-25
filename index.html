@@ -5321,6 +5321,40 @@ function scrAll(){
   if(!SC.win||!SC.on)return;$("scrDlg").querySelector(".skAll").hidden=true;scrBegin();scrDone(0);scrLater(function(){scrDone(1)},350);
   (function w(){scrLater(function(){if(!SC.win)return;if(SC.win[2].el.classList.contains("lk"))w();else scrLater(function(){scrDone(2)},350)},150)})();
 }
+/* ---- Ticket de test, à taper dans la console : rien n'est gagné ni enregistré (aucune écriture dans Firebase) ----
+   ticketTest()           rareté et icône au hasard, avec les vraies chances des tickets
+   ticketTest("myth")     rareté choisie : com, rare, epi, leg, myth (ou "commune", "épique", "légendaire", "mythique")
+   ticketTest("phénix")   icône choisie par son nom (majuscules, accents, espaces et tirets sans importance)
+   Le temps du test, le tirage est remplacé par un faux ; tout est remis en place à la fermeture. Les vrais tickets ne bougent pas. */
+window.ticketTest=function(q){
+  var d=$("scrDlg");if(!me)return "Connecte-toi d’abord.";if(d&&d.open)return "Ferme d’abord le ticket ouvert.";
+  var nz=function(x){return String(x==null?"":x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/œ/g,"oe").replace(/[^a-z0-9]/g,"")};
+  var P=scrPoolCalc(),K=Object.keys(P),w=nz(q),ts=Date.now()+Math.floor(Math.random()*SCR_N),L,ic="",rar="";
+  if(!w)ic=scrFind(P,ts);
+  else{
+    Object.keys(SCR_R).forEach(function(k){if(w===k||w===nz(SCR_R[k][0]))rar=k});
+    if(rar)L=K.filter(function(k){return avRar(avatarById(k).price)[0]===rar});
+    else{
+      L=K.filter(function(k){return nz(avatarById(k).name)===w||k===w});
+      if(!L.length){
+        L=K.filter(function(k){return nz(avatarById(k).name).indexOf(w)>=0});
+        if(L.length!==1)return L.length?"Plusieurs icônes possibles : "+L.map(function(k){return avatarById(k).name}).join(", "):"« "+q+" » n’existe pas dans les tickets. Raretés : com, rare, epi, leg, myth. Ou le nom d’une icône de la boutique.";
+      }
+    }
+    ic=L[Math.floor(Math.random()*L.length)];
+  }
+  var o={d:scrDraw,e:scrEquip,m:scrOpenMark,t:SC.t,s:SC.seen,p:SC.pool,k:SC.ok},A={test:1},B={};
+  function end(){
+    scrDraw=o.d;scrEquip=o.e;scrOpenMark=o.m;if(SC.t===A||SC.t===B){SC.t=o.t;SC.ok=o.k}if(SC.pool===P)SC.pool=o.p;
+    SC.seen=o.s;SC.stage="cover";SC.res=null;SC.ann="";
+  }
+  SC.t=A;SC.ok=true;SC.pool=SC.pool||P;SC.ann="🎁 Un admin t’a offert un ticket !";
+  scrDraw=function(){SC.t=B;return Promise.resolve({icon:ic,dup:false,h:0,ts:ts})};
+  scrEquip=function(b){b.disabled=true;b.textContent="Juste un test !"};scrOpenMark=function(){};
+  scrDlgEl().addEventListener("close",end,{once:true,capture:true});
+  scrOpen();if(!$("scrDlg").open){$("scrDlg").removeEventListener("close",end,true);end();return "Impossible d’ouvrir le ticket, réessaie."}
+  scrSnd("win");return "Ticket de test : tu ne gagnes rien.";
+};
 /* ---- Particules : poussière argentée et confettis ---- */
 function scrDust(x,y,n){while(n--)SC.P.push({x:x,y:y,vx:(Math.random()-.5)*4,vy:Math.random()*-2.5,s:2+Math.random()*4,r:Math.random()*6,q:(Math.random()-.5)*.4,c:["#e8ecf3","#aab3c2","#8790a1"][Math.floor(Math.random()*3)],l:45});scrFx()}
 function scrBurst(x,y,n,C){if(bpRM())return;if(bpLite())n=Math.ceil(n*.35);for(var i=0;i<n;i++){var a=Math.random()*6.3,v=3+Math.random()*13;SC.P.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,s:4+Math.random()*7,r:Math.random()*6,q:(Math.random()-.5)*.4,c:C[i%C.length],l:95+Math.random()*50})}scrFx()}
