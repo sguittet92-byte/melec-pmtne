@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#120d18">
+<title>ZONE ROUGE · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#120d18;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- ZONE ROUGE : page à part (comme les autres gros jeux). Le jeu est dans jeu.html, le mode en équipe dans enligne.js. -->
+<script>
+/* Record : le meilleur score en solo. Les parties en ligne ont leur propre record, gardé avec la sauvegarde du groupe. */
+window.CARTOON_SCORE=function(t){var r=t.lire("record");return t.n(r&&r.score)};
+</script>
+<script src="../jeu-cartoon.js" data-save="zonerouge_" data-rec="zr_best"></script>
+<script src="../gros-jeu.js" data-id="zonerouge" data-nom="ZONE ROUGE" data-rec="zr_best"></script>
+</body>
+</html>

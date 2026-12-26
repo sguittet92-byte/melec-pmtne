@@ -1,4 +1,4 @@
-/* MELEC-MTNE — salons en ligne des jeux cartoon (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD).
+/* MELEC-MTNE — salons en ligne des jeux cartoon (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE).
    Chargé dans jeu.html AVANT le jeu. Même principe que CHAMBRE 115 : un salon Firebase avec un code de 5 caractères,
    un hôte qui arbitre, des salons publics ou privés.
      jeuxRooms/<CODE>        le salon : joueurs (sl, m), positions (p), monde de l'hôte (w), messages (e), manche en cours (r)
