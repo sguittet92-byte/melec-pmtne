@@ -31,10 +31,12 @@ function recoitPos(u,t){
 function dessine(a,dt){
   var G=J.game,h=a.h,v=a.s.lit(),C=G.C;if(!v||!C.tr[a.tr]){h.g.visible=false;return}
   var tr=C.tr[a.tr],s=Math.max(0,Math.min(tr.len,v[0])),q=X.se(tr,s,v[1],0,{}),fl=v[9]|0,crash=fl&4,gnd=fl&1,turbo=fl&2;
-  h.g.visible=!(crash&&Math.sin(S.now()/40)>.2);if(h.bocal&&G.hero.bocal)h.bocal.visible=G.hero.bocal.visible;
+  h.g.visible=!(crash&&Math.sin(S.now()/40)>.2);
+  /* bocal et jetpack : selon le monde où se trouve CE joueur (pas le mien) */
+  var zn=G.W&&G.W.zoneAt(a.prog).z;if(X.tenue&&zn&&zn!==a.zn){a.zn=zn;X.tenue({hero:h},X.zones[zn]||{})}
   h.g.position.set(q.x,v[2]+h.lift,q.z);h.g.rotation.y=-q.yaw-v[5]*.75;
   var vit=v[3],st=v[4];a.t=(a.t||0)+dt;a.y0=a.y0==null?v[2]:a.y0;var vy=(v[2]-a.y0)/Math.max(.004,dt);a.y0=v[2];a.vy=(a.vy||0)+(vy-(a.vy||0))*Math.min(1,dt*10);
-  h.tilt.rotation.set((gnd?0:Math.max(-.2,Math.min(.25,a.vy*.012)))+(turbo?.12:0),0,-st*.38*Math.min(1,vit/14)+(fl&8?Math.sin(a.t*38)*.15:0));
+  h.tilt.rotation.set((gnd?Math.max(-.6,Math.min(.6,Math.atan2(a.vy,Math.max(5,vit)))):Math.max(-.2,Math.min(.25,a.vy*.012)))+(turbo?.12:0),0,-st*.38*Math.min(1,vit/14)+(fl&8?Math.sin(a.t*38)*.15:0));
   h.piv.rotation.set(v[6],-v[7],0,"YXZ");h.wf.rotation.x=h.wb.rotation.x-=vit*dt/.27;h.fork.rotation.y=-st*.45;
   h.r.ride(dt,{v:vit,steer:st,gnd:!!gnd,vy:a.vy,acc:0,turbo:!!turbo,trick:TRI[v[10]|0]||null,tk:.5,grap:false,scare:!!crash,wob:fl&8?.4:0,look:0});
   S.etiquette(a.j.uid,a.j.n+(a.fini?" ✓":""),a.j.coul,G.cam,q.x,v[2]+2.5,q.z,{pres:22});
