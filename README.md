@@ -83,7 +83,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **CASSETTE 7** | Horreur 3D | Une vieille cassette, le caméscope de ton enfance et la maison de Mémé : ce que tu vois à l'œil nu n'est pas toute la maison. Solo. ⚠️ Jeu qui fait peur : images clignotantes, cris et sursauts. |
 | **HITPAY** | Infiltration 3D | Tu es Corbeau, tueur à gages : dix contrats, une cible à repérer, un tir, aucun témoin. Étoiles, primes et équipement à améliorer. Style cartoon : pas de sang, des étoiles et des « POF ! ». |
 | **RANIQUE** | Bêtises 3D | Tu es un petit rat dans une grande pizzeria : fais des bêtises devant les clients pour faire tomber sa réputation à 0 %. Combos, cachettes, fromage et pouvoirs. |
-| **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. Étoiles, bêtises secrètes, gadgets et boss. |
+| **PROF EN PÉTARD** | Bêtises 3D | Mets le bazar en classe dès que le prof a le dos tourné, sans te faire attraper. 9 salles (2 cours par salle : un grand bazar et un boss), puis la cérémonie du proviseur. Étoiles, bêtises secrètes, gadgets et complices. |
 | **AEROSTYLE** | Gestion 3D | Transforme une cabane et une piste en herbe en vrai aéroport : voyageurs bizarres, réparations au scotch, vols à piloter et inspections. |
 | **HARD DELIVERY** | Course 3D | Livre des pizzas en scooter : 5 livraisons de plus en plus folles, étoiles, boîtes dorées, garage et copains. Clavier ou manette. |
 | **SUPER NUL** | Aventure 3D | Un héros raté, des pouvoirs périmés et huit missions dans un quartier ouvert. Boss, mini-jeux et gags. |

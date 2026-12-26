@@ -45,14 +45,14 @@ function pasInvite(dt){
   var s=sim,k=1-Math.exp(-12*dt),i;lui.t+=dt;lui.lanceT+=dt;if(lui.st!=="coin")lisDistant(lui);else{lui.x=s.coin[0];lui.z=s.coin[1];lui.rot=Math.atan2(-1,1);lui.mv=0}lui.y=s.sol(lui.x,lui.z);
   var L=[s.p];for(var id in s.objs)L.push(s.objs[id]);
   L.forEach(function(o){if(!o)return;if(o._c)for(var c in o._c)o[c]+=(c==="rot"||c==="scanY"?ang(o[c],o._c[c]):o._c[c]-o[c])*k});
-  var p=s.p;p.t+=dt;if(p.turn>0)p.turn-=dt;if(p.st==="ecrit")s.emit("craie",{dt:dt});
+  var p=s.p;p.t+=dt;if(p.turn>0)p.turn-=dt;if(p.st==="ecrit")s.emit("craie",{dt:dt});else if(p.st==="act"){var ac=s.R.prof[p.ac];if(ac&&ac.bruit&&Math.random()<dt*ac.bruit[1])s.emit("sonAct",{n:ac.bruit[0]})}
   s.eleves.forEach(function(e){e.t+=dt;["regT","occ","eternue","zoe","rire"].forEach(function(q){if(e[q]>0)e[q]-=dt})});
   s.zones.forEach(function(z){z.t+=dt});s.tele.forEach(function(z){z.t+=dt});
   for(i=s.proj.length-1;i>=0;i--){var b=s.proj[i];b.t+=dt;if(b.t>(b.dort||12)){s.proj.splice(i,1);continue}if(b.sol)continue;b.vy-=b.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;if(b.y<s.sol(b.x,b.z)+.05){b.y=s.sol(b.x,b.z)+.05;if(b.k==="ballon"&&(b.reb=(b.reb||0)+1)<6){b.vy=Math.abs(b.vy)*.68;b.vx*=.82;b.vz*=.82}else{b.sol=1;b.dort=b.t+3}}}
 }
 
 /* ---------- messages du jeu : l'invité voit et entend la même chose ---------- */
-var MUETS={craie:1,bruit:1,pas:1,useStart:1,useStop:1,fait:1,prof:1,feinte:0};
+var MUETS={sonAct:1,craie:1,bruit:1,pas:1,useStart:1,useStop:1,fait:1,prof:1,feinte:0};
 function enc(d,n){if(!d||typeof d!=="object")return d;var o={};for(var k in d){var v=d[k],t=typeof v;if(k[0]==="_"||k==="vus")continue;if(t==="number")o[k]=r2(v);else if(t==="string"||t==="boolean")o[k]=v;else if(v&&t==="object"){if(sim.eleves.indexOf(v)>=0)o[k]={$e:v.id};else if(v.id&&sim.objs[v.id]===v)o[k]={$o:v.id};else if(v===sim.p)o[k]={$p:1};else if(!n&&typeof v.x==="number"&&typeof v.z==="number")o[k]=enc(v,1)}}return o}
 function dec(d){if(!d||typeof d!=="object")return d;for(var k in d){var v=d[k];if(v&&typeof v==="object"){if(v.$e)d[k]=sim.eleves.find(function(e){return e.id===v.$e})||{x:0,z:0,id:v.$e};else if(v.$o)d[k]=sim.objs[v.$o]||{x:0,z:0,id:v.$o};else if(v.$p)d[k]=sim.p}}return d}
 function surEmit(t,d,r){if(MUETS[t])return;S.dire({k:"ev",t:t,d:enc(d),r:r})}
@@ -99,12 +99,12 @@ function tic(){
 }
 var des=J.dessine.bind(J);J.dessine=function(){des();tic()};
 var pretM=false,tB=setInterval(function(){if(J.mode==="titre"){pretM=true;clearInterval(tB)}},80);
-var CH={"1":"Français","5":"Gymnase"};
+var CH={};X.CHAPS.forEach(function(c){CH[c[0]]=c[1].replace("Salle de français","Français").replace(/^Salle d(e |’)/,"").replace(/^(svt|musique|arts)/,function(m){return m==="svt"?"SVT":m.charAt(0).toUpperCase()+m.slice(1)})});var TOT=X.ORDRE.length,BET=Object.keys(X.BETISES).length;
 S.init({id:"prof",nom:"PROF EN PÉTARD",max:2,sous:"À deux, en équipe : remplissez la jauge de bazar dans la même classe. Si l'un se fait prendre, il part en colle 25 secondes et l'autre continue. Tous les deux en colle : c'est perdu.",
   fond:"#23253a",accent:"#ffe45c",encre:"#23253a",papier:"#fffdf4",police:"Nunito",go:"Bazar !",
   options:[{k:"niv",nom:"Cours",val:X.ORDRE.map(function(i){return[i,CH[X.NIVEAUX[i].ch]+" "+X.NIVEAUX[i].n+" : "+X.NIVEAUX[i].nom]}),def:"1-1"},{k:"diff",nom:"Difficulté",val:[[0,"Tranquille"],[1,"Normal"],[2,"Conseil de discipline"]],def:0}],
   pretMenu:function(){return pretM},
-  resume:function(d){var n=0,e=0;for(var k in d.lv||{}){if(d.lv[k].ok)n++;e+=(d.lv[k].s||[]).reduce(function(a,b){return a+b},0)}return"<b>"+n+"/10</b> cours réussis, <b>"+e+"</b> étoile"+(e>1?"s":"")+" sur 30, <b>"+Object.keys(d.bet||{}).length+"/20</b> bêtises trouvées"},
+  resume:function(d){var n=0,e=0;X.ORDRE.forEach(function(k){var l=(d.lv||{})[k];if(!l)return;if(l.ok)n++;e+=(l.s||[]).reduce(function(a,b){return a+b},0)});return"<b>"+n+"/"+TOT+"</b> cours réussis, <b>"+e+"</b> étoile"+(e>1?"s":"")+" sur "+TOT*3+", <b>"+Object.keys(d.bet||{}).length+"/"+BET+"</b> bêtises trouvées"},
   menuOuvert:function(o){X.INP.t={};X.INP.md=X.INP.rd=0;if(o)X.delock()},
   preparer:preparer,partir:function(){S.dire({k:"look",p:X.SV.perso})},bip:function(c){X.AU.play(c?"clic":"cloche")},
   recevoir:recoit,position:recoitPos,mondeRecu:lisMonde,
