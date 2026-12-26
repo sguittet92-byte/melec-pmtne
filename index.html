@@ -4908,7 +4908,7 @@ function promoApply(){
   var code=String($("promoIn").value||"").toUpperCase().replace(/\s+/g,""),uid=me.uid;
   if(!/^[A-Z0-9]{4,20}$/.test(code)){promoMsg("Code invalide : 4 à 20 lettres ou chiffres.",1);return}
   var b=$("promoGo");b.disabled=true;shopMsg("Vérification du code…");
-  Promise.all([db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value")]).then(function(r){
+  Promise.all([db.ref("promos/"+code).once("value"),db.ref("promoUsed/"+uid+"/"+code).once("value"),db.ref("users/"+uid+"/spent").once("value")]).then(function(r){
     var p=r[0].val(),why=promoCheck(p,r[1].exists());
     if(why){promoMsg(why,1);return}
     if(p.type==="icon"){
@@ -4917,6 +4917,9 @@ function promoApply(){
       if(meData&&meData.owned&&meData.owned[a.id]){promoMsg("Tu possèdes déjà l’icône « "+a.name+" » : le code n’est pas utilisé.",1);return}
       var T=firebase.database.ServerValue.TIMESTAMP,up={};
       up["users/"+uid+"/owned/"+a.id]=true;
+      /* La règle Firebase de « owned » compare « spent » à un nombre : un joueur qui n'a jamais rien acheté (pas de champ « spent »)
+         était refusé. On crée donc spent = 0 dans la même écriture. */
+      if(!r[2].exists())up["users/"+uid+"/spent"]=0;
       up["promoUsed/"+uid+"/"+code]=T;
       up["promoClaim/"+uid]={c:code,id:a.id,t:T};
       up["promos/"+code+"/uses"]=(p.uses||0)+1;
@@ -5101,7 +5104,7 @@ function scrClaim(uid,id,ts,tries){
     if(!icon)throw {m:"Tirage indisponible : réessaie dans un instant, ton ticket est gardé."};
     dup=!!(u.owned&&u.owned[icon]);
     up[b+"t/"+id]=-ts;up[b+"c"]=id;up[b+"w"]=icon;
-    if(dup)up["users/"+uid+"/cred"]=(+u.cred||0)+pool[icon].h;else up["users/"+uid+"/owned/"+icon]=true;
+    if(dup)up["users/"+uid+"/cred"]=(+u.cred||0)+pool[icon].h;else{up["users/"+uid+"/owned/"+icon]=true;if(u.spent==null)up["users/"+uid+"/spent"]=0} /* même raison que dans promoApply */
     SC.last={icon:icon,dup:dup,h:dup?pool[icon].h:0,ts:ts,free:Math.max(0,(+u.xp||0)-(+u.spent||0)+(+u.cred||0))+(dup?pool[icon].h:0)};
     return db.ref().update(up).then(function(){return SC.last});
   }).catch(function(e){if((e&&e.m)||tries>=2)throw e;return scrWait(900).then(function(){return scrClaim(uid,id,ts,tries+1)})});
