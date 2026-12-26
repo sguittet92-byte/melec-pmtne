@@ -6,7 +6,7 @@ if(!window.SALON||!window.__pp)return;
 var X=__pp,J=X.JEU,S=SALON,P=null,sim=null,moi=0,lui=null,champs=null,suivi=null,sv=null,finie=false;
 var ST=["assis","debout","dash","glisse","vol","collé","cache","pose","coin","fige"];
 var i2=function(x){return Math.round((x||0)*100)},r2=function(x){return Math.round((x||0)*100)/100},copie=function(o){return JSON.parse(JSON.stringify(o||{}))};
-var LENTS={t:1,rire:1,regT:1,eternue:1,zoe:1,occ:1,turn:1,grace:1,inv:1,colPied:1,tw:1,tb:1,tz:1,alerte:1,rA:1},EXCLUS={mal:1,rT:1,nom:1,venge:1,path:1,dest:1,rp:1,repath:1,vv:1,pas:1,id:1,pi:1,rpi:1};
+var LENTS={t:1,rire:1,regT:1,eternue:1,zoe:1,occ:1,turn:1,grace:1,inv:1,colPied:1,tw:1,tb:1,tz:1,alerte:1,rA:1},EXCLUS={mal:1,rT:1,nom:1,venge:1,path:1,dest:1,rp:1,repath:1,vv:1,pas:1,id:1,pi:1,rpi:1,cbl:1,vj:1};
 var AUTRE={peau:2,cheveux:3,teinte:3,haut:1,bas:2,chaussures:2,acc:0},DOUX={x:1,z:1,y:1,rot:1,a:1,haut:1,roul:1,scanY:1};
 
 function envoie(){var j=sim.js[moi];S.pos([Math.round(S.now()),j.F|0,Math.max(0,ST.indexOf(j.st)),i2(j.x),i2(j.z),i2(j.rot),i2(j.mv),(j.run?1:0)|(j.sn?2:0)|(J.C&&J.C.aim?4:0)|(j.poseOK?8:0)|(j.use?16:0),i2(j.vx),i2(j.vz),i2(j.saut),j.pose||""].join(","))}
@@ -75,7 +75,7 @@ function recoit(u,m){
 /* ---------- la manche ---------- */
 function preparer(p){
   P=p;finie=false;moi=p.moi;sv=copie(p.save);champs=new S.Champs(LENTS,EXCLUS);suivi=new S.Suivi([2]);var id=X.NIVEAUX[p.opt.niv]?p.opt.niv:"1-1";
-  sim=J.duo(id,{seed:p.seed%16777215|1,diff:+p.opt.diff||0,moi:moi,invite:p.hote?0:1,force:force,lisDistant:lisDistant,pasInvite:pasInvite,
+  sim=J.duo(id,{seed:p.seed%16777215|1,diff:+p.opt.diff||0,moi:moi,invite:p.hote?0:1,noms:p.joueurs.map(function(j){return j.n}),force:force,lisDistant:lisDistant,pasInvite:pasInvite,
     rpc:function(o){var j=sim.js[moi];o.k="R";o.p=[r2(j.x),r2(j.z),r2(j.rot)];o.st=j.st;S.dire(o)}},moi?[AUTRE,X.SV.perso]:[X.SV.perso,AUTRE]);
   lui=sim.js[1-moi];if(p.hote)sim.surEmit=surEmit;
   sim.bus.on("enColle",function(e){var m=e.n===moi;X.AU.play("pris");X.UI.info(m?"Tu t’es fait prendre ! 25 secondes au coin. Ton ami continue sans toi.":P.joueurs[e.n].n+" est en colle pour 25 secondes. Ne te fais surtout pas prendre !",5);if(m)X.JEU.C.aimT=false});
