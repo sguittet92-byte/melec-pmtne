@@ -5,7 +5,7 @@
 "use strict";
 if(!window.SALON||!window.__HD)return;
 var X=__HD,J=X.app,S=SALON,P=null,A={},moi=null,arr={},tArr=0,fini=false,choc=0,attente=false,ret=0;
-var NOMS=["Le voisin d’en face","L’heure de pointe","Terminus","Zigzag interdit","Le 100e étage"],TRI=["","superman","sieste","selfie"];
+var NOMS=["Le voisin d’en face","L’heure de pointe","Terminus","Zigzag interdit","Le 100e étage","Short obligatoire","Livraison surgelée","Sous les mers","La tête en bas","Trente minutes ou gratuit"],TRI=["","superman","sieste","selfie"];
 var ut=1/60;
 
 function heros(j){
@@ -31,7 +31,7 @@ function recoitPos(u,t){
 function dessine(a,dt){
   var G=J.game,h=a.h,v=a.s.lit(),C=G.C;if(!v||!C.tr[a.tr]){h.g.visible=false;return}
   var tr=C.tr[a.tr],s=Math.max(0,Math.min(tr.len,v[0])),q=X.se(tr,s,v[1],0,{}),fl=v[9]|0,crash=fl&4,gnd=fl&1,turbo=fl&2;
-  h.g.visible=!(crash&&Math.sin(S.now()/40)>.2);
+  h.g.visible=!(crash&&Math.sin(S.now()/40)>.2);if(h.bocal&&G.hero.bocal)h.bocal.visible=G.hero.bocal.visible;
   h.g.position.set(q.x,v[2]+h.lift,q.z);h.g.rotation.y=-q.yaw-v[5]*.75;
   var vit=v[3],st=v[4];a.t=(a.t||0)+dt;a.y0=a.y0==null?v[2]:a.y0;var vy=(v[2]-a.y0)/Math.max(.004,dt);a.y0=v[2];a.vy=(a.vy||0)+(vy-(a.vy||0))*Math.min(1,dt*10);
   h.tilt.rotation.set((gnd?0:Math.max(-.2,Math.min(.25,a.vy*.012)))+(turbo?.12:0),0,-st*.38*Math.min(1,vit/14)+(fl&8?Math.sin(a.t*38)*.15:0));
@@ -61,7 +61,7 @@ function frappe(a,f){choc=.45;try{J.au.play("boing",{v:.8})}catch(e){}J.game.S.e
 var dodo=function(){return new Promise(function(r){setTimeout(r,20)})};
 async function preparer(p){
   nettoie();P=p;moi=p.joueurs[p.moi];arr={};tArr=0;fini=false;choc=0;
-  var n=Math.max(0,Math.min(4,(+p.opt.niv||1)-1)),G=J.game,sv=Object.assign({},J.save,{parts:{}});
+  var n=Math.max(0,Math.min(9,(+p.opt.niv||1)-1)),G=J.game,sv=Object.assign({},J.save,{parts:{}});
   J.ui.none();J.ui.load(.15,NOMS[n]);J.state="charge";J.au.music(null);await dodo();if(P!==p)return;
   if(G.i!==n||!G.W){G.load(n);J.ui.load(.6);await dodo();if(P!==p)return}
   J.i=n;J.studio.release();G.start(sv,"stagiaire");
@@ -97,7 +97,7 @@ function juge(){
   var ok=S.sauver(d),s=function(t){return t>=60?Math.floor(t/60)+" min "+("0"+Math.floor(t%60)).slice(-2)+" s":t.toFixed(1)+" s"};
   S.terminer({g:g.q.uid,titre:g.q.n+" livre en premier !",texte:g.t?"Pizza livrée en "+s(g.t)+"."+(rec&&ok?" Nouveau record du groupe !":""):"Personne n’est arrivé à temps.",
     lignes:R.map(function(r){return{n:r.q.n,c:r.q.coul,v:r.t?s(r.t):Math.round(Math.max(0,r.y/J.game.C.end)*100)+" %",d:(d.v[r.q.uid]|0)+" victoire"+((d.v[r.q.uid]|0)>1?"s":"")+" dans ce groupe"}}),
-    sauve:ok?"Votre score de groupe est sauvegardé.":"",suivant:n<5?{t:"Livraison suivante",opt:{niv:n+1}}:null,delai:1800});
+    sauve:ok?"Votre score de groupe est sauvegardé.":"",suivant:n<10?{t:"Livraison suivante",opt:{niv:n+1}}:null,delai:1800});
 }
 function nettoie(){for(var u in A)enleve(A[u]);A={};S.classement(null)}
 function branche(){
