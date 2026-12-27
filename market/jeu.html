@@ -70,7 +70,7 @@ button{font-family:inherit;cursor:pointer}
 .card .row{display:flex;align-items:center;gap:6px;justify-content:space-between}
 .card .pr{font-weight:900;font-size:15px;color:#15803d}
 .qty{display:flex;align-items:center;gap:5px}.qty b{min-width:18px;text-align:center}
-.qty button{width:28px;height:28px;border-radius:8px;border:0;background:#0ea5e9;color:#fff;font-weight:900;font-size:16px}
+.qty button,.cl button{touch-action:none}.qty button{width:28px;height:28px;border-radius:8px;border:0;background:#0ea5e9;color:#fff;font-weight:900;font-size:16px}
 .qty button.m{background:#cbd5e1;color:#0f172a}
 .cart{flex:1;overflow:auto;padding:10px 12px}
 .cl{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e2e8f0;font-size:13px}.cl span.e{font-size:20px}.cl .n{flex:1}
@@ -1014,7 +1014,7 @@ function boxCost(pid){const p=PR[pid];return Math.round(mkt(pid)*.4*p.box/5)*5||
 function order(list){const cost=list.reduce((a,p)=>a+boxCost(p),0);if(!list.length)return false;if(cost>G.money){toast("💸 Pas assez d'argent !","bad");sfx("bad");return false}
  G.money-=cost;G.D.cost+=cost;G.st.orders++;G.deliv.push({items:list.slice(),t:(G.upg&&G.upg.express?4:12)+(van?6:0)});sfx("buy");toast("🚚 Commande passée : "+list.length+" carton"+(list.length>1?"s":"")+" ("+fmt(cost)+"). Livraison devant le magasin dans ~15 s.","good");save();return true}
 const DSP=[];for(let j=0;j<3;j++)for(let i=0;i<5;i++)DSP.push([DELIV.x0+.4+i*.62,DELIV.z0+.35+j*.55]);
-function freeSpot(){for(let L=0;L<3;L++)for(const [x,z] of DSP){const top=G.boxes.filter(b=>Math.abs(b.x-x)<.3&&Math.abs(b.z-z)<.3);const y=top.length?Math.max(...top.map(b=>b.y+CARD.h)):0;if(y<=L*CARD.h+.01)return[x,y,z]}return[DELIV.x0+rnd(0,3),0,DELIV.z1+.3]}
+function freeSpot(){for(let L=0;L<14;L++)for(const [x,z] of DSP){const top=G.boxes.filter(b=>Math.abs(b.x-x)<.3&&Math.abs(b.z-z)<.3);const y=top.length?Math.max(...top.map(b=>b.y+CARD.h)):0;if(y<=L*CARD.h+.01)return[x,y,z]}return[DELIV.x0+rnd(0,3),0,DELIV.z1+.3]}
 let vanObj=null;
 function makeVan(){const g=new THREE.Group();
  const paint=MAT(0xf8fafc,{roughness:.32,metalness:.15}),red=MAT(0xe11d48,{roughness:.35,metalness:.1}),dark=MAT(0x1f2937,{roughness:.6}),trim=MAT(0x0b1220,{roughness:.5}),
@@ -1308,6 +1308,25 @@ $("payX").onclick=()=>{closeUI();if(window.DRAWER)DRAWER.open=0;setTimeout(lockP
 let pcTab="order",pcLic="base",cart={};
 const PCT=[["order","🛒 Produits"],["furn","🛠️ Meubles"],["lic","📜 Licences"],["price","🏷️ Prix"],["team","👥 Équipe"],["shop","🏪 Magasin"],["stats","📊 Bilan"]];
 function openPC(t){if(t)pcTab=t;openMod("pcMod","pc");renderPC()}
+/* panier : appui court = 1 carton, appui long sur + ou − = de plus en plus vite.
+   Pendant l'appui on ne change que les chiffres (la page n'est pas reconstruite), puis tout est redessiné au relâchement. */
+const CARTMAX=100,HOLD={k:null,d:0,id:-1,to:0,iv:0,t:0,rep:false,skip:0};
+function cartAdd(k,d){const q=cart[k]||0,room=CARTMAX-cartList().length,n=d>0?q+Math.min(d,Math.max(0,room)):Math.max(0,q+d);
+ if(n===q){if(d>0)toast("🛒 Maximum "+CARTMAX+" cartons par commande.","bad");return false}if(n)cart[k]=n;else delete cart[k];return true}
+function cartLine(p){return'<div class="cl"><span class="e">'+PR[p].e+'</span><span class="n">'+PR[p].n+'<br><small class="muted">'+cart[p]+' × '+fmt(boxCost(p))+'</small></span><button class="btn xs" style="background:#e2e8f0;color:#0f172a" data-m="'+p+'">−</button></div>'}
+function cartLive(k){const B=$("pcBody"),q=cart[k]||0,a=B.querySelector('[data-a="'+k+'"]');if(a)a.parentNode.querySelector("b").textContent=q;
+ const C=B.querySelector(".cart");if(C){const l=C.querySelector('[data-m="'+k+'"]');if(l)l.parentNode.querySelector("small").textContent=q+" × "+fmt(boxCost(k));else if(q){const m=C.querySelector("p.muted");if(m)m.remove();C.insertAdjacentHTML("beforeend",cartLine(k))}}
+ const tot=cartList().reduce((s,p)=>s+boxCost(p),0),T=B.querySelector(".ctot .t span:last-child"),o=$("ordB");if(T)T.textContent=fmt(tot);if(o)o.disabled=!tot||tot>G.money}
+function holdStop(){clearTimeout(HOLD.to);clearInterval(HOLD.iv);HOLD.to=HOLD.iv=0}
+function holdEnd(){if(HOLD.k===null)return;holdStop();HOLD.k=null;HOLD.id=-1;if(HOLD.rep){HOLD.rep=false;HOLD.skip=performance.now()+80;setTimeout(()=>{if(HOLD.k===null&&pcTab==="order")renderPC()},90)}}
+function holdTick(){if(HOLD.k===null||UI!=="pc"||pcTab!=="order"||!G){holdEnd();return}const s=(performance.now()-HOLD.t)/1000,n=s<.7?1:s<1.4?2:4;HOLD.rep=true;
+ if(!cartAdd(HOLD.k,HOLD.d*n)){holdStop();return}cartLive(HOLD.k);sfx("click")}
+$("pcBody").addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("[data-a],[data-m]");if(!b||HOLD.k!==null||e.button>0)return;HOLD.k=b.dataset.a||b.dataset.m;HOLD.d=b.dataset.a?1:-1;HOLD.id=e.pointerId;HOLD.rep=false;
+ HOLD.to=setTimeout(()=>{HOLD.t=performance.now();HOLD.iv=setInterval(holdTick,50);holdTick()},320)});
+for(const ev of["pointerup","pointercancel"])addEventListener(ev,e=>{if(e.pointerId===HOLD.id)holdEnd()},true);
+addEventListener("blur",holdEnd);document.addEventListener("visibilitychange",()=>{if(document.hidden)holdEnd()});
+$("pcBody").addEventListener("contextmenu",e=>{if(e.target.closest&&e.target.closest("[data-a],[data-m]"))e.preventDefault()});
+let pcScr="";
 function cartList(){const L=[];for(const p in cart)for(let i=0;i<cart[p];i++)L.push(p);return L}
 function renderPC(){if(UI!=="pc")return;$("pcMoney").textContent=fmt(G.money);$("pcTabs").innerHTML=PCT.map(([k,n])=>'<button class="'+(pcTab===k?"on":"")+'" data-t="'+k+'">'+n+'</button>').join("");
  $("pcTabs").querySelectorAll("button").forEach(b=>b.onclick=()=>{pcTab=b.dataset.t;renderPC()});const B=$("pcBody");let h="";
@@ -1317,7 +1336,7 @@ function renderPC(){if(UI!=="pc")return;$("pcMoney").textContent=fmt(G.money);$(
   h+='<div class="grid">'+PRODUCTS.filter(p=>p.lic===pcLic).map(p=>{const q=cart[p.id]||0,lock=!G.lic[p.lic];return'<div class="card'+(lock?" lock":"")+'"><div class="top"><div class="em" style="background:'+p.c1+'22">'+p.e+'</div><div><b>'+p.n+'</b><small>Carton de '+p.box+' · '+fmt(Math.round(boxCost(p.id)/p.box))+' /u</small></div></div>'
    +'<div class="tags"><span class="tag">Marché '+fmt(mkt(p.id))+'</span><span class="tag">Rayon '+stockOf(p.id)+'</span><span class="tag">Réserve '+reserveOf(p.id)+'</span>'+(p.t!=="sec"?'<span class="tag '+(p.t==="frais"?"f":"v")+'">'+(p.t==="frais"?"❄ frigo":"🧺 étal")+'</span>':'')+'</div>'
    +'<div class="row"><span class="pr">'+fmt(boxCost(p.id))+'</span>'+(lock?'<span class="muted" style="font-size:12px">🔒</span>':'<div class="qty"><button class="m" data-m="'+p.id+'">−</button><b>'+q+'</b><button data-a="'+p.id+'">+</button></div>')+'</div></div>'}).join("")+'</div></div>';
-  h+='<div class="pside"><div class="cart"><b style="font-size:13px;color:#475569">🛒 PANIER</b>'+(Object.keys(cart).filter(p=>cart[p]).map(p=>'<div class="cl"><span class="e">'+PR[p].e+'</span><span class="n">'+PR[p].n+'<br><small class="muted">'+cart[p]+' × '+fmt(boxCost(p))+'</small></span><button class="btn xs" style="background:#e2e8f0;color:#0f172a" data-m="'+p+'">−</button></div>').join("")||'<p class="muted" style="font-size:13px;margin-top:8px">Clique sur + pour ajouter des cartons.</p>')+'</div>'
+  h+='<div class="pside"><div class="cart"><b style="font-size:13px;color:#475569">🛒 PANIER</b>'+(Object.keys(cart).filter(p=>cart[p]).map(cartLine).join("")||'<p class="muted" style="font-size:13px;margin-top:8px">Clique sur + pour ajouter des cartons.</p>')+'</div>'
    +'<div class="ctot"><button class="btn sm" id="autoB" style="background:#e2e8f0;color:#0f172a">🔄 Réassort auto (rayons vides)</button><div class="t"><span>Total</span><span>'+fmt(tot)+'</span></div>'+(G.money<tot&&!G.debt?'<button class="btn sm" id="loanB" style="background:#fef3c7;color:#92400e">🏦 Emprunter 150 € (à rembourser 165 €)</button>':'')+(G.debt?'<small style="color:#92400e;font-weight:700">🏦 Prêt en cours : '+fmt(G.debt)+'</small>':'')+'<button class="btn g" id="ordB" '+(L.length&&tot<=G.money?"":"disabled")+'>🚚 Commander</button>'+(tot>G.money?'<small style="color:#dc2626;font-weight:700">Pas assez d\'argent</small>':'')+'</div></div>'}
  else if(pcTab==="furn"){h='<div class="pmain"><div class="grid">'+Object.entries(FURN).map(([k,D])=>{const lock=G.lvl<D.lv;return'<div class="card'+(lock?" lock":"")+'"><div class="top"><div class="em" style="background:#e0f2fe">'+D.e+'</div><div><b>'+D.n+'</b><small>'+D.d2+'</small></div></div><div class="tags"><span class="tag">'+D.w+' × '+D.d+' m</span>'+(D.power?'<span class="tag f">+'+fmt(D.power)+'/jour d\'électricité</span>':'')+'</div><div class="row"><span class="pr">'+fmt(D.price)+'</span>'+(lock?'<span class="tag">🔒 niv. '+D.lv+'</span>':'<button class="btn sm c" data-f="'+k+'">Acheter</button>')+'</div></div>'}).join("")+'</div><p class="muted" style="margin-top:12px;font-size:13px">💡 Pour déplacer un meuble déjà posé : vise-le et appuie sur <b>F</b> (ses produits restent dessus).</p></div>'}
  else if(pcTab==="lic"){h='<div class="pmain"><div class="grid">'+LICS.map(l=>{const own=G.lic[l.id],lock=G.lvl<l.lv;return'<div class="card'+(lock&&!own?" lock":"")+'"><div class="top"><div class="em" style="background:#fef3c7">'+l.e+'</div><div><b>'+l.n+'</b><small>'+PRODUCTS.filter(p=>p.lic===l.id).map(p=>p.e).join(" ")+'</small></div></div>'+(l.need?'<div class="tags"><span class="tag f">Nécessite : '+l.need+'</span></div>':'')+'<div class="row"><span class="pr">'+(l.price?fmt(l.price):"Offerte")+'</span>'+(own?'<span class="tag v">✔ Possédée</span>':lock?'<span class="tag">🔒 niv. '+l.lv+'</span>':'<button class="btn sm c" data-lic="'+l.id+'">Acheter</button>')+'</div></div>'}).join("")+'</div></div>'}
@@ -1328,13 +1347,15 @@ function renderPC(){if(UI!=="pc")return;$("pcMoney").textContent=fmt(G.money);$(
  else if(pcTab==="shop"){const ex=G.upg.express;h='<div class="pmain"><div class="card" style="max-width:520px"><b>🏪 Nom de ton magasin</b><small>Il s\'affiche sur l\'enseigne de la façade et au fond du magasin.</small><div class="row" style="margin-top:6px"><input class="pin" id="shopN" maxlength="18" style="flex:1;width:auto;text-transform:uppercase" value="'+esc(G.name||"CYBER MARKET")+'"><button class="btn sm c" id="shopNB">Renommer</button></div></div>'
   +'<h4 style="margin:16px 0 8px">🏗️ Agrandir le magasin</h4><div class="grid">'+EXPP.map((E,i)=>{const own=(G.exp||0)>i,next=(G.exp||0)===i,lock=G.lvl<E.lv;return'<div class="card'+(lock&&!own?" lock":"")+'"><div class="top"><div class="em" style="background:#fde68a">🏗️</div><div><b>Agrandissement '+(i+1)+'</b><small>+4 m de profondeur ('+(12*(4*(i+1)+10))+' m² au total) · loyer +25 €/jour</small></div></div><div class="row"><span class="pr">'+fmt(E.price)+'</span>'+(own?'<span class="tag v">✔ Fait</span>':lock?'<span class="tag">🔒 niv. '+E.lv+'</span>':next?'<button class="btn sm c" data-exp="1">Agrandir</button>':'<span class="tag">Après le précédent</span>')+'</div></div>'}).join("")+'</div>'
   +'<h4 style="margin:16px 0 8px">⚡ Améliorations</h4><div class="grid"><div class="card"><div class="top"><div class="em" style="background:#e0f2fe">🚚</div><div><b>Livraison express</b><small>La camionnette arrive en ~5 s au lieu de ~12 s.</small></div></div><div class="row"><span class="pr">'+fmt(15000)+'</span>'+(ex?'<span class="tag v">✔ Activée</span>':'<button class="btn sm c" id="upEx">Acheter</button>')+'</div></div></div></div>'}
- B.innerHTML=h;
+ /* même page : on garde la position de défilement (avant, chaque + ramenait tout en haut) */
+ const sk=pcTab+"|"+pcLic,ps=[".pmain",".cart"].map(q=>{const x=B.querySelector(q);return pcScr===sk&&x?x.scrollTop:0});pcScr=sk;
+ B.innerHTML=h;[".pmain",".cart"].forEach((q,i)=>{const x=B.querySelector(q);if(x&&ps[i])x.scrollTop=ps[i]});
  const sn=$("shopNB");if(sn){$("shopN").onkeydown=e=>e.stopPropagation();sn.onclick=()=>{const v=$("shopN").value.trim().toUpperCase();if(!v)return;G.name=v.slice(0,18);applyName(G.name);sfx("lvl");toast("🏪 Ton magasin s'appelle maintenant « "+G.name+" » !","good");save();renderPC()}}
  B.querySelectorAll("[data-exp]").forEach(b=>b.onclick=()=>{if(G.open||custs.length){toast("🔒 Ferme le magasin et attends que les clients partent pour faire les travaux.","bad");return}if(PL.hold){toast("Pose d'abord ce que tu tiens","bad");return}expandStore()});
  const ue=$("upEx");if(ue)ue.onclick=()=>{if(G.money<15000){toast("💸 Pas assez d'argent","bad");return}G.money-=15000;G.D.cost+=15000;G.upg.express=1;sfx("lvl");save();renderPC()};
  B.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{pcLic=b.dataset.l;renderPC()});
- B.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{cart[b.dataset.a]=(cart[b.dataset.a]||0)+1;sfx("click");renderPC()});
- B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const k=b.dataset.m;cart[k]=Math.max(0,(cart[k]||0)-1);if(!cart[k])delete cart[k];sfx("click");renderPC()});
+ B.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{if(performance.now()<HOLD.skip)return;if(cartAdd(b.dataset.a,1))sfx("click");renderPC()});
+ B.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(performance.now()<HOLD.skip)return;if(cartAdd(b.dataset.m,-1))sfx("click");renderPC()});
  const lb=$("loanB");if(lb)lb.onclick=()=>{G.money+=15000;G.debt=16500;sfx("cash");toast("🏦 La banque te prête 150 €. Remboursement automatique en fin de journée.","good");save();renderPC()};
  const ob=$("ordB");if(ob)ob.onclick=()=>{if(order(cartList())){cart={};renderPC()}};
  const ab=$("autoB");if(ab)ab.onclick=()=>{let n=0;PRODUCTS.forEach(p=>{if(!G.lic[p.lic])return;const shown=G.furn.some(f=>f.s.some(s=>s.p===p.id));if(shown&&reserveOf(p.id)<p.box&&stockOf(p.id)<p.box){cart[p.id]=(cart[p.id]||0)+1;n++}});toast(n?"🔄 "+n+" carton(s) ajouté(s) au panier":"Rien à réassortir pour l'instant");renderPC()};
@@ -1599,7 +1620,7 @@ function menuCam(t){cam.position.set(Math.sin(t*.08)*3.5,2.6,9.5+Math.cos(t*.08)
 function MEL(){try{return parent.MELEC||null}catch(e){return null}}
 function uidKey(){const m=MEL(),u=m&&m.user&&m.user();return"cms3d_save_"+(u?u.uid:"invite")}
 function serial(){const s={};for(const k in G){if(k==="furn"||k==="boxes"||k==="ending")continue;s[k]=G[k]}const o=JSON.parse(JSON.stringify(s));o.ts=Date.now();
- const fc=f=>({id:f.id,k:f.k,x:f.x,z:f.z,r:f.r,s:f.s.map(x=>({p:x.p,n:x.n}))}),bc=b=>({u:b.u,p:b.p,n:b.n,open:!!b.open,x:b.x,y:b.y,z:b.z,ry:b.ry||0});
+ const fc=f=>({id:f.id,k:f.k,x:f.x,z:f.z,r:f.r,s:f.s.map(x=>({p:x.p,n:x.n}))}),bc=b=>({u:b.u,p:b.p,n:b.n,open:!!b.open,x:r2(b.x),y:r2(b.y),z:r2(b.z),ry:r2(b.ry||0)});
  o.furn=G.furn.map(fc);o.boxes=G.boxes.map(bc);
  /* livraison en cours dans la camionnette : on la garde */
  if(van&&van.drop<van.items.length)o.deliv.unshift({items:van.items.slice(van.drop),t:2});
@@ -2072,7 +2093,8 @@ function execAct(a){const who=NET.peerName||"Ton coéquipier";
  case"take":{const f=findF(a.f);if(!f||!P2.hold||P2.hold.type!=="box")return;asP2(()=>takeItem(f,a.i));break}
  case"drop":{if(!P2.hold||P2.hold.type!=="box")return;const x=a.x,z=a.z;if(blocked(x,z,.22))return;asP2(()=>dropBox(x,z));break}
  case"trash":{const H=P2.hold;if(!H||H.type!=="box")return;const o=H.b.obj;if(o&&o.parent)o.parent.remove(o);P2.hold=null;G.st.binned++;break}
- case"order":{if(Array.isArray(a.l)&&a.l.every(p=>PR[p])){NET.swap=1;try{if(order(a.l))hostEv({toast:"🚚 "+who+" a passé une commande ("+a.l.length+" carton"+(a.l.length>1?"s":"")+")."})}finally{NET.swap=0}}break}
+ case"order":{if(a.q&&typeof a.q==="object"){a.l=[];for(const p in a.q){const n=a.q[p];if(!PR[p]||!Number.isInteger(n)||n<1||a.l.length+n>300)return;for(let i=0;i<n;i++)a.l.push(p)}if(!a.l.length)return}
+   if(Array.isArray(a.l)&&a.l.every(p=>PR[p])){NET.swap=1;try{if(order(a.l))hostEv({toast:"🚚 "+who+" a passé une commande ("+a.l.length+" carton"+(a.l.length>1?"s":"")+")."})}finally{NET.swap=0}}break}
  case"price":{if(PR[a.p]&&a.v>0&&a.v<100000){G.prices[a.p]=Math.round(a.v);G.furn.forEach(updLabels)}break}
  case"fnew":{const D=FURN[a.k];if(!D)return;if(G.lvl<D.lv){hEv("🔒 Niveau "+D.lv+" requis","bad");return}if(G.money<D.price){hEv("💸 Pas assez d'argent","bad");return}
   if(!isFinite(+a.x)||!isFinite(+a.z))return;const f={id:nid(),k:a.k,x:+a.x,z:+a.z,r:(a.r|0)&3,s:(D.sl||[]).map(()=>({p:null,n:0}))};
@@ -2198,7 +2220,7 @@ if(NET.on){
    act({t:"place",f:f.id,i});b.n--;NET.predT=(NET.predT||0)+2;NET.predU=performance.now()+1500;cartonVis(b);heldUI();try{flyItem(b.p,boxWorld(),slotWorld(f,i,b.p,f.s[i].n),()=>{},true)}catch(e){}};
   takeItem=function(f,i){const H=PL.hold;if(!H||H.type!=="box")return;const s=f.s[i];if(!s.p||s.n<=0)return;act({t:"take",f:f.id,i});sfx("pick")};
   dropBox=function(x,z){if(!PL.hold)return false;act({t:"drop",x:r2(x),z:r2(z)});sfx("place");return true};
-  order=function(list){if(!list||!list.length)return false;const cost=list.reduce((a,p)=>a+boxCost(p),0);if(cost>G.money){toast("💸 Pas assez d'argent","bad");return false}act({t:"order",l:list});toast("🚚 Commande envoyée au magasin !","good");return true};
+  order=function(list){if(!list||!list.length)return false;const cost=list.reduce((a,p)=>a+boxCost(p),0);if(cost>G.money){toast("💸 Pas assez d'argent","bad");return false}const q={};for(const p of list)q[p]=(q[p]||0)+1;act({t:"order",q});toast("🚚 Commande envoyée au magasin !","good");return true};
   toggleOpen=function(){act({t:"sign"});sfx("click")};
   clickBelt=function(it){if(it.done)return;if(it.hidden){it.hidden=false;it.flip=0;sfx("click")}else sfx("scan");act({t:"belt",id:it.nid})};
   {const _int=interact;interact=function(){const t=TG,H=PL.hold;if(H&&H.type==="box"&&t&&t.k==="trash"){const b=H.b;if(b.n>0&&!ask("Jeter ce carton et ses "+b.n+" "+PR[b.p].n+" ?"))return;act({t:"trash"});cam.remove(b.obj);disposeObj(b.obj);PL.hold=null;NET.goneU=b.u;NET.goneT=performance.now()+2500;heldUI();sfx("place");toast("♻️ Carton jeté.");return}return _int()}}
