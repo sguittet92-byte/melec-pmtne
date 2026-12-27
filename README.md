@@ -117,7 +117,7 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **MINI CHEF** | 2 (coop) | Deux robots préparent le même plat dans la même cuisine : les 10 recettes et le Coup de feu (servir le plus de plats possible avant la fin du chrono, chaque plat servi rajoute du temps). |
 | **RANIQUE** | 2 (coop) | Deux rats contre Gaston. Si l’un est mis en cage, l’autre peut le libérer. Les deux en cage : perdu. |
 | **PROF EN PÉTARD** | 2 (coop) | Deux cancres dans la même classe. Celui qui se fait prendre part en colle 25 secondes, l’autre continue. Les deux en colle : perdu. |
-| **ZONE ROUGE** | 2 à 4 (coop) | En équipe contre les zombies, avec une cagnotte commune. À terre ? Un ami a 30 secondes pour te relever. Le groupe peut repartir après le dernier Colonel battu. |
+| **ZONE ROUGE** | 2 à 4 (coop) | En équipe contre les zombies, avec une cagnotte commune. À terre ? Un ami a 30 secondes pour te relever, sinon tu reviens à la vague suivante sans tes armes. Si toute l'équipe tombe, on recommence à la vague 1. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
 

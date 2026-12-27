@@ -28,6 +28,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .tch{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;align-items:center}.tch div{display:flex;gap:5px;justify-content:flex-end}kbd{font:900 15px Nunito,sans-serif;background:var(--c);color:#1d1420;border-radius:8px;padding:3px 9px;min-width:32px;text-align:center;box-shadow:0 3px 0 #000;display:inline-block}
 .opt{display:grid;grid-template-columns:130px 1fr 62px;align-items:center;gap:14px;font-weight:900}.opt output{color:var(--o);text-align:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--o);height:26px;cursor:pointer}
 .seg{display:flex;border:4px solid var(--k);border-radius:14px;overflow:hidden}.seg button{flex:1;padding:9px;font-weight:900;background:var(--f2)}.seg button.on{background:var(--o);color:#1d1420}
+.aide{font-size:14px;color:#cfc2d8;margin-top:8px}.aide kbd{font-size:13px;padding:1px 8px;min-width:0}
 /* fin */
 #fin .box{text-align:center;width:min(500px,94vw)}#fin h2{color:var(--r);font-size:46px}#f_s{display:grid;gap:5px}#f_s div{display:flex;justify-content:space-between;padding:7px 14px;background:var(--f2);border-radius:10px}#f_s b{font-family:Lilita,Impact;font-weight:400;font-size:20px;color:var(--o)}
 /* HUD */
@@ -82,8 +83,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 <section id="titre" class="scr hide"><div class="col"><h1 class="logo"><span class="a">ZONE</span><span class="b">ROUGE</span></h1><p id="rec"></p><p id="mobile" class="hide">Ce jeu se joue au clavier et à la souris.</p><button class="btn rg" id="bj">Survivre</button><button class="btn hide" id="bl">Jouer en ligne, 2 à 4</button><div class="duo"><button class="btn bl" data-va="commandes">Touches</button><button class="btn bl" data-va="options">Options</button></div></div></section>
 <section id="pause" class="scr hide"><div class="box" style="width:min(400px,94vw)"><h2>Pause</h2><button class="btn rg" id="p_r">Reprendre</button><button class="btn" data-va="commandes">Touches</button><button class="btn" data-va="options">Options</button><button class="btn bl" id="p_a">Abandonner la partie</button></div></section>
 <section id="commandes" class="scr hide"><div class="box"><h2>Touches</h2><div class="tch">
-<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Bouger, conduire</span><div><kbd>Maj</kbd></div><span>Courir, turbo en voiture</span><div><kbd>Espace</kbd></div><span>Sauter, frein à main</span><div><kbd>Clic gauche</kbd></div><span>Tirer, klaxon en voiture</span><div><kbd>Clic droit</kbd></div><span>Viser</span><div><kbd>R</kbd></div><span>Recharger</span><div><kbd>1</kbd><kbd>…</kbd><kbd>5</kbd></div><span>Changer d’arme (ou molette)</span><div><kbd>E</kbd></div><span>Monter en voiture, descendre</span><div><kbd>B</kbd></div><span>Boutique</span><div><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></div><span>Barricade, tourelle, mine (maintiens pour placer)</span><div><kbd>L</kbd></div><span>Lampe torche</span><div><kbd>A</kbd></div><span>Montrer un endroit à tes amis (en ligne)</span><div><kbd>Échap</kbd></div><span>Pause</span></div><button class="btn" data-va="retour">Retour</button></div></section>
-<section id="options" class="scr hide"><div class="box"><h2>Options</h2><label class="opt">Souris<input id="o_s" type="range" min=".2" max="3" step=".05"><output id="o_st"></output></label><label class="opt">Volume<input id="o_v" type="range" min="0" max="1" step=".05"><output id="o_vt"></output></label><label class="opt">Musique<input id="o_m" type="range" min="0" max="1" step=".05"><output id="o_mt"></output></label><div><p style="font-weight:900;margin-bottom:7px">Qualité</p><div class="seg"><button data-q="auto">Auto</button><button data-q="basse">Basse</button><button data-q="haute">Haute</button></div></div><button class="btn" data-va="retour">Retour</button></div></section>
+<div><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd></div><span>Bouger, conduire</span><div><kbd>Maj</kbd></div><span>Courir, turbo en voiture</span><div><kbd>Espace</kbd></div><span>Sauter, frein à main</span><div><kbd>Clic gauche</kbd></div><span>Tirer, klaxon en voiture</span><div><kbd>Clic droit</kbd></div><span>Viser (ou <kbd>A</kbd> en mode pad)</span><div><kbd>R</kbd></div><span>Recharger</span><div><kbd>1</kbd><kbd>…</kbd><kbd>5</kbd></div><span>Changer d’arme (ou molette)</span><div><kbd>E</kbd></div><span>Monter en voiture, descendre</span><div><kbd>B</kbd></div><span>Boutique</span><div><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd></div><span>Barricade, tourelle, mine (maintiens pour placer)</span><div><kbd>L</kbd></div><span>Lampe torche</span><div><kbd>V</kbd></div><span>Montrer un endroit à tes amis (en ligne)</span><div><kbd>O</kbd></div><span>Options pendant une partie en ligne</span><div><kbd>Échap</kbd></div><span>Pause</span></div><button class="btn" data-va="retour">Retour</button></div></section>
+<section id="options" class="scr hide"><div class="box"><h2>Options</h2><label class="opt">Souris<input id="o_s" type="range" min=".2" max="3" step=".05"><output id="o_st"></output></label><label class="opt">Volume<input id="o_v" type="range" min="0" max="1" step=".05"><output id="o_vt"></output></label><label class="opt">Musique<input id="o_m" type="range" min="0" max="1" step=".05"><output id="o_mt"></output></label><div><p style="font-weight:900;margin-bottom:7px">Jouer au pad (ordinateur portable)</p><div class="seg"><button data-pad="0">Non</button><button data-pad="1">Oui</button></div><p class="aide">La touche <kbd>A</kbd> sert à viser. Appui court : la visée reste. Appui long : tu vises tant que tu appuies.</p></div><div><p style="font-weight:900;margin-bottom:7px">Qualité</p><div class="seg"><button data-q="auto">Auto</button><button data-q="basse">Basse</button><button data-q="haute">Haute</button></div></div><button class="btn" data-va="retour">Retour</button></div></section>
 <section id="boutique" class="scr hide"><header><h2>Le Bazar du Survivant</h2><span id="b_etat"></span><span id="b_argent"></span><button class="btn" id="b_x">Fermer (B)</button></header><h4>Armes</h4><div class="ray" id="b_armes"></div><div class="bas2"><div><h4>Soins et matériel</h4><div class="ray" id="b_soins"></div></div><div><h4>Défenses</h4><div class="ray" id="b_defenses"></div></div></div></section>
 <section id="fin" class="scr hide"><div class="box"><h2 id="f_t"></h2><div id="f_s"></div><button class="btn rg" id="f_r">Y retourner</button><button class="btn" id="f_m">Menu</button></div></section>
 <script src="salon.js?v=2"></script>
@@ -120,7 +121,7 @@ const rg=(a,b)=>a+rnd()*(b-a);
 const CLE="zonerouge_";
 const lire=(k,d)=>{try{const v=localStorage.getItem(CLE+k);return v===null?d:JSON.parse(v)}catch(e){return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem(CLE+k,JSON.stringify(v))}catch(e){}};
-const OPT=Object.assign({sens:1,vol:.8,musique:.6,qual:"auto"},lire("options",{}));
+const OPT=Object.assign({sens:1,vol:.8,musique:.6,qual:"auto",pad:false},lire("options",{}));
 let RECORD=Object.assign({vague:0,score:0,morts:0},lire("record",{}));
 
 /* ---------- moteur ---------- */
@@ -1197,7 +1198,7 @@ let tFlash=0;
    ============================================================ */
 const J={x:0,y:0,z:0,vx:0,vy:0,vz:0,yaw:0,pitch:0,sol:true,pv:100,gilet:0,argent:0,mort:0,terre:0,out:false,inv:0,auto:null,lampe:true,champ:champJ,stats:{},stock:{barricade:0,tourelle:0,mine:0},armes:{},cur:"pistolet"};
 const W={t:0,ads:0,rech:0,rechT:0,rechOk:0,chg:0,vers:null,rec:0,recV:0,kick:0,kickV:0,kr:0,ouv:0,bal:0,sx:0,sy:0,pas:0,pasSon:0,saut:0,sprint:0,pump:0,glis:0,clic:0,vide:0};
-const TOUCHES={},SOURIS={g:false,d:false};
+const TOUCHES={},SOURIS={g:false,d:false,pad:false};
 let recP=0,trauma=0,tDegats=99;
 const secousse=v=>{trauma=min(1,trauma+v)};
 function nouveauJoueur(){
@@ -1260,7 +1261,7 @@ function majJoueur(dt){
   if(J.auto){conduit(J.auto,dt);return}
   /* déplacement (touches par position : ZQSD en AZERTY, WASD en QWERTY) */
   let av=(TOUCHES.KeyW||TOUCHES.ArrowUp?1:0)-(TOUCHES.KeyS||TOUCHES.ArrowDown?1:0),co=(TOUCHES.KeyD||TOUCHES.ArrowRight?1:0)-(TOUCHES.KeyA||TOUCHES.ArrowLeft?1:0);const l=hypot(av,co)||1;av/=l;co/=l;
-  const court=(TOUCHES.ShiftLeft||TOUCHES.ShiftRight)&&av>.1&&!SOURIS.d&&!SOURIS.g&&!W.rech;W.sprint=vers(W.sprint,court&&J.sol?1:0,9,dt);
+  const court=(TOUCHES.ShiftLeft||TOUCHES.ShiftRight)&&av>.1&&!SOURIS.d&&!SOURIS.pad&&!SOURIS.g&&!W.rech;W.sprint=vers(W.sprint,court&&J.sol?1:0,9,dt);
   let v=court?7:4.5;v*=1-.45*W.ads;if(J.cur==="sniper"||J.cur==="pompe")v*=.94;const s=sin(J.yaw),c=cos(J.yaw),tx=(-s*av+c*co)*v,tz=(-c*av-s*co)*v,ac=J.sol?11:2.5;
   J.vx=vers(J.vx,tx,ac,dt);J.vz=vers(J.vz,tz,ac,dt);
   if(TOUCHES.Space&&J.sol){J.vy=5.7;J.sol=false;S.joue("saut")}
@@ -1268,8 +1269,8 @@ function majJoueur(dt){
   J.y+=J.vy*dt;const sol=solSous(J.x,J.z,J.y+max(0,-J.vy*dt));if(J.y<=sol){if(!J.sol&&J.vy<-4){W.saut=-min(1,-J.vy/9);S.joue("retombe",null,null,.7)}J.y=sol;J.vy=0;J.sol=true}else if(J.y>sol+.05)J.sol=false;
   const vit=hypot(J.vx,J.vz);W.pas+=vit*dt*(court?1.35:1.62);if(J.sol&&vit>1){W.pasSon+=vit*dt;if(W.pasSon>(court?2.5:2)){W.pasSon=0;S.joue("pas",null,null,court?1:.65)}}
   /* arme */
-  const n=J.cur,D=ARMES[n],a=J.armes[n];W.t-=dt;W.ouv=max(0,W.ouv-dt*3.4);W.ads=vers(W.ads,SOURIS.d&&!W.rech&&!W.chg&&!court?1:0,n==="sniper"?10:15,dt);if(W.ads<.004)W.ads=0;
-  if(SOURIS.g&&(D.auto||W.clic)){if(D.auto)tire();else{tire();W.clic=0}}if(!SOURIS.g)W.vide=0;W.clicT=(W.clicT||0)-dt;if(W.clicT<0)W.clic=0;
+  const n=J.cur,D=ARMES[n],a=J.armes[n];W.t-=dt;W.ouv=max(0,W.ouv-dt*3.4);W.ads=vers(W.ads,(SOURIS.d||SOURIS.pad)&&!W.rech&&!W.chg&&!court?1:0,n==="sniper"?10:15,dt);if(W.ads<.004)W.ads=0;
+  if(D.auto?SOURIS.g||W.clic:W.clic&&W.t<=0){tire();W.clic=0}if(!SOURIS.g)W.vide=0;W.clicT=(W.clicT||0)-dt;if(W.clicT<0)W.clic=0;
   if(W.chg){W.chg-=dt;if(W.vers&&W.chg<.18){montreArme(W.vers);W.vers=null;S.joue("culasse",null,null,.5)}if(W.chg<=0)W.chg=0}
   if(W.pump){const p0=W.pump;W.pump-=dt;const seuil=n==="pompe"?.42:.7;if(p0>=seuil&&W.pump<seuil){S.joue("pompage");douilleArme(D)}if(W.pump<0)W.pump=0}
   if(W.rech){W.rech-=dt;const u=1-W.rech/W.rechT;
@@ -1330,7 +1331,7 @@ function placeAuto(a){a.o.x=a.x;a.o.z=a.z;a.o.a=a.a;a.o.c=cos(a.a);a.o.s=sin(a.a
 AUTOS.forEach(placeAuto);
 function autoProche(){let m=3.1,r=null;for(const a of AUTOS){if(a.occ)continue;const d=distAuto(a,J.x,J.z);if(d<m-1.1){m=d+1.1;r=a}}return r}
 function distAuto(a,x,z){const dx=x-a.x,dz=z-a.z,c=cos(a.a),s=sin(a.a);return hypot(max(0,abs(dx*c-dz*s)-.98),max(0,abs(dx*s+dz*c)-2.1))}
-function monte(a){LIGNE.dire({k:"vm",i:AUTOS.indexOf(a)});J.auto=a;a.pil.visible=true;W.rech=0;W.ads=0;W.chg=0;for(const k of ORDRE)VUES[k].g.visible=false;S.joue("portiere",a.x,a.z);a.cy=0;J.pitch=-.18;J.yaw=angle(a.a+PI);camP.set(camera.position.x,camera.position.y,camera.position.z);fantome.visible=false}
+function monte(a){LIGNE.dire({k:"vm",i:AUTOS.indexOf(a)});J.auto=a;a.pil.visible=true;W.rech=0;W.ads=0;W.chg=0;SOURIS.pad=false;for(const k of ORDRE)VUES[k].g.visible=false;S.joue("portiere",a.x,a.z);a.cy=0;J.pitch=-.18;J.yaw=angle(a.a+PI);camP.set(camera.position.x,camera.position.y,camera.position.z);fantome.visible=false}
 function descend(force){const a=J.auto;if(!a||!force&&abs(a.v)>9)return;J.auto=null;a.pil.visible=false;a.klaxon=a.gaz=a.turboOn=false;if(LIGNE.on){a.vx=a.vz=a.v=0;LIGNE.dire({k:"vd",i:AUTOS.indexOf(a),p:[n2(a.x),n2(a.z),n2(a.a)]})}
   const c=cos(a.a),s=sin(a.a);let ok=false;for(const [lx,lz] of[[1.55,.2],[-1.55,.2],[0,-2.8],[0,2.8]]){const x=a.x+lx*c+lz*s,z=a.z-lx*s+lz*c,p=pousser(x,z,.36);if(hypot(p.x-x,p.z-z)<.5){J.x=p.x;J.z=p.z;ok=true;break}}if(!ok){const p=pousser(a.x+1.55*c,a.z-1.55*s,.36);J.x=p.x;J.z=p.z}
   J.y=0;J.vx=J.vz=J.vy=0;J.pitch=0;S.joue("portiere",a.x,a.z);if(!KO())montreArme(J.cur)}
@@ -1539,27 +1540,31 @@ function dessineApercus(t){                                          // une seul
 const ECRANS=["titre","pause","options","commandes","boutique","fin"];let retour="titre";
 function ecran(n){for(const e of ECRANS)$(e).classList.toggle("hide",e!==n);$("hud").classList.toggle("hide",PART.etat==="menu"||n==="boutique"||n==="fin");document.body.classList.toggle("jeu",!n)}
 function verrou(){if(sansVerrou&&!toile.requestPointerLock)return;try{const p=toile.requestPointerLock();if(p&&p.catch)p.catch(()=>{sansVerrou=true})}catch(e){sansVerrou=true}}
-document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===toile)sansVerrou=false;else if(PART.etat==="jeu"&&!sansVerrou&&!BOUT)pause()});
+document.addEventListener("pointerlockchange",()=>{if(document.pointerLockElement===toile)sansVerrou=false;else if(PART.etat==="jeu"&&!sansVerrou&&!BOUT&&!OPTL)pause()});
 document.addEventListener("pointerlockerror",()=>{sansVerrou=true});
 function videMonde(){for(const z of ZL)retireZ(z);ZL.length=0;while(DEF.length)retireDef(DEF[0]);for(const c of crachats)scene.remove(c.m);crachats.length=0;for(const f of flaques)scene.remove(f.m);flaques.length=0;for(const d of debris)scene.remove(d.m);debris.length=0;gouttes.vide();for(let i=0;i<170;i++)taches.cache(i);for(const a of AUTOS){Object.assign(a,{x:a.x0,z:a.z0,a:a.a0,v:0,vx:0,vz:0,turbo:1,rl:0,tg:0,klaxon:false,turboOn:false});a.pil.visible=false;placeAuto(a)}LEURRE.t=0;PART.boss=null;fType=null;fantome.visible=false}
 function commence(ligne){
   if(ligne!==true){LIGNE.on=LIGNE.hote=LIGNE.guest=false;LIGNE.nb=1;AMIS.length=0;LIGNE.montre()}
-  S.init();videMonde();remetBarils();Object.assign(PART,{etat:ligne===true?"attente":"jeu",vague:0,restants:0,file:[],repos:9,tues:0,score:0,temps:0,klx:0,aide:0});for(const k in TOUCHES)TOUCHES[k]=false;SOURIS.g=SOURIS.d=false;nouveauJoueur();for(const k in cache)delete cache[k];
-  tRouge=0;$("rouge").style.opacity=0;ecran(null);hudArmes();SM.cible=.12;if(ligne===true)return;verrou();annonce("ZONE ROUGE","Ils arrivent. Trouve un bon coin.");message("Z Q S D pour bouger · Maj pour courir · Clic droit pour viser",6)}
-function relache(){SOURIS.g=SOURIS.d=false;for(const k in TOUCHES)TOUCHES[k]=false}
+  S.init();videMonde();remetBarils();Object.assign(PART,{etat:ligne===true?"attente":"jeu",vague:0,restants:0,file:[],repos:9,tues:0,score:0,temps:0,klx:0,aide:0});for(const k in TOUCHES)TOUCHES[k]=false;SOURIS.g=SOURIS.d=SOURIS.pad=false;nouveauJoueur();for(const k in cache)delete cache[k];
+  tRouge=0;$("rouge").style.opacity=0;ecran(null);hudArmes();SM.cible=.12;if(ligne===true)return;verrou();annonce("ZONE ROUGE","Ils arrivent. Trouve un bon coin.");message("Z Q S D pour bouger · Maj pour courir · "+(OPT.pad?"A pour viser":"Clic droit pour viser"),6)}
+function relache(){SOURIS.g=SOURIS.d=SOURIS.pad=false;for(const k in TOUCHES)TOUCHES[k]=false}
+let OPTL=false;                                                        // options ouvertes en ligne (touche O) : la partie continue
+function optionsLigne(on){if(on===OPTL)return;relache();OPTL=on;if(on){ecran("options");if(document.pointerLockElement)document.exitPointerLock()}else{ecran(null);if(PART.etat==="jeu")verrou()}}
 let BOUT=false;                                                        // boutique ouverte en ligne : la partie continue derrière
-function pause(){if(PART.etat!=="jeu")return;if(LIGNE.on){relache();LIGNE.pause();return}PART.etat="pause";SOURIS.g=SOURIS.d=false;for(const k in TOUCHES)TOUCHES[k]=false;if(AC)S.maj(0,false);ecran("pause");if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){if(PART.etat!=="jeu")return;if(LIGNE.on){relache();LIGNE.pause();return}PART.etat="pause";SOURIS.g=SOURIS.d=SOURIS.pad=false;for(const k in TOUCHES)TOUCHES[k]=false;if(AC)S.maj(0,false);ecran("pause");if(document.pointerLockElement)document.exitPointerLock()}
 function reprend(){PART.etat="jeu";ecran(null);verrou();S.init()}
-function boutique(){if(LIGNE.on){relache();if(BOUT){BOUT=false;ecran(null);verrou();S.joue("clicUI")}else if(PART.etat==="jeu"&&!KO()){BOUT=true;majBoutique();ecran("boutique");if(document.pointerLockElement)document.exitPointerLock();S.joue("piece")}return}if(PART.etat==="boutique"){reprend();S.joue("clicUI");return}if(PART.etat!=="jeu"||KO())return;PART.etat="boutique";SOURIS.g=SOURIS.d=false;for(const k in TOUCHES)TOUCHES[k]=false;S.maj(0,false);majBoutique();ecran("boutique");if(document.pointerLockElement)document.exitPointerLock();S.joue("piece")}
+function boutique(){if(LIGNE.on){relache();if(BOUT){BOUT=false;ecran(null);verrou();S.joue("clicUI")}else if(PART.etat==="jeu"&&!KO()){BOUT=true;majBoutique();ecran("boutique");if(document.pointerLockElement)document.exitPointerLock();S.joue("piece")}return}if(PART.etat==="boutique"){reprend();S.joue("clicUI");return}if(PART.etat!=="jeu"||KO())return;PART.etat="boutique";SOURIS.g=SOURIS.d=SOURIS.pad=false;for(const k in TOUCHES)TOUCHES[k]=false;S.maj(0,false);majBoutique();ecran("boutique");if(document.pointerLockElement)document.exitPointerLock();S.joue("piece")}
 function finPartie(){PART.etat="fin";S.maj(0,false);SM.cible=.05;if(document.pointerLockElement)document.exitPointerLock();const s=J.stats,n=PART.score>RECORD.score;RECORD.score=max(RECORD.score,PART.score);RECORD.vague=max(RECORD.vague,PART.vague);RECORD.morts=max(RECORD.morts,s.morts);ecrire("record",RECORD);
   $("f_t").textContent=n?"NOUVEAU RECORD":choix(["BOUFFÉ TOUT CRU","TU SENS LE ZOMBIE","C’ÉTAIT PRESQUE ÇA","REPOSE EN MORCEAUX"]);const v=[["Vague",PART.vague],["Score",PART.score.toLocaleString("fr-FR")],["Zombies éliminés",s.morts],["Têtes explosées",s.tetes],["Colonels battus",s.boss],["Précision",(s.tirs?min(100,round(s.touches/s.tirs*100)):0)+" %"],["Survie",floor(s.temps/60)+" min "+floor(s.temps%60)+" s"]];
   $("f_s").innerHTML=v.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join("");ecran("fin")}
-function menu(){LIGNE.on=LIGNE.hote=LIGNE.guest=false;LIGNE.nb=1;AMIS.length=0;LIGNE.montre();BOUT=false;PART.etat="menu";PART.vague=1;videMonde();remetBarils();J.auto=null;J.mort=J.terre=0;J.out=false;J.x=6.6;J.z=9;J.yaw=0;SM.cible=.1;for(const k of ORDRE)VUES[k].g.visible=false;
+function menu(){LIGNE.on=LIGNE.hote=LIGNE.guest=false;LIGNE.nb=1;AMIS.length=0;LIGNE.montre();BOUT=OPTL=false;PART.etat="menu";PART.vague=1;videMonde();remetBarils();J.auto=null;J.mort=J.terre=0;J.out=false;J.x=6.6;J.z=9;J.yaw=0;SM.cible=.1;for(const k of ORDRE)VUES[k].g.visible=false;
   [["marcheur",5.1,3.5],["blinde",7.7,-.6],["coureur",7.7,3],["kamikaze",3.9,-.2],["cracheur",9.6,.6]].forEach(([t,x,z],i)=>{const q=creeZ(t,x,z,{debout:1});q.a=atan2(1.5-x,9.5-z)+hasard(-.2,.2);q.ph=i*2;q.vuBarre=0});
   $("rec").textContent=RECORD.score?"Record : vague "+RECORD.vague+" · "+RECORD.score.toLocaleString("fr-FR")+" points":"Une lampe, un pistolet, aucun renfort.";ecran("titre")}
 $("bj").onclick=commence;$("p_r").onclick=reprend;$("p_a").onclick=()=>{S.joue("clicUI");menu()};$("f_r").onclick=commence;$("f_m").onclick=menu;$("b_x").onclick=boutique;
-for(const b of document.querySelectorAll("[data-va]"))b.onclick=()=>{S.init();S.joue("clicUI");if(b.dataset.va==="retour")ecran(retour);else{retour=PART.etat==="menu"?"titre":"pause";ecran(b.dataset.va)}};
+for(const b of document.querySelectorAll("[data-va]"))b.onclick=()=>{S.init();S.joue("clicUI");if(b.dataset.va==="retour"){if(OPTL)optionsLigne(false);else ecran(retour)}else{retour=PART.etat==="menu"?"titre":"pause";ecran(b.dataset.va)}};
 for(const [id,k] of[["o_s","sens"],["o_v","vol"],["o_m","musique"]]){const e=$(id),v=$(id+"t"),f=()=>v.textContent=k==="sens"?(+e.value).toFixed(2).replace(".",","):round(e.value*100)+" %";e.value=OPT[k];f();e.oninput=()=>{OPT[k]=+e.value;f();ecrire("options",OPT);S.volume()}}
+function majPad(){for(const b of document.querySelectorAll("[data-pad]"))b.classList.toggle("on",(b.dataset.pad==="1")===OPT.pad)}majPad();
+for(const b of document.querySelectorAll("[data-pad]"))b.onclick=()=>{OPT.pad=b.dataset.pad==="1";SOURIS.pad=false;ecrire("options",OPT);S.joue("clicUI");majPad()};
 function majQual(){for(const b of document.querySelectorAll("[data-q]"))b.classList.toggle("on",b.dataset.q===OPT.qual)}majQual();
 for(const b of document.querySelectorAll("[data-q]"))b.onclick=()=>{OPT.qual=b.dataset.q;ecrire("options",OPT);S.joue("clicUI");majQual();appliqueQual()};
 let ratio=1,ratioMax=1,tPerf=0,nPerf=0,tBon=0,ombresOn=true;
@@ -1568,21 +1573,25 @@ function ombre(on){ombresOn=on;lune.castShadow=on;moteur3D.shadowMap.enabled=on;
 function taille(){LV=innerWidth;HV=innerHeight;moteur3D.setPixelRatio(ratio);moteur3D.setSize(LV,HV,false);camera.aspect=camArme.aspect=LV/HV;camArme.fov=LV/HV<1.2?62:52;camera.updateProjectionMatrix();camArme.updateProjectionMatrix();aDessiner=true}
 let aDessiner=true;addEventListener("resize",taille);
 /* clavier : on lit la POSITION des touches, donc ZQSD marche en AZERTY et WASD en QWERTY */
-const SECOURS={z:"KeyW",q:"KeyA",a:"KeyQ",s:"KeyS",d:"KeyD",r:"KeyR",e:"KeyE",b:"KeyB",f:"KeyF",g:"KeyG",h:"KeyH",l:"KeyL",p:"KeyP"," ":"Space",Shift:"ShiftLeft",Enter:"Enter",Escape:"Escape"},POSE={KeyF:"barricade",KeyG:"tourelle",KeyH:"mine"};
+const SECOURS={z:"KeyW",q:"KeyA",a:"KeyQ",s:"KeyS",d:"KeyD",r:"KeyR",e:"KeyE",b:"KeyB",f:"KeyF",g:"KeyG",h:"KeyH",v:"KeyV",o:"KeyO",l:"KeyL",p:"KeyP"," ":"Space",Shift:"ShiftLeft",Enter:"Enter",Escape:"Escape"},POSE={KeyF:"barricade",KeyG:"tourelle",KeyH:"mine"};
 const code=e=>e.code||SECOURS[e.key]||SECOURS[(e.key||"").toLowerCase()]||"";
-addEventListener("keydown",e=>{const k=code(e);if(PART.etat==="jeu"&&/^(Space|Arrow|Tab|Digit|Key[ZQSDREBFGHLPWA]$|Slash|Quote|Backspace)/.test(k)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();if(e.repeat)return;
+addEventListener("keydown",e=>{const k=code(e);if(PART.etat==="jeu"&&/^(Space|Arrow|Tab|Digit|Key[ZQSDREBFGHLPWAVO]$|Slash|Quote|Backspace)/.test(k)&&!e.ctrlKey&&!e.metaKey)e.preventDefault();if(e.repeat)return;
   if(PART.etat==="boutique"){if(k==="KeyB"||k==="Escape"){e.preventDefault();boutique()}return}
   if(PART.etat==="pause"){if((k==="KeyP"||k==="Escape")&&!$("pause").classList.contains("hide"))reprend();return}
+  if(OPTL){if(k==="KeyO"||k==="Escape"){e.preventDefault();optionsLigne(false)}return}
   if(BOUT){if(k==="KeyB"||k==="Escape"){e.preventDefault();boutique()}return}
   if(PART.etat!=="jeu")return;TOUCHES[k]=true;
-  if(k==="KeyB"){boutique();return}if(k==="KeyP"||k==="Escape"&&sansVerrou){pause();return}if(k==="KeyQ"){LIGNE.ping();return}if(KO())return;
+  if(k==="KeyB"){boutique();return}if(k==="KeyP"||k==="Escape"&&sansVerrou){pause();return}if(k==="KeyV"){LIGNE.ping();return}if(k==="KeyO"&&LIGNE.on){optionsLigne(true);return}if(KO())return;
+  if(k==="KeyQ"){if(OPT.pad&&!J.auto){SOURIS.pad=!SOURIS.pad;tPad=performance.now()}return}if(k==="ShiftLeft"||k==="ShiftRight")SOURIS.pad=false;
   if(k==="KeyR")recharge();else if(k==="KeyE"){if(LIGNE.texteE())return;if(J.auto){if(abs(J.auto.v)>9)message("Ralentis pour descendre",1.5);else descend()}else{const a=autoProche();if(a){monte(a);if(!PART.aide){PART.aide=1;message("Maj : turbo · Clic : klaxon · Espace : frein à main · E : descendre",5)}}}}
   else if(k==="KeyL"){J.lampe=!J.lampe;S.joue("clicUI")}else if(k==="Enter"||k==="NumpadEnter"){if(PART.repos>1){if(LIGNE.guest)LIGNE.dire({k:"go"});else PART.repos=.01}}else if(POSE[k])vise(POSE[k]);else{const m=/^(?:Digit|Numpad)([1-5])$/.exec(k);if(m)choisitArme(ORDRE[m[1]-1])}});
-addEventListener("keyup",e=>{const k=code(e);TOUCHES[k]=false;if(POSE[k]&&fType===POSE[k]&&PART.etat==="jeu")pose()});
+/* mode pad : A vise. Appui court = la visée reste ; appui long = on vise tant qu'on appuie */
+let tPad=0;
+addEventListener("keyup",e=>{const k=code(e);TOUCHES[k]=false;if(k==="KeyQ"&&SOURIS.pad&&performance.now()-tPad>280)SOURIS.pad=false;if(POSE[k]&&fType===POSE[k]&&PART.etat==="jeu")pose()});
 addEventListener("blur",()=>{relache();if(PART.etat==="jeu"&&!LIGNE.on)pause()});
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&PART.etat==="jeu"&&!LIGNE.on)pause()});
 let bordX=0;
-addEventListener("mousemove",e=>{if(PART.etat!=="jeu"||J.mort||BOUT)return;const v=document.pointerLockElement===toile;if(!v&&!sansVerrou)return;const mx=e.movementX||0,my=e.movementY||0;if(abs(mx)>400||abs(my)>400)return;const s=.0021*OPT.sens*(J.auto?1:camera.fov/75);J.yaw=angle(J.yaw-mx*s);J.pitch=borne(J.pitch-my*s,-1.5,1.5);if(J.auto){J.auto.cy=0;J.pitch=borne(J.pitch,-1,.12)}W.sx=borne(W.sx-mx*.012,-1,1);W.sy=borne(W.sy+my*.012,-1,1);if(!v){const x=e.clientX/LV;bordX=x<.06?1:x>.94?-1:0}});
+addEventListener("mousemove",e=>{if(PART.etat!=="jeu"||J.mort||BOUT||OPTL)return;const v=document.pointerLockElement===toile;if(!v&&!sansVerrou)return;const mx=e.movementX||0,my=e.movementY||0;if(abs(mx)>400||abs(my)>400)return;const s=.0021*OPT.sens*(J.auto?1:camera.fov/75);J.yaw=angle(J.yaw-mx*s);J.pitch=borne(J.pitch-my*s,-1.5,1.5);if(J.auto){J.auto.cy=0;J.pitch=borne(J.pitch,-1,.12)}W.sx=borne(W.sx-mx*.012,-1,1);W.sy=borne(W.sy+my*.012,-1,1);if(!v){const x=e.clientX/LV;bordX=x<.06?1:x>.94?-1:0}});
 toile.addEventListener("mousedown",e=>{if(PART.etat!=="jeu")return;e.preventDefault();if(document.pointerLockElement!==toile)verrou();if(e.button===0){SOURIS.g=true;W.clic=1;W.clicT=.13}if(e.button===2)SOURIS.d=true});
 addEventListener("mouseup",e=>{if(e.button===0)SOURIS.g=false;if(e.button===2)SOURIS.d=false});addEventListener("contextmenu",e=>e.preventDefault());
 addEventListener("wheel",e=>{if(PART.etat!=="jeu"||J.auto)return;const L=ORDRE.filter(n=>J.armes[n].a),i=L.indexOf(W.vers||J.cur);if(L.length>1)choisitArme(L[(i+(e.deltaY>0?1:-1)+L.length)%L.length])},{passive:true});
@@ -1634,6 +1643,6 @@ $("bl").onclick=()=>{S.init();S.joue("clicUI");window.SALON&&SALON.ouvrir()};
 $("charge").remove();requestAnimationFrame(boucle);
 
 </script>
-<script src="zonerouge/enligne.js?v=1"></script>
+<script src="zonerouge/enligne.js?v=2"></script>
 </body>
 </html>

@@ -1,12 +1,12 @@
 /* ZONE ROUGE — de 2 à 4 en ligne, en équipe. L'hôte fait vivre les zombies, le Colonel, les défenses et la cagnotte ;
    un invité calcule son joueur et ses tirs, demande ses achats à l'hôte et suit le monde qu'il reçoit.
-   Plus de vie : on tombe à terre 30 s, un ami relève avec E. Sinon on regarde, et on revient à la vague suivante.
-   Tout le monde à terre : perdu. Salons, codes et sauvegardes de groupe : salon.js. */
+   Plus de vie : on tombe à terre 30 s, un ami relève avec E. Sinon on regarde, et on revient à la vague suivante
+   au pistolet. Tout le monde à terre : perdu, et la partie suivante repart de la vague 1, sans rien garder. Salons, codes et sauvegardes de groupe : salon.js. */
 (function(){
 "use strict";
 if(!window.SALON||typeof LIGNE==="undefined")return;
 const SL=SALON,TERRE=30,PHASES=["marche","elan","charge","sonne","frappe","saut","appel"],ZONES={t:"tete",c:"corps",j:"jambe",b:"boum",a:"auto"},ZC={tete:"t",corps:"c",jambe:"j",boum:"b",auto:"a"},LISTE=Object.keys(TYPES);
-let P=null,sv={},rep=null,morts=null,coups=new Map(),tCoups=0,rel=0,relU=null,tPerdu=0,finie=false,tirs=0,invs={},attend=null,cible=null,vagues=0,tEq=0;
+let P=null,sv={},rep=null,morts=null,coups=new Map(),tCoups=0,rel=0,relU=null,tPerdu=0,finie=false,tirs=0,attend=null,cible=null,vagues=0,tEq=0;
 const copie=o=>JSON.parse(JSON.stringify(o||{})),nomDe=u=>{const j=P&&P.joueurs.find(q=>q.uid===u);return j?j.n:"?"};
 
 /* ---------- le corps des amis ---------- */
@@ -42,6 +42,7 @@ function recoitPos(u,t){
   a.suivi.ajoute(v[0],[v[1]/100,v[2]/100,v[3]/100,v[4]/100,v[5]/100,v[6]/100,v[7]/100,v[8]/100]);a.arme=ORDRE[v[9]]||"pistolet";if(a.tirs<0)a.tirs=v[10];const n=(v[10]-a.tirs+256)&255;a.tirs=v[10];a.file=min(4,(a.file||0)+n);
   if(a.etat!==v[11]){if(v[11]===1)message(a.n+" est à terre ! Va l’aider (E)",4);a.etat=v[11]}a.fl=v[12];a.pv=v[13];a.gilet=v[14];a.terre=v[16];a.rel=v[17];
   const k=v[15]>=0?AUTOS[v[15]]:null;if(k!==a.auto){if(a.auto){a.auto.occ=null;a.auto.pil.visible=false;a.auto.vx=a.auto.vz=a.auto.v=0}a.auto=k;if(k){k.occ=a.uid;k.pil.visible=true;if(J.auto===k){if(P.joueurs.findIndex(q=>q.uid===a.uid)<P.moi){descend(true);message(a.n+" a pris le volant avant toi")}}}}
+  if(k&&k!==J.auto){k.occ=a.uid;k.pil.visible=true}                    // deux joueurs montés en même temps : celui qui roule garde la voiture
 }
 function placeAmi(a,dt){
   const v=a.suivi.lit();if(v){a.vx=vers(a.vx,(v[0]-a.x)/max(dt,.004),8,dt);a.vz=vers(a.vz,(v[2]-a.z)/max(dt,.004),8,dt);a.x=v[0];a.y=v[1];a.z=v[2];a.yaw=v[3];a.pitch=v[4]}
@@ -129,7 +130,6 @@ function recoit(u,m){
     case"df":if(H&&DEFS[m.t]&&Array.isArray(m.p)){creeDef(m.t,m.p[0],m.p[1],m.p[2])}break;
     case"kl":if(H)leurre(+m.x||0,+m.z||0);break;
     case"go":if(H&&PART.repos>1)PART.repos=.01;break;
-    case"iv":if(H)invs[u]=m.d;break;
     case"ac":if(H){const a=ARTICLES.find(q=>q.id===m.id),p=Math.max(0,+m.p||0),ok=!!a&&J.argent>=p;if(ok){J.argent-=p;dit(u,a)}LIGNE.dire({k:"ok",u,id:m.id,o:ok?1:0})}break;
     /* de l'hôte */
     case"ok":if(h&&m.u===moi){attend=null;const a=ARTICLES.find(q=>q.id===m.id);if(!a)break;if(m.o)livre(a);else{S.joue("non");majBoutique();a.e.classList.remove("refus");void a.e.offsetWidth;a.e.classList.add("refus")}}else if(h&&m.o){const a=ARTICLES.find(q=>q.id===m.id);if(a)dit(m.u,a)}break;
@@ -145,7 +145,7 @@ function recoit(u,m){
     /* entre joueurs */
     case"rl":if(m.u===moi&&J.terre>0){debout(40);message(nomDe(u)+" t’a relevé !",3)}else if(m.u!==moi)message(nomDe(u)+" a relevé "+nomDe(m.u),2.5);break;
     case"vm":{const a=AUTOS[m.i];if(a&&a===J.auto&&P.joueurs.findIndex(q=>q.uid===u)<P.moi){descend(true);message(nomDe(u)+" a pris le volant avant toi")}else if(a&&a!==J.auto)a.occ=u}break;
-    case"vd":{const a=AUTOS[m.i];if(a&&a!==J.auto&&m.p){a.occ=null;a.pil.visible=false;a.x=m.p[0];a.z=m.p[1];a.a=m.p[2];a.v=a.vx=a.vz=0;placeAuto(a);const f=AMIS.find(q=>q.uid===u);if(f&&f.auto===a)f.auto=null}}break;
+    case"vd":{const a=AUTOS[m.i];if(a&&a!==J.auto&&m.p&&!AMIS.some(q=>q.uid!==u&&!q.absent&&q.auto===a)){a.occ=null;a.pil.visible=false;a.x=m.p[0];a.z=m.p[1];a.a=m.p[2];a.v=a.vx=a.vz=0;placeAuto(a);const f=AMIS.find(q=>q.uid===u);if(f&&f.auto===a)f.auto=null}}break;
     case"pg":if(m.p)repere(u,m)
   }
 }
@@ -154,11 +154,13 @@ const dit=(u,a)=>{if(u!==SL.moi)message(nomDe(u)+" achète : "+a.nom,2.2)};
 LIGNE.achat=(a,p)=>{if(!LIGNE.on)return;if(LIGNE.guest){if(attend&&performance.now()-attend<2500)return;attend=performance.now();LIGNE.dire({k:"ac",id:a.id,p})}else LIGNE.dire({k:"ah",id:a.id})};
 
 /* ---------- à terre, relevé, hors combat ---------- */
-LIGNE.tombe=()=>{if(BOUT)boutique();J.terre=TERRE;J.pv=0;fType=null;fantome.visible=false;for(const k of ORDRE)VUES[k].g.visible=false;S.joue("fin",null,null,.4);W.rech=0;SOURIS.g=SOURIS.d=false};
+LIGNE.tombe=()=>{if(BOUT)boutique();optionsLigne(false);J.terre=TERRE;J.pv=0;fType=null;fantome.visible=false;for(const k of ORDRE)VUES[k].g.visible=false;S.joue("fin",null,null,.4);W.rech=0;SOURIS.g=SOURIS.d=SOURIS.pad=false};
+/* personne ne m'a relevé : je reviendrai au pistolet, sans gilet ni défenses (la cagnotte commune reste) */
+function perdTout(){for(const n of ORDRE)J.armes[n]={a:n==="pistolet",niv:0,bal:ARMES[n].charg,res:ARMES[n].res};J.gilet=0;for(const k in J.stock)J.stock[k]=0;J.cur="pistolet";W.vers=null;W.chg=W.rech=W.pump=0;hudArmes()}
 function debout(pv){J.terre=0;J.out=false;J.pv=pv;J.inv=2.5;J.y=0;J.vx=J.vy=J.vz=0;J.pitch=0;tRouge=0;montreArme(J.cur);S.joue("fanfare",null,null,.5)}
 const suitAmi=()=>AMIS.find(actif)||AMIS.find(a=>!a.absent&&a.etat===1)||null;
 LIGNE.majKO=dt=>{
-  if(J.terre>0){J.terre-=dt;const u=TERRE-J.terre;if(J.terre<=0){J.terre=0;J.out=true;return}
+  if(J.terre>0){J.terre-=dt;const u=TERRE-J.terre;if(J.terre<=0){J.terre=0;J.out=true;perdTout();return}
     const k=lisse(u/.6);camera.position.set(J.x,mix(1.62,.42,k)+J.y,J.z);camera.rotation.set(J.pitch*.6+.12*k,J.yaw,.5*k);if(camera.fov!==75){camera.fov=75;camera.updateProjectionMatrix()}J.y=max(0,J.y-dt*5);return}
   const a=suitAmi();if(!a)return;J.x=a.x;J.z=a.z;J.y=0;const d=4.4,ph=borne(J.pitch,-.9,.25),hx=sin(J.yaw)*cos(ph),hz=cos(J.yaw)*cos(ph),y=1.9,im=rayon(a.x,y,a.z,hx,-sin(ph)+.12,hz,d+.3,a.auto?a.auto.o:null),L=im.d<d+.3?max(1.2,im.d-.3):d;
   _v.set(a.x+hx*L,max(.5,y+(-sin(ph)+.12)*L),a.z+hz*L);camera.position.lerp(_v,1-exp(-12*dt));camera.lookAt(a.x,1.5+(a.y||0),a.z);if(camera.fov!==75){camera.fov=75;camera.updateProjectionMatrix()}
@@ -167,18 +169,14 @@ const aRelever=()=>{if(!P||KO()||J.auto)return null;let m=2.5,r=null;for(const a
 LIGNE.texteE=()=>{cible=LIGNE.on?aRelever():null;return cible?"Relever "+cible.n+" (maintiens)":""};
 /* fin de vague : tout le monde se relève */
 LIGNE.finVague=n=>{
-  if(!LIGNE.on)return;vagues++;if(KO()){const a=suitAmi();if(J.out&&a){const p=pousser(a.x+1.2,a.z+.6,.36);J.x=p.x;J.z=p.z}debout(60);message("Tu es de retour !",3)}
-  if(n%5===0){const d=mesAffaires();if(LIGNE.guest)LIGNE.dire({k:"iv",d});else{invs[SL.moi]=d;setTimeout(()=>{if(P&&!finie)sauve(n)},2000)}}
+  if(!LIGNE.on)return;vagues++;if(KO()){const a=suitAmi(),perdu=J.out;if(J.out&&a){const p=pousser(a.x+1.2,a.z+.6,.36);J.x=p.x;J.z=p.z}debout(60);message(perdu?"Tu es de retour, mais tu as perdu tes armes. Passe à la boutique (B)":"Tu es de retour !",4)}
 };
-const mesAffaires=()=>({w:ORDRE.map(n=>J.armes[n].a?J.armes[n].niv+1:0),s:[J.stock.barricade,J.stock.tourelle,J.stock.mine],g:ceil(J.gilet)});
-function rends(d){if(!d||!Array.isArray(d.w))return;ORDRE.forEach((n,i)=>{const w=J.armes[n];if(d.w[i]>0){w.a=true;w.niv=min(5,d.w[i]-1);w.bal=chargMax(n);w.res=ARMES[n].res}});if(d.s){J.stock.barricade=+d.s[0]||0;J.stock.tourelle=+d.s[1]||0;J.stock.mine=+d.s[2]||0}J.gilet=min(100,+d.g||0);const b=[...ORDRE].reverse().find(n=>J.armes[n].a);J.cur=b||"pistolet"}
-/* sauvegarde du groupe : records, et point de reprise après chaque Colonel battu */
-function sauve(n){
-  if(!LIGNE.hote)return false;const d=copie(sv);d.rv=max(d.rv|0,PART.repos>0||finie?PART.vague:PART.vague-1);d.rs=max(d.rs|0,PART.score);
-  if(n&&n>=((d.cp&&d.cp.v)|0))d.cp={v:n,a:J.argent,j:copie(invs)};if(finie)d.n=(d.n|0)+1;sv=d;return SL.sauver(d);
+/* sauvegarde du groupe : seulement les records. Chaque partie repart de la vague 1, sans argent ni armes d'avant */
+function sauve(){
+  if(!LIGNE.hote)return false;const d={rv:max(sv.rv|0,PART.repos>0||finie?PART.vague:PART.vague-1),rs:max(sv.rs|0,PART.score),n:(sv.n|0)+(finie?1:0)};sv=d;return SL.sauver(d);
 }
 
-/* ---------- montrer un endroit (touche A) ---------- */
+/* ---------- montrer un endroit (touche V) ---------- */
 const reperes={};const gRep=(()=>{const b=new Bati();b.add(cone(.22,.42,4),0xffc935,{p:[0,.21,0],r:[PI,0,0],lum:1});b.add(cone(.22,.2,4),0xffc935,{p:[0,.52,0],lum:1});return b.geo()})();
 let tPing=0;
 LIGNE.ping=()=>{
@@ -202,26 +200,26 @@ LIGNE.pas=dt=>{
   /* relever */
   const E0=TOUCHES.KeyE&&cible&&!BOUT&&!SL.ouvert;if(E0&&(!relU||relU===cible.uid)){relU=cible.uid;rel+=dt/2.4;if(rel>=1){LIGNE.dire({k:"rl",u:cible.uid});cible.etat=0;S.joue("fanfare",null,null,.5);message("Tu as relevé "+cible.n+" !",2.5);rel=0;relU=null;TOUCHES.KeyE=false}}else{rel=0;relU=null}
   const aide=J.terre>0?AMIS.find(a=>a.rel>0&&hypot(a.x-J.x,a.z-J.z)<3.2):null;
-  if(J.terre>0){cls("secours","hide",false);txt("sec_t",aide?aide.n+" te relève…":"TU ES À TERRE");txt("sec_s",aide?"Tiens bon":"Un ami peut te relever avec E · A : appeler à l’aide · "+ceil(J.terre)+" s");sty("sec_i","transform","scaleX("+(aide?aide.rel/100:J.terre/TERRE).toFixed(3)+")");cls("sec_b","hide",false)}
-  else if(J.out){const a=suitAmi();cls("secours","hide",false);txt("sec_t","HORS COMBAT");txt("sec_s","Tu reviens à la fin de la vague."+(a?" Tu regardes "+a.n+".":""));cls("sec_b","hide",true)}
+  if(J.terre>0){cls("secours","hide",false);txt("sec_t",aide?aide.n+" te relève…":"TU ES À TERRE");txt("sec_s",aide?"Tiens bon":"Un ami peut te relever avec E · V : appeler à l’aide · "+ceil(J.terre)+" s");sty("sec_i","transform","scaleX("+(aide?aide.rel/100:J.terre/TERRE).toFixed(3)+")");cls("sec_b","hide",false)}
+  else if(J.out){const a=suitAmi();cls("secours","hide",false);txt("sec_t","HORS COMBAT");txt("sec_s","Tu as perdu tes armes. Tu reviens à la fin de la vague."+(a?" Tu regardes "+a.n+".":""));cls("sec_b","hide",true)}
   else if(rel>0){cls("secours","hide",false);txt("sec_t","Tu relèves "+(cible?cible.n:""));txt("sec_s","");sty("sec_i","transform","scaleX("+rel.toFixed(3)+")");cls("sec_b","hide",false)}else cls("secours","hide",true);
   if((tEq-=dt)<=0){tEq=.2;const h=AMIS.filter(a=>!a.absent).map(a=>`<div class="eq${a.etat?" bas":""}" style="--q:${a.coul}"><span><b>${SL.esc(a.n)}</b><em>${a.etat===1?"à terre "+a.terre+" s":a.etat===2?"hors combat":a.pv}</em></span><div class="jau"><i style="transform:scaleX(${max(0,a.etat?0:a.pv/100)})"></i></div></div>`).join("");if($("equipe").dataset.h!==h){$("equipe").dataset.h=h;$("equipe").innerHTML=h}sty("equipe","top",PART.repos>1?"176px":"146px")}
   if(!SL.live)return;envoie();
   if(LIGNE.hote){if(SL.du("zr",140))SL.monde(code());if(!finie){if(!joueurs().length){tPerdu+=dt;if(tPerdu>1.6)finir()}else tPerdu=0}}
 };
 function finir(){
-  finie=true;const s=PART.score,rec=sv.rs|0,ok=sauve(0),L=[{n:SL.nom(SL.moi),c:P.joueurs[P.moi].coul,k:J.stats.morts}].concat(AMIS.map(a=>({n:a.n,c:a.coul,k:a.tues}))).sort((a,b)=>b.k-a.k);
+  finie=true;const s=PART.score,rec=sv.rs|0,ok=sauve(),L=[{n:SL.nom(SL.moi),c:P.joueurs[P.moi].coul,k:J.stats.morts}].concat(AMIS.map(a=>({n:a.n,c:a.coul,k:a.tues}))).sort((a,b)=>b.k-a.k);
   SL.terminer({w:vagues,titre:"Vague "+PART.vague+" : tout le monde à terre",texte:s>rec?"Nouveau record du groupe : "+s.toLocaleString("fr-FR")+" points !":"Score de l’équipe : "+s.toLocaleString("fr-FR")+" points. Record : "+rec.toLocaleString("fr-FR")+".",lignes:L.map(l=>({n:l.n,c:l.c,v:l.k+" zombie"+(l.k>1?"s":"")})),
-    sauve:ok?"Le record du groupe est sauvegardé."+(sv.cp?" Vous pouvez repartir de la vague "+(sv.cp.v+1)+".":""):"",rejouer:"Rejouer",delai:900});
+    sauve:(ok?"Le record du groupe est gardé. ":"")+"La prochaine partie repart de la vague 1, sans argent ni armes.",rejouer:"Recommencer à la vague 1",delai:900});
 }
 
 /* ---------- la manche ---------- */
 function preparer(p){
-  P=p;sv=copie(p.save);rep=new SL.Replique();morts=new Set();coups.clear();rel=0;relU=null;tPerdu=0;finie=false;tirs=0;invs={};attend=null;vagues=0;
+  P=p;sv=copie(p.save);rep=new SL.Replique();morts=new Set();coups.clear();rel=0;relU=null;tPerdu=0;finie=false;tirs=0;attend=null;vagues=0;
   for(const a of AMIS)retireAmi(a);commence(true);
   LIGNE.on=true;LIGNE.hote=p.hote;LIGNE.guest=!p.hote;LIGNE.nb=p.joueurs.length;AMIS.length=0;p.joueurs.forEach((j,i)=>{if(i!==p.moi)AMIS.push(creeAmi(j))});for(const a of AUTOS)a.occ=null;
   J.x=DEPART.x+(p.moi%2)*1.7-.8;J.z=DEPART.z+(p.moi>>1)*1.8;J.argent=300+200*(LIGNE.nb-1);
-  const cp=+p.opt.dep&&sv.cp&&sv.cp.v>0?sv.cp:null;if(cp){PART.vague=cp.v|0;J.argent=max(J.argent,cp.a|0);rends((cp.j||{})[SL.moi]);PART.repos=16}else PART.repos=10;
+  PART.repos=10;
   montreArme(J.cur);camera.position.set(J.x,1.62,J.z);camera.rotation.set(0,J.yaw,0);cls("equipe","hide",false);$("equipe").dataset.h="";
 }
 LIGNE.montre=()=>{for(const u in reperes){reperes[u].t=0;reperes[u].g.visible=false}$("equipe").innerHTML="";$("equipe").dataset.h="";$("secours").classList.add("hide")};
@@ -231,16 +229,16 @@ function stop(){for(const a of AMIS)retireAmi(a);AMIS.length=0;for(const a of AU
 const tire0=tire;tire=function(){const n=J.stats.tirs;tire0();if(J.stats.tirs!==n)tirs++};
 SL.init({id:"zonerouge",nom:"ZONE ROUGE",max:4,sous:"De 2 à 4, en équipe contre les zombies. La cagnotte est commune. Un ami à terre ? Va le relever avant la fin du décompte.",
   fond:"#17111e",accent:"#ffc935",encre:"#0b0810",papier:"#fffaf0",police:"Nunito",go:"Survivez !",
-  options:[{k:"dep",nom:"Départ",val:[[1,"Après le dernier boss battu"],[0,"Vague 1"]],def:1}],
+  options:[],
   pretMenu:()=>PART.etat==="menu",
-  resume:d=>"Record : vague <b>"+(d.rv|0)+"</b>, <b>"+(d.rs|0).toLocaleString("fr-FR")+"</b> points."+(d.cp?"<br><small>Reprise possible à la vague "+((d.cp.v|0)+1)+", avec vos armes et "+(d.cp.a|0).toLocaleString("fr-FR")+" $.</small>":""),
-  menuOuvert:o=>{relache();if(o&&BOUT){BOUT=false;ecran(null)}},
-  preparer,partir:()=>{PART.etat="jeu";ecran(null);hudArmes();S.init();verrou();annonce("ZONE ROUGE",PART.vague?"Reprise à la vague "+(PART.vague+1):"Restez groupés");message("Clique dans le jeu pour viser · A : montrer un endroit · E : relever un ami",7)},
+  resume:d=>"Record : vague <b>"+(d.rv|0)+"</b>, <b>"+(d.rs|0).toLocaleString("fr-FR")+"</b> points."+"<br><small>Chaque partie repart de la vague 1.</small>",
+  menuOuvert:o=>{relache();if(o&&OPTL){OPTL=false;ecran(null)}if(o&&BOUT){BOUT=false;ecran(null)}},
+  preparer,partir:()=>{PART.etat="jeu";ecran(null);hudArmes();S.init();verrou();annonce("ZONE ROUGE","Restez groupés");message("Clique dans le jeu · "+(OPT.pad?"A : viser · ":"")+"V : montrer un endroit · E : relever un ami · O : options",7)},
   bip:c=>S.joue(c?"bip":"piece",null,null,.6),
   recevoir:recoit,position:recoitPos,mondeRecu:lisMonde,
   parti:u=>{const a=AMIS.find(q=>q.uid===u);if(!a)return;a.absent=true;a.etat=2;retireAmi(a);LIGNE.nb=1+AMIS.filter(q=>!q.absent).length;for(const k of AUTOS)if(k.occ===u){k.occ=null;k.pil.visible=false}},
-  avant:()=>{if(LIGNE.hote&&P&&!finie)sauve(0)},
-  fini:r=>{SL.xp(3+min(12,(r&&r.w|0)*1.5));if(BOUT){BOUT=false}relache();PART.etat="attente";ecran(null);S.maj(0,false);SM.cible=.05;if(document.pointerLockElement)document.exitPointerLock()},
+  avant:()=>{if(LIGNE.hote&&P&&!finie)sauve()},
+  fini:r=>{SL.xp(3+min(12,(r&&r.w|0)*1.5));BOUT=OPTL=false;relache();PART.etat="attente";ecran(null);S.maj(0,false);SM.cible=.05;if(document.pointerLockElement)document.exitPointerLock()},
   reprendre:()=>{if(P&&SL.live)verrou()},
   arreter:()=>{stop();menu()}
 });
