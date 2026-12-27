@@ -1984,10 +1984,19 @@ function lobbyUI(){let d=$("coopL");if(!d){d=document.createElement("div");d.id=
  if(NET.host){if(!n)h+='<p class="muted">Tes amis rejoignent avec le bouton « Parties entre amis » du site et le code ci-dessus (jusqu\'à '+(MAXP-1)+' amis).</p>';
   else if(!I)h+='<p class="muted">Recherche de la sauvegarde de ce groupe…</p>';
   else h+='<div class="cl-save">'+(I.st?'💾 <b>Votre magasin</b> : jour '+I.st.day+' · '+fmt(I.st.money)+' · niveau '+I.st.lvl+'<br><small class="muted">Dernière partie le '+new Date(I.ts||0).toLocaleDateString("fr-FR")+'</small>':'✨ <b>Nouveau groupe</b> : vous commencez un nouveau magasin vide.')+'</div>'
-   +'<button class="btn g" id="clGo" style="padding:13px 26px;font-size:16px">▶ '+(I.st?'Reprendre notre magasin':'Lancer la partie')+'</button>'+(n<MAXP-1?'<p class="muted" style="font-size:12px">Tu peux lancer maintenant : les autres pourront rejoindre en cours de partie.</p>':'')}
+   +(I.st&&NET.rst&&NET.rstK===NET.pair?(NET.rst===2?'<p class="muted">⏳ Effacement en cours…</p>':'<div class="cl-save" style="border-color:#ef4444"><b>⚠️ Effacer votre magasin pour toujours ?</b><br><small class="muted">Argent, niveau, meubles et stock : tout est perdu pour tout le groupe. Impossible de revenir en arrière.</small></div><button class="btn" id="clRy" style="background:#b91c1c;border-color:#ef4444;color:#fff;margin:0 4px 8px">🗑️ Oui, tout effacer</button><button class="btn" id="clRn" style="margin:0 4px 8px">Annuler</button>')
+    :'<button class="btn g" id="clGo" style="padding:13px 26px;font-size:16px">▶ '+(I.st?'Reprendre notre magasin':'Lancer la partie')+'</button>'+(I.st?'<br><button class="btn sm" id="clR" style="margin-top:10px">🗑️ Recommencer à zéro</button>':''))+(n<MAXP-1?'<p class="muted" style="font-size:12px">Tu peux lancer maintenant : les autres pourront rejoindre en cours de partie.</p>':'')}
  else h+='<p class="muted">'+(NET.waitMsg||"L'hôte va lancer la partie…")+'</p>';
  h+='<p class="muted" style="font-size:12px;margin-top:10px">La progression est sauvegardée pour <b>ce groupe de joueurs</b> : si vous rejouez avec les mêmes, vous reprenez où vous en étiez. Avec d\'autres joueurs, c\'est un nouveau magasin.</p><button class="btn" id="clQ" style="margin-top:6px">🚪 Quitter</button></div>';
- d.innerHTML=h;d.classList.add("on");$("clQ").onclick=()=>coopExit();const g=$("clGo");if(g)g.onclick=()=>hostLaunch()}
+ d.innerHTML=h;d.classList.add("on");$("clQ").onclick=()=>coopExit();const g=$("clGo");if(g)g.onclick=()=>hostLaunch();
+ const on=(id,f)=>{const b=$(id);if(b)b.onclick=f};on("clR",()=>{NET.rst=1;NET.rstK=NET.pair;lobbyUI()});on("clRn",()=>{NET.rst=0;lobbyUI()});on("clRy",coopReset)}
+/* 🗑️ recommencer à zéro (hôte) : on remplace la sauvegarde du groupe par une sauvegarde vide.
+   Si Firebase refuse ou ne répond pas, l'ancien magasin reste affiché et rien n'est perdu ici. */
+function coopReset(){const key=NET.pair;if(!NET.host||NET.started||!key||NET.rst!==1||NET.rstK!==key)return;NET.rst=2;lobbyUI();let done=false;
+ const end=ok=>{if(done)return;done=true;if(NET.rstK===key)NET.rst=0;if(NET.started)return;if(NET.pair===key){if(ok)NET.lobbyInfo={st:null,ts:0};lobbyUI()}
+  toast(ok?"🗑️ Magasin effacé : vous repartez de zéro !":"⚠️ Effacement impossible pour le moment. Réessaie.",ok?"good":"bad")};
+ setTimeout(()=>end(false),8000);
+ try{NET.db.ref("coop/"+key).set(JSON.stringify({v:1,ts:Date.now(),names:[NET.name].concat(guestIds().map(u=>NET.GS[u].name)),st:null})).then(()=>end(true),()=>end(false))}catch(e){end(false)}}
 function lobbyHide(){const d=$("coopL");if(d)d.classList.remove("on")}
 function coopBoot(){if(!NET.on)return;document.body.classList.add("inmenu");$("menu").classList.remove("on");UI="menu";if(NET.host)NET.hostId=NET.uid;lobbyUI();
  const hr=NET.room.child("host");const hc=hr.on("value",s=>{if(!s.exists()){if(NET.guest)coopExit("😕 L'hôte a quitté la partie.");return}NET.hostId=s.val();const p=(NET.players||{})[NET.hostId];if(p)NET.hostName=p.name||NET.hostName;if(!NET.started)lobbyUI()});NET.offs.push(()=>hr.off("value",hc));
@@ -2011,7 +2020,7 @@ function hostPlayers(v){const ids=Object.keys(v).filter(u=>u!==NET.uid).slice(0,
 function loadCoopInfo(){const key=NET.pair;NET.db.ref("coop/"+key).once("value").then(s=>{if(key!==NET.pair)return;let st=null,ts=0;try{const o=JSON.parse(s.val()||"null");if(o&&o.st&&o.st.furn){st=o.st;ts=o.ts||0}}catch(e){}NET.lobbyInfo={st,ts};if(!NET.started)lobbyUI()},
   e=>{NET.lobbyInfo={st:null,ts:0,err:1};if(!NET.started){lobbyUI();toast("⚠️ Sauvegarde du groupe inaccessible (règles Firebase pas encore publiées ?)","bad")}})}
 function coopSave(force){if(!NET.host||!G||!NET.pair)return;NET.saveT=0;try{const st=serial();delete st.p;const str=JSON.stringify({v:1,ts:Date.now(),names:[NET.name].concat(guestIds().map(u=>NET.GS[u].name)),st});if(str.length<60000)NET.db.ref("coop/"+NET.pair).set(str).catch(()=>{})}catch(e){}}
-function hostLaunch(){const ids=guestIds();if(!ids.length||!NET.lobbyInfo)return;NET.started=true;lobbyHide();const st=NET.lobbyInfo.st;start(st?JSON.parse(JSON.stringify(st)):null);
+function hostLaunch(){const ids=guestIds();if(!ids.length||!NET.lobbyInfo||(NET.rst&&NET.rstK===NET.pair))return;NET.started=true;lobbyHide();const st=NET.lobbyInfo.st;start(st?JSON.parse(JSON.stringify(st)):null);
  ids.forEach((u,i)=>{const p=NET.GS[u].p;p.x=3.6+i*.6;p.z=3.4});NET.lastS="";NET.room.child("state").set(ids.length>=MAXP-1?"playing":"lobby").catch(()=>{});hostPushS(true);
  toast("🤝 Partie lancée avec "+ids.map(u=>NET.GS[u].name).join(", ")+" !","good");setTimeout(lockPointer,120);focusPick()}
 /* cartons tenus et état de chaque invité, envoyés à tout le monde */
