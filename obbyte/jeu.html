@@ -1000,7 +1000,7 @@ const cv=$('jeu');let R3;
 const NIV0=(function(){const n=lire('niveau',null);if(n!=null)return clamp(+n||0,-1,2);let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=String(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER));const l=c.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
   if(/CrOS/.test(navigator.userAgent)||/Mali|PowerVR|Adreno|Videocore|SwiftShader|llvmpipe|Basic Render/i.test(g))return 0;
   return /Intel|UHD|HD Graphics|Iris|Radeon\(TM\) Graphics|Vega/i.test(g)||(navigator.hardwareConcurrency||8)<=4?1:2})();
-try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:OPT.gfx==='haut'||OPT.gfx!=='bas'&&NIV0>=1,powerPreference:'high-performance'})}catch(e){$('panne').hidden=false;throw e}
+try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:OPT.gfx==='haut'||OPT.gfx!=='bas'&&NIV0>=1,powerPreference:'high-performance'})}catch(e){$('charge').remove();$('panne').hidden=false;throw e}
 R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFShadowMap;
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(62,1,.1,420);scene.fog=new THREE.Fog(0xffffff,50,180);
 const hemi=new THREE.HemisphereLight(0xffffff,0xffffff,.5),sun=new THREE.DirectionalLight(0xffffff,.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.0012;sun.shadow.normalBias=.03;{const c=sun.shadow.camera;c.left=c.bottom=-20;c.right=c.top=20;c.near=1;c.far=90}
