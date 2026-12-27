@@ -1,6 +1,6 @@
 # 🎮 MELEC-MTNE
 
-**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **42 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
+**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **43 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
 
 👉 **Jouer maintenant : https://sguittet92-byte.github.io/melec-pmtne/**
 
@@ -98,6 +98,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **CHUT, LE MAIRE DORT** | Bêtises 3D | Le maire s’est endormi pour une semaine et toi, le stagiaire, tu dois lui faire faire sa journée : porte-le, bouge ses bras, cache ses ronflements et invente des excuses. Sept jours, un mode sans fin, et deux joueurs pour un seul maire. Clavier ou manette. |
 | **RENDEZ LE CANAPÉ !** | Bêtises 3D | Momo et Gigi ont cambriolé la mauvaise maison : celle de leur mamie. Remets les meubles à leur place avant son retour et bricole des faux au scotch quand il en manque. Sept chapitres, un mode sans fin et un duel. Clavier ou manette. |
 | **ZONE ROUGE** | Survie FPS 3D | Des vagues de soldats zombies dans une nuit de brume : 5 armes à améliorer, boutique, défenses à poser, voitures, barils explosifs et Le Colonel toutes les 5 vagues. Clavier et souris. |
+| **OBBYTE** | Obby 3D | Le grand parcours d’obstacles cartoon : 20 étapes dans 5 mondes (école géante, bonbons, volcan, nuages, espace). Checkpoints et vies infinies ; le double saut se débloque après l’étape 15, pour 5 étapes hardcore. Record : étapes, temps et peu de morts. Clavier et souris. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -249,7 +250,8 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `zonerouge/` | ZONE ROUGE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, textures et sons). Mode en ligne : `enligne.js`. |
-| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `zonerouge/`). |
+| `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques et bruitages). « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
+| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `obbyte/`). |
 | `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |

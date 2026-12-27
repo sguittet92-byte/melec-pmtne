@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1633">
+<title>OBBYTE · MELEC-MTNE</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>html,body{margin:0;height:100%;background:#2a1633;overflow:hidden;overscroll-behavior:none}</style>
+</head>
+<body>
+<!-- OBBYTE : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (tout est intégré). -->
+<script>
+/* Record : 2000 pts par étape atteinte ; en finissant les 20 étapes, bonus de temps et bonus de peu de morts (90 000 pts au maximum).
+   L'entraînement ne compte pas. */
+window.CARTOON_SCORE=function(t){var p=t.lire("partie");return Math.min(90000,t.n(p&&p.best))};
+</script>
+<script src="../jeu-cartoon.js" data-save="obbyte_" data-rec="ob_best"></script>
+<script src="../gros-jeu.js" data-id="obbyte" data-nom="OBBYTE" data-rec="ob_best"></script>
+</body>
+</html>
