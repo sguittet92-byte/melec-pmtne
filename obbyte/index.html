@@ -10,13 +10,10 @@
 <style>html,body{margin:0;height:100%;background:#2a1633;overflow:hidden;overscroll-behavior:none}</style>
 </head>
 <body>
-<!-- OBBYTE : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (tout est intégré). -->
-<script>
-/* Record : 2000 pts par étape atteinte ; en finissant les 20 étapes, bonus de temps et bonus de peu de morts (90 000 pts au maximum).
-   L'entraînement ne compte pas. */
-window.CARTOON_SCORE=function(t){var p=t.lire("partie");return Math.min(90000,t.n(p&&p.best))};
-</script>
-<script src="../jeu-cartoon.js" data-save="obbyte_" data-rec="ob_best"></script>
-<script src="../gros-jeu.js" data-id="obbyte" data-nom="OBBYTE" data-rec="ob_best"></script>
+<!-- OBBYTE : page à part (comme les autres gros jeux). Le jeu lui-même est dans jeu.html (tout est intégré).
+     Pas de record en points : le classement est un classement de temps (speed/obbyte/<version>), envoyé par le jeu.
+     Ouvert depuis « Jouer avec tes potes » : ?salon=create&pub=0|1 ou ?salon=join&code=XXXXX -->
+<script src="../jeu-cartoon.js" data-save="obbyte_"></script>
+<script src="../gros-jeu.js" data-id="obbyte" data-nom="OBBYTE"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-/* MELEC-MTNE — salons en ligne des jeux cartoon (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE).
+/* MELEC-MTNE — salons en ligne des jeux cartoon (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE, OBBYTE).
    Chargé dans jeu.html AVANT le jeu. Même principe que CHAMBRE 115 : un salon Firebase avec un code de 5 caractères,
    un hôte qui arbitre, des salons publics ou privés.
      jeuxRooms/<CODE>        le salon : joueurs (sl, m), positions (p), monde de l'hôte (w), messages (e), manche en cours (r)
@@ -6,7 +6,9 @@
      jeuxAdmin/<CODE>        tous les salons, publics et privés (lisible seulement par les admins : panel, « Salons en ligne »)
      jeuxSaves/<jeu>/<clé>   la sauvegarde d'un groupe : la clé contient tous les joueurs, elle ne s'ouvre donc
                              que si exactement les mêmes sont dans le salon (comme CYBER MARKET)
-   Le jeu donne ses réglages à SALON.init({...}) puis parle au réseau avec pos(), monde(), dire(). */
+   Le jeu donne ses réglages à SALON.init({...}) puis parle au réseau avec pos(), monde(), dire().
+   Réglages facultatifs : enCours (on peut entrer dans une manche déjà lancée ; le jeu reçoit « arrive »),
+   texteNeuf (texte d'un groupe sans sauvegarde), pauseBoutons() → [[clé, texte]…] (le jeu reçoit « actionPause »). */
 (function(){
 "use strict";
 var ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",FRAIS=150000,CSSJ=["#ff8a3d","#3fa9f5","#4cc46a","#f2c230"];
@@ -79,6 +81,7 @@ function action(a,v){
   else if(a==="salon"){dire({_:"salon"});videDire();retourSalon("")}
   else if(a==="re")lancerMeme();
   else if(a==="opt2"){Object.assign(N.opt,N.res&&N.res.suivant&&N.res.suivant.opt);R("opt").set(JSON.stringify(N.opt)).catch(rien);lancerMeme()}
+  else if(a==="jeu")appel("actionPause",v);
   else if(a==="copie"){try{navigator.clipboard.writeText(N.code).then(function(){msg("Code copié !",true)},rien)}catch(e){}}
 }
 
@@ -158,7 +161,7 @@ function entrer(code,hote,slot,pub,opt,r0){
   ecoute(offs,R("m"),membres);
   if(!hote)ecoute(offs,R("opt"),function(v){if(v==null)return;try{N.opt=Object.assign(defauts(),JSON.parse(v))}catch(e){}if(N.ecran==="attente")attente()});
   ecoute(offs,R("st"),function(v){if(v){N.st=v;if(N.ecran==="attente")attente()}});
-  ecoute(offs,R("r/id"),function(v){if(N.code&&v&&v===N.r0)return; /* manche déjà lancée quand on est arrivé : on joue à la suivante */
+  ecoute(offs,R("r/id"),function(v){if(N.code&&v&&v===N.r0){if(C.enCours&&!N.r){N.r0=null;manche(v)}return} /* manche déjà lancée quand on est arrivé : on y entre si le jeu le permet, sinon on joue à la suivante */
     if(N.code&&v&&(!N.r||N.r.id!==v))manche(v);
     /* manche effacée par l'hôte : retour au salon même si son message s'est perdu */
     else if(N.code&&!v&&!N.hote&&N.r){var q=N.r;setTimeout(function(){if(N.code&&N.r===q)retourSalon("L’hôte a arrêté la partie.")},1500)}});
@@ -177,6 +180,7 @@ function membres(v){
   for(var u in avant)if(!v[u]&&u!==U.uid){
     if(N.r&&N.r.pl.some(function(j){return j.uid===u&&!j.parti})){N.r.pl.forEach(function(j){if(j.uid===u)j.parti=true});N.partis++;var n=avant[u].n;if(N.live||N.pret){toast(n+" a quitté la partie.");if(N.live)appel("parti",u,n);if(N.r.sv!==undefined)N.sansSv=true}}
     else if(N.ecran==="attente")toast(avant[u].n+" est parti.")}
+  if(C.enCours&&N.r&&!N.res)for(var a in v)if(a!==U.uid)arrive(a,v[a]);
   groupe();if(N.hote){publie();tousPrets()}
   if(N.ecran==="attente")attente();else if(N.ecran==="fin")finVue();
 }
@@ -189,7 +193,7 @@ function groupe(){
 function optTxt(){return(C.options||[]).map(function(q){var x=q.val.filter(function(a){return a[0]===N.opt[q.k]})[0];return esc(q.nom)+" : <b>"+esc(x?x[1]:"?")+"</b>"}).join("<br>")}
 function attente(t){
   var L=uids(),n=L.length,G=N.groupe,sv="";
-  if(n>1)sv="<div class='sv'>"+(!G?"Recherche de la sauvegarde de ce groupe…":G.err?"La sauvegarde du groupe est inaccessible pour l’instant.":G.neuf?"<b>Nouveau groupe.</b> Votre sauvegarde commence à la fin de la première manche.":"<b>Votre sauvegarde</b> (dernière partie le "+new Date(G.ts||0).toLocaleDateString("fr-FR")+")<br>"+(appel("resume",G.d,L.map(nom),L)||""))+"</div>";
+  if(n>1)sv="<div class='sv'>"+(!G?"Recherche de la sauvegarde de ce groupe…":G.err?"La sauvegarde du groupe est inaccessible pour l’instant.":G.neuf?(C.texteNeuf||"<b>Nouveau groupe.</b> Votre sauvegarde commence à la fin de la première manche."):"<b>Votre sauvegarde</b> (dernière partie le "+new Date(G.ts||0).toLocaleDateString("fr-FR")+")<br>"+(appel("resume",G.d,L.map(nom),L)||""))+"</div>";
   var vides="";for(var i=n;i<C.max;i++)vides+="<li class='v'><b>Place libre</b></li>";
   montre("attente","<div class='x'><h2>Salon "+(N.pub?"public":"privé")+"</h2><button class='s' data-a='quitter'>Quitter</button></div><div class='k'>"+N.code+"</div><p class='g'>"+(N.pub?"Tout le monde voit ce salon sur le site. ":"")+"Donne ce code à "+(C.max>2?"tes amis":"ton ami")+". <button class='s' data-a='copie'>Copier</button></p>"+
     "<h3>Joueurs ("+n+"/"+C.max+")</h3><ul>"+L.map(function(u){return"<li><i style='background:"+CSSJ[+N.m[u].s||0]+"'></i><b>"+esc(N.m[u].n)+(u===U.uid?" (toi)":"")+"</b>"+(u===N.hostUid?"<small>Hôte</small>":"")+"</li>"}).join("")+vides+"</ul>"+sv+
@@ -207,17 +211,26 @@ function lancer(){
   N.svErr=!!N.groupe.err;N.st="playing";var up={st:"playing",e:null,w:null,p:null,r:r};
   R().update(up).then(publie,function(){N.st="lobby";msg("Lancement refusé, réessaie.")});
 }
+function joueur(u,q){return{uid:u,n:q.n,s:+q.s||0,coul:CSSJ[+q.s||0]}}
+function suitPos(u){ecoute(offsR,R("p/"+u),function(x){if(typeof x==="string"&&N.live)appel("position",u,net(x))})}
+/* quelqu'un entre (ou revient) pendant la manche */
+function arrive(u,q){
+  var j=N.r.pl.filter(function(x){return x.uid===u})[0];if(j&&!j.parti)return;
+  if(j){j.parti=false;j.s=+q.s||0;j.coul=CSSJ[j.s];N.partis=Math.max(0,N.partis-1)}else{j=joueur(u,q);N.r.pl.push(j);suitPos(u)}
+  N.sansSv=true;toast(q.n+" rejoint la partie.");appel("arrive",j);
+}
 function manche(id){
   finManche();
-  R("r").once("value").then(function(s){
-    var v=s.val();if(!v||v.id!==id||!N.code)return;var pl=[],o={},sv=null;
+  Promise.all([R("r").once("value"),C.enCours?R("m").once("value"):null]).then(function(S2){
+    var v=S2[0].val(),ici=S2[1]&&S2[1].val();if(!v||v.id!==id||!N.code)return;var pl=[],o={},sv=null;
     try{pl=JSON.parse(v.pl).map(function(a){return{uid:a[0],n:a[1],s:a[2],coul:CSSJ[a[2]]}});o=JSON.parse(v.opt)||{};sv=JSON.parse(net(v.sv)||"null")}catch(e){return}
+    if(ici){pl.forEach(function(j){if(!ici[j.uid])j.parti=true});Object.keys(ici).forEach(function(u){if(!pl.some(function(j){return j.uid===u}))pl.push(joueur(u,ici[u]))})}
     var moi=-1;pl.forEach(function(j,i){if(j.uid===U.uid)moi=i});
     N.r={id:id,seed:v.seed,opt:o,pl:pl,moi:moi,sv:sv,cle:cle(pl.map(function(j){return j.uid}))};N.sansSv=N.hote&&!!N.svErr;N.partis=0;
     if(moi<0){N.r=null;attente();return}
     N.pret=true;montre("charge","<h2>"+esc(C.nom)+"</h2><p>La manche se prépare…</p>");
     ecoute(offsR,R("e"),function(x){if(!x||x.u===U.uid||!N.r)return;var q;try{q=JSON.parse(net(x.d))}catch(e){return}if(!q||q.i!==N.r.id||!Array.isArray(q.l))return;q.l.forEach(function(m){if(m&&m._)interne(m,x.u);else appel("recevoir",x.u,m)})},"child_added");
-    pl.forEach(function(j){if(j.uid!==U.uid)ecoute(offsR,R("p/"+j.uid),function(x){if(typeof x==="string"&&N.live)appel("position",j.uid,net(x))})});
+    pl.forEach(function(j){if(j.uid!==U.uid)suitPos(j.uid)});
     if(!N.hote)ecoute(offsR,R("w"),function(x){if(typeof x==="string"&&N.pret)appel("mondeRecu",net(x))});
     ecoute(offsR,R("r/t0"),function(t){if(t&&N.pret&&!N.live)depart(t)});
     setTimeout(function(){
@@ -262,7 +275,7 @@ function finVue(){
 }
 function lancerMeme(){msg("C’est reparti…",true);N.cle="";groupe();var n=0,t=setInterval(function(){if(!N.code||++n>60){clearInterval(t);return}if(N.groupe){clearInterval(t);lancer()}},100)}
 /* menu pendant la partie (elle continue derrière) */
-function pause(){if(!N.live)return;montre("pause","<h2>La partie continue !</h2><p>En ligne, on ne peut pas mettre en pause.</p><button class='p t' data-a='cont'>Continuer à jouer</button><div class='r'>"+(N.hote?"<button data-a='stop'>Arrêter et revenir au salon</button>":"")+"<button data-a='quitter'>Quitter le salon</button></div>"+(N.hote?"<p class='g' style='margin-top:10px'>Tu es l’hôte : si tu quittes le salon, il ferme pour tout le monde.</p>":"")+"<div class='m'></div>")}
+function pause(){if(!N.live)return;montre("pause","<h2>La partie continue !</h2><p>En ligne, on ne peut pas mettre en pause.</p><button class='p t' data-a='cont'>Continuer à jouer</button><div class='r'>"+(appel("pauseBoutons")||[]).map(function(b){return"<button data-a='jeu' data-v='"+esc(b[0])+"'>"+esc(b[1])+"</button>"}).join("")+(N.hote?"<button data-a='stop'>Arrêter et revenir au salon</button>":"")+"<button data-a='quitter'>Quitter le salon</button></div>"+(N.hote?"<p class='g' style='margin-top:10px'>Tu es l’hôte : si tu quittes le salon, il ferme pour tout le monde.</p>":"")+"<div class='m'></div>")}
 function reprendre(){ferme();appel("reprendre")}
 function coupe(){offs.forEach(function(f){f()});offs=[];clearInterval(hb);finManche();N.code=null;N.hote=false;N.m={};N.groupe=null;N.cle=""}
 function quitter(t,muet){

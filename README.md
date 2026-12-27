@@ -98,7 +98,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **CHUT, LE MAIRE DORT** | Bêtises 3D | Le maire s’est endormi pour une semaine et toi, le stagiaire, tu dois lui faire faire sa journée : porte-le, bouge ses bras, cache ses ronflements et invente des excuses. Sept jours, un mode sans fin, et deux joueurs pour un seul maire. Clavier ou manette. |
 | **RENDEZ LE CANAPÉ !** | Bêtises 3D | Momo et Gigi ont cambriolé la mauvaise maison : celle de leur mamie. Remets les meubles à leur place avant son retour et bricole des faux au scotch quand il en manque. Sept chapitres, un mode sans fin et un duel. Clavier ou manette. |
 | **ZONE ROUGE** | Survie FPS 3D | Des vagues de soldats zombies dans une nuit de brume : 5 armes à améliorer, boutique, défenses à poser, voitures, barils explosifs et Le Colonel toutes les 5 vagues. Clavier et souris. |
-| **OBBYTE** | Obby 3D | Le grand parcours d’obstacles cartoon : 20 étapes dans 5 mondes (école géante, bonbons, volcan, nuages, espace). Checkpoints et vies infinies ; le double saut se débloque après l’étape 15, pour 5 étapes hardcore. Record : étapes, temps et peu de morts. Clavier et souris. |
+| **OBBYTE** | Obby 3D | Le grand parcours d’obstacles cartoon : 20 étapes dans 5 mondes (école géante, bonbons, volcan, nuages, espace). Checkpoints et vies infinies ; le double saut se débloque après l’étape 15, pour 5 étapes hardcore. Classement **speedrun** au millième : il faut finir les 20 étapes d’une traite. 12 émotes avec la touche T. Clavier et souris. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -119,17 +119,18 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **RANIQUE** | 2 (coop) | Deux rats contre Gaston. Si l’un est mis en cage, l’autre peut le libérer. Les deux en cage : perdu. |
 | **PROF EN PÉTARD** | 2 (coop) | Deux cancres dans la même classe. Celui qui se fait prendre part en colle 25 secondes, l’autre continue. Les deux en colle : perdu. |
 | **ZONE ROUGE** | 2 à 4 (coop) | En équipe contre les zombies, avec une cagnotte commune. À terre ? Un ami a 30 secondes pour te relever, sinon tu reviens à la vague suivante sans tes armes. Si toute l'équipe tombe, on recommence à la vague 1. |
+| **OBBYTE** | 2 à 4 | Le même parcours, tous ensemble : on se voit, on se traverse, on se fait des émotes. L’hôte choisit « chacun à son rythme » ou « course ». Chacun a son chrono et le temps compte pour le classement speedrun. On peut rejoindre en cours de partie. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
 
-**Sauvegarde de groupe (les 6 jeux ci-dessus) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
+**Sauvegarde de groupe (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE ; dans OBBYTE, seules les victoires en course sont gardées) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
 
 ---
 
 ## 📈 Progresser : XP, classements et récompenses
 
 - **XP et niveaux** : tu gagnes de l'XP en lançant un jeu, puis à chaque minute de vraie partie. Il y a un plafond par jour pour que ça reste équitable. Ton XP te fait monter de niveau.
-- **Records** : chaque jeu garde ton meilleur score.
+- **Records** : chaque jeu garde ton meilleur score. OBBYTE, lui, a un classement de **temps** (le plus rapide gagne), remis à zéro quand de nouvelles étapes arrivent.
 - **Classements** : le classement général (XP) et un classement par jeu (bouton 🏆 sur chaque carte).
 - **🔥 Défi du jour** : chaque jour, un jeu est mis en avant (le même pour tous), tiré parmi tous les jeux solo ouverts. Joues-y 3 minutes pour valider le défi, gagner de l'XP en plus et allonger ta série de jours.
 - **🏆 Tournoi de la semaine** : un jeu par semaine. Le meilleur score de la semaine gagne.
@@ -211,7 +212,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **Hébergement :** GitHub Pages sert les fichiers de ce dépôt.
 - **Comptes et données en direct :** Firebase (connexion et base de données en temps réel). Ça gère l'XP, les classements, le chat, les salons, les duels et les sauvegardes.
 - **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
-- **Jeux cartoon en ligne (`salon.js`) :** un seul système de salons pour les 6 jeux (`jeuxRooms`, `jeuxList`, `jeuxAdmin` et `jeuxSaves` dans Firebase). Le panel admin voit tous ces salons, publics et privés (« Salons en ligne »), et peut lancer un « Flash jeux » dessus. Après une modification de `salon.js` ou d’un `enligne.js`, augmenter le numéro `?v=` dans les `jeu.html` pour que tout le monde reçoive la nouvelle version tout de suite. Dans les courses, chaque joueur fait tourner sa partie, les positions sont partagées et l’hôte juge l’arrivée. Dans les jeux en équipe, l’hôte fait vivre le monde ; l’invité calcule son personnage et demande ses actions à l’hôte. Le code en ligne de chaque jeu est dans son `enligne.js`.
+- **Jeux cartoon en ligne (`salon.js`) :** un seul système de salons pour les 7 jeux (`jeuxRooms`, `jeuxList`, `jeuxAdmin` et `jeuxSaves` dans Firebase). Le panel admin voit tous ces salons, publics et privés (« Salons en ligne »), et peut lancer un « Flash jeux » dessus. Après une modification de `salon.js` ou d’un `enligne.js`, augmenter le numéro `?v=` dans les `jeu.html` pour que tout le monde reçoive la nouvelle version tout de suite. Dans les courses, chaque joueur fait tourner sa partie, les positions sont partagées et l’hôte juge l’arrivée. Dans les jeux en équipe, l’hôte fait vivre le monde ; l’invité calcule son personnage et demande ses actions à l’hôte. Le code en ligne de chaque jeu est dans son `enligne.js`.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
 - **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là. Un événement peut aussi partir **au déblocage d'un jeu** : si la date de déblocage change, il suit.
@@ -246,11 +247,11 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
-| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE. |
+| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE et OBBYTE. |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `zonerouge/` | ZONE ROUGE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, textures et sons). Mode en ligne : `enligne.js`. |
-| `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques et bruitages). « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
+| `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages et mode en ligne). `version.js` : version du parcours (nombre d’étapes), doit être égale à `VER` dans `jeu.html` ; quand elle change, le classement des temps repart de zéro. « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
 | `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `obbyte/`). |
 | `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |

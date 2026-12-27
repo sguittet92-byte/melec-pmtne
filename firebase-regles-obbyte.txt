@@ -1,13 +1,46 @@
-RÈGLES FIREBASE — OBBYTE (solo) — 27/12/2026
+RÈGLES FIREBASE — OBBYTE — 27/12/2026
 Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
 
-Le nom « obbyte » est ajouté aux listes de jeux autorisés, juste après « zonerouge » :
+1) LE JEU (ajouté le 27/12 avec la version solo)
+Le nom « obbyte » est dans les listes de jeux autorisés, juste après « zonerouge » :
    - users/$uid/games/$gid   (parties jouées / gagnées / perdues / minutes)
-   - users/$uid/best/$g      (records ; plafond 1 000 000, un record ne baisse jamais)
    - locks/$gid              (bouton « Bloquer » du panel admin)
    - xpBoost/games/$g        (boost d'XP par jeu)
-et "best/obbyte" est ajouté, juste après "best/zonerouge", à :
-   - users/.indexOn          (pour le classement)
+   - users/$uid/best/$g et users/.indexOn : ne servent plus (les records en points sont remplacés par des temps).
+     Laissés en place pour les onglets restés ouverts sur l'ancienne version ; ils peuvent être retirés plus tard.
 
-Pour le futur mode en ligne, il faudra aussi ajouter « obbyte » dans les 4 règles des salons
-(jeuxRooms, jeuxList, jeuxAdmin, jeuxSaves : voir firebase-regles-salons.txt).
+2) EN LIGNE (de 2 à 4)
+« obbyte » est ajouté juste après « zonerouge » dans les 4 règles des salons :
+   - jeuxRooms/$code/g, jeuxList/$code/g, jeuxAdmin/$code/g et jeuxSaves/$jeu/$groupe  (voir firebase-regles-salons.txt)
+
+3) CLASSEMENT DES TEMPS : nouveau bloc à la racine de "rules", juste avant "jeuxRooms"
+speed/<jeu>/<version>/<uid> = { t : temps en millisecondes, ts : heure du serveur }
+   - <version> = nombre d'étapes du parcours (« 20 »), voir obbyte/version.js. Des étapes en plus = une autre version,
+     donc un classement vide. Le premier admin qui ouvre le site efface les anciennes versions.
+   - un joueur n'écrit que SON temps, et seulement s'il est meilleur que le précédent ; il ne peut pas l'effacer ;
+   - minimum 2 min 30 (150000) : le parcours fait plus de 1 250 m à 8,4 m/s, c'est impossible en moins ;
+   - un admin peut retirer un temps (🗑 dans le classement du site) ou effacer une version entière.
+
+"speed": {
+  "$jeu": {
+    ".read": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    "$v": {
+      ".read": "auth != null && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+      ".indexOn": ["t"],
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid && newData.exists() && (!root.child('banned').child(auth.uid).exists() || root.child('banned').child(auth.uid).child('until').val() < now)",
+        ".validate": "$jeu === 'obbyte' && $v.matches(/^[0-9]{1,3}(r[0-9]{1,2})?$/) && newData.hasChildren(['t','ts'])",
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 150000 && newData.val() <= 86400000 && (!data.exists() || newData.val() < data.val())"
+        },
+        "ts": {
+          ".validate": "newData.val() === now"
+        },
+        "$other": {
+          ".validate": "false"
+        }
+      }
+    }
+  }
+}
