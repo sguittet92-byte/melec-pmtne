@@ -935,6 +935,7 @@ function newDay(){return{rev:0,cost:0,cust:0,served:0,angry:0,expensive:0,missin
 function nid(){return G.nid++}
 function fixState(s){const oldEco=s.eco2===undefined;const d=newState();for(const k in d)if(s[k]===undefined)s[k]=d[k];
  s.furn=s.furn.filter(f=>FURN[f.k]);s.furn.forEach(f=>{const D=FURN[f.k];f.s=(f.s||[]).slice(0,D.sl.length);while(f.s.length<D.sl.length)f.s.push({p:null,n:0});f.s.forEach(x=>{if(!PR[x.p]){x.p=null;x.n=0}x.n=Math.max(0,Math.min(x.n|0,999))})});
+ if(s.bk){s.boxes=s.boxes.concat(bxOpen(s.bk,false,()=>s.nid++).map(bxObj));delete s.bk}s.deliv=dlOpen(s.deliv);
  s.boxes=s.boxes.filter(b=>PR[b.p]);s.deliv=s.deliv.filter(d=>d.items&&d.items.length);PRODUCTS.forEach(p=>{if(!s.mkt[p.id])s.mkt[p.id]=p.mk;if(!s.prices[p.id])s.prices[p.id]=Math.round(p.mk/5)*5||p.mk});
  if(oldEco){for(const k in s.mkt)s.mkt[k]=PR[k]?PR[k].mk:s.mkt[k];for(const k in s.prices)s.prices[k]=Math.round(s.prices[k]*1.3/5)*5}return s}
 const mkt=pid=>G.mkt[pid]||PR[pid].mk,price=pid=>G.prices[pid]||mkt(pid);
@@ -997,7 +998,7 @@ function stockOf(pid){let n=0;G.furn.forEach(f=>f.s.forEach(s=>{if(s.p===pid)n+=
 function reserveOf(pid){let n=0;G.boxes.forEach(b=>{if(b.p===pid)n+=b.n});if(PL.hold&&PL.hold.b&&PL.hold.b.p===pid)n+=PL.hold.b.n;G.deliv.forEach(d=>d.items.forEach(x=>{if(x===pid)n+=PR[pid].box}));return n}
 
 /* ---------- cartons ---------- */
-function spawnBox(b){makeCarton(b);placeBoxObj(b)}
+function spawnBox(b){makeCarton(b);if(b.y>CARD.h*6)b.obj.body.castShadow=false;placeBoxObj(b)}
 function placeBoxObj(b){const o=b.obj;if(o.parent!==S){S.add(o)}o.position.set(b.x,b.y,b.z);o.rotation.set(0,b.ry||0,0);shadowsDirty()}
 function boxAABB(b){if(!b.bb||b.bb.x!==b.x||b.bb.y!==b.y||b.bb.z!==b.z)b.bb={x:b.x,y:b.y,z:b.z,min:new THREE.Vector3(b.x-.3,b.y,b.z-.3),max:new THREE.Vector3(b.x+.3,b.y+CARD.h+.02,b.z+.3)};return b.bb}
 function holdBox(b){G.boxes=G.boxes.filter(x=>x!==b);NAVB=null;PL.hold={type:"box",b};const o=b.obj;S.remove(o);cam.add(o);o.position.set(.25,-.38,-.78);o.rotation.set(.42,-.2,0);o.scale.setScalar(.62);o.traverse(m=>{if(m.isMesh){m.castShadow=false}});cartonVis(b);
@@ -1014,7 +1015,16 @@ function boxCost(pid){const p=PR[pid];return Math.round(mkt(pid)*.4*p.box/5)*5||
 function order(list){const cost=list.reduce((a,p)=>a+boxCost(p),0);if(!list.length)return false;if(cost>G.money){toast("💸 Pas assez d'argent !","bad");sfx("bad");return false}
  G.money-=cost;G.D.cost+=cost;G.st.orders++;G.deliv.push({items:list.slice(),t:(G.upg&&G.upg.express?4:12)+(van?6:0)});sfx("buy");toast("🚚 Commande passée : "+list.length+" carton"+(list.length>1?"s":"")+" ("+fmt(cost)+"). Livraison devant le magasin dans ~15 s.","good");save();return true}
 const DSP=[];for(let j=0;j<3;j++)for(let i=0;i<5;i++)DSP.push([DELIV.x0+.4+i*.62,DELIV.z0+.35+j*.55]);
-function freeSpot(){for(let L=0;L<14;L++)for(const [x,z] of DSP){const top=G.boxes.filter(b=>Math.abs(b.x-x)<.3&&Math.abs(b.z-z)<.3);const y=top.length?Math.max(...top.map(b=>b.y+CARD.h)):0;if(y<=L*CARD.h+.01)return[x,y,z]}return[DELIV.x0+rnd(0,3),0,DELIV.z1+.3]}
+/* emplacement de livraison : toujours la pile la plus basse, sans limite de hauteur */
+function freeSpot(){const T=DSP.map(()=>0);for(const b of G.boxes)DSP.forEach((d,i)=>{if(Math.abs(b.x-d[0])<.3&&Math.abs(b.z-d[1])<.3)T[i]=Math.max(T[i],b.y+CARD.h)});let k=0;T.forEach((y,i)=>{if(y<T[k]-.01)k=i});return[DSP[k][0],r2(T[k]),DSP[k][1],((k*7)%5-2)*.04]}
+/* grosses piles compressées (sauvegarde + en ligne) : [produit, unités, x, z, angle, [étages]] au lieu d'une ligne par carton.
+   L = liste de [u,p,n,ouvert,x,y,z,ry] ; en ligne on garde aussi le numéro u de chaque carton. */
+function bxPack(L,wu){const m={},b=[],k=[];for(const a of L){const lv=Math.round(a[5]/CARD.h);if(a[3]||Math.abs(a[5]-lv*CARD.h)>.012){b.push(a);continue}const q=a[1]+"|"+a[2]+"|"+a[4]+"|"+a[6]+"|"+a[7];(m[q]=m[q]||[]).push([a,lv])}
+ for(const q in m){const g=m[q],a=g[0][0];if(g.length<3)g.forEach(x=>b.push(x[0]));else{const l=[];g.forEach(x=>{if(wu)l.push(x[0][0]);l.push(x[1])});k.push([a[1],a[2],a[4],a[6],a[7],l])}}return{b,k}}
+function bxOpen(k,wu,nu){const L=[];for(const g of k||[])for(let i=0;i<g[5].length;i+=wu?2:1)L.push([wu?g[5][i]:nu(),g[0],g[1],0,g[2],r2(g[5][i+(wu?1:0)]*CARD.h),g[3],g[4]]);return L}
+const BXBIG=60;/* en dessous, l'ancien format est gardé tel quel */
+function dlPack(D){return D.map(d=>{if(!d.items||d.items.length<=BXBIG)return d;const q=[];for(const p of d.items){const l=q[q.length-1];if(l&&l[0]===p)l[1]++;else q.push([p,1])}return{q,t:d.t}})}
+function dlOpen(D){return(D||[]).map(d=>{if(!d.q)return d;const items=[];d.q.forEach(([p,n])=>{for(let i=0;i<n;i++)items.push(p)});return{items,t:d.t}})}
 let vanObj=null;
 function makeVan(){const g=new THREE.Group();
  const paint=MAT(0xf8fafc,{roughness:.32,metalness:.15}),red=MAT(0xe11d48,{roughness:.35,metalness:.1}),dark=MAT(0x1f2937,{roughness:.6}),trim=MAT(0x0b1220,{roughness:.5}),
@@ -1066,7 +1076,8 @@ function makeVan(){const g=new THREE.Group();
 function updDeliv(dt){for(const d of G.deliv)d.t-=dt;
  if(!van){const d=G.deliv.find(d=>d.t<=0);if(d){G.deliv=G.deliv.filter(x=>x!==d);van={items:d.items,x:-34,st:"in",t:0,drop:0};if(!vanObj)vanObj=makeVan();vanObj.visible=true;sfx("truck")}}
  if(van){const o=vanObj;if(van.st==="in"){van.x+=dt*14*Math.min(1,Math.max(.25,(2-van.x)/10));if(van.x>=1.9){van.x=1.9;van.st="drop";van.t=.8;sfx("horn")}}
-  else if(van.st==="drop"){van.t-=dt;if(van.t<=0){van.t=.22;if(van.drop<van.items.length){const p=van.items[van.drop++],[x,y,z]=freeSpot();const b={u:nid(),p,n:PR[p].box,open:false,x,y,z,ry:rnd(-.15,.15)};G.boxes.push(b);spawnBox(b);fxFromVan(b)}
+  else if(van.st==="drop"){van.t-=dt;/* grosse commande : déchargée en ~8 s au maximum, plusieurs cartons à la fois */
+   const N=van.items.length,st=Math.min(.22,8/N),fx=Math.max(1,Math.round(.12/st));let lim=20;while(van.t<=0&&van.st==="drop"&&lim-->0){van.t+=st;if(van.drop<N){const p=van.items[van.drop++],[x,y,z,ry]=freeSpot();const b={u:nid(),p,n:PR[p].box,open:false,x,y,z,ry};G.boxes.push(b);spawnBox(b);if(van.drop%fx===0)fxFromVan(b)}
    else{van.st="out";toast("📦 Livraison arrivée devant le magasin !","good");save()}}}
   else{van.x+=dt*16;if(van.x>36){van=null;o.visible=false}}
   if(van&&o){o.position.set(van.x,0,11.6);o.rotation.y=0}}}
@@ -1310,16 +1321,16 @@ const PCT=[["order","🛒 Produits"],["furn","🛠️ Meubles"],["lic","📜 Lic
 function openPC(t){if(t)pcTab=t;openMod("pcMod","pc");renderPC()}
 /* panier : appui court = 1 carton, appui long sur + ou − = de plus en plus vite.
    Pendant l'appui on ne change que les chiffres (la page n'est pas reconstruite), puis tout est redessiné au relâchement. */
-const CARTMAX=100,HOLD={k:null,d:0,id:-1,to:0,iv:0,t:0,rep:false,skip:0};
+const CARTMAX=2000,/* seulement pour ne pas planter le navigateur */HOLD={k:null,d:0,id:-1,to:0,iv:0,t:0,rep:false,skip:0};
 function cartAdd(k,d){const q=cart[k]||0,room=CARTMAX-cartList().length,n=d>0?q+Math.min(d,Math.max(0,room)):Math.max(0,q+d);
- if(n===q){if(d>0)toast("🛒 Maximum "+CARTMAX+" cartons par commande.","bad");return false}if(n)cart[k]=n;else delete cart[k];return true}
+ if(n===q){if(d>0)toast("🛒 2 000 cartons d'un coup, c'est le maximum avant que le jeu plante !","bad");return false}if(n)cart[k]=n;else delete cart[k];return true}
 function cartLine(p){return'<div class="cl"><span class="e">'+PR[p].e+'</span><span class="n">'+PR[p].n+'<br><small class="muted">'+cart[p]+' × '+fmt(boxCost(p))+'</small></span><button class="btn xs" style="background:#e2e8f0;color:#0f172a" data-m="'+p+'">−</button></div>'}
 function cartLive(k){const B=$("pcBody"),q=cart[k]||0,a=B.querySelector('[data-a="'+k+'"]');if(a)a.parentNode.querySelector("b").textContent=q;
  const C=B.querySelector(".cart");if(C){const l=C.querySelector('[data-m="'+k+'"]');if(l)l.parentNode.querySelector("small").textContent=q+" × "+fmt(boxCost(k));else if(q){const m=C.querySelector("p.muted");if(m)m.remove();C.insertAdjacentHTML("beforeend",cartLine(k))}}
  const tot=cartList().reduce((s,p)=>s+boxCost(p),0),T=B.querySelector(".ctot .t span:last-child"),o=$("ordB");if(T)T.textContent=fmt(tot);if(o)o.disabled=!tot||tot>G.money}
 function holdStop(){clearTimeout(HOLD.to);clearInterval(HOLD.iv);HOLD.to=HOLD.iv=0}
 function holdEnd(){if(HOLD.k===null)return;holdStop();HOLD.k=null;HOLD.id=-1;if(HOLD.rep){HOLD.rep=false;HOLD.skip=performance.now()+80;setTimeout(()=>{if(HOLD.k===null&&pcTab==="order")renderPC()},90)}}
-function holdTick(){if(HOLD.k===null||UI!=="pc"||pcTab!=="order"||!G){holdEnd();return}const s=(performance.now()-HOLD.t)/1000,n=s<.7?1:s<1.4?2:4;HOLD.rep=true;
+function holdTick(){if(HOLD.k===null||UI!=="pc"||pcTab!=="order"||!G){holdEnd();return}const s=(performance.now()-HOLD.t)/1000,n=s<.7?1:s<1.4?2:s<2.4?4:10;HOLD.rep=true;
  if(!cartAdd(HOLD.k,HOLD.d*n)){holdStop();return}cartLive(HOLD.k);sfx("click")}
 $("pcBody").addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("[data-a],[data-m]");if(!b||HOLD.k!==null||e.button>0)return;HOLD.k=b.dataset.a||b.dataset.m;HOLD.d=b.dataset.a?1:-1;HOLD.id=e.pointerId;HOLD.rep=false;
  HOLD.to=setTimeout(()=>{HOLD.t=performance.now();HOLD.iv=setInterval(holdTick,50);holdTick()},320)});
@@ -1629,7 +1640,9 @@ function serial(){const s={};for(const k in G){if(k==="furn"||k==="boxes"||k==="
  if(H&&H.type==="furn"){if(H.isNew)o.money+=FURN[H.f.k].price;else{const f=fc(H.f);Object.assign(f,H.orig);o.furn.push(f)}}
  const back=[];custs.forEach(c=>{c.basket.forEach(b=>back.push({p:b.p,n:b.n}));if(c.uit&&c.ugot)back.push({p:c.uit,n:1})});BELTI.forEach(b=>back.push({p:b.p,n:1}));
  for(const it of back){let n=it.n;for(const f of o.furn)f.s.forEach((sl,i)=>{if(n>0&&(sl.p===it.p||(!sl.p&&FURN[f.k].t===PR[it.p].t))){const k=Math.min(n,slotCap(f,i,it.p)-(sl.p===it.p?sl.n:0));if(k>0){sl.p=it.p;sl.n=(sl.p===it.p?sl.n:0)+k;n-=k}}})}
- o.p={x:PL.x,z:PL.z,yaw:PL.yaw};return o}
+ o.p={x:PL.x,z:PL.z,yaw:PL.yaw};o.deliv=dlPack(o.deliv);
+ if(o.boxes.length>BXBIG){const k=bxPack(o.boxes.map(b=>[b.u,b.p,b.n,b.open?1:0,b.x,b.y,b.z,b.ry]),false);o.bk=k.k;o.boxes=k.b.map(bxObj)}return o}
+function bxObj(a){return{u:a[0],p:a[1],n:a[2],open:!!a[3],x:a[4],y:a[5],z:a[6],ry:a[7]}}
 
 /* ---- SCORE DU CLASSEMENT (points) : argent encaissé + clients + articles + jours + niveaux + réputation ---- */
 const PTS_RULES=[["💶","1 pt par € encaissé",G=>Math.floor(G.st.revenue/100)],["🧾","15 pts par client encaissé",G=>G.st.served*15],["📦","2 pts par article vendu",G=>G.st.sold*2],
@@ -2050,7 +2063,7 @@ function othMap(){const o={};for(const u in NET.GS){if(NET.GS[u].st)o[u]=NET.GS[
 
 /* ---------- HÔTE : diffusion de l'état ---------- */
 function snapS(){const o={};for(const k in G){if(k==="furn"||k==="boxes"||k==="ending"||k==="D"||k==="clock"||k==="money")continue;o[k]=G[k]}
- o.furn=G.furn.map(f=>({id:f.id,k:f.k,x:r2(f.x),z:r2(f.z),r:f.r,s:f.s.map(x=>[x.p||0,x.n])}));o.boxes=G.boxes.map(b=>[b.u,b.p,b.n,b.open?1:0,r2(b.x),r2(b.y),r2(b.z),r2(b.ry||0)]);return o}
+ o.furn=G.furn.map(f=>({id:f.id,k:f.k,x:r2(f.x),z:r2(f.z),r:f.r,s:f.s.map(x=>[x.p||0,x.n])}));o.boxes=G.boxes.map(b=>[b.u,b.p,b.n,b.open?1:0,r2(b.x),r2(b.y),r2(b.z),r2(b.ry||0)]);o.deliv=dlPack(o.deliv||[]);if(o.boxes.length>BXBIG){const k=bxPack(o.boxes,true);o.boxes=k.b;o.bk=k.k}return o}
 function hostPushS(force){if(!NET.peer&&!force)return;let s;try{s=JSON.stringify(snapS())}catch(e){return}if(s===NET.lastS&&!force)return;NET.lastS=s;MK("s").set(JSON.stringify({go:1,t:Date.now(),s:JSON.parse(s)})).catch(()=>{})}
 function hb(H){return H&&H.type==="box"?{u:H.b.u,p:H.b.p,n:H.b.n,o:H.b.open?1:0}:null}
 function snapD(){const Q0=QUEUE[0];
@@ -2093,7 +2106,7 @@ function execAct(a){const who=NET.peerName||"Ton coéquipier";
  case"take":{const f=findF(a.f);if(!f||!P2.hold||P2.hold.type!=="box")return;asP2(()=>takeItem(f,a.i));break}
  case"drop":{if(!P2.hold||P2.hold.type!=="box")return;const x=a.x,z=a.z;if(blocked(x,z,.22))return;asP2(()=>dropBox(x,z));break}
  case"trash":{const H=P2.hold;if(!H||H.type!=="box")return;const o=H.b.obj;if(o&&o.parent)o.parent.remove(o);P2.hold=null;G.st.binned++;break}
- case"order":{if(a.q&&typeof a.q==="object"){a.l=[];for(const p in a.q){const n=a.q[p];if(!PR[p]||!Number.isInteger(n)||n<1||a.l.length+n>300)return;for(let i=0;i<n;i++)a.l.push(p)}if(!a.l.length)return}
+ case"order":{if(a.q&&typeof a.q==="object"){a.l=[];for(const p in a.q){const n=a.q[p];if(!PR[p]||!Number.isInteger(n)||n<1||a.l.length+n>CARTMAX)return;for(let i=0;i<n;i++)a.l.push(p)}if(!a.l.length)return}
    if(Array.isArray(a.l)&&a.l.every(p=>PR[p])){NET.swap=1;try{if(order(a.l))hostEv({toast:"🚚 "+who+" a passé une commande ("+a.l.length+" carton"+(a.l.length>1?"s":"")+")."})}finally{NET.swap=0}}break}
  case"price":{if(PR[a.p]&&a.v>0&&a.v<100000){G.prices[a.p]=Math.round(a.v);G.furn.forEach(updLabels)}break}
  case"fnew":{const D=FURN[a.k];if(!D)return;if(G.lvl<D.lv){hEv("🔒 Niveau "+D.lv+" requis","bad");return}if(G.money<D.price){hEv("💸 Pas assez d'argent","bad");return}
@@ -2127,7 +2140,8 @@ function execAct(a){const who=NET.peerName||"Ton coéquipier";
 function guestListen(){const s=MK("s");const sc=s.on("value",v=>{let o=null;try{o=JSON.parse(v.val()||"null")}catch(e){}if(o&&o.go)guestS(o.s)});NET.offs.push(()=>s.off("value",sc));
  const d=MK("d");const dc=d.on("value",v=>{try{NET.lastD=JSON.parse(v.val()||"null")}catch(e){}if(NET.lastD&&G)guestD(NET.lastD)});NET.offs.push(()=>d.off("value",dc));
  const l=MK("l");const la=l.on("child_added",v=>{try{NET.looks[v.key]=JSON.parse(v.val())}catch(e){}}),lr=l.on("child_removed",v=>{delete NET.looks[v.key]});NET.offs.push(()=>{l.off("child_added",la);l.off("child_removed",lr)})}
-function guestS(s){if(!G||!NET.started){NET.started=true;lobbyHide();const st=JSON.parse(JSON.stringify(s));st.furn=s.furn.map(f=>({id:f.id,k:f.k,x:f.x,z:f.z,r:f.r,s:f.s.map(x=>({p:x[0]||null,n:x[1]}))}));
+function guestS(s){if(s.bk){s.boxes=s.boxes.concat(bxOpen(s.bk,true));delete s.bk}s.deliv=dlOpen(s.deliv);
+ if(!G||!NET.started){NET.started=true;lobbyHide();const st=JSON.parse(JSON.stringify(s));st.furn=s.furn.map(f=>({id:f.id,k:f.k,x:f.x,z:f.z,r:f.r,s:f.s.map(x=>({p:x[0]||null,n:x[1]}))}));
   st.boxes=s.boxes.map(b=>({u:b[0],p:b[1],n:b[2],open:!!b[3],x:b[4],y:b[5],z:b[6],ry:b[7]}));st.p={x:4.4+Math.random()*.6,z:3.2,yaw:-Math.PI/2};start(st);toast("🤝 Tu as rejoint le magasin de "+(NET.hostName||"ton ami")+" !","good");setTimeout(guestGoal,300);setTimeout(lockPointer,150);return}
  /* mise à jour incrémentale */
  const keep={money:G.money,clock:G.clock,D:G.D};if(UI==="price"&&PZ&&s.prices){s=Object.assign({},s,{prices:Object.assign({},s.prices,{[PZ]:G.prices[PZ]})})}for(const k in s){if(k==="furn"||k==="boxes")continue;G[k]=s[k]}Object.assign(G,keep);
@@ -2141,7 +2155,7 @@ function guestS(s){if(!G||!NET.started){NET.started=true;lobbyHide();const st=JS
   if(Math.abs(f.x-sf.x)>.01||Math.abs(f.z-sf.z)>.01||f.r!==sf.r){f.x=sf.x;f.z=sf.z;f.r=sf.r;furnSpawn(f);f.s.forEach(x=>{if(x.p)dirty[x.p]=1});NAVB=null}
   sf.s.forEach((x,i)=>{const sl=f.s[i];if(!sl)return;const p=x[0]||null;if(sl.p!==p||sl.n!==x[1]){if(sl.p)dirty[sl.p]=1;if(p)dirty[p]=1;const lab=sl.p!==p;sl.p=p;sl.n=x[1];if(lab)updLabels(f)}})}
  G.furn.slice().forEach(f=>{if(!seen[f.id]&&!(gfm&&gfm.id===f.id)){f.s.forEach(x=>{if(x.p)dirty[x.p]=1});S.remove(f.obj);disposeObj(f.obj);G.furn=G.furn.filter(x=>x!==f);NAVB=null}});
- const bs={};for(const a of s.boxes){bs[a[0]]=1;let b=G.boxes.find(x=>x.u===a[0]);const nb={u:a[0],p:a[1],n:a[2],open:!!a[3],x:a[4],y:a[5],z:a[6],ry:a[7]};
+ const bs={},bu=new Map(G.boxes.map(x=>[x.u,x]));for(const a of s.boxes){bs[a[0]]=1;let b=bu.get(a[0]);const nb={u:a[0],p:a[1],n:a[2],open:!!a[3],x:a[4],y:a[5],z:a[6],ry:a[7]};
   if(!b){if(PL.hold&&PL.hold.b&&PL.hold.b.u===nb.u)continue;b=nb;spawnBox(b);G.boxes.push(b);NAVB=null;continue}
   const mv=b.x!==nb.x||b.y!==nb.y||b.z!==nb.z||b.ry!==nb.ry,ch=b.n!==nb.n||b.open!==nb.open||b.p!==nb.p;Object.assign(b,nb);if(mv)placeBoxObj(b);if(ch)cartonVis(b)}
  G.boxes.slice().forEach(b=>{if(!bs[b.u]){if(b.obj){S.remove(b.obj);disposeObj(b.obj)}G.boxes=G.boxes.filter(x=>x!==b);NAVB=null}});
