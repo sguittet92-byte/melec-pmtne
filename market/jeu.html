@@ -3499,4 +3499,192 @@ function othersFx(dt,t){if(!NET.on||!NET.started||!G)return;const keep=CUR,ids=p
 {const _ft=fxTick;fxTick=function(dt,t){_ft(dt,t);try{othersFx(dt,t)}catch(e){console.error(e)}}}
 {const css=document.createElement("style");css.textContent=".cl-pl{flex-wrap:wrap}.cl-p{min-width:96px}.cl-p small b{color:#fff}";document.head.appendChild(css)}
 </script>
+<script>
+/* =====================================================================
+   PANEL ADMIN DU JEU (touche ²) : onglet Argent + onglet Trolls
+   - visible seulement si admin/<uid> === true dans Firebase ;
+   - hôte / solo : la commande est exécutée tout de suite ;
+   - admin INVITÉ : la commande passe par rooms/<code>/cfg (nombres de 0 à 300).
+     Les règles Firebase n'y laissent écrire que l'hôte ou un vrai admin : un
+     tricheur ne peut donc pas se faire passer pour un admin. L'hôte exécute ;
+   - les trolls partent à tout le monde dans l'état envoyé par l'hôte (d.tr) ;
+   - tout est pour rire : ni argent, ni réputation, ni stock, ni clients perdus.
+   ===================================================================== */
+const TRL={adm:false,tab:"money",vic:"*",q:[],sid:Math.floor(Math.random()*1e6),seen:{},cd:{},n:-1,ready:false,busy:0,sig:"",gv:0,gvS:undefined,mine:0,pend:[],safe:null,disco:null,rains:[],decT:0,splT:0,slipT:0,smk:[]};
+const TRK=["","rocket","lake","rand","disco","banana","poop","money"];
+const TRCD={rocket:4,lake:3,rand:3,disco:18,banana:9,poop:9,money:.4};
+const TRMAX=1000000;/* € au maximum en une fois */
+const trNow=()=>performance.now()/1000;
+const trNet=()=>typeof NET!=="undefined"&&NET.on;
+/* identifiant de joueur → nombre (1 à 89999), pour passer dans cfg */
+function trHash(u){let h=2166136261;for(const c of String(u)){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return 1+(h>>>0)%89999}
+const trMe=()=>trNet()?trHash(NET.uid):1;
+
+/* ---------- suis-je admin ? (suivi en direct) ---------- */
+(function(){let ref=null;
+ const go=()=>{if(ref)return;const M=MELN();let u=null,db=null;try{u=M&&M.user&&M.user();db=M&&M.db&&M.db()}catch(e){}if(!u||!db)return;
+  ref=db.ref("admin/"+u.uid);const set=v=>{TRL.adm=v;trKeys();if(!v&&UI==="adm")trClose()};const cb=ref.on("value",s=>set(s.val()===true),()=>set(false));
+  addEventListener("pagehide",()=>{try{ref.off("value",cb)}catch(e){}})};
+ go();const iv=setInterval(()=>{if(ref){clearInterval(iv);return}go()},2000)})();
+function trKeys(){const k=$("keys");if(!k)return;let s=$("trKey");if(TRL.adm&&!s){s=document.createElement("span");s.id="trKey";s.innerHTML=" · <kbd>²</kbd> admin";k.appendChild(s)}else if(!TRL.adm&&s)s.remove()}
+
+/* ---------- envoi d'une commande ---------- */
+function trSend(k,vic,eur){if(!TRL.adm||!G)return;const now=trNow();
+ if((TRL.cd[k]||0)>now){toast("⏳ Attends encore "+Math.ceil(TRL.cd[k]-now)+" s.");return}
+ const v=vic==="*"?0:vic==="me"?trMe():trHash(vic);
+ if(!isGuest()){TRL.cd[k]=now+TRCD[k];trExec(k,v,trMe(),eur,true);trDone(k,eur);return}
+ /* invité admin : on attend d'avoir lu cfg, et une seule commande à la fois */
+ if(!TRL.ready||TRL.busy>now){toast("⏳ Une seconde…");return}
+ TRL.busy=now+5;const n=(TRL.n+1)%300,me=trMe(),e=eur|0;if(k==="money")TRL.mine+=e*100;
+ const fail=()=>{TRL.busy=0;if(k==="money")TRL.mine=Math.max(0,TRL.mine-e*100);toast("⚠️ Firebase a refusé la commande admin.","bad")};
+ try{NET.room.child("cfg").update({mkn:n,mkk:TRK.indexOf(k),mkt:Math.floor(v/300),mku:v%300,mkf:Math.floor(me/300),mkg:me%300,mkx:Math.floor(e/90000),mky:Math.floor(e/300)%300,mkz:e%300})
+  .then(()=>{TRL.busy=0;TRL.cd[k]=trNow()+TRCD[k];trDone(k,eur)},fail)}catch(x){fail()}}
+function trDone(k,eur){if(k==="money"){sfx("cash");toast("💸 +"+fmt(eur*100),"good")}else toast("😈 C'est parti !","good")}
+/* cfg : l'hôte écoute les commandes, l'admin invité suit le numéro de la dernière */
+if(trNet()){const c=NET.room.child("cfg");const cb=c.on("value",s=>{const v=s.val()||{},n=Number.isInteger(v.mkn)?v.mkn:-1;
+   if(!TRL.ready){TRL.ready=true;TRL.n=n;return}
+   if(n===TRL.n)return;TRL.n=n;if(!NET.host||!NET.started||!G||n<0)return;
+   const g=x=>{x=v[x];return Number.isInteger(x)&&x>=0&&x<300?x:0};
+   trExec(TRK[g("mkk")],g("mkt")*300+g("mku"),g("mkf")*300+g("mkg"),g("mkx")*90000+g("mky")*300+g("mkz"),false)},()=>{});
+ NET.offs.push(()=>c.off("value",cb))}
+
+/* ---------- exécution (hôte / solo) ---------- */
+function trExec(k,v,by,eur,own){if(!k||!G)return;
+ if(k==="money"){const c=Math.min(TRMAX,Math.max(0,Math.floor(+eur||0)))*100;if(!c)return;G.money+=c;
+  /* discret : pas de « +X € » à l'écran chez les autres, seul le total monte */
+  if(!own&&lastMoney!==null)lastMoney+=c;TRL.gv+=c;save(true);return}
+ const e={i:++TRL.sid,k,v,by,s:1+Math.floor(Math.random()*999999),ts:performance.now()};
+ if(isHostNet()){TRL.q.push(e);if(TRL.q.length>8)TRL.q.shift()}trPlay(e)}
+{const _sd=snapD;snapD=function(){const d=_sd.apply(this,arguments);if(d){const now=performance.now();TRL.q=TRL.q.filter(e=>now-e.ts<4000);if(TRL.q.length)d.tr=TRL.q.map(e=>[e.i,TRK.indexOf(e.k),e.v,e.by,e.s]);if(TRL.gv)d.gv=TRL.gv}return d}}
+{const _gd=guestD;guestD=function(d){_gd(d);if(!d||!G)return;
+ const gv=+d.gv||0;if(TRL.gvS!==undefined&&gv>TRL.gvS){const c=gv-TRL.gvS;if(TRL.mine>0)TRL.mine=Math.max(0,TRL.mine-c);else if(lastMoney!==null)lastMoney+=c}TRL.gvS=gv;
+ if(Array.isArray(d.tr))for(const a of d.tr){if(!Array.isArray(a)||TRL.seen[a[0]])continue;TRL.seen[a[0]]=1;if(!a.every(x=>isFinite(+x)))continue;trPlay({i:a[0],k:TRK[a[1]|0],v:+a[2],by:+a[3],s:a[4]|0})}}}
+
+/* ---------- réception d'un troll (chez tout le monde) ---------- */
+function trPlay(e){if(!G)return;
+ if(e.k==="disco"){trDisco();return}
+ if(e.k==="banana"||e.k==="poop"){trRain(e.k,e.s);return}
+ if(e.k!=="rocket"&&e.k!=="lake"&&e.k!=="rand")return;
+ const me=trMe(),mine=e.v===0?e.by!==me:e.v===me;
+ if(mine)TRL.pend.push({k:e.k,s:e.s,t:0});
+ /* fumée autour des autres victimes */
+ if(trNet())for(const u of peerIds()){const h=trHash(u);if(e.v===0?h!==e.by:h===e.v){const a=avOf(u);if(!a)continue;if(e.k==="rocket")TRL.smk.push({a,t:0});else{trPuff(a.position.x,1,a.position.z,8,0xc084fc);TRL.smk.push({a,t:0,tp:1,x:a.position.x,z:a.position.z})}}}}
+/* on attend que le joueur soit libre (paiement, ordinateur, chute…) pour ne rien casser */
+function trBusy(){return !!(UI||CARRY.ms||FUN.sl||FUN.climb||TRL.safe)}
+function trFree(){if(CARRY.rd){CARRY.refuse=CARRY.rd;riderStep()}if(CARRY.cs)carryDrop();if(CART.on)cartExit();if(PIG.held)releasePigeon();PL.spd=1;W2.hx=W2.hz=0}
+/* point libre le plus proche (jamais coincé dans un mur ou un meuble) */
+function trSpot(x,z,fb){if(!solid(x,z))return{x,z};for(let r=.4;r<=8;r+=.4)for(let i=0;i<14;i++){const a=i/14*6.283,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r;if(!solid(X,Z))return{x:X,z:Z}}return fb||{x:4.3,z:3.95}}
+const TRTP=[[24,12.5,0,"🚗 Au milieu de la route !"],[30,-17,0,"🌳 Au fond du parc !"],[22,-2,3,"🤸 Sur le trampoline !"],[-30,-6,4,"🏊 Dans la piscine !"],[37,4,2,"🚀 Sur la catapulte !"],[-38,-6,6.4,"🛝 En haut du toboggan !"],[-30,-22,4,"🌊 Dans le lac !"]];
+function trVictim(p,dt){
+ if(p.k==="rocket"){if(!p.go){trFree();p.go=1;p.t=0;toast("🚀 Mise à feu… 3… 2… 1…","bad");try{noiz(1,420,"lowpass",.35);tone(70,1,"sawtooth",.05,0,190)}catch(e){}}
+  p.t+=dt;CC.shk=Math.max(CC.shk||0,.12);if(Math.random()<dt*22)trPuff(PL.x,.2,PL.z,1,0xe2e8f0);
+  if(p.t<.9)return false;
+  if(CARRY.ms||CARRY.rd||FUN.sl||FUN.climb)return true;/* un autre gag a pris la main entre-temps */
+  TRL.safe={x:PL.x,z:PL.z,t:0};PL.y=Math.max(PL.y||0,groundAt(PL.x,PL.z,PL.y)+.05);PL.vy=27;trPuff(PL.x,.3,PL.z,14,0xfb923c);floatTxt(PL.x,2,PL.z,"DÉCOLLAGE !","#ea580c",1.2);
+  try{noiz(1.4,1100,"bandpass",.35);tone(140,1.2,"sawtooth",.06,0,900)}catch(e){}return true}
+ trFree();trPuff(PL.x,1,PL.z,10,0xc084fc);const old={x:PL.x,z:PL.z},T=p.k==="lake"?TRTP[6]:TRTP[p.s%TRTP.length];
+ const q=T[2]>4.6?{x:T[0],z:T[1]}:trSpot(T[0],T[1],old);PL.x=q.x;PL.z=q.z;PL.y=T[2];PL.vy=0;TRL.safe={x:old.x,z:old.z,t:0,min:T===TRTP[4]?4.5:.3};/* catapulte : on surveille aussi le 2e vol */W2.carCd=Math.max(W2.carCd,1.2);
+ trPuff(PL.x,1+T[2],PL.z,10,0xc084fc);try{tone(300,.35,"sine",.07,0,1500);tone(1500,.3,"sine",.05,.18,400)}catch(e){}toast("✨ Téléporté ! "+T[3],"bad");return true}
+function trPlayer(dt){const p=TRL.pend[0];
+ if(p){p.w=(p.w||0)+dt;if(p.go||!trBusy()){if(trVictim(p,dt))TRL.pend.shift()}else if(p.w>45)TRL.pend.shift()}
+ /* atterrissage : si on retombe dans un mur ou un meuble, on ressort à côté */
+ const s=TRL.safe;if(s){s.t+=dt;if((s.t>(s.min||.3)&&!CARRY.ms&&PL.y<=groundAt(PL.x,PL.z,PL.y)+.02&&PL.vy<=0)||s.t>14){if(!CARRY.ms){if((PL.y||0)<3.7&&solid(PL.x,PL.z)){const q=trSpot(PL.x,PL.z,s);PL.x=q.x;PL.z=q.z}TRL.safe=null}}}
+ for(let i=TRL.smk.length-1;i>=0;i--){const m=TRL.smk[i],a=m.a;m.t+=dt;
+  if(m.tp){if(Math.hypot(a.position.x-m.x,a.position.z-m.z)>2){trPuff(a.position.x,1+a.position.y,a.position.z,8,0xc084fc);TRL.smk.splice(i,1);continue}if(m.t>4)TRL.smk.splice(i,1);continue}
+  if(Math.random()<dt*(LOW?10:22))trPuff(a.position.x,.15+a.position.y,a.position.z,1,m.t<1.2?0xe2e8f0:0xfb923c);if(m.t>2.8)TRL.smk.splice(i,1)}}
+/* fumée colorée (même système de particules que les émotes) */
+let trPT=null;function trPuff(x,y,z,n,c){if(!trPT)trPT=canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,32,2,32,32,31);r.addColorStop(0,"rgba(255,255,255,.9)");r.addColorStop(.6,"rgba(255,255,255,.4)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,w,h)});
+ for(let i=0;i<n;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:trPT,color:c,transparent:true,depthWrite:false,opacity:.85}));s.position.set(x+rnd(-.3,.3),y+rnd(-.15,.3),z+rnd(-.3,.3));s.scale.setScalar(.25);S.add(s);EP.push({m:s,t:0,d:rnd(.8,1.4),vx:rnd(-.6,.6),vy:rnd(.1,.7),vz:rnd(-.6,.6),g:rnd(.7,1.4)})}}
+
+/* ---------- MODE DISCO : lumières douces (jamais de flash), musique, clients qui dansent ---------- */
+const DCOL=[0xff3b8d,0x3b82f6,0x22e07a,0xa855f7,0xfb923c,0x22d3ee].map(c=>new THREE.Color(c)),_dc=new THREE.Color();let trDT=null;
+function trDisco(){if(TRL.disco){TRL.disco.t=Math.min(TRL.disco.t,1);return}
+ const g=new THREE.Group(),n=LOW?6:12,cz=(IN.z0+IN.z1)/2;const ball=new THREE.Mesh(new THREE.SphereGeometry(.34,20,14),new THREE.MeshBasicMaterial({map:trDT||(trDT=canvasTex(256,128,(c,w,h)=>{c.fillStyle="#334155";c.fillRect(0,0,w,h);const L=["#f8fafc","#cbd5e1","#94a3b8","#e0e7ff","#fbcfe8","#bae6fd"];for(let x=0;x<32;x++)for(let y=0;y<16;y++){c.fillStyle=L[(x*7+y*5+(x*y)%4)%6];c.fillRect(x*8+1,y*8+1,6,6)}}))}));ball.position.set(0,RH-.55,cz);g.add(ball);
+ const rod=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.3,5),new THREE.MeshBasicMaterial({color:0x334155}));rod.position.set(0,RH-.15,cz);g.add(rod);
+ const cg=new THREE.CircleGeometry(.55,18),sp=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:DCOL[i%6],transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));m.rotation.x=-Math.PI/2;m.position.y=.02+i*.0006;g.add(m);sp.push(m)}
+ S.add(g);TRL.disco={t:0,d:16,g,ball,sp,cz,beat:-1,ds:[]};toast("🪩 MODE DISCO !!","good")}
+function trDiscoEnd(){const D=TRL.disco;if(!D)return;TRL.disco=null;S.remove(D.g);const gs=new Set();D.g.traverse(o=>{if(o.isMesh){gs.add(o.geometry);o.material.dispose()}});gs.forEach(x=>x.dispose());
+ for(const x of D.ds){x.P.arms[0].rotation.z=x.z0;x.P.head.rotation.z=0}
+ hemi.color.setHex(0xffffff);lastDL=-1;if(G)dayLight()}
+const DBASS=[55,55,65.4,73.4],DLEAD=[440,523,659,523,587,523,440,392];
+function trDiscoTick(dt,t){const D=TRL.disco;if(!D)return;D.t+=dt;if(D.t>=D.d||!G){const end=!!G;trDiscoEnd();if(end)confetti3(0,2.2,D.cz);return}
+ const k=Math.min(1,D.t,(D.d-D.t)),b=D.t*2,bi=Math.floor(b),fr=b-bi;/* 120 battements par minute */
+ /* couleurs : fondu lent d'une seconde et demie entre deux teintes */
+ const c=D.t/1.5,ci=Math.floor(c);_dc.copy(DCOL[ci%6]).lerp(DCOL[(ci+1)%6],c-ci);lastDL=-1;dayLight();
+ hemi.color.setHex(0xffffff).lerp(_dc,.75*k);sun.color.lerp(_dc,.6*k);sun.intensity*=1-.6*k;hemi.intensity*=1-.4*k;
+ D.ball.rotation.y+=dt*1.4;const wx=(IN.x1-IN.x0)/2-.6,wz=(IN.z1-IN.z0)/2-.6;
+ D.sp.forEach((m,i)=>{const a=D.t*(.5+(i%3)*.18)*(i%2?1:-1)+i*1.05;m.position.x=Math.cos(a)*wx*(.35+.6*((i%4)/3));m.position.z=D.cz+Math.sin(a*1.3)*wz*(.35+.6*((i%5)/4));m.material.opacity=.42*k});
+ if(bi!==D.beat){D.beat=bi;const dist=Math.hypot(PL.x,PL.z-D.cz),v=dist<9?1:dist<34?.35:0;if(v&&SND.music)try{tone(120,.16,"sine",.2*v,0,42);noiz(.04,7000,"highpass",.1*v,.25);if(bi%2)noiz(.1,1900,"bandpass",.16*v);const r=DBASS[(bi>>2)%4];tone(r,.2,"sawtooth",.06*v);tone(r*2,.16,"sawtooth",.05*v,.25);tone(DLEAD[bi%8],.13,"square",.022*v,.12);tone(DLEAD[(bi+3)%8],.13,"square",.018*v,.37)}catch(e){}}
+ if(AC)musicTick(0);
+ /* les clients dansent en faisant leurs courses : c'est seulement visuel */
+ if(UI==="sum")return;const w=b*Math.PI;
+ for(const cu of custList()){if(!cu||!cu.o||cu.rag||cu.car)continue;const P=cu.o.P;if(!P)continue;if(!D.ds.some(x=>x.P===P))D.ds.push({P,z0:P.arms[0].rotation.z});const s=Math.sin(w+P.ph);
+  P.G.rotation.y=s*.45*k;P.head.rotation.z=s*.22*k;if(!(P.cr>.01))P.G.position.y=Math.abs(Math.sin(w+P.ph))*.08*k;
+  if(!P.unl&&!(P.gr>.01)){P.arms[0].rotation.x=-1.6*k+s*1.1*k;P.arms[0].rotation.z=-.5*k;if(!(P.basket&&P.basket.visible)&&!P.bag)P.arms[1].rotation.x=-1.6*k-s*1.1*k}}}
+
+/* ---------- PLUIES : bananes ou cacas ---------- */
+function trRain(k,seed){if(TRL.rains.length>=2)return;const r=rgRand(seed),n=LOW?26:46,L=[],ban=k==="banana";
+ /* même tirage chez tout le monde : la pluie tombe au même endroit pour tous */
+ for(let i=0;i<n;i++){const t0=r()*6,out=r()<.22;let x=0,z=0;for(let j=0;j<4;j++){x=out?IN.x0+r()*(IN.x1-IN.x0):IN.x0+.5+r()*(IN.x1-IN.x0-1);z=out?IN.z1+1+r()*2.6:IN.z0+.5+r()*(IN.z1-IN.z0-1);if(!solid(x,z))break}L.push({t0,x,z,y:out?8:RH-.15,vy:0,a:r()*6.28,w:4+r()*6,st:0})}
+ /* dehors, loin du magasin : quelques-unes tombent aussi sur moi */
+ if(PL.z>9||PL.z<IN.z0-1||Math.abs(PL.x)>9)for(let i=0;i<14;i++)L.push({t0:rnd(0,6),me:1,x:0,z:0,y:8,vy:0,a:rnd(0,6.28),w:rnd(4,10),st:0});
+ const geo=ban?new THREE.TorusGeometry(.13,.036,6,10,2.5):new THREE.SphereGeometry(.07,8,6),mat=ban?new THREE.MeshStandardMaterial({color:0xfacc15,roughness:.6,emissive:0x6b5200}):new THREE.MeshStandardMaterial({color:0x7c4a21,roughness:.7});
+ const m=new THREE.InstancedMesh(geo,mat,L.length);m.frustumCulled=false;S.add(m);TRL.rains.push({t:0,ban,L,m,geo,mat});
+ toast(ban?"🍌 ALERTE : pluie de bananes !! Attention où tu marches…":"💩 ALERTE : les pigeons se vengent !!","bad");try{tone(880,.18,"square",.03);tone(660,.18,"square",.03,.2);tone(880,.18,"square",.03,.4)}catch(e){}
+ if(!isGuest()&&!ban)for(const c of custs.slice(0,4))if(c.o&&!c.rag&&!c.car)bubble(c.o,pick(["🤢 Beurk !!","😱 Il pleut quoi, là ?!","☂️ Vite, un parapluie !"]),2.6)}
+const _rO=new THREE.Object3D();
+function trHitMe(P,ban){const y=(PL.y||0);if(CARRY.ms||P.y>y+1.95||P.y<y+.9||Math.hypot(P.x-PL.x,P.z-PL.z)>.38)return false;const now=trNow();if(now<TRL.splT)return false;TRL.splT=now+2.5;
+ if(ban){floatTxt(PL.x-Math.sin(PL.yaw),1.8+y,PL.z-Math.cos(PL.yaw),"BONK !","#ca8a04",1);CC.shk=.25;try{tone(420,.12,"triangle",.08,0,180)}catch(e){}return true}
+ let d=$("pooF");if(!d){d=document.createElement("div");d.id="pooF";document.body.appendChild(d)}d.innerHTML="";for(let i=0;i<4;i++){const b=document.createElement("i");b.style.cssText="left:"+rnd(10,75)+"%;top:"+rnd(10,65)+"%;width:"+rnd(90,180)+"px;height:"+rnd(70,140)+"px;transform:rotate("+rnd(0,360)+"deg)";d.appendChild(b)}
+ d.classList.remove("on");void d.offsetWidth;d.classList.add("on");pigSnd("splat");toast("💩 En pleine tête !","bad");return true}
+function trRainTick(dt){for(let k=TRL.rains.length-1;k>=0;k--){const Q=TRL.rains[k];Q.t+=dt;const end=Q.ban?20:9;
+  if(Q.t>=end||!G){S.remove(Q.m);Q.geo.dispose();Q.mat.dispose();if(Q.m.dispose)Q.m.dispose();TRL.rains.splice(k,1);continue}
+  const fade=Math.min(1,(end-Q.t)/1.2);
+  Q.L.forEach((P,i)=>{let sc=0;
+   if(P.st===0&&Q.t>=P.t0){P.st=1;if(P.me){const a=rnd(0,6.28),r=rnd(0,3);P.x=PL.x+Math.cos(a)*r;P.z=PL.z+Math.sin(a)*r;P.y=8+(PL.y||0)}}
+   if(P.st===1){sc=1;P.vy-=11*dt;P.y+=P.vy*dt;P.a+=P.w*dt;if(trHitMe(P,Q.ban)&&!Q.ban){P.st=3;sc=0}
+    const gy=Math.max(0,groundAt(P.x,P.z,0));if(P.st===1&&P.y<=gy+.04){P.y=gy+.04;if(Q.ban){P.st=2;P.t2=Q.t;P.a=0}else{P.st=3;sc=0;if(!LOW||i%2)addDecal(new THREE.Vector3(P.x,0,P.z),0,0,true)}
+     if(Math.hypot(P.x-PL.x,P.z-PL.z)<7&&trNow()>TRL.decT){TRL.decT=trNow()+.12;try{noiz(.07,Q.ban?1300:800,"lowpass",.16)}catch(e){}}}}
+   else if(P.st===2){sc=fade;
+    /* peau de banane au sol : seuls les joueurs glissent, pas les clients (aucune vente perdue) */
+    if(!UI&&trNow()>TRL.slipT&&moving()&&Math.abs(PL.y||0)<.05&&!CARRY.ms&&!CARRY.cs&&!CARRY.rd&&!myCust()&&!CART.on&&!PL.hold&&!FUN.climb&&!FUN.sl&&Math.hypot(P.x-PL.x,P.z-PL.z)<.4){TRL.slipT=trNow()+3;P.st=3;sc=0;knockMe(PL.x-Math.sin(PL.yaw),PL.z-Math.cos(PL.yaw),"","🍌 ZIIIP ! Tu as glissé sur une banane !");try{tone(900,.3,"sine",.05,0,200)}catch(e){}}}
+   _rO.position.set(P.x,sc?P.y:-9,P.z);_rO.rotation.set(P.st===2?-Math.PI/2:P.a,P.st===2?0:P.a*.7,P.st===2?i:0);_rO.scale.setScalar(sc||.0001);_rO.updateMatrix();Q.m.setMatrixAt(i,_rO.matrix)});
+  Q.m.instanceMatrix.needsUpdate=true}}
+{const _ft=fxTick;fxTick=function(dt,t){_ft(dt,t);try{if(G)trPlayer(dt);trDiscoTick(dt,t);trRainTick(dt);if(UI==="adm")trVics()}catch(e){console.error(e)}}}
+/* nouvelle partie chargée : on range tout */
+{const _st=start;start=function(){trDiscoEnd();TRL.pend.length=0;TRL.safe=null;TRL.smk.length=0;return _st.apply(this,arguments)}}
+
+/* ---------- fenêtre ---------- */
+(function(){const d=document.createElement("div");d.className="mod";d.id="admMod";d.innerHTML='<div class="win"><div class="wh"><span style="font-size:20px">🛡️</span><h2>Panel admin</h2><button class="btn sm" id="trX">✕</button></div>'
+ +'<div class="trT"><button data-t="money">💸 Argent</button><button data-t="troll">😈 Trolls</button></div><div class="wb" id="trB"></div></div>';document.body.appendChild(d);
+ $("trX").onclick=()=>trClose();d.addEventListener("pointerdown",e=>{if(e.target===d)trClose()});
+ d.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TRL.tab=b.dataset.t;trDraw();sfx("click")});
+ const css=document.createElement("style");css.textContent=`#admMod .trT{display:flex;gap:8px;padding:12px 16px 0}#admMod .trT button{flex:1;padding:10px;border-radius:11px;border:1px solid rgba(255,255,255,.14);background:#1f2a3d;color:#cbd5e1;font-weight:800;font-size:14px}
+#admMod .trT button.on{background:linear-gradient(180deg,#7c3aed,#5b21b6);border-color:#a78bfa;color:#fff}
+#admMod h4{font-size:12px;letter-spacing:.06em;color:#93a3b8;margin:14px 0 8px}#admMod h4:first-child{margin-top:0}
+#admMod .trG{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#admMod .trG .btn{padding:13px 8px;font-size:14.5px}#admMod .trG .btn b{display:block;font-size:24px;margin-bottom:4px}
+#admMod .trA{display:flex;gap:8px;margin-top:10px}#admMod .trA input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0b1220;color:#fff;font:700 15px inherit;user-select:text;-webkit-user-select:text}
+#trV{display:flex;flex-wrap:wrap;gap:7px}#trV button{padding:8px 13px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:#1f2a3d;color:#e2e8f0;font-weight:700;font-size:13px}#trV button.on{background:#facc15;border-color:#facc15;color:#1c1917}
+@media(max-width:460px){#admMod .trG{grid-template-columns:repeat(2,1fr)}}`;document.head.appendChild(css)})();
+function trOpen(){if(!TRL.adm||!G||UI)return;TRL.sig="";openMod("admMod","adm");keysReset();trDraw()}
+function trClose(){if(UI!=="adm")return;const a=document.activeElement;if(a&&a.blur)a.blur();closeUI();setTimeout(lockPointer,60)}
+function trGive(v){v=Math.floor(+String(v).replace(/[\s\u00a0\u202f€]/g,"").replace(",","."));if(!(v>=1)){toast("✏️ Tape un montant d'au moins 1 €.","bad");return false}if(v>TRMAX){toast("✋ Maximum "+TRMAX.toLocaleString("fr-FR")+" € à la fois.","bad");return false}trSend("money","me",v);return true}
+function trDraw(){const B=$("trB");$("admMod").querySelectorAll("[data-t]").forEach(b=>b.classList.toggle("on",b.dataset.t===TRL.tab));
+ if(TRL.tab==="money"){B.innerHTML='<h4>AJOUTER À LA CAISSE</h4><div class="trG">'+[100,1000,10000].map(v=>'<button class="btn g" data-g="'+v+'">+'+v.toLocaleString("fr-FR")+' €</button>').join("")+'</div>'
+   +'<div class="trA"><input id="trI" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="Un autre montant en €"><button class="btn c" id="trO">Ajouter</button></div>'
+   +(trNet()?'<p class="muted" style="font-size:12.5px;margin-top:10px">L\'argent est commun au magasin. Tes potes ne reçoivent aucun message.</p>':'');
+  B.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>trGive(b.dataset.g));const I=$("trI"),go=()=>{if(trGive(I.value))I.value=""};$("trO").onclick=go;I.onkeydown=e=>{if(e.key==="Enter"&&!e.repeat)go()};return}
+ const bt=(k,i,n)=>'<button class="btn" data-k="'+k+'"><b>'+i+'</b>'+n+'</button>';
+ B.innerHTML='<h4>QUI ?</h4><div id="trV"></div><h4>SUR LA VICTIME</h4><div class="trG">'+bt("rocket","🚀","Fusée")+bt("lake","🌊","Dans le lac")+bt("rand","🎲","Téléporter au hasard")+'</div><h4>SUR TOUT LE MAGASIN</h4><div class="trG">'+bt("disco","🪩","Mode disco")+bt("banana","🍌","Pluie de bananes")+bt("poop","💩","Pluie de cacas")+'</div>';
+ TRL.sig="";trVics();B.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>trSend(b.dataset.k,TRL.vic))}
+/* liste des victimes, tenue à jour quand quelqu'un arrive ou part */
+function trVics(){const V=$("trV");if(!V)return;const L=[];if(trNet()){const pl=NET.players||{};for(const u in pl)if(u!==NET.uid)L.push([u,(pl[u]||{}).name||"Joueur"])}
+ if(L.length>1)L.unshift(["*","👥 Tous mes potes"]);L.push(["me",L.length?"🙋 Moi":"🙋 Moi (tu joues seul)"]);
+ if(!L.some(x=>x[0]===TRL.vic))TRL.vic=L[0][0];
+ const sig=JSON.stringify([L,TRL.vic]);if(sig===TRL.sig)return;TRL.sig=sig;V.innerHTML="";for(const [id,n] of L){const b=document.createElement("button");b.textContent=n;b.className=id===TRL.vic?"on":"";b.onclick=()=>{TRL.vic=id;trVics()};V.appendChild(b)}}
+/* touche ² (sous Échap sur un clavier français) */
+addEventListener("keydown",e=>{const sq=e.key==="²"||e.code==="Backquote";
+ if(UI==="adm"){if(sq||e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)trClose()}return}
+ if(!sq||e.repeat||e.ctrlKey||e.altKey||e.metaKey||!TRL.adm||!G||UI)return;if(e.target&&e.target.tagName==="INPUT")return;e.preventDefault();e.stopImmediatePropagation();trOpen()},true);
+</script>
 </body></html>
