@@ -57,6 +57,11 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
 #fil{position:absolute;left:14px;bottom:16px;display:grid;gap:5px;justify-items:start;font-size:15px}#fil div{padding:4px 12px;border-left:7px solid #fff;border-radius:9px;background:#2a1633d9;color:#fff;transition:opacity .5s,transform .5s;animation:filE .3s}#fil .part{opacity:0;transform:translateX(-30px)}@keyframes filE{from{transform:translateX(-40px);opacity:0}}
 #ligneFin{position:absolute;left:0;right:0;top:112px;margin:auto;width:min(520px,94vw);padding:12px 22px 16px;border:6px solid var(--jaune);border-radius:26px;background:var(--encre);color:#fff;text-align:center;opacity:0;visibility:hidden}#ligneFin.la{animation:pouv 8s}#ligneFin b{display:block;font:400 52px/1.1 "Lilita One",sans-serif;color:var(--jaune);font-variant-numeric:tabular-nums}#ligneFin em{font-style:normal;color:#5fe0cf}
 #clicCam{position:absolute;left:0;right:0;bottom:7vh;text-align:center;display:none}#clicCam span{padding:5px 14px;border-radius:11px;background:var(--encre);color:#fff;font-size:15px}
+/* manette */
+.manette.joue #jeu{cursor:none}.manette button:focus,.manette input:focus,.manette select:focus,.manette #sl button:focus,.manette #sl input:focus{outline:5px solid #fff!important;outline-offset:2px;box-shadow:0 0 0 9px var(--encre)}.manette .pan button:focus,.manette .pan input:focus,.manette .pan select:focus,.manette #clavier button:focus,.manette #sl button:focus,.manette #sl input:focus{outline-color:var(--rouge)!important;box-shadow:none}
+#note{position:fixed;left:50%;top:84px;z-index:2147482500;max-width:92vw;transform:translate(-50%,-30px);padding:8px 18px;border:3px solid #fff;border-radius:14px;background:var(--encre);color:#fff;text-align:center;opacity:0;visibility:hidden;transition:opacity .2s,transform .2s,visibility .2s;pointer-events:none}#note.la{opacity:1;visibility:visible;transform:translate(-50%,0)}#note.bas{top:auto;bottom:14px}
+#clavier{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:#2a1633b8}#clavier>div{width:min(560px,96vw);padding:16px 20px;border:5px solid var(--encre);border-radius:24px;background:var(--creme)}#cCode{margin-bottom:10px;padding:4px 0;border-radius:14px;background:var(--jaune);font:400 38px/1.2 "Lilita One",sans-serif;letter-spacing:.24em;text-align:center}#cTouches{display:grid;grid-template-columns:repeat(9,1fr);gap:7px}#cTouches button{min-height:42px;padding:0;border-width:3px;border-radius:11px;box-shadow:none}#cBas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}#clavier p{margin:10px 0 0;font-size:14px;text-align:center}
+#mCal{text-align:center}#mPas{margin:10px 0;font:400 28px/1.15 "Lilita One",sans-serif}#mTouches{margin:8px 0}#mTouches .lig{min-height:38px}
 /* roue des émotes */
 #roue{position:absolute;left:50%;top:50%;width:min(620px,94vw);height:min(440px,74vh);transform:translate(-50%,-50%);pointer-events:none}
 #roue button{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;min-height:44px;padding:4px 13px;font-size:18px;white-space:nowrap;pointer-events:auto;transition:none}#roue button i{font:800 13px Nunito,sans-serif;color:#8a4a5a}#roue button i:empty{display:none}
@@ -89,9 +94,9 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
   <div class="jeton" id="gM"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2C6.500 2 3 5.800 3 10.500c0 3 1.500 5 3.500 6.300V20c0 1 .8 2 2 2h7c1.200 0 2-1 2-2v-3.200c2-1.300 3.500-3.300 3.500-6.300C21 5.800 17.500 2 12 2z"/><circle cx="8.500" cy="11" r="2.300" fill="#fff3d9"/><circle cx="15.500" cy="11" r="2.300" fill="#fff3d9"/></svg><span id="hM" aria-label="morts">0</span></div>
   <div id="hD" hidden>Double saut actif</div><div id="entr" hidden>Entraînement : sans score</div>
   <div id="mot" aria-live="polite"></div>
-  <div id="pouvoir"><b>Double saut débloqué !</b>Appuie sur Espace une 2e fois en l'air. Tu vas en avoir besoin : les 5 dernières étapes sont hardcore.</div>
+  <div id="pouvoir"><b>Double saut débloqué !</b>Appuie une 2e fois sur le bouton de saut en l'air. Tu vas en avoir besoin : les 5 dernières étapes sont hardcore.</div>
   <div id="amis" hidden></div><div id="fil" aria-live="polite"></div>
-  <div id="ligneFin">Tu as fini OBBYTE !<b id="lT"></b><em id="lR">Nouveau record personnel. </em>Reste avec tes amis : T pour faire une émote.</div>
+  <div id="ligneFin">Tu as fini OBBYTE !<b id="lT"></b><em id="lR">Nouveau record personnel. </em>Reste avec tes amis : <span id="lE">T</span> pour faire une émote.</div>
   <div id="roue" hidden role="menu" aria-label="Émotes"></div>
   <div id="annonce"><div id="annM"></div><div id="annN"></div><div id="annA"></div></div>
 </div>
@@ -110,6 +115,7 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
   <div class="lig"><label for="oGfx">Graphismes</label><select id="oGfx"><option value="auto">Automatique</option><option value="haut">Beaux</option><option value="bas">Rapides (petit PC)</option></select></div>
   <div class="lig"><label for="oInv">Inverser haut et bas</label><input id="oInv" type="checkbox"></div>
   <div class="lig" id="lCrea"><label for="oCrea">Mode créateur<small>Ouvre toutes les étapes à l'entraînement</small></label><input id="oCrea" type="checkbox"></div><br>
+  <button id="oMan">Manette</button>
   <button class="ret pri">Retour</button></div></section>
 <section class="pan" id="aide" hidden><div><h2>Commandes</h2>
   <div class="lig"><span><kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Se déplacer</span></div>
@@ -120,9 +126,17 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
   <div class="lig"><span><kbd>T</kbd></span><span>Émotes (souris, flèches ou chiffres)</span></div>
   <div class="lig"><span><kbd>R</kbd></span><span>Revenir au checkpoint (compte une mort)</span></div>
   <div class="lig"><span><kbd>P</kbd> ou <kbd>Échap</kbd></span><span>Pause</span></div><br>
+  <button id="aMan">Commandes à la manette</button>
   <button class="ret pri">Retour</button></div></section>
+<section class="pan" id="manette" hidden><div><h2>Manette</h2><div id="mNorm"><p id="mEtat" style="margin:0 0 6px"></p><div id="mTouches"></div>
+  <div class="lig"><label for="mSens">Vitesse de la caméra</label><input id="mSens" type="range" min=".3" max="2.2" step=".1"></div>
+  <div class="lig"><label for="mVib">Vibrations</label><input id="mVib" type="checkbox"></div>
+  <div class="col" style="margin-top:12px"><button id="mConf">Configurer les boutons</button><button id="mDef" hidden>Remettre le réglage d'origine</button><button class="pri" id="mRet">Retour</button></div></div>
+  <div id="mCal" hidden><div id="mNum"></div><div id="mPas"></div><p id="mReste"></p><div class="col"><button id="mPasser">Passer</button><button id="mStop">Annuler</button></div></div></div></section>
 <section class="pan" id="top" hidden><div><h2>Classement speedrun</h2><p id="tVous" style="margin:0 0 12px"></p><div id="tListe" class="top"></div><p style="margin:0 0 14px"><small>Un seul temps par joueur, en solo ou en ligne. Le classement repart de zéro quand de nouvelles étapes arrivent.</small></p><button class="ret pri">Retour</button></div></section>
 <section class="pan" id="fin" hidden><div><h2>Tu as battu OBBYTE !</h2><div id="fBloc"><div id="fT"></div><p>avec <span id="fM"></span> <span id="fR">Nouveau record</span></p><p id="fN">Temps non classé : le jeu a été fermé en cours de route. Pour le classement, il faut finir d'une traite.</p><div id="fTop" class="top"></div></div><p id="fE">Bien joué, mais c'était l'entraînement : lance une vraie partie pour le chrono.</p><div class="col"><button class="pri" id="fRe">Rejouer</button><button id="fMenu">Menu</button></div></div></section>
+<div id="clavier" hidden><div><div id="cCode"></div><div id="cTouches"></div><div id="cBas"><button id="cEff">Effacer</button><button id="cOk" class="pri">Rejoindre</button></div><p id="cAide"></p></div></div>
+<div id="note" role="status"></div>
 <div id="panne" hidden>La 3D ne démarre pas. Active l'accélération graphique dans les réglages du navigateur, puis recharge la page.</div>
 <div id="charge">Chargement…</div>
 <script>/**
@@ -980,7 +994,7 @@ const Son={ac:null,mus:.55,eff:.8,
 const $=i=>document.getElementById(i),DT=1/120;
 /* ---------- sauvegarde (dans ce navigateur) ---------- */
 const lire=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('obbyte_'+k));return v==null?d:v}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem('obbyte_'+k,JSON.stringify(v))}catch(e){}};
-let OPT=Object.assign({sens:1,mus:.55,eff:.8,gfx:'auto',inv:false,crea:false},lire('options',{})),LK=Object.assign({peau:0,pull:0,cheveux:0,chapeau:0},lire('look',{})),
+let OPT=Object.assign({sens:1,mus:.55,eff:.8,gfx:'auto',inv:false,crea:false,mans:1,vib:true},lire('options',{})),LK=Object.assign({peau:0,pull:0,cheveux:0,chapeau:0},lire('look',{})),
   SAV0=lire('partie',{}),SAV={etape:Math.min(NB-1,SAV0.etape|0),ms:SAV0.ms!=null?+SAV0.ms||0:Math.round((+SAV0.temps||0)*1000),morts:SAV0.morts|0,max:SAV0.max|0,finis:SAV0.finis|0,rec:SAV0.rec&&SAV0.rec.v===VER?SAV0.rec:null};
 /* ---------- chrono (vrai temps, en millisecondes) ----------
    RUN = la partie en cours. « cl » : elle compte pour le classement. D'une traite : le chrono continue en pause et dans
@@ -1083,20 +1097,20 @@ const dbl=()=>S.stage>=15||(entr&&SAV.max>=15);
 function commencer(i,entrainement){
   entr=!!entrainement;$('mot').classList.remove('va');$('pouvoir').classList.remove('la');S.t=0;spawn(S,i);dblVu=i>=15;charger(i,true);yaw=STAGES[i].yaw;pit=.34;camY=S.y;distV=dist;mort=0;heros.yaw=E.yaw=yaw+Math.PI;heros.g.visible=true;prev={x:S.x,y:S.y,z:S.z};ambiance(STAGES[i].monde,1);merY=null;
   EM.i=0;$('entr').hidden=!entr&&(RUN.cl||RUN.ligne);$('entr').textContent=entr?'Entraînement : sans chrono':'Temps non classé';aller('jeu');annonce(i,true);hud()}
-function aller(m){mode=m;if(roue)ouvrirRoue(false);for(const p of['menu','pause','etapes','perso','options','aide','fin','top'])$(p).hidden=p!==m;$('hud').hidden=m!=='jeu'&&m!=='pause';document.body.classList.toggle('joue',m==='jeu');Son.calme=m!=='jeu';for(const k in touches)touches[k]=false;presse=false;
+function aller(m){mode=m;if(roue)ouvrirRoue(false);for(const p of['menu','pause','etapes','perso','options','aide','fin','top','manette'])$(p).hidden=p!==m;$('hud').hidden=m!=='jeu'&&m!=='pause';document.body.classList.toggle('joue',m==='jeu');Son.calme=m!=='jeu';for(const k in touches)touches[k]=false;presse=false;
   if(m==='jeu')verrou();else if(document.pointerLockElement)document.exitPointerLock();if(m==='menu')majMenu();const f=$(m).querySelector&&$(m).querySelector('button');if(m!=='jeu'&&f)f.focus({preventScroll:true})}
 let retour='menu';
 function verrou(){try{const p=cv.requestPointerLock&&cv.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
 function mot(t,c){const m=$('mot');m.textContent=t;m.style.color=c||'#fff';m.classList.remove('va');void m.offsetWidth;m.classList.add('va')}
 let annT=0;
 const AIDES=['Avance avec ZQSD, saute avec Espace. Attention aux trous.','C\'est étroit : pousse la souris pour regarder tes pieds.','Les casiers bougent : attends-les, puis saute.','L\'encre rouge élimine. Saute par-dessus.','Les guimauves te font rebondir très haut.','Les tapis te poussent. Le caramel brûle.','Les biscuits s\'écroulent sous tes pieds : ne traîne pas.','Les sucettes t\'envoient voler. Passe entre deux coups.','Les roches s\'enfoncent dans la lave. Regarde les ronds au sol.','Des boulets descendent sur 3 files. Change de file ou saute.','Les barres de feu tournent : saute au bon moment.','La lave monte dès que tu quittes le départ. Grimpe !','Les nuages disparaissent chacun leur tour.','Les souffles te portent. Les rafales te poussent sur le côté.','Tout en même temps. C\'est la dernière avant le double saut.','Appuie une 2e fois sur Espace en l\'air pour aller plus loin.','Les lasers éliminent. Attends que la voie se libère.','Un coup à droite, un coup à gauche. Garde le rythme.','La glace glisse et les cailloux bougent.','Le bug monte derrière toi. Ne t\'arrête jamais.'];
-function annonce(i,deb){const s=STAGES[i],T=THEME[s.monde],nv=deb||i===0||STAGES[i-1].monde!==s.monde;if(s.fin)return;$('annM').textContent=i>=15?'HARDCORE · '+T.nom:T.nom;$('annN').textContent=(i+1)+'. '+s.nom;$('annA').textContent=AIDES[i];const a=$('annonce');a.classList.toggle('dur',i>=15);a.classList.add('la');annT=nv?5.2:4.2}
+function annonce(i,deb){const s=STAGES[i],T=THEME[s.monde],nv=deb||i===0||STAGES[i-1].monde!==s.monde;if(s.fin)return;$('annM').textContent=i>=15?'HARDCORE · '+T.nom:T.nom;$('annN').textContent=(i+1)+'. '+s.nom;$('annA').textContent=MAN.aide(i);const a=$('annonce');a.classList.toggle('dur',i>=15);a.classList.add('la');annT=nv?5.2:4.2}
 function hud(){$('hN').textContent=NB;$('hE').textContent=Math.min(NB,S.stage+1);$('hM').textContent=entr?'–':RUN.morts;let h='';for(let i=0;i<NB;i++)h+='<i class="'+(i<S.stage?'ok':i===S.stage?'ici':'')+(i>=15?' dur':'')+'"></i>';$('barre').innerHTML=h;$('hD').hidden=!dbl()}
 function mourir(){mort=.8;morte=S.dead;if(!entr&&!RUN.fini)RUN.morts++;if(LG)LG.mort();const T=THEME[STAGES[S.stage].monde],W={pique:'AÏE !',encre:'ZÉRO POINTÉ !',caramel:'SPLOTCH !',boulet:'APLATI !',laser:'GRILLÉ !',eclair:'ZAP !',feu:'CHAUD !',lave:S.stage===19?'BUGGÉ !':'GRILLÉ !'};mot(W[S.dead]||T.mort[Math.random()*3|0],'#ffd23a');
   part.jet(S.x,S.y+.9,S.z,34,[LOOK.pull[LK.pull],0xffffff,0xffd23a,LOOK.peau[LK.peau]],{f:6,vy:7,s:.24,d:.8});heros.g.visible=false;secousse=.35;hud()}
 function evenements(ev){
   for(const e of ev){
-    if(e!=='mort'&&e!=='etape')Son.joue(e);
+    if(e!=='mort'&&e!=='etape')Son.joue(e);MAN.evenement(e);
     if(e==='saut'){heros.sqv=6;part.jet(S.x,S.y+.1,S.z,6,[0xffffff],{f:2.4,vy:1.2,s:.16,d:.35,g:2})}
     else if(e==='double'){heros.tour=1;heros.sqv=2.5;part.jet(S.x,S.y+.2,S.z,16,[0x2ee6d6,0xffffff,0xff4fa0],{f:4,vy:.6,s:.18,d:.45,g:1,ey:.05})}
     else if(e==='atterri'||e==='pose'){heros.sqv=e==='pose'?-3:-6.5;part.jet(S.x,S.y+.06,S.z,e==='pose'?3:9,[0xffffff],{f:3,vy:1,s:.17,d:.35,g:2})}
@@ -1177,13 +1191,14 @@ const E={vit:0,sol:true,vy:0,yaw:0,danse:false},I={mx:0,mz:0,jump:false,press:fa
 function image(now){
   requestAnimationFrame(image);if(window.__stop)return;if(LG&&document.hidden){der=now;return}reel=(now-der)/1000;const dt=Math.min(.1,reel);der=now;cadre(dt)}
 function cadre(dt,cache){
-  tVue+=dt;const T=touches,jeu=mode==='jeu',dem=mode==='menu'||mode==='perso'||mode==='etapes'||mode==='options'||mode==='aide'||mode==='top',vie=jeu&&mort<=0,bloque=!!LG&&LG.bloque();if(LG)dt=LG.cale(dt,vie&&!bloque);
+  if(!cache)MAN.lis(dt);
+  tVue+=dt;const T=touches,jeu=mode==='jeu',dem=mode==='menu'||mode==='perso'||mode==='etapes'||mode==='options'||mode==='aide'||mode==='top'||mode==='manette',vie=jeu&&mort<=0,bloque=!!LG&&LG.bloque();if(LG)dt=LG.cale(dt,vie&&!bloque);
   /* caméra au clavier */
   if(jeu&&!roue){if(T.ArrowLeft)yaw+=dt*2.6;if(T.ArrowRight)yaw-=dt*2.6;if(T.PageUp)pit=clamp(pit-dt,-.5,1.35);if(T.PageDown)pit=clamp(pit+dt,-.5,1.35)}
   if(vie&&bloque){E.vit=0;E.sol=true;E.vy=0;acc=0;presse=false;prev.x=S.x;prev.y=S.y;prev.z=S.z}
   else if(vie){
-    let av=(T.KeyW||T.ArrowUp?1:0)-(T.KeyS||T.ArrowDown?1:0),co=(T.KeyD?1:0)-(T.KeyA?1:0),l=Math.hypot(av,co)||1;av/=l;co/=l;
-    I.mx=-Math.sin(yaw)*av+Math.cos(yaw)*co;I.mz=-Math.cos(yaw)*av-Math.sin(yaw)*co;I.jump=!!T.Space;I.dbl=dbl();
+    let av=(T.KeyW||T.ArrowUp?1:0)-(T.KeyS||T.ArrowDown?1:0),co=(T.KeyD?1:0)-(T.KeyA?1:0);av-=MAN.ly;co+=MAN.lx;const l=Math.max(1,Math.hypot(av,co));av/=l;co/=l; /* le stick à moitié poussé fait marcher */
+    I.mx=-Math.sin(yaw)*av+Math.cos(yaw)*co;I.mz=-Math.cos(yaw)*av-Math.sin(yaw)*co;I.jump=!!T.Space||MAN.saut;I.dbl=dbl();
     if(!RUN.on&&!RUN.fini&&!entr&&(av||co||presse))partir(RUN.base&&!RUN.ligne?RUN.base:0),RUN.base=0;
     emAvance(EM,dt,av||co||presse||!S.g);if(EM.i)emEffets(EM,S.x,S.y,S.z,heros.yaw,dt);
     acc+=dt;const ev=[];
@@ -1244,7 +1259,7 @@ function taille(){R3.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth
 addEventListener('keydown',e=>{if(mode==='jeu'){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','PageUp','PageDown'].includes(e.code))e.preventDefault();if(!e.repeat){if(e.code==='Space')presse=true;if(e.code==='KeyR'&&mort<=0&&!S.dead){S.dead='r';Son.joue('mort');mourir()}if(e.code==='KeyT'){roue?ouvrirRoue(false):ouvrirRoue(true);return}
     if(roue){const k=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0'].indexOf(e.code.replace('Numpad','Digit'));if(k>=0){choisirRoue(k);return}if(e.code==='ArrowLeft'||e.code==='ArrowRight'){roueI=(roueI+(e.code==='ArrowRight'?1:-1)+EMOTES.length+(roueI<0&&e.code==='ArrowLeft'?1:0))%EMOTES.length;peindreRoue();return}if(e.code==='Enter'){roueI>=0?choisirRoue(roueI):ouvrirRoue(false);return}if(e.code==='Escape'){ouvrirRoue(false);return}}
     if(e.code==='KeyP'||e.code==='Escape'){pauser();return}}touches[e.code]=true}
-  else if(e.code==='Escape'){if(mode==='pause')aller('jeu');else if(mode!=='menu'&&mode!=='fin')aller(retour)}
+  else if(e.code==='Escape'){if(mode==='pause')aller('jeu');else if(mode==='manette')MAN.quitter();else if(mode!=='menu'&&mode!=='fin')aller(retour)}
   else if(e.code==='ArrowDown'||e.code==='ArrowUp'){const b=[...$(mode).querySelectorAll('button:not([disabled]),input')],i=b.indexOf(document.activeElement);if(b.length&&document.activeElement.type!=='range'){e.preventDefault();b[(i+(e.code==='ArrowDown'?1:-1)+b.length)%b.length].focus()}}});
 addEventListener('keyup',e=>{touches[e.code]=false;if(e.code==='KeyT'&&roue&&roueI>=0&&performance.now()-roueT>220)choisirRoue(roueI)});
 function pauser(){if(roue)ouvrirRoue(false);if(LG)LG.pause();else{sauver();aller('pause')}}
@@ -1428,6 +1443,182 @@ const LIGNE=(function(){
   X.boucle(dt=>{if(LG&&mode==='jeu')cadre(dt,true)});
   addEventListener('blur',()=>{if(LG)for(const k in touches)touches[k]=false});
   return{ouvrir,_:()=>({P,A,arr,go,fini})};
+})();
+
+/* ===================================================================
+   OBBYTE · 10. MANETTES (toutes)
+   - manettes « standard » du navigateur (Xbox, PlayStation, Switch, 8BitDo, Logitech…) : rien à régler ;
+   - manettes brutes (USB sans marque, certains navigateurs) : réglage deviné, puis assistant « Configurer » gardé par manette ;
+   - tout se fait à la manette : jeu, menus, réglages, roue des émotes, salons en ligne et code du salon.
+   Une commande est notée {b:bouton}, {a:axe, s:sens, z:repos} ou {h:axe} (croix sur un seul axe).
+   =================================================================== */
+const MAN=(function(){
+  const lirePads=()=>{try{return[...Navigator.prototype.getGamepads.call(navigator)].filter(p=>p&&p.connected&&p.buttons.length>1)}catch(e){return[]}}; /* salon.js coupe navigator.getGamepads quand son menu est ouvert */
+  const B=i=>({b:i}),A=(a,s,z)=>({a,s:s||1,z:z||0});
+  const AXES={lx:A(0),ly:A(1),rx:A(2),ry:A(3)};
+  const STD={saut:[B(0),B(7)],retour:[B(1)],emote:[B(3)],camG:[B(4)],camD:[B(5)],centre:[B(6)],pause:[B(9)],zoom:[B(11)],haut:[B(12)],bas:[B(13)],gauche:[B(14)],droite:[B(15)],...AXES};
+  const NOMS={xbox:['A','B','X','Y','LB','RB','LT','RT','Vue','Menu','L3','R3'],ps:['✕','○','□','△','L1','R1','L2','R2','Share','Options','L3','R3'],nin:['B','A','Y','X','L','R','ZL','ZR','−','+','L3','R3']};
+  const famille=id=>/054c|sony|dualshock|dualsense|playstation|\bps[3-5]\b/i.test(id)?'ps':/057e|nintendo|joy-?con|switch/i.test(id)?'nin':/045e|xbox|x-box|xinput|microsoft|standard gamepad/i.test(id)?'xbox':'';
+  const FAM={ps:'PlayStation',nin:'Nintendo Switch',xbox:'Xbox'};
+  /* réglage d'une manette : celui de l'assistant, sinon standard, sinon deviné */
+  let REG=lire('manettes',{});const profils={};
+  function devine(p){
+    const f=famille(p.id),n=p.axes.length,brut=(m,noms)=>({...STD,haut:[],bas:[],gauche:[],droite:[],centre:[],...m,noms,h:n>9?9:null});
+    if(p.mapping==='standard')return{...STD,noms:NOMS[f||'xbox'],sur:true};
+    if(f==='ps')return{...brut({saut:[B(1),B(7)],retour:[B(2)],emote:[B(3)],centre:[B(6)],rx:A(2),ry:A(n>5?5:3)},['□','✕','○','△','L1','R1','L2','R2','Share','Options','L3','R3']),sur:true};
+    if(f==='nin')return{...brut({centre:[B(6)],rx:A(2),ry:A(3)},NOMS.nin),sur:true};
+    if(n===8)return{...brut({saut:[B(0),A(5,1,-1)],centre:[A(2,1,-1)],pause:[B(7)],zoom:[B(10)],rx:A(3),ry:A(4),haut:[A(7,-1)],bas:[A(7,1)],gauche:[A(6,-1)],droite:[A(6,1)]},['A','B','X','Y','LB','RB','Vue','Menu']),sur:!!f};
+    /* USB sans marque : les deux numérotations courantes ont le bouton du bas en 2 ou en 3 */
+    return brut({saut:[B(1),B(2),B(7)],retour:[B(0)],emote:[B(3)],centre:[B(6)],rx:A(2),ry:A(n>5?5:3)},null)}
+  const profil=p=>profils[p.id]||(profils[p.id]=REG[p.id]?{...REG[p.id],sur:true,noms:p.mapping==='standard'?NOMS[famille(p.id)||'xbox']:null}:devine(p));
+  /* ---------- lecture ---------- */
+  const repos={};
+  function val(p,c){if(!c)return 0;if(c.b!=null){const b=p.buttons[c.b];return b?(b.pressed?1:b.value||0):0}if(c.a!=null){const v=p.axes[c.a];if(v==null||!isFinite(v))return 0;return Math.abs(c.z)>.5?clamp((v-c.z)*c.s/2,0,1):clamp((v-c.z)*c.s,-1,1)}return 0}
+  const appui=(p,L)=>(L||[]).some(c=>val(p,c)>.62);
+  /* croix sur un seul axe : -1 = haut, puis dans le sens des aiguilles par pas de 2/7 ; repos = autre valeur */
+  function croix(p,h){const v=h==null?null:p.axes[h];if(v==null||v<-1.05||v>1.05)return[0,0];const k=(v+1)*3.5,i=Math.round(k);if(Math.abs(k-i)>.2||i>7)return[0,0];if(p.axes.length<=h)return[0,0];return[[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1]][i]}
+  function stick(p,x,y,mort){let a=val(p,x),b=val(p,y);const r=repos[p.index],g=c=>c&&c.a>1&&Math.abs(c.z)<.5&&Math.abs(r[c.a])>.6;if(r&&p.mapping!=='standard'){if(g(x))a=0;if(g(y))b=0} /* une gâchette (repos à -1) prise pour un stick ferait tourner la caméra */const l=Math.hypot(a,b);if(l<mort)return[0,0];const k=Math.min(1,(l-mort)/(.94-mort))/l;return[a*k,b*k]}
+  /* une manette « bouge » si un bouton est appuyé ou un axe loin de sa position calme (celle où il n'a pas changé depuis 3 s) */
+  const calme={};function bouge(p){const t=performance.now();let c=calme[p.index];if(!c||c.id!==p.id)c=calme[p.index]={id:p.id,z:[...p.axes],v:[...p.axes],t:p.axes.map(()=>t)};let o=p.buttons.some(b=>b.pressed);p.axes.forEach((v,i)=>{if(Math.abs(v-c.v[i])>.04){c.v[i]=v;c.t[i]=t}else if(t-c.t[i]>3000)c.z[i]=v;if(Math.abs(v-c.z[i])>.5)o=true});return o}
+  const ACT=['saut','retour','emote','camG','camD','centre','pause','zoom'];
+  const E0={lx:0,ly:0,rx:0,ry:0,saut:false};
+  let pad=null,actif=-1,avant={},neuf={},tenu={},repet=0,dernier='',gel=false,cible=null,tR=0,cal=null,sigFocus='',sonDit=false,saisie=null;
+
+  /* ---------- petit message en haut de l'écran ---------- */
+  let tN=0;function note(t,d){const n=$('note');n.textContent=t;n.classList.toggle('bas',mode!=='jeu'||!!(window.SALON&&SALON.ouvert));n.classList.add('la');clearTimeout(tN);tN=setTimeout(()=>n.classList.remove('la'),d||3600)}
+  const nomPad=p=>FAM[famille(p.id)]||(p.mapping==='standard'?'reconnue':'sans marque');
+  /* nom du bouton d'une action, avec les signes de la manette en main */
+  function nom(a,p){p=p||pad;const f=p?profil(p):{...STD,noms:NOMS.xbox},c=(f[a]||[])[0];if(!c)return'—';if(c.b!=null)return f.noms&&f.noms[c.b]||'n° '+(c.b+1);return'gâchette'}
+  function usage(m){if(document.body.classList.contains('manette')===m)return;document.body.classList.toggle('manette',m);if(mode==='jeu'&&$('annonce').classList.contains('la'))$('annA').textContent=aide(S.stage);textes()}
+  /* conseils d'étape : version manette quand on joue à la manette */
+  function aide(i){if(!document.body.classList.contains('manette'))return AIDES[i];return i===0?'Avance avec le stick gauche, saute avec '+nom('saut')+'. Attention aux trous.':i===1?'C\'est étroit : baisse la caméra avec le stick droit pour voir tes pieds.':i===15?'Appuie une 2e fois sur '+nom('saut')+' en l\'air pour aller plus loin.':AIDES[i]}
+
+  /* ---------- à chaque image ---------- */
+  function lis(dt){
+    Object.assign(MAN,E0);const L=lirePads();if(!L.length){if(pad){pad=null;actif=-1}return}
+    if(document.hidden)return;let foc=true;try{foc=document.hasFocus()||(parent!==window&&parent.document.hasFocus())}catch(e){}if(!foc){avant={};return}
+    for(const p of L){const r=repos[p.index];if(!r||r.id!==p.id){const v=[...p.axes];v.id=p.id;repos[p.index]=v}}
+    const M=L.filter(bouge);let p=L.find(q=>q.index===actif);if(!M.includes(p)&&M.length)p=M[0];if(!p)p=L[0];
+    if(p.index!==actif){actif=p.index;avant={};for(const a of ACT)avant[a]=true}pad=p;
+    if(M.includes(p)){usage(true);if(!sonDit&&!cal)son()}
+    if(cal){calibre(p);return}
+    const f=profil(p);for(const a of ACT){const v=appui(p,f[a]);neuf[a]=v&&!avant[a];avant[a]=v;tenu[a]=v?(tenu[a]||0)+dt:0}
+    const h=croix(p,f.h),dx=(appui(p,f.droite)?1:0)-(appui(p,f.gauche)?1:0)||h[0],dy=(appui(p,f.bas)?1:0)-(appui(p,f.haut)?1:0)||h[1],g=stick(p,f.lx,f.ly,.2),d=stick(p,f.rx,f.ry,.16);
+    const C=contexte();if(C){defile(C,d[1],dt);menu(C,dx||(Math.abs(g[0])>.55?Math.sign(g[0]):0),dy||(Math.abs(g[1])>.55?Math.sign(g[1]):0),dt);return}
+    if(mode==='jeu')jeu(dx,dy,g,d,dt)}
+  /* le navigateur n'autorise le son qu'après un clic ou une touche : on essaie, sinon on le dit une fois */
+  function son(){sonDit=true;Son.init();setTimeout(()=>{if(Son.ac&&Son.ac.state==='suspended')note('Pour avoir le son, clique une fois dans la page.',5000)},700)}
+
+  function jeu(dx,dy,g,d,dt){
+    if(neuf.pause){pauser();return}
+    if(neuf.emote){roue?ouvrirRoue(false):ouvrirRoue(true)}
+    if(roue){
+      const x=dx||(Math.abs(d[0])+Math.abs(d[1])>.5?d[0]:g[0]),y=dy||(Math.abs(d[0])+Math.abs(d[1])>.5?d[1]:g[1]);
+      if(Math.hypot(x,y)>.5){const i=Math.round((Math.atan2(y,x)+Math.PI/2)/TAU*EMOTES.length+EMOTES.length)%EMOTES.length;if(i!==roueI){roueI=i;peindreRoue()}}
+      if(neuf.saut||(tenu.emote===0&&roueI>=0&&relache)){gel=true;roueI>=0?choisirRoue(roueI):ouvrirRoue(false)}else if(neuf.retour)ouvrirRoue(false);
+      relache=tenu.emote>.25;return}
+    relache=false;
+    /* après une émote, on attend que le stick revienne au centre : sinon le bonhomme repartirait et la couperait */
+    let x=clamp(g[0]+dx,-1,1),y=clamp(g[1]+dy,-1,1);if(gel){if(Math.hypot(x,y)<.1)gel=false;else x=y=0}
+    MAN.lx=x;MAN.ly=y;MAN.saut=avant.saut;if(neuf.saut)presse=true;
+    /* caméra : stick droit, ou boutons du haut pour les manettes sans 2e stick */
+    const c=v=>Math.sign(v)*Math.pow(Math.abs(v),1.6),k=OPT.mans,rx=c(d[0])+(avant.camD?.85:0)-(avant.camG?.85:0);
+    if(rx||d[1]){yaw-=rx*3.1*k*dt;pit=clamp(pit+c(d[1])*1.9*k*dt*(OPT.inv?-1:1),-.5,1.35);cible=null}
+    if(neuf.centre)cible=heros.yaw+Math.PI;
+    if(cible!=null){let e=Math.atan2(Math.sin(cible-yaw),Math.cos(cible-yaw));yaw+=e*Math.min(1,dt*11);pit+=(.34-pit)*Math.min(1,dt*8);if(Math.abs(e)<.02)cible=null}
+    if(neuf.zoom)dist=dist<6.5?7.6:dist<9?10.6:5;
+    /* checkpoint : il faut maintenir, pour ne pas se tuer par erreur */
+    if(neuf.retour)arme=true;if(!tenu.retour)arme=false;if(neuf.retour)note('Garde '+nom('retour')+' appuyé pour revenir au checkpoint',1300);
+    if(arme&&tenu.retour>.55&&!tR&&mort<=0&&!S.dead){tR=1;S.dead='r';Son.joue('mort');mourir()}if(!tenu.retour)tR=0}
+  let relache=false,arme=false; /* arme : B a été appuyé en jeu, pas gardé en sortant d'un menu ou de la roue */
+
+  /* ---------- menus : on se déplace de bouton en bouton selon leur place à l'écran ---------- */
+  function contexte(){if(saisie)return $('clavier');if(window.SALON&&SALON.ouvert)return document.getElementById('sl');return mode==='jeu'?null:$(mode)}
+  const elems=C=>[...C.querySelectorAll('button:not([disabled]),input,select')].filter(e=>e.offsetParent!==null&&!e.closest('[hidden]'));
+  const sig=e=>e.id||((e.dataset.a||'')+'|'+(e.dataset.v||'')+'|'+e.textContent);
+  function vise(e){if(!e)return;e.focus();sigFocus=sig(e);const r=e.getBoundingClientRect();if(r.top<0||r.bottom>innerHeight)e.scrollIntoView({block:'nearest'})}
+  function menu(C,x,y,dt){
+    if(saisie&&!saisie.isConnected){fermeClavier();return}
+    const L=elems(C);if(!L.length)return;let f=L.includes(document.activeElement)?document.activeElement:null;
+    /* le salon redessine sa fenêtre : on retrouve le bouton où l'on était */
+    if(!f){f=L.find(e=>sig(e)===sigFocus)||L.find(e=>e.matches('.p,.pri'))||L.find(e=>!/^(quitter|fermer|stop)$/.test(e.dataset.a||''))||L[0];if(document.body.classList.contains('manette'))vise(f)}
+    const dir=x?(x>0?'d':'g'):y?(y>0?'b':'h'):'';let va=false;if(dir){if(dir!==dernier){va=true;repet=.38}else if((repet-=dt)<=0){va=true;repet=.12}}dernier=dir;
+    if(va){
+      if(x&&f.type==='range'){f.value=+f.value+(+f.step||1)*Math.sign(x);f.dispatchEvent(new Event('input',{bubbles:true}));Son.joue('pose')}
+      else if(x&&f.tagName==='SELECT'){const i=clamp(f.selectedIndex+Math.sign(x),0,f.options.length-1);if(i!==f.selectedIndex){f.selectedIndex=i;f.dispatchEvent(new Event('change',{bubbles:true}));Son.joue('pose')}}
+      else{const n=voisin(L,f,x,x?0:y);if(n){vise(n);Son.joue('pose')}}}
+    if(neuf.saut)valide(f);else if(neuf.retour)revient(C);else if(neuf.pause){if(saisie)valideClavier();else if(window.SALON&&SALON.ouvert)clicSl('cont');else if(mode==='pause')aller('jeu')}
+    else if(neuf.emote&&saisie)efface()}
+  /* stick droit : fait défiler les panneaux plus hauts que l'écran */
+  function defile(C,v,dt){if(!v)return;for(const e of[C,...C.querySelectorAll('div,ul,section')])if(e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(getComputedStyle(e).overflowY)){e.scrollTop+=v*900*dt;return}}
+  function voisin(L,f,x,y){
+    const a=f.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9,loin=null,ls=-1e9;
+    for(const e of L){if(e===f)continue;const r=e.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay,av=x?dx*x:dy*y,
+      ecart=x?Math.max(0,Math.max(r.top-a.bottom,a.top-r.bottom)+6):Math.max(0,Math.max(r.left-a.right,a.left-r.right)+6),cote=x?Math.abs(dy):Math.abs(dx);
+      if(av>5){const s=av+ecart*4+cote*.35;if(!(x&&ecart>0)&&s<bs){bs=s;best=e}}else if(y&&-av-cote*.35>ls){ls=-av-cote*.35;loin=e}}
+    return best||loin}
+  function valide(e){if(!e)return;if(saisie){e._f&&e._f();return}
+    if(e.type==='checkbox'){e.checked=!e.checked;e.dispatchEvent(new Event('change',{bubbles:true}));Son.joue('clic')}
+    else if(e.tagName==='INPUT'&&e.type!=='range')ouvreClavier(e);else if(e.tagName==='BUTTON'){sigFocus=sig(e);e.click()}}
+  const clicSl=(...as)=>{for(const a of as){const b=document.querySelector('#sl [data-a='+a+']');if(b){b.click();return true}}return false};
+  function revient(C){
+    if(saisie){fermeClavier();return}
+    if(C.id==='sl'){if(!clicSl('cont','fermer')){const q=C.querySelector('[data-a=quitter]');if(q)vise(q)}return}
+    if(mode==='pause')aller('jeu');else if(mode==='manette')quitterPanneau();else if(mode!=='menu'&&mode!=='fin'){Son.joue('clic');sauver();aller(retour)}}
+
+  /* ---------- clavier à l'écran, pour le code du salon ---------- */
+  function ouvreClavier(e){saisie=e;const K=$('clavier'),G=$('cTouches');if(!G.children.length){for(const c of'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'){const b=document.createElement('button');b.textContent=c;b._f=()=>tape(c);G.append(b)}$('cEff')._f=efface;$('cOk')._f=valideClavier}
+    K.hidden=false;montreCode();$('cAide').textContent=nom('emote')+' : effacer · '+nom('pause')+' : valider · '+nom('retour')+' : fermer';vise(G.children[0])}
+  const montreCode=()=>{const n=saisie.maxLength>0?saisie.maxLength:5;$('cCode').textContent=saisie.value.padEnd(n,'·')};
+  function pose_(v){saisie.value=v;saisie.dispatchEvent(new Event('input',{bubbles:true}));montreCode();Son.joue('clic')}
+  function tape(c){const n=saisie.maxLength>0?saisie.maxLength:5;if(saisie.value.length<n)pose_(saisie.value+c);if(saisie.value.length>=n)vise($('cOk'))}
+  function efface(){pose_(saisie.value.slice(0,-1))}
+  function fermeClavier(){const e=saisie;saisie=null;$('clavier').hidden=true;if(e&&e.isConnected)vise(e)}
+  function valideClavier(){const e=saisie;fermeClavier();if(e&&e.id==='slCode'&&e.value)clicSl('join')}
+
+  /* ---------- panneau « Manette » et assistant ---------- */
+  let dou='options';
+  const PAS=[['saut','Appuie sur le bouton pour SAUTER'],['retour','Le bouton pour REVENIR en arrière et au checkpoint'],['emote','Le bouton pour les ÉMOTES'],['pause','Le bouton PAUSE'],['camG','Tourner la caméra à GAUCHE (souvent L1 / LB)'],['camD','Tourner la caméra à DROITE (souvent R1 / RB)'],['centre','Remettre la caméra DERRIÈRE toi (souvent L2 / LT)'],
+    ['lx','Pousse le stick GAUCHE vers la DROITE'],['ly','Pousse le stick GAUCHE vers le BAS'],['rx','Pousse le stick DROIT vers la DROITE'],['ry','Pousse le stick DROIT vers le BAS'],['haut','Croix : HAUT'],['bas','Croix : BAS'],['gauche','Croix : GAUCHE'],['droite','Croix : DROITE']];
+  function textes(){
+    $('lE').textContent=document.body.classList.contains('manette')?nom('emote'):'T';
+    const p=pad||lirePads()[0]||null;$('mEtat').textContent=p?'Manette détectée : '+nomPad(p)+(REG[p.id]?' (réglage perso)':'')+'.':'Aucune manette détectée. Branche-la (USB ou Bluetooth), puis appuie sur un de ses boutons.';
+    $('mConf').disabled=!p;$('mDef').hidden=!(p&&REG[p.id]);const T=$('mTouches');T.textContent='';
+    const l=(k,t)=>{const d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('span');d.className='lig';k.forEach(x=>{const q=document.createElement('kbd');q.textContent=x;a.append(q,' ')});b.textContent=t;d.append(a,b);T.append(d)};
+    l(['Stick gauche','Croix'],'Se déplacer');const f=p?profil(p):null;l((f?f.saut:STD.saut).slice(0,2).map((c,i)=>c.b!=null?(p&&f.noms||p&&!f.noms?(f.noms&&f.noms[c.b]||'n° '+(c.b+1)):NOMS.xbox[c.b]):'gâchette'),'Sauter, valider');
+    l(['Stick droit'],'Tourner la caméra, faire défiler les menus');l([nom('camG',p),nom('camD',p)],'Tourner la caméra (sans stick droit)');l([nom('centre',p)],'Caméra derrière toi');l([nom('emote',p)],'Émotes : vise avec le stick, puis '+nom('saut',p));l([nom('retour',p)],'Retour ; en jeu, maintenir : checkpoint (compte une mort)');l([nom('pause',p)],'Pause');if(!f||f.sur&&!REG[p.id])l([nom('zoom',p)],'Zoomer')}
+  function ouvrirPanneau(){dou=mode;$('mCal').hidden=true;$('mNorm').hidden=false;aller('manette');textes()}
+  function quitterPanneau(){cal=null;sauver();const r=retour;aller(dou);retour=r}
+  function commence(){const p=pad||lirePads()[0];if(!p)return;repos[p.index]=Object.assign([...p.axes],{id:p.id});cal={p:p.id,i:0,m:{},t:0,att:true,t0:performance.now()};$('mNorm').hidden=true;$('mCal').hidden=false;pas()}
+  function pas(){const c=cal;c.t0=performance.now();c.att=true;if(c.i>=PAS.length){fini();return}$('mPas').textContent=PAS[c.i][1];$('mNum').textContent=(c.i+1)+' / '+PAS.length}
+  const passer=()=>{if(cal){cal.i++;pas()}};
+  function calibre(p){
+    if(p.id!==cal.p)return;const r=repos[p.index],t=performance.now(),reste=Math.max(0,Math.ceil((9000-(t-cal.t0))/1000));$('mReste').textContent='Pas ce bouton sur ta manette ? Attends '+reste+' s.';
+    const b=p.buttons.findIndex(q=>q.pressed||q.value>.7),libre=b<0&&!p.axes.some((v,i)=>Math.abs(v-r[i])>.35);
+    if(cal.att){if(libre)cal.att=false;else if(t-cal.t0>9000)passer();return}if(t-cal.t0>9000){passer();return}
+    const [k]=PAS[cal.i],ax=k[1]==='x'||k[1]==='y'&&k.length===2;let c=null;
+    if(!ax&&b>=0)c=B(b);else{const i=p.axes.findIndex((v,j)=>Math.abs(v-r[j])>.6&&!(ax&&Math.abs(r[j])>.9));if(i>=0){const v=p.axes[i];if(Math.abs(r[i])>1.01)c=ax?null:{h:i};else c=A(i,Math.sign(v-r[i]),Math.abs(r[i])>.5?r[i]:0)}}
+    if(!c||ax&&['lx','ly','rx','ry'].some(q=>cal.m[q]&&cal.m[q].a===c.a))return; /* axe déjà pris : mauvais stick */
+    if(c.h!=null)cal.m.h=c.h;else cal.m[k]=ax?c:[c];Son.joue('clic');vibre(.3,.2,70);cal.i++;pas()}
+  function fini(){const m=cal.m,p=cal.p;cal=null;$('mCal').hidden=true;$('mNorm').hidden=false;
+    if(!m.saut){note('Réglage annulé : il faut au moins le bouton pour sauter.');textes();return}
+    const v={h:null};for(const[k]of PAS)v[k]=m[k]||(k.length===2?null:[]);if(m.h!=null)v.h=m.h;v.zoom=[];REG[p]=v;ecrire('manettes',REG);delete profils[p];avant={};for(const a of ACT)avant[a]=true;note('Manette réglée !');textes();vise($('mConf'))}
+  function defaut(){const p=pad||lirePads()[0];if(!p)return;delete REG[p.id];delete profils[p.id];ecrire('manettes',REG);note('Réglage d\'origine remis.');textes();vise($('mConf'))}
+
+  /* ---------- vibrations ---------- */
+  function vibre(fort,fin,ms){if(!OPT.vib||!pad||!document.body.classList.contains('manette'))return;try{const v=pad.vibrationActuator||(pad.hapticActuators||[])[0];if(!v)return;const r=v.playEffect?v.playEffect('dual-rumble',{startDelay:0,duration:ms,strongMagnitude:fort,weakMagnitude:fin}):v.pulse?v.pulse(Math.max(fort,fin),ms):null;r&&r.catch&&r.catch(()=>{})}catch(e){}}
+  const VIB={mort:[.9,.6,260],choc:[1,.5,220],atterri:[.25,.15,70],rebond:[.2,.5,120],etape:[.2,.7,200],double:[0,.35,70]};
+
+  /* ---------- branchements ---------- */
+  addEventListener('gamepadconnected',e=>{const p=e.gamepad;if(!p||p.buttons.length<2)return;delete repos[p.index];const f=profil(p);note(f.sur?'Manette '+nomPad(p)+' connectée : '+nom('saut',p)+' pour sauter et valider':'Manette connectée. Boutons mal placés ? Options, puis Manette.',5200);textes()});
+  addEventListener('gamepaddisconnected',e=>{const p=e.gamepad;delete repos[p.index];if(p.index!==actif)return;actif=-1;pad=null;if(cal){cal=null;$('mCal').hidden=true;$('mNorm').hidden=false}if(saisie)fermeClavier();
+    if(document.body.classList.contains('manette')){note('Manette déconnectée',4500);usage(false);if(mode==='jeu'&&!(window.SALON&&SALON.ouvert)&&!LG)pauser()}textes()});
+  addEventListener('keydown',e=>{if(e.isTrusted)usage(false)},true);addEventListener('pointerdown',()=>usage(false),true);addEventListener('pointermove',e=>{if(e.isTrusted&&Math.abs(e.movementX)+Math.abs(e.movementY)>6)usage(false)},true);
+
+  const c=(id,f)=>$(id).addEventListener('click',()=>{Son.init();Son.joue('clic');f()});
+  c('oMan',ouvrirPanneau);c('aMan',ouvrirPanneau);c('mRet',quitterPanneau);c('mConf',commence);c('mDef',defaut);c('mPasser',passer);c('mStop',()=>{cal=null;$('mCal').hidden=true;$('mNorm').hidden=false;textes()});
+  const s=$('mSens');s.value=OPT.mans;s.oninput=()=>OPT.mans=+s.value;const v=$('mVib');v.checked=OPT.vib;v.onchange=()=>{OPT.vib=v.checked;vibre(.6,.6,200)};
+  return{...E0,lis,aide,note,evenement(e){const v=VIB[e];if(v)vibre(...v)},quitter:quitterPanneau,_:()=>({pad,cal,saisie,REG,nom,profil})};
 })();
 
 </script>
