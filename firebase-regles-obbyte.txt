@@ -15,7 +15,8 @@ Le nom « obbyte » est dans les listes de jeux autorisés, juste après « zone
 
 3) CLASSEMENT DES TEMPS : nouveau bloc à la racine de "rules", juste avant "jeuxRooms"
 speed/<jeu>/<version>/<uid> = { t : temps en millisecondes, ts : heure du serveur }
-   - <version> = nombre d'étapes du parcours (« 20 »), voir obbyte/version.js. Des étapes en plus = une autre version,
+   - <version> = nombre d'étapes du parcours, avec « r1 », « r2 »… si le classement est remis à zéro sans nouvelle étape
+     (« 20 », puis « 20r1 » le 28/12/2026 : étapes 16 à 20 adoucies), voir obbyte/version.js. Des étapes en plus = une autre version,
      donc un classement vide. Le premier admin qui ouvre le site efface les anciennes versions.
    - un joueur n'écrit que SON temps, et seulement s'il est meilleur que le précédent ; il ne peut pas l'effacer ;
    - minimum 2 min 30 (150000) : le parcours fait plus de 1 250 m à 8,4 m/s, c'est impossible en moins ;
