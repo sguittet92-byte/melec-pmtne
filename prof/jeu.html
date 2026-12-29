@@ -100,6 +100,7 @@ body.ecr #hud,body.ecr #bulles{visibility:hidden}
 #carnet{position:absolute;left:20px;bottom:18px;display:flex;gap:7px;align-items:center;background:var(--papier);padding:5px 12px;border-left:7px solid var(--encre);box-shadow:3px 4px 0 rgba(35,37,58,.28)}#carnet u{width:21px;height:25px;border:2px solid var(--encre);text-decoration:none;display:grid;place-items:center;font:18px 'Titan One';color:var(--rouge);background:#fff}
 #sac{position:absolute;right:20px;bottom:18px;display:flex;gap:9px;align-items:flex-end}.gad{width:72px;background:var(--papier);border:3px solid var(--noir);border-radius:6px;padding:2px;text-align:center;font-size:16px;line-height:1;opacity:.86}.gad img{width:100%;height:42px;object-fit:cover;display:block;border-radius:2px}.gad.on{opacity:1;transform:translateY(-9px);background:var(--postit)}.gad small{font-size:16px;display:flex;justify-content:space-between;padding:2px 3px 0}
 #main{position:absolute;right:20px;bottom:104px;text-align:right;background:var(--papier);padding:4px 12px;box-shadow:3px 4px 0 rgba(35,37,58,.28);border-right:7px solid var(--vert)}
+#main.aide{bottom:176px;width:min(320px,28vw);text-align:left;padding:9px 14px 10px;border-right:0;border-left:7px solid #1597e8;transform-origin:100% 100%}#main.aide b{display:flex;justify-content:space-between;align-items:center;font-weight:400;font-size:calc(21px*var(--ts));line-height:1.12;color:#0b6fb4}#main.aide span,#main.aide em{display:block;font-style:normal;margin-top:4px;font-size:calc(17px*var(--ts));line-height:1.22}#main.aide em{color:#1d7a43}#main.aide em.att{color:var(--rouge)}#main small{display:block;font-size:calc(16px*var(--ts));line-height:1.3}#main.aide small{margin-top:5px;padding-top:4px;border-top:2px dashed rgba(35,37,58,.25)}#main.aide i{flex:none;width:32px;height:32px;margin-left:8px;border-radius:50%;background:#1597e8;display:grid;place-items:center}#main.aide i.cache{display:none}@media(max-height:560px){#main.aide{bottom:104px;width:25vw}}#main.aide i::after{content:'';border:6px solid transparent;border-bottom:13px solid #fff;border-top:0}
 #act{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);background:var(--papier);padding:8px 18px 9px;font-size:calc(23px*var(--ts));border:3px solid var(--noir);border-radius:7px;white-space:nowrap;overflow:hidden}#act u{position:absolute;left:0;bottom:0;height:7px;background:var(--vert);width:0}#act.fs{background:var(--postit);animation:pop .3s infinite alternate}
 #inno{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);width:230px;height:19px;border:3px solid var(--noir);border-radius:9px;background:#fff;overflow:hidden}#inno u{display:block;height:100%;background:var(--vert)}#inno.bas u{background:var(--rouge)}#inno em{position:absolute;inset:-4px 0;text-align:center;font-style:normal;font-size:16px;line-height:20px}
 #touches{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);color:#fff;font-size:calc(17px*var(--ts));white-space:nowrap;text-shadow:0 1px 3px #000,0 0 7px #000}#touches kbd{text-shadow:none}
@@ -1226,7 +1227,7 @@ const COLLES=[
 /* ============ POINTS D'ACTION ============ */
 Sim.prototype.spotsInit=function(){
   const S=this,O=this.objs,F=this.flags,L=this.spots=[],lv=this.lv,j=this.js?new Proxy({},{get:(_,k)=>S.j[k],set:(_,k,v)=>{S.j[k]=v;return true}}):this.j,add=(id,x,z,o)=>L.push({id,x,z,...o}),bloque=()=>S.p&&(S.p.st==='scan');
-  const prise=(id,kind,txt)=>{const o=O[id];if(!o)return;add(id,o.x,o.z,{r:1.05,txt:()=>j.held!==kind?txt:null,go:()=>{S.prendre(kind);S.emit('prend',{kind})}})};
+  const prise=(id,kind,txt)=>{const o=O[id];if(!o)return;add(id,o.x,o.z,{r:1.05,kind,txt:()=>j.held!==kind?txt:null,go:()=>{S.prendre(kind);S.emit('prend',{kind})}})};
   const mur=lv.hub;
   if(!mur&&!lv.colle){
     /* sa place */
@@ -1263,7 +1264,7 @@ Sim.prototype.spotsInit=function(){
   /* ----- gymnase ----- */
   if(S.R===SALLES.gymnase){
     prise('bSavon','savon','Prendre le savon',3);prise('bCanard','canard','Prendre le canard en plastique',1);prise('bPoudre','poudre','Prendre le pot de magnésie',3);
-    const ra=O.rack;add('rack',ra.x-.4,ra.z,{r:1.25,txt:()=>j.held!=='ballons'||j.nb<3?'Prendre 3 ballons':null,t:.4,go:()=>{S.prendre('ballons',3);S.emit('prend',{kind:'ballons'})}});
+    const ra=O.rack;add('rack',ra.x-.4,ra.z,{r:1.25,kind:'ballons',txt:()=>j.held!=='ballons'||j.nb<3?'Prendre 3 ballons':null,t:.4,go:()=>{S.prendre('ballons',3);S.emit('prend',{kind:'ballons'})}});
     if(S.ok(41))add('cage',-6.9,-1.2,{r:1.4,txt:()=>!F.cage&&j.held==='ballons'?'Remplir la cage ('+((O.cage.n||0)+1)+'/3)':null,t:.6,go:()=>{j.held=null;j.nb=0;O.cage.n=(O.cage.n||0)+1;S.emit('cage',{n:O.cage.n});if(O.cage.n>=3){F.cage=1;if(lv.recharge)S.apres(45,()=>{F.cage=0;O.cage.n=0});S.betise(41,-7,-1.2);S.apres(1,()=>{S.emit('cageBoum',{});S.maillon('La cage explose',-7,-1.2,{bz:4,pts:250});S.rire(4,-6,-1);S.bruit(-7,-1.2,6,'objet');for(let i=0;i<14;i++)S.apres(i*.05,()=>S.tir('ballon',-7,1+S.rng()*.6,-1.2+S.rng.r(-.8,.8),{x:S.rng.r(-3,6),y:.4,z:S.rng.r(-6,3)},'cage'))})}}});
     if(S.ok(42))add('tapis',6.15,-6.1,{r:1.1,txt:()=>!F.tapis&&!F.tapisFait&&S.p.st!=='tapis'?'Régler le tapis au maximum':null,t:1,go:()=>{F.tapis=1;F.tapisFait=1;S.presse();if(lv.recharge)S.apres(45,()=>{F.tapisFait=0});S.emit('tapis',{});S.betise(42,6.8,-5.8)}});
     if(S.ok(43))add('corde',-1.2,-4.2,{r:1.05,prio:-.2,txt:()=>j.held==='savon'&&!F.corde&&S.p.st!=='corde'?'Savonner la corde':null,t:.9,go:()=>{j.held=null;F.corde=1;S.presse();S.emit('verse',{k:'corde'});S.betise(43,-1.2,-4.2)}});
@@ -1399,6 +1400,7 @@ class Vue{
     this.vols=[];this.zo={};this.nu={};this.te={};this.on=[];
     this.P=new Parts(q>1?460:260);sc.add(this.P.m);
     /* poussières */{const n=q>0?90:0;for(let i=0;i<n;i++);}
+    /* où utiliser l'objet tenu */{const g=new THREE.ConeGeometry(.19,.42,4);g.rotateX(PI);this.usage=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x1597e8,depthTest:false,transparent:true}),3);this.usage.count=0;this.usage.renderOrder=32;this.usage.frustumCulled=false;sc.add(this.usage);lib.push(g)}
     /* repères */const rg=new THREE.OctahedronGeometry(.1);this.rep=new THREE.InstancedMesh(rg,new THREE.MeshBasicMaterial({color:0xffd23a,depthTest:false,transparent:true,opacity:.95}),40);this.rep.count=0;this.rep.renderOrder=30;this.rep.frustumCulled=false;sc.add(this.rep);lib.push(rg);
     const fg=new THREE.ConeGeometry(.15,.32,4);fg.rotateX(PI);this.guide=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({color:0xff4d5e,depthTest:false,transparent:true}));this.guide.renderOrder=31;this.guide.visible=false;sc.add(this.guide);lib.push(fg);
     /* flèches au sol : chemin de fuite */{const s=new THREE.Shape();s.moveTo(0,.2);s.lineTo(.2,-.04);s.lineTo(.2,-.2);s.lineTo(0,.02);s.lineTo(-.2,-.2);s.lineTo(-.2,-.04);const g=new THREE.ShapeGeometry(s);g.rotateX(PI/2);const m=this.pst=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({color:0x19c463,side:THREE.DoubleSide,transparent:true,opacity:.85,depthWrite:false,depthTest:false}),40);m.count=0;m.renderOrder=5;m.frustumCulled=false;sc.add(m);this.pT=0}
@@ -1487,7 +1489,8 @@ class Vue{
     this.P.tick(dt);if(this.tab&&this.tab.dirty)this.tab.dessine();
     /* repères */
     let k=0;if(C.reperer>0)for(const s of S.spots){if(k>=40)break;if(s.assis||s.id==='maPlace'||s.id==='dos')continue;const tx=j.st==='debout'||s.id!=='cache'?(()=>{try{return s.txt()}catch(e){return null}})():1;if(!tx)continue;const x=typeof s.x==='function'?s.x():s.x,z=typeof s.z==='function'?s.z():s.z;_m.makeRotationY(t*3);_m.setPosition(x,1.75+Math.sin(t*5+k)*.06,z);this.rep.setMatrixAt(k++,_m)}this.rep.count=k;this.rep.instanceMatrix.needsUpdate=true;
-    const G=C.cible;this.guide.visible=!!G&&!C.gros;if(G){this.guide.position.set(G[0],G[1]+.35+Math.abs(Math.sin(t*4))*.18,G[2]);this.guide.rotation.y=t*2;this.guide.scale.setScalar(clamp(this.guide.position.distanceTo(this.cam.position)/5,.5,1.5))}
+    {const U=C.gros?[]:C.objPts||[];let n=0;for(const u of U.slice(0,3)){const e=clamp(Math.hypot(u[0]-this.cam.position.x,u[1]-this.cam.position.y,u[2]-this.cam.position.z)/5,.6,1.6);_m.makeRotationY(t*2);_m.scale(_v.set(e,e,e));_m.setPosition(u[0],u[1]+.25+Math.abs(Math.sin(t*4))*.18,u[2]);this.usage.setMatrixAt(n++,_m)}this.usage.count=n;this.usage.instanceMatrix.needsUpdate=true}
+    const G=C.cible;this.guide.visible=!!G&&!C.gros&&!(C.objPts||[]).some(u=>hyp(u[0]-G[0],u[2]-G[2])<1.3);if(G){this.guide.position.set(G[0],G[1]+.35+Math.abs(Math.sin(t*4))*.18,G[2]);this.guide.rotation.y=t*2;this.guide.scale.setScalar(clamp(this.guide.position.distanceTo(this.cam.position)/5,.5,1.5))}
     this.guide.material.color.setHex(C.piste?0x19c463:0xff4d5e);
     {let n=0;if(C.piste){this.pT-=dt;if(this.pT<=0||!this.pC){this.pT=.2;this.pC=S.chemin(j.x,j.z,C.piste[0],C.piste[1])}const L=this.pC;if(L){let a=[j.x,j.z],r=.55-(t*1.6%.55)+.7;for(const b of L){const dx=b[0]-a[0],dz=b[1]-a[1],l=hyp(dx,dz);if(l<.01)continue;while(r<l&&n<40){const x=a[0]+dx/l*r,z=a[1]+dz/l*r;_m.makeRotationY(Math.atan2(dx,dz));_m.setPosition(x,S.sol(x,z)+.03,z);this.pst.setMatrixAt(n++,_m);r+=.55}r-=l;a=b}}}else this.pC=null;this.pst.count=n;this.pst.instanceMatrix.needsUpdate=true}
     this.camera(dt,C)}
@@ -1561,7 +1564,9 @@ const UI={
       this.set('mots',S.mots,v=>[...h.carnet.querySelectorAll('u')].forEach((u,i)=>u.textContent=i<v?'!':''));
       const sig=p.st==='mefie',sc=p.st==='scan',pe=p.st==='petard'||p.st==='avantPetard';this.set('al',sig?1:sc?2:pe?(j.st==='cache'?4:3):C.momo!=null&&S.momo>0?'m'+Math.ceil(S.prochainRegard()):0,v=>{h.alerte.className=v?'on'+(v===1||v===4||typeof v==='string'?' jaune':''):'';h.alerte.textContent=v===1?'Hmm…':v===2?'!!':v===3?'COURS !':v===4?'CHUT…':typeof v==='string'?v.slice(1)+' s':'';h.polaroid.classList.toggle('sig',v===1);const f=SV.opt.signalFort;h.bord.className=(v===1?'s1':v===2||v===3?'s2':'')+(f?'':'');if(!f&&v!==1&&v!==2)h.bord.className=''});
       const inn=j.innoc<.995&&!S.lv.boss;h.inno.classList.toggle('cache',!inn);if(inn){h.inno.firstChild.style.width=j.innoc*100+'%';h.inno.classList.toggle('bas',j.innoc<.5||j.vu)}
-      this.set('main',(j.held||'')+'|'+j.nb+'|'+j.boul,()=>{const a=[];if(j.held)a.push(NOM_ITEM[j.held]+(j.held==='ballons'||j.held==='puree'?' ×'+j.nb:''));if(S.R!==SALLES.gymnase||j.boul>3)if(j.boul>0)a.push('Boulettes ×'+j.boul);h.main.textContent=a.join(' · ').replace(' · ',', ');h.main.classList.toggle('cache',!a.length)});
+      const A=C.aideO,kA=C.aideK;this.set('main',(j.held||'')+'|'+j.nb+'|'+j.boul+'|'+(A?kA+A.q+A.r:'')+SV.keys.viser+SV.keys.lancer+SV.keys.utiliser,()=>{const a=[];if(j.held&&!A)a.push(NOM_ITEM[j.held]+(j.held==='ballons'||j.held==='puree'?' ×'+j.nb:''));if(S.R!==SALLES.gymnase||j.boul>3)if(j.boul>0)a.push('Boulettes ×'+j.boul);
+        h.main.replaceChildren(...(A?[el('b',{},NOM_ITEM[kA]+(j.held&&(j.held==='ballons'||j.held==='puree')?' ×'+j.nb:''),el('i.cache')),riche(el('span'),A.q),...(A.r?[riche(el('em'+(A.att?'.att':'')),A.r)]:[])]:[]),...(a.length?[el('small',{text:a.join(', ')})]:[]));h.main.classList.toggle('aide',!!A);h.main.classList.toggle('cache',!a.length&&!A);if(A&&this.dernA!==kA){h.main.style.animation='none';void h.main.offsetWidth;h.main.style.animation='pop .25s'}this.dernA=A?kA:null});
+      if(A){const n=h.main.querySelector('b i'),G=C.objPts&&C.objPts[0];let on=false;if(G&&n){V.projette(G[0],G[1],G[2],this.q3||(this.q3={}));on=!this.q3.ok;if(on)n.style.transform='rotate('+(-angD(V.yaw,Math.atan2(G[0]-j.x,G[2]-j.z)))+'rad)'}if(n)n.classList.toggle('cache',!on)}
       this.set('gad',C.gi+JSON.stringify(S.gu||{}),()=>{h.sac.replaceChildren(...SV.eq.map((g,i)=>{const n=SV.gad[g]||1;return el('div.gad'+(i===C.gi?'.on':''),{},el('img',{src:vigObjet(IMG_GAD[g]),alt:''}),el('small',{},el('span',{text:String(i+1)}),el('span',{text:'×'+(GADGETS[g].nb(n)-((S.gu||{})[g]||0))})))}))});}
     /* action */const u=j.use;let a=null;if(S.complet||C.aim&&S.munition())a=null;else if(u)a={t:C.useTxt||'',p:u.p,m:u.d>APPUI};else{const s=!S.pause&&!S.fin&&S.spotProche();if(s){a={t:s.t,p:0,m:s.d>APPUI};C.useTxt=s.t}else if(j.st==='debout'&&(j.held==='savon'||j.held==='poudre'||j.held==='glu'&&S.lv.boss))a={t:j.held==='savon'?'Étaler le savon devant toi':j.held==='glu'?'Étaler la colle devant toi':'Verser la poudre devant toi',p:0};else if(j.st==='cache')a={t:'Sortir de la cachette',p:0};if(!a&&!S.complet&&j.st==='assis'&&S.R!==SALLES.gymnase&&!S.lv.hub){if(S.conf>0)a={t:'Papier confisqué : encore '+Math.ceil(S.conf)+' s',p:0,non:1};else if(j.boul>=j.bmax)a={t:'Poches pleines : 6 boulettes',p:0,non:1}}}
     this.set('act',a?a.t+(a.non||'')+(a.m?'|m':'')+SV.keys.utiliser:'',v=>{h.act.classList.toggle('cache',!v);if(v){a.non?h.act.firstChild.replaceChildren(a.t):h.act.firstChild.replaceChildren(a.m?'Maintiens ':'',el('kbd',{text:nomT(SV.keys.utiliser)}),' '+a.t);h.act.classList.toggle('fs',a.t.startsWith('FARCE'))}});if(a)h.act.children[1].style.width=clamp(a.p)*100+'%';
@@ -1723,6 +1728,7 @@ if(KP('liste')&&!S.lv.hub&&!S.lv.colle)UI.listeB(S);
       if(S.inv);else if(S.lv.secret&&S.lv.secret.f&&!S.secret&&!S.fin&&!S.complet&&S.lv.secret.f(S))S.trouve();if(S.lv.boss&&S.P&&S.P.coach&&S.p.st==='vulnerable'&&!S.p.faible&&hyp(S.p.x+7.2,S.p.z+1.2)<2.6)S.flags.butBoss=1;
       if(this.mode==='titre'){this.boucleTitre-=dt;if(this.boucleTitre<0){this.boucleTitre=6+Math.random()*5;const e=S.rng.pick(S.eleves);if(S.p.st==='ecrit'){e.st='lance';e.t=0;S.tir('boulette',e.x,1.25,e.z-.3,Math.random()<.5?{x:S.rng.r(-2,1),y:1.9,z:-5.44}:{x:S.p.x,y:1.5,z:S.p.z},'j')}}}}
     for(const t of['maiT','parleP','rit','reperer'])if(C[t]>0)C[t]-=dt;
+    {const pr=!S.j.held&&!S.complet&&!S.fin&&S.j.st==='debout'&&S.spotProche(),k=S.complet||S.fin?null:S.j.held||pr&&pr.s&&pr.s.kind||null;C.aideK=k;C.aideO=k?S.aideObjet(k,!S.j.held):null;C.objPts=C.aideO?C.aideO.pts:null}
     const b=S.lv.boss||S.lv.hub||S.lv.colle||S.complet?null:S.butCourant();C.cible=b&&b.cible?(typeof b.cible==='function'?b.cible(S):b.cible):S.lv.colle?this.cibleColle():S.p&&(S.p.st==='petard'||S.p.st==='avantPetard')&&S.R.cache?(S.j.st==='cache'?null:[S.R.cache.x,2.75,S.R.cache.z]):S.lv.boss&&S.p&&S.phase<3?S.bossAide().cible||[S.p.x,2.55+(S.p.haut||0),S.p.z]:null;
     if(S.p&&!S.lv.boss&&(S.p.st==='petard'||S.p.st==='avantPetard')&&S.R.cache){C.cible=S.j.st==='cache'?null:[S.R.cache.x,S.R===SALLES.gymnase?1.8:2.75,S.R.cache.z];C.piste=S.j.st==='cache'?null:[S.R.cache.sx,S.R.cache.sz]}else C.piste=S.lv.colle&&C.cible&&S.p.st==='dort'?[C.cible[0],C.cible[2]]:null;
     /* musique : se calme quand le prof regarde, s'emballe avec le bazar */
@@ -1797,7 +1803,7 @@ Sim.prototype.bete=function(o,dt){const p=this.p;o.tb+=dt;if(o.tb>o.ttl){o.st='p
 
 /* ---------- fabrique d'actions ---------- */
 function outils(S,add){const O=S.objs,F=S.flags,lv=S.lv,A={
-  prise(id,kind,txt,o={}){const q=O[id];if(!q)return;add(id,q.x,q.z,{r:1.05,txt:()=>S.j.held!==kind&&(!o.si||o.si())?txt:null,go:()=>{S.prendre(kind,o.nb||1);S.emit('prend',{kind})}})},
+  prise(id,kind,txt,o={}){const q=O[id];if(!q)return;add(id,q.x,q.z,{r:1.05,kind,txt:()=>S.j.held!==kind&&(!o.si||o.si())?txt:null,go:()=>{S.prendre(kind,o.nb||1);S.emit('prend',{kind})}})},
   /* piège posé sur une activité du prof (jamais utile contre un boss) */
   piege(bet,id,x,z,o){const f=o.flag;if(lv.boss)return;add(id,x,z,{r:o.r||1.1,prio:o.item?-.25:0,txt:()=>!F[f]&&!F[f+'_f']&&(!o.item||S.j.held===o.item)&&S.ok(bet)&&!(o.act&&S.p.st==='act'&&S.p.ac===o.act)&&!(o.siege&&O.chaise&&(O.chaise.occ||O.chaise.st!=='ok'))?o.txt:null,t:o.t||.8,go:()=>{if(o.item)S.prendre(null);F[f]=1;F[f+'_f']=1;S.apres(45,()=>{F[f+'_f']=0});S.presse();S.emit('pose',{});if(o.go)o.go();S.betise(bet,x,z)}})},
   /* bêtise immédiate, rechargée après cd secondes */
@@ -1906,6 +1912,61 @@ Object.assign(KIND,{
  ampliG(G){G.box(0,.62,0,.62,1.24,1.25,0x23253a,{r:.05});G.box(-.32,.52,0,.03,.95,1.1,0x3a3f5c,{r:.02});for(const z of[-.27,.27])for(const y of[.3,.76]){G.tor(-.345,y,z,.19,.024,0xb8c2d0,{ry:PI/2});G.ball(-.33,y,z,.05,.16,.16,0x15110f,{d:14})}G.box(-.325,1.12,0,.04,.17,1.15,0xff8a1e,{r:.02});for(let i=0;i<6;i++)G.cyl(-.35,1.12,-.42+i*.17,.036,.036,.03,0xffffff,{rz:PI/2,d:10})}
 });
 for(const[i,a,b,s]of[['engrais',0x58b368],['pastille',0x3f7fd6],['encre',0x33415f],['sucre',0xf27fa8],['fioleR',0xe8412f],['fioleB',0x3f7fd6],['fioleV',0x25a567],['gratte',0xb9652a],['flaconX',0x55607a],['chewing',0xf27fa8],['spaghetti',0xe8412f],['piment',0x25a567],['cleusb',0x1f2230],['cable',0xf4b51e],['photo',0x8450c9],['pot',0xd84a7a],['glu',0x3f7fd6],['cadre',0x6a4024],['livreCri',0x4a8f5b],['reveil',0xf4b51e]])boiteDe(i,a,b||0xffffff,s||1);
+/* ---------- à quoi sert chaque objet ----------
+   s : endroits où l'utiliser (flèche bleue), n : bêtise, q : quoi faire, r : ce qui arrive, boss : marche aussi pendant le combat */
+const OBJ_AIDE={
+ coussin:{s:['chaise'],n:3,q:'Pose-le sur la chaise, derrière le bureau.',r:'Quand {prof} va s\u2019asseoir : PROUT !'},
+ 'musique:coussin':{s:['piano'],n:31,q:'Cache-le dans le piano, devant à droite.',r:'Quand {prof} va jouer : PROUT !'},
+ craie:{s:['rebord'],n:4,q:'Échange-la avec la craie du tableau, à gauche.',r:'Quand {prof} va écrire : BOUM !'},
+ poisson:{s:['dos'],n:6,q:'Colle-le dans le dos de {prof}. Arrive par-derrière, sans courir.',r:'Toute la classe va rire !'},
+ avion:{q:'Vise avec {viser}, puis lance avec {lancer} : loin devant, ou sur le tableau.',r:'Un avion en plein cours, tout le monde rit !'},
+ recette:{s:['bureau'],n:8,q:'Échange-la avec la dictée, sur le bureau.',r:'{prof} va dicter une recette de crêpes !'},
+ copies:{s:['cacheCopies'],q:'Cache-les dans l\u2019armoire, au fond à droite.',r:'Plus de copies : 20 sur 20 pour tout le monde !'},
+ dicos:{s:['porte'],n:10,q:'Empile-les devant la porte, à droite. Il faut 3 piles : fais 3 voyages.',r:'Le proviseur va tout faire tomber !'},
+ savon:{boss:'Étale-le par terre devant {lui} avec {utiliser}.',q:'Étale-le par terre avec {utiliser}, là où {prof} va passer.',r:'{Il} va glisser dessus !'},
+ 'gymnase:savon':{s:['corde'],n:43,ou:1,boss:'Étale-le par terre devant {lui} avec {utiliser}.',q:'Frotte la corde à grimper avec. Ou étale-le par terre avec {utiliser}.',r:'{prof} va glisser !'},
+ 'musique:savon':{s:['tuba'],n:33,ou:1,bs:1,boss:'Étale-le par terre devant {lui}, ou mets-le dans le tuba, à gauche.',q:'Mets-le dans le tuba, à gauche. Ou étale-le par terre avec {utiliser}.',r:'De la mousse partout : {prof} va glisser !'},
+ 'cdi:savon':{s:['echelle'],n:83,ou:1,boss:'Étale-le par terre devant {lui} avec {utiliser}.',q:'Frotte l\u2019échelle avec, devant à gauche. Ou étale-le par terre avec {utiliser}.',r:'{prof} va glisser !'},
+ poudre:{boss:'Étale-la par terre devant {lui} avec {utiliser}, ou lance-la : {viser} puis {lancer}.',q:'Vise {prof} avec {viser}, puis lance avec {lancer}.',r:'{Il} va éternuer et ne plus rien voir !'},
+ 'musique:poudre':{s:['caisse'],n:32,ou:1,boss:'Étale-la par terre devant {lui} avec {utiliser}, ou lance-la : {viser} puis {lancer}.',q:'Mets-la dans la grosse caisse, devant à gauche. Ou vise {prof} avec {viser} et lance avec {lancer}.',r:'Un coup de tambour, et BADABOUM !',rb:'{Il} va éternuer et ne plus rien voir !'},
+ glu:{s:['evier'],n:74,boss:'Étale-la par terre devant {lui} avec {utiliser}.',q:'Mets-la sur les pinceaux, près de l\u2019évier, à gauche.',r:'Quand {prof} va prendre un pinceau, {il} va rester collé{e} !',rb:'{Il} va rester collé{e} !'},
+ canard:{s:['sifflet'],n:44,q:'Échange-le avec le sifflet, sur la table du coach, à gauche.',r:'Quand {il} va siffler : COIN COIN !'},
+ ballons:{s:['cage'],n:41,ou:1,q:'Remplis la cage de but, à gauche : 3 voyages. Ou lance-les sur 2 camarades : {viser} puis {lancer}.',r:'La cage va exploser, ou bataille générale !'},
+ engrais:{s:['plante'],n:13,boss:1,q:'Verse-le sur la plante, devant à gauche.',r:'Elle va mordre {prof} quand {il} passera à côté !'},
+ pastille:{s:['aqua'],n:15,boss:1,q:'Jette-la dans l\u2019aquarium, sur le meuble de gauche.',r:'La mousse va déborder, et {prof} va glisser dedans !'},
+ encre:{s:['micro'],n:14,q:'Mets-la sur le microscope, sur le meuble de droite.',r:'Quand {prof} va regarder dedans : un œil tout noir !'},
+ 'cdi:encre':{s:['tampon'],n:86,q:'Mets-la dans le tampon, sur le bureau.',r:'{prof} va se tamponner le front !'},
+ sucre:{s:['chaise'],n:17,q:'Verse-le sur la chaise, derrière le bureau.',r:'Les fourmis vont piquer {prof} quand {il} va s\u2019asseoir !'},
+ fioleR:{s:['cornue'],boss:1,fiole:1},fioleB:{s:['cornue'],boss:1,fiole:1},fioleV:{s:['cornue'],boss:1,fiole:1},
+ gratte:{s:['blouses'],n:24,q:'Mets-le dans la blouse, devant à gauche.',r:'Quand {prof} va l\u2019enfiler, {il} va se gratter partout !'},
+ flaconX:{s:['melangeur'],n:26,q:'Échange-le avec le flacon posé sur le bureau.',r:'Quand {prof} va faire son mélange : BOUM !'},
+ chewing:{s:['cymb'],n:37,q:'Colle-le sur les cymbales, devant à gauche.',r:'Quand {prof} va les frapper, {il} va rester collé{e} !'},
+ spaghetti:{s:['spaga','spagb','spagc'],n:56,boss:1,q:'Étale-les dans une allée, là où tu vois une flèche bleue.',r:'{prof} va glisser dessus !'},
+ piment:{s:['marmite'],n:52,q:'Jette-le dans la soupe, devant, sur le comptoir.',r:'Quand {prof} va goûter, {il} va cracher du feu !'},
+ cle:{s:['reserve'],n:57,q:'Ouvre la réserve de frites : le grand frigo blanc, contre le mur de droite.',r:'Des frites pour tout le monde !'},
+ puree:{n:51,q:'Vise un copain avec {viser}, puis lance avec {lancer}. Touche 2 copains.',r:'La bataille de purée va commencer !'},
+ cleusb:{s:['serveur'],n:61,boss:1,q:'Branche-la dans le serveur : la grande armoire noire, devant à gauche.',r:'Tous les écrans vont planter !'},
+ cable:{s:['cable'],n:65,q:'Tends-le devant le serveur : la grande armoire noire, devant à gauche.',r:'{prof} va s\u2019emmêler dedans !'},
+ photo:{s:['scanner'],n:66,q:'Mets-la dans le scanner, sur le meuble de droite.',r:'La photo de {prof} va s\u2019afficher en géant !'},
+ pot:{s:['chev'],n:71,q:'Coince-le dans le grand chevalet, devant à droite.',r:'Quand {prof} va peindre : SPLATCH !'},
+ cadre:{s:['cadreD'],n:77,q:'Mets-le autour de l\u2019élève qui dort.',r:'Un vrai chef-d\u2019œuvre, tout le monde va rire !'},
+ livreCri:{s:['lutrin'],n:82,boss:1,q:'Échange-le avec le livre du lutrin, devant les tables.',r:'Il va hurler quand {prof} passera à côté !'},
+ reveil:{s:['rev0','rev1','rev2'],n:85,q:'Cache-les dans les livres, à 3 endroits : suis les flèches bleues.',r:'Ils vont sonner tous en même temps !'}
+};
+Sim.prototype.aideObjet=function(k,apercu){const S=this,j=S.j,P=S.P||{},boss=S.lv.boss,F=S.flags;if(!k||!S.p||S.lv.colle||S.lv.hub)return null;if(!S.cleR)S.cleR=Object.keys(SALLES).find(c=>SALLES[c]===S.R)||'';
+  const D=OBJ_AIDE[S.cleR+':'+k]||OBJ_AIDE[k];if(!D)return null;
+  const mots=s=>s.replace(/\{prof\}/g,P.nom).replace(/\{il\}/g,P.m?'il':'elle').replace(/\{Il\}/g,P.m?'Il':'Elle').replace(/\{lui\}/g,P.m?'lui':'elle').replace(/\{e\}/g,P.m?'':'e');
+  if(boss&&!D.boss)return{q:mots('Ça ne marche pas contre {prof}. Prends plutôt le savon ou la poudre.'),r:'',pts:[]};
+  let q=boss&&typeof D.boss==='string'?D.boss:D.q,re=boss&&D.rb||D.r,att='';
+  if(k==='poudre'&&!boss&&D===OBJ_AIDE.poudre)q+=S.objs.ventilo?' Ou verse-la devant le ventilateur allumé.':' Ne la verse pas par terre : ça ne ferait rien.';
+  if(D.fiole){const m=F.mix,N={fioleR:'rouge',fioleB:'bleue',fioleV:'verte'},E={'fioleB+fioleR':'une montagne de mousse, et {prof} va glisser !','fioleB+fioleV':'une grosse fumée, plus personne ne te voit !','fioleR+fioleV':'BOUM ! Éloigne-toi vite !'},eff=(a,b)=>E[[a,b].sort().join('+')];
+    if(m===k){q='Il y a déjà du '+{fioleR:'rouge',fioleB:'bleu',fioleV:'vert'}[k]+' dans le grand ballon. Prends une autre couleur.';re=''}else{q='Verse-la dans le grand ballon de verre, à gauche.';re=m?'Avec la '+N[m]+' : '+eff(k,m):'Puis ajoute une autre couleur. '+Object.keys(N).filter(x=>x!==k).map(x=>'Avec la '+N[x]+' : '+({'fioleB+fioleR':'mousse','fioleB+fioleV':'fumée','fioleR+fioleV':'BOUM'})[[k,x].sort().join('+')]).join('. ')+'.'}}
+  const L=boss&&typeof D.boss==='string'&&!D.bs?[]:S.spots.filter(s=>(D.s||[]).includes(s.id)),pts=[];
+  if(L.length){const h=j.held;for(const s of L){let a=null,b=null;try{j.held=k;a=s.txt();j.held=null;b=s.txt()}catch(e){}j.held=h;if(a&&a!==b)pts.push([typeof s.x==='function'?s.x():s.x,s.id==='dos'?2.5+(S.p.haut||0):1.95,typeof s.z==='function'?s.z():s.z])}
+    if(!pts.length&&!D.bs){const p=S.p,pres=L.some(s=>hyp((typeof s.x==='function'?s.x():s.x)-p.x,(typeof s.z==='function'?s.z():s.z)-p.z)<3)&&p.st!=='marche';
+      att=D.n&&!S.ok(D.n)?'Ça ne sert pas dans ce cours.':k==='poisson'?'Attends que {prof} te tourne le dos.':pres?'Attends que {prof} s\u2019éloigne.':D.fiole?'Le ballon est occupé : attends un peu.':D.ou?'':'Déjà fait ! Attends un peu avant de recommencer.'}}
+  else if(D.s&&!boss)att='Ça ne sert pas dans ce cours.';
+  return{q:mots(q),r:mots(att||re||''),att:!!att,pts:apercu?[]:pts}};
 Object.assign(NOM_ITEM,{engrais:'Super engrais',pastille:'Pastille à bulles',encre:'Encre noire',sucre:'Sucre pour fourmis',fioleR:'Fiole rouge',fioleB:'Fiole bleue',fioleV:'Fiole verte',gratte:'Poil à gratter',flaconX:'Flacon sans étiquette',chewing:'Chewing-gum géant',spaghetti:'Spaghettis cuits',piment:'Piment dragon',cle:'Clé de la réserve',puree:'Purée',cleusb:'Clé USB louche',cable:'Rouleau de câble',photo:'Photo gênante',pot:'Pot de peinture',glu:'Colle extra-forte',cadre:'Cadre doré',livreCri:'Livre qui hurle',reveil:'Réveils'});
 
 /* rangée de paillasses : tables longues, tabourets */
@@ -2079,7 +2140,7 @@ DECOR.cantine=R=>{const G=new Geo(),r=RNG(61),Z=[-3.4,.9,5.1];coque(G,R,{h:0xfff
   for(let i=0;i<20;i++)G.cyl(-6.6+i*.7,3.3-Math.sin((i%10)/9*PI)*.3,7.28,.16,0,.3,[0xe8412f,0xffffff,0x3f7fd6,0x58b368][i%4],{d:3,sz:.15});
   return{G,sol:'carreaux',ciel:Z,cy:2.1,aff:[[11,-4.4,2.1,R.z1-.02,1.15,1.15,PI,.03],[6,-2.3,2.1,R.z1-.02,1.05,1.05,PI,-.04],[0,-.2,2.1,R.z1-.02,1.05,1.05,PI],[3,2.3,2.1,R.z1-.02,1,1,PI,.05],[4,R.x1-.02,2.3,4.1,1,1,-PI/2]]}};
 ACTIONS.cantine=(A,S)=>{const O=S.objs,F=S.flags,b=S.lv.boss;A.prise('bSpag','spaghetti','Prendre les spaghettis');A.prise('bPiment','piment','Prendre le piment dragon',{si:()=>!b});A.prise('bSavon','savon','Prendre le savon');A.prise('bPoudre','poudre','Prendre la farine');A.prise('cle','cle','Décrocher la clé de la réserve',{si:()=>!F.x_reserve});
-  S.spots.push({id:'puree',x:3.1,z:-5.4,r:1.3,txt:()=>S.j.held!=='puree'||S.j.nb<3?'Prendre 3 louches de purée':null,t:.45,go:()=>{S.prendre('puree',3);S.emit('prend',{kind:'puree'})}});
+  S.spots.push({id:'puree',x:3.1,z:-5.4,r:1.3,kind:'puree',txt:()=>S.j.held!=='puree'||S.j.nb<3?'Prendre 3 louches de purée':null,t:.45,go:()=>{S.prendre('puree',3);S.emit('prend',{kind:'puree'})}});
   A.piege(52,'marmite',-2.4,-5.4,{item:'piment',flag:'piment',act:'goute',r:1.35,txt:'Jeter le piment dans la soupe'});
   A.piege(53,'saliere',.4,-5.4,{flag:'sel',act:'sale',r:1.25,t:.9,txt:'Dévisser la salière'});
   A.action(54,'fontaine',6.62,2.2,{txt:'Casser le robinet de la fontaine',t:.9,cd:b?14:38,go(){O.fontaine.anim='vibre';S.apres(5,()=>{O.fontaine.anim=''});S.farce({x:6.2,y:1.7,z:2.2,o:'PSHIIIIT !',c:'#7fd0ff',s:1.6,fx:'gouttes',n:50,son:'splash'});for(let i=1;i<6;i++)S.apres(i*.8,()=>S.farce({x:6-i*.25,y:1.5,z:2.2,fx:'gouttes',n:24}));S.zone('mouille',5.2,2.2,1.25,b?16:45);S.zone('mouille',4.2,3.3,1,b?16:45);S.zone('mouille',4.3,.9,1,b?16:45);S.rire(4,4,2);S.bruit(6,2.2,5,'objet')}});
