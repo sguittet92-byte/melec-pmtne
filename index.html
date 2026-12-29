@@ -2452,7 +2452,7 @@ html.d2 :focus-visible:not(input):not(textarea):not(select):not(dialog){outline:
 
 /* ---------- Barre latérale ---------- */
 html.v3.d2 .wrap{max-width:none;margin:0 0 0 248px;padding:26px 40px 40px;min-height:100vh}
-html.v3.d2 header:not(.aHead){position:fixed;left:0;top:0;bottom:0;width:248px;z-index:40;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:24px 16px 16px;border:0;border-radius:0;background:var(--side);box-shadow:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.v3.d2 header:not(.aHead){position:fixed;left:0;top:0;bottom:0;width:248px;z-index:40;display:flex;flex-flow:column nowrap;align-items:stretch;gap:0;padding:24px 16px 16px;border:0;border-radius:0;background:var(--side);box-shadow:none;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 html.v3.d2 .brand{padding:0 8px 24px;gap:12px}
 html.v3.d2 .brand .logo{width:38px;height:38px;border-radius:var(--rb);box-shadow:none;animation:none}
 html.v3.d2 h1{font-family:'Unbounded','Onest',sans-serif;font-weight:800;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
@@ -2482,7 +2482,7 @@ html.d2 .cpop h4{letter-spacing:0;text-transform:none}
 html.d2 .perfSec{background:none;border:0;padding:0}
 
 /* ---------- Compte + niveau ---------- */
-html.v3.d2 #account{display:block;margin:14px 0 0;padding:14px;border-radius:var(--rd);background:var(--panel)}
+html.v3.d2 #account{display:block;flex:none;margin:14px 0 0;padding:14px;border-radius:var(--rd);background:var(--panel)}
 html.v3.d2 #account .who{display:flex;gap:11px;padding:0;background:none;border:0;border-radius:0}
 html.v3.d2 #account .who>svg{width:40px;height:40px;border-radius:var(--rb2);flex:none}
 html.v3.d2 #account .who>span{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:0;gap:0}
@@ -2783,6 +2783,27 @@ html.d2wait #d2sk{display:block}
 @media(min-width:901px) and (max-width:1240px){#d2sk .c{left:220px;padding:22px 26px}#d2sk .n{left:12px;top:82px;width:196px}#d2sk .g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:900px){#d2sk .n{display:none}#d2sk .c{left:0;padding:14px 16px}#d2sk .t{flex-wrap:wrap;gap:8px;margin-bottom:28px}#d2sk .t i{width:46px}#d2sk .t i:first-child{flex:0 0 46px}#d2sk .t i:last-child{flex:1 0 100%}#d2sk .g{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px 12px}}
 </style><!--/DESIGN2-STYLE-->
+<style id="annCss">
+/* ============ Bandeau d'annonce d'un jeu programmé (voir « Bandeau d'annonce » dans le script) ============
+   Le bandeau est posé tout en haut de l'écran, au-dessus des fenêtres. Toute la page descend de --annH (sa hauteur). */
+html.annOn body{padding-top:var(--annH)}
+html.annOn #play,html.annOn #friendsFrame{top:var(--annH)}
+html.v3.d2.annOn header:not(.aHead),html.d2.annOn #d2dr{top:var(--annH)}
+html.d2.annOn #d2sk .n{top:calc(86px + var(--annH))}
+html.v3.d2.annOn .cpop{max-height:calc(100vh - 32px - var(--annH))}
+html.annOn #lmBox{top:calc(12px + var(--annH))}html.annOn #saveBar{top:calc(14px + var(--annH))}html.annOn .nwc{top:calc(72px + var(--annH))}html.annOn #melecIg.t{top:calc(14px + var(--annH))!important}html.annOn #melecIg.t.home{top:calc(70px + var(--annH))!important}
+html.annOn dialog:modal:not(.pfx,.afx,.melecGift,#melecAi,#scrDlg,#tomDlg,#aiDlg){top:var(--annH)!important;max-height:calc(100dvh - var(--annH) - 12px)!important}
+html.annOn :is(#scrDlg,#tomDlg,#aiDlg):modal{top:var(--annH)!important;height:calc(100dvh - var(--annH))!important}
+/* fenêtre « Programmer la sortie » (panel admin) */
+.annD{width:min(660px,95vw)!important}
+.annHd{display:flex;align-items:center;gap:14px;margin:0 0 16px}.annHd>span{flex:none;width:64px;height:42px;border-radius:10px;overflow:hidden;display:grid;place-items:center;font-size:26px;background:var(--inset)}.annHd svg{width:100%;height:100%;display:block}.annHd h2{margin:0 0 4px!important}.annHd p{margin:0!important;font-size:14px;color:var(--muted)}
+.annD .prGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.annD .prF{display:grid;gap:7px;font-size:13.5px;font-weight:700}.annD h4{margin:0 0 7px;font-size:13.5px;font-weight:700;color:var(--text)}.annD .aSeg button{padding:11px 6px}
+.annD input{width:100%;height:46px;box-sizing:border-box;padding:0 13px;border:1px solid var(--line2);border-radius:12px;background:var(--inset);color:var(--text);font:600 15px var(--mono)}
+#anXW{display:block;margin:0 0 14px}#anXW[hidden],#anSh[hidden]{display:none}
+.annPv{display:grid;gap:8px;margin:0 0 14px}.annPv>div{border-radius:10px;overflow:hidden}
+#admVG .lkrow .lkAn{flex:1 1 auto}
+@media(max-width:560px){.annD .aSeg{flex-wrap:wrap}.annD .aSeg button{flex:1 1 30%}}
+</style>
 </head>
 <body>
 <div id="d2sk" aria-hidden="true"><div class="n"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="c"><div class="t"><i></i><i></i><i></i><i></i><i></i></div><i class="h"></i><div class="g"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
@@ -3066,6 +3087,22 @@ html.d2wait #d2sk{display:block}
 </dialog>
 <section id="mentBox" class="mentBox" aria-live="polite" hidden><h3 id="mentT"></h3><ul id="mentR"></ul><div><button class="btn sm" id="mentGo" type="button">Voir le chat</button><button class="btn sm primary" id="mentX" type="button">OK</button></div></section>
 <dialog id="pollDlg" class="poD" aria-labelledby="pollDT"><div id="pollDB"></div></dialog>
+<dialog id="annDlg" class="qDlg annD" aria-labelledby="anT">
+  <div class="annHd"><span id="anI" aria-hidden="true"></span><div><h2 id="anT"></h2><p id="anS"></p></div></div>
+  <div class="prGrid"><label class="prF"><span>Date</span><input id="anD" type="date"></label><label class="prF"><span>Heure de Paris</span><input id="anH" type="time"></label></div>
+  <h4>Bandeau d’annonce</h4>
+  <div class="aSeg" data-k="m"><button type="button" data-v="myst">Mystère</button><button type="button" data-v="nom">Nom du jeu</button><button type="button" data-v="txt">Texte perso</button><button type="button" data-v="">Pas de bandeau</button></div>
+  <label class="prF" id="anXW" hidden><span>Ton texte (30 caractères maximum)</span><input id="anX" type="text" maxlength="30" placeholder="Ex. Grosse surprise"></label>
+  <div id="anSh">
+    <h4>Le montrer</h4>
+    <div class="aSeg" data-k="lead"><button type="button" data-v="0">Tout de suite</button><button type="button" data-v="24">24 h avant</button><button type="button" data-v="12">12 h avant</button><button type="button" data-v="2">2 h avant</button><button type="button" data-v="1">1 h avant</button></div>
+    <h4>Aperçu : sur le site, puis en jeu</h4>
+    <div class="annPv"><div id="anP1"></div><div id="anP2"></div></div>
+  </div>
+  <p class="muted" id="anN"></p>
+  <div class="admMsg" id="anMsg" role="status"></div>
+  <div class="row"><button class="btn" id="anNo" type="button">Annuler</button><button class="btn primary" id="anGo" type="button">📅 Programmer</button></div>
+</dialog>
 <dialog id="lkAsk" class="qDlg" aria-labelledby="lkAskT">
   <h2 id="lkAskT"></h2>
   <p>Un événement est prévu au déblocage de ce jeu. On le lance ?</p>
@@ -3794,9 +3831,10 @@ function menuResume(){
 document.addEventListener("visibilitychange",menuResume);
 function renderGames(){
   var OG=window.ONLINE_GAMES||[];if(!OG.length&&!renderGames.retry){renderGames.retry=1;setTimeout(renderGamesSoon,1500)}
-  var BIG={pcshop:1,market:1,railrush:1,chambre115:1,hitpay:1,ranique:1,prof:1,aerostyle:1,harddelivery:1,supernul:1,sauvequiglisse:1,zoobidon:1,colo:1,grosdodo:1,taupe:1,minichef:1,fantome:1,derniercolis:1,maire:1,canape:1,zonerouge:1,obbyte:1},nBig=GAMES.filter(function(g){return BIG[g.id]}).length;gTabs.big=nBig+4; /* + Melec Racing, Unsung Vale, Cassette 7, Ironline */
+  var BIG={pcshop:1,market:1,railrush:1,chambre115:1,hitpay:1,ranique:1,prof:1,aerostyle:1,harddelivery:1,supernul:1,sauvequiglisse:1,zoobidon:1,colo:1,grosdodo:1,taupe:1,minichef:1,fantome:1,derniercolis:1,maire:1,canape:1,zonerouge:1,obbyte:1},PGN=PAGE_GAMES.filter(function(k){return !annHide(k)}).length,nBig=GAMES.filter(function(g){return BIG[g.id]&&!annHide(g.id)}).length,nSm=GAMES.filter(function(g){return !BIG[g.id]&&!annHide(g.id)}).length;OG=OG.filter(function(o){return !annHide(o.id)});gTabs.big=nBig+PGN; /* + Melec Racing, Unsung Vale, Cassette 7, Ironline */
   var gc=gameTotal()+" jeux";if($("gcount").textContent!==gc)$("gcount").textContent=gc;
   function card(g){
+    if(annHide(g.id))return "";
     var lk=lkBlocks(g.id),lkA=adm.on?lkActive(g.id):null;
     return '<div class="game'+(dailyIs(g)?' daily':'')+(lk?' locked':'')+'" data-gid="'+g.id+'">'+(lk?lkOverlay(lk):'')+(dailyIs(g)?'<span class="ribbon">🔥 Défi du jour</span>':'')+(tourIs(g)?'<span class="ribbon rtour">🏆 Tournoi de la semaine</span>':'')+'<div class="art">'+gArt(g)+lkAdmOv(lkA)+'</div><div class="gbody"><span class="gtag">'+esc(g.tag)+'</span><h3>'+g.name+'</h3><p>'+esc(g.desc)+'</p>'
       +(g.rec?'<span class="meta">'+esc(g.recl||"Record")+' : <b>'+(recVal(g.rec)||"–")+'</b></span>':'')
@@ -3805,23 +3843,23 @@ function renderGames(){
   var small=GAMES.filter(function(g){return !BIG[g.id]}).map(card).join(""),big=GAMES.filter(function(g){return BIG[g.id]}).map(card).join(""),html="";
   /* MELEC Racing : page à part (dossier course/), ouverte dans un nouvel onglet */
   var mrL=lkBlocks("melecracing"),mrA=adm.on?lkActive("melecracing"):null;
-  big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+'<div class="art">'+artIcon("melecracing")+lkAdmOv(mrA)+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  if(!annHide("melecracing"))big+='<div class="game'+(mrL?' locked':'')+'" data-gid="melecracing">'+(mrL?lkOverlay(mrL):'')+'<div class="art">'+artIcon("melecracing")+lkAdmOv(mrA)+'</div><div class="gbody"><span class="gtag">COURSE 3D · SOLO</span><h3>MELEC <span>RACING</span></h3><p>Une vraie simulation de course en 3D : une piste d’essai, une Pontiac de 1958, contre la montre ou contre l’IA. Réglée pour les petits PC.</p><div class="cardbtns">'+(mrL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="course/play/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Unsung Vale : page à part (dossier vale/), ouverte dans un nouvel onglet */
   var uvL=lkBlocks("unsungvale"),uvA=adm.on?lkActive("unsungvale"):null;
-  big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+'<div class="art">'+artIcon("unsungvale")+lkAdmOv(uvA)+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'<button class="btn lbgame" data-id="unsungvale" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
+  if(!annHide("unsungvale"))big+='<div class="game'+(uvL?' locked':'')+'" data-gid="unsungvale">'+(uvL?lkOverlay(uvL):'')+'<div class="art">'+artIcon("unsungvale")+lkAdmOv(uvA)+'</div><div class="gbody"><span class="gtag">RPG 3D · SOLO</span><h3>UNSUNG <span>VALE</span></h3><p>Un RPG fantasy en 3D à la troisième personne : explore la vallée, combats les monstres et les mini-boss, ramasse du butin et monte de niveau. Mode Arène infini.</p><div class="cardbtns">'+(uvL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="vale/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'<button class="btn lbgame" data-id="unsungvale" title="Classement de ce jeu" aria-label="Classement de ce jeu">🏆</button></div></div></div>';
   /* Cassette 7 : page à part (dossier cassette7/), ouverte dans un nouvel onglet */
   var c7L=lkBlocks("cassette7"),c7A=adm.on?lkActive("cassette7"):null;
-  big+='<div class="game'+(c7L?' locked':'')+'" data-gid="cassette7">'+(c7L?lkOverlay(c7L):'')+'<div class="art">'+artIcon("cassette7")+lkAdmOv(c7A)+'</div><div class="gbody"><span class="gtag">HORREUR 3D · SOLO</span><h3>CASSETTE <span>7</span></h3><p>Une vieille cassette, le caméscope de ton enfance et la maison de Mémé. Ce que tu vois à l’œil nu n’est pas toute la maison. ⚠️ Jeu d’horreur : images clignotantes, cris et sursauts.</p><div class="cardbtns">'+(c7L?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="cassette7/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  if(!annHide("cassette7"))big+='<div class="game'+(c7L?' locked':'')+'" data-gid="cassette7">'+(c7L?lkOverlay(c7L):'')+'<div class="art">'+artIcon("cassette7")+lkAdmOv(c7A)+'</div><div class="gbody"><span class="gtag">HORREUR 3D · SOLO</span><h3>CASSETTE <span>7</span></h3><p>Une vieille cassette, le caméscope de ton enfance et la maison de Mémé. Ce que tu vois à l’œil nu n’est pas toute la maison. ⚠️ Jeu d’horreur : images clignotantes, cris et sursauts.</p><div class="cardbtns">'+(c7L?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="cassette7/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* Ironline : page à part (dossier fps/), ouverte dans un nouvel onglet */
   var ilL=lkBlocks("ironline"),ilA=adm.on?lkActive("ironline"):null;
-  big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+'<div class="art">'+artIcon("ironline")+lkAdmOv(ilA)+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
+  if(!annHide("ironline"))big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+'<div class="art">'+artIcon("ironline")+lkAdmOv(ilA)+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* jeux en ligne (ouvrent la fenêtre « Jouer avec tes potes » sur le bon jeu) */
   var onl=OG.map(function(o){var lk=lkBlocks(o.id),lkA=adm.on?lkActive(o.id):null,s=artOn(o.id).replace(/(id="|url\(#|href="#)io/g,"$1ig");
     return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+lkAdmOv(lkA)+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button></div></div></div>'}).join("");
   function head(t,ic,n,sub){return '<div class="gcat"><h2><span>'+ic+'</span>'+t+'</h2><b>'+n+'</b><small>'+sub+'</small></div>'}
-  html=head("Gros jeux","🎮",nBig+4,"Jeux 3D, gestion, aventure")+big+head("Petits jeux","🕹️",GAMES.length-nBig,"Parties rapides et records")+small+(OG.length?head("Jeux en ligne","🌍",OG.length,"À plusieurs, avec tes potes"):"")+onl;
+  html=head("Gros jeux","🎮",nBig+PGN,"Jeux 3D, gestion, aventure")+big+head("Petits jeux","🕹️",nSm,"Parties rapides et records")+small+(OG.length?head("Jeux en ligne","🌍",OG.length,"À plusieurs, avec tes potes"):"")+onl;
   if(html!==GHTML){GHTML=html;$("games").innerHTML=html;gTag()}
-  gTabs(OG.length,GAMES.length-nBig);gDeco();
+  gTabs(OG.length,nSm);gDeco();
 }
 /* boutons de catégories : on n'affiche qu'une partie à la fois (gros jeux / petits jeux / jeux en ligne) */
 var GCAT=(function(){try{return localStorage.getItem("melec.gcat")}catch(e){return null}})()||"big",GTH="";
@@ -8108,10 +8146,11 @@ function lkStart(u){
   if(!db)return;
   lkOffRef=db.ref(".info/serverTimeOffset");
   lkOffRef.__cb=lkOffRef.on("value",function(s){lkOff=s.val()||0});
+  LK_OK=false;annStart();
   lkRef=db.ref("locks");
   lkRef.on("value",function(s){
-    LK=s.val()||{};
-    renderGames();lkAdmRender();lkCheckPlaying();dailyRender();
+    LK=s.val()||{};LK_OK=true;
+    renderGames();lkAdmRender();lkCheckPlaying();dailyRender();annDraw();
   },function(){LK={};renderGames()});
   if(!lkTick)lkTick=setInterval(lkTickFn,1000);
 }
@@ -8148,6 +8187,7 @@ function lkAdmRender(){
       +(l?'<div class="admRow lkAl">'+lkAllowed(l).map(function(u){return '<span class="lkChip">✅ '+esc(lkPseudo(u))+' <button type="button" class="lkAlX" data-u="'+esc(u)+'" title="Retirer">✕</button></span>'}).join("")
         +'<input type="text" class="lkAlP" placeholder="pseudo du joueur" aria-label="Pseudo à autoriser"><button class="btn sm lkAlGo" type="button">👤 Débloquer pour lui</button></div>':'')
       +(l?'<div class="admRow lkEv">'+schLinks(g.id).map(function(k){var e=SCHED[k];return '<span class="lkChip ev">'+(e.t==="xp"?"⚡":"🏷️")+' '+esc(schWhat(e))+' pendant '+schDur(e)+' au déblocage</span>'}).join("")+'<button class="btn sm lkEvGo" type="button">⏰ Programmer au déblocage</button></div>':'')
+      +'<div class="admRow">'+annChip(g.id)+'<button class="btn sm lkAn" type="button">📅 '+(l&&l.until?'Modifier la sortie et le bandeau':'Programmer la sortie')+'</button></div>'
       +'<div class="admRow"><input type="number" class="lkN" min="1" value="30" aria-label="Durée">'
       +'<select class="admSel lkU"><option value="60000">minutes</option><option value="3600000">heures</option><option value="86400000">jours</option><option value="0">jusqu’au déblocage</option></select>'
       +'<button class="btn sm danger lkGo" type="button">🔒 '+(l?'Modifier':'Bloquer')+'</button></div></div>';
@@ -8169,6 +8209,7 @@ $("lkList").addEventListener("click",function(e){
   var nb=e.target.closest(".lkNw");
   if(nb){var nv=nb.dataset.n==="1";db.ref("gameNew/"+id).set(nv?firebase.database.ServerValue.TIMESTAMP:1).then(function(){lkMsg(gameName(id)+(nv?" : badge NOUVEAU pendant 3 jours.":" : badge NOUVEAU retiré."))}).catch(lkFail);return}
   if(e.target.closest(".lkEvGo")){schFor(id);return}
+  if(e.target.closest(".lkAn")){annOpen(id);return}
   if(e.target.closest(".lkUn")){
     var LL=schLinks(id);if(LL.length)lkAskOpen(id,LL);else lkFree(id,[],false);
   }else if(e.target.closest(".lkGo")){
@@ -8179,7 +8220,7 @@ $("lkList").addEventListener("click",function(e){
     }
     until=Math.round(until);var up={},LN=schLinks(id),un=row.querySelector(".lkU").selectedOptions[0].text;
     up["locks/"+id+"/until"]=until;up["locks/"+id+"/by"]=adm.uid;up["locks/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP;
-    LN.forEach(function(k){schSetAt(up,k,until)}); /* les événements liés suivent la nouvelle date */
+    LN.forEach(function(k){schSetAt(up,k,until)});annMove(up,id,until); /* les événements liés et l'annonce suivent la nouvelle date */
     db.ref().update(up)
       .then(function(){lkMsg(gameName(id)+" bloqué"+(until?" pour "+n+" "+un:" jusqu’au déblocage")+"."+(LN.length?" "+(LN.length>1?"Les événements liés suivent":"L’événement lié suit")+" : "+(until?parisFmt(until):"il attend le déblocage")+".":""))}).catch(lkFail);
   }
@@ -8187,7 +8228,7 @@ $("lkList").addEventListener("click",function(e){
 /* débloque un jeu à la main ; L = événements liés, go = les lancer maintenant ou les mettre en pause */
 function lkFree(id,L,go){
   return gRelease(id).then(function(){
-    var up={},at=Math.floor(lkNow());up["locks/"+id]=null;
+    var up={},at=Math.floor(lkNow());up["locks/"+id]=null;annMove(up,id,at);
     L.forEach(function(k){if(!SCHED[k])return;schSetAt(up,k,go?at:0);if(!go)up["sched/"+k+"/on"]=false});
     return db.ref().update(up);
   }).then(function(){lkMsg(gameName(id)+" débloqué."+(L.length?go?" L’événement lié démarre.":" L’événement lié est en pause.":"")+(gIsNew(id)?" Il porte le badge NOUVEAU pendant 3 jours.":""));toast("🔓 Jeu débloqué")}).catch(lkFail);
@@ -8203,6 +8244,208 @@ function lkFail(e){
   var denied=e&&/permission/i.test(e.message||e.code||"");
   lkMsg(denied?"Refusé par les règles Firebase : ajoute la règle « locks » (voir les explications).":"Échec : "+(e&&e.message||e),true);
 }
+
+/* ============ Bandeau d'annonce d'un jeu programmé ============
+   gameAnn/<jeu> = {at, from, m:"myst"|"nom"|"txt", x?, by, ts} (règles : firebase-regles-annonce.txt)
+   at = heure de sortie (la même que locks/<jeu>/until), from = début de l'annonce, m = ce que dit le bandeau, x = texte perso.
+   - avant la sortie : « Nouveau jeu dans 1 h 44 min 37 s » ; après : « … est disponible » + Jouer, pendant 24 h ;
+   - sur le site : grand bandeau tout en haut, la page descend en dessous ;
+   - en jeu : petit bandeau. Plus de 12 h avant, il passe 8 s toutes les 10 min par-dessus le jeu ; ensuite il reste affiché
+     et le jeu descend en dessous (dans les jeux sans cadre, vale/ fps/ cassette7/ course/ : petit onglet au milieu) ;
+   - mode mystère : la carte du jeu est cachée aux joueurs jusqu'à la sortie (annHide).
+   Il est dans un « popover » + shadow DOM : au-dessus des fenêtres, et ni le site ni les jeux ne changent son style. */
+var ANN={},ANN_OK=false,LK_OK=false,annRef=null,annDl=[],annEl=null,annW=[],annSig="",annLate=false,ANN_OUT=864e5,ANN_12=432e5;
+var annSeen=(function(){try{return JSON.parse(localStorage.getItem("melec_annh")||"{}")||{}}catch(e){return {}}})();
+function annStart(){
+  if(annRef){annRef.off();annRef=null}if(!db)return;ANN_OK=false;
+  annRef=db.ref("gameAnn");
+  annRef.on("value",function(s){
+    ANN=s.val()||{};ANN_OK=true;annSeen={};Object.keys(ANN).forEach(function(k){var a=ANN[k];if(a&&a.m==="myst"&&a.at>lkNow())annSeen[k]=a.at});
+    try{localStorage.setItem("melec_annh",JSON.stringify(annSeen))}catch(e){}
+    annSig="";annDraw();lkAdmRender();
+  },function(){ANN={};ANN_OK=true;annSeen={};annRef=null;annSig="";annDraw()});
+}
+/* le blocage correspond bien à l'annonce (sinon : débloqué ou changé depuis la console, une vieille page…) */
+function annMatch(id){var a=ANN[id];return !me||!LK_OK||!!(LK[id]&&lkU(LK[id])===+a.at)}
+/* "wait" = programmé, pas encore montré ; "soon" = compte à rebours ; "out" = sorti depuis moins de 24 h */
+function annLive(id){
+  var a=ANN[id],n=lkNow();if(!a||!(+a.at>0))return "";
+  if(n<a.at)return !annMatch(id)?"":n<a.from?"wait":"soon";
+  return n<a.at+ANN_OUT&&!lkActive(id)?"out":"";
+}
+/* jeu mystère : invisible pour les joueurs jusqu'à la sortie (avant la réponse de Firebase : dernière liste connue) */
+function annHide(id){
+  if(adm.on)return false;if(!ANN_OK)return annSeen[id]>lkNow();
+  var a=ANN[id];if(!a||a.m!=="myst"||lkNow()>=a.at||!annMatch(id))return false;
+  return !(me&&lkAllowed(LK[id]).indexOf(me.uid)>=0);
+}
+/* celui qu'on montre : une sortie dans moins de 12 h, sinon le dernier jeu sorti, sinon la prochaine sortie */
+function annPick(cur){
+  var n=lkNow(),S=null,O=null;
+  Object.keys(ANN).forEach(function(id){var a=ANN[id],s=annLive(id);if(s==="soon"&&(!S||a.at<S.a.at))S={id:id,a:a,s:s};else if(s==="out"&&id!==cur&&(!O||a.at>O.a.at))O={id:id,a:a,s:s}});
+  return S&&O?(S.a.at-n<ANN_12?S:O):S||O;
+}
+function annFix(p,n){return p.s==="out"||p.a.at-n<=ANN_12}
+var ANN_CSS='.b{position:relative;box-sizing:border-box;height:44px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--aS);color:var(--aT);font:800 17px/1 Onest,system-ui,"Segoe UI",Roboto,Arial,sans-serif;letter-spacing:0;white-space:nowrap;user-select:none;-webkit-user-select:none;animation:in .35s ease-out}'
+ +'.b:after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--aP)}.i{flex:none;width:46px;height:30px;border-radius:7px;overflow:hidden;display:grid;place-items:center;background:var(--aQ);font-size:18px}.i svg{display:block;width:100%;height:100%}'
+ +'.n{min-width:0;overflow:hidden;text-overflow:ellipsis;line-height:1.3}.d{color:var(--aM);font-weight:600}.t{display:flex;gap:5px}.c{padding:5px 8px;border-radius:7px;background:var(--aP);color:var(--aI);font-variant-numeric:tabular-nums}.c small{margin-left:2px;font-size:12px;font-weight:700}'
+ +'button{all:unset;box-sizing:border-box;padding:7px 18px;border-radius:9px;background:var(--aP);color:var(--aI);font-size:15px;cursor:pointer;pointer-events:auto}button:hover{filter:brightness(1.12)}button:focus-visible{outline:2px solid var(--aT);outline-offset:2px}'
+ +'.b.s{height:24px;gap:8px;font-size:12.5px}.b.s:after{height:1px}.b.s .c{padding:2px 5px;border-radius:5px}.b.s .c small{font-size:10.5px}.b.s .t{gap:3px}'
+ +'.b.k{width:fit-content;max-width:100%;margin:0 auto;padding:0 14px;border-radius:0 0 10px 10px}.b.k:after{left:10px;right:10px}.b.x{animation:none;transform:translateY(-100%);transition:transform .3s}'
+ +'@media(max-width:620px){.b:not(.s){height:40px;gap:8px;font-size:14px}.b:not(.s) .i{display:none}.b:not(.s) .c{padding:5px 6px}.b:not(.s) .c small{font-size:11px}.b:not(.s) .t{gap:3px}button{padding:7px 14px;font-size:14px}}'
+ +'@keyframes in{from{transform:translateY(-100%)}}@media(prefers-reduced-motion:reduce){.b{animation:none}.b.x{transition:none}}';
+/* temps restant découpé : [[1,"h"],["44","min"],["37","s"]] */
+function annParts(ms){
+  var t=Math.max(0,Math.ceil(ms/1000)),v=[[Math.floor(t/86400),"j"],[Math.floor(t%86400/3600),"h"],[Math.floor(t%3600/60),"min"],[t%60,"s"]];
+  while(v.length>1&&!v[0][0])v.shift();
+  return v.map(function(x,i){return [i&&x[0]<10?"0"+x[0]:""+x[0],x[1]]});
+}
+/* couleurs du site (couleur choisie, thème, mode clair) */
+var annCol={k:null,v:""};
+function annColors(){
+  var H=document.documentElement,k=H.className+"|"+(H.dataset.theme||"")+"|"+(H.getAttribute("style")||"");if(annCol.k===k)return annCol.v;
+  var c=getComputedStyle(H);function g(n,d){return c.getPropertyValue(n).trim()||d}
+  annCol={k:k,v:"--aS:"+g("--side","#1d1d26")+";--aT:"+g("--text","#fff")+";--aM:"+g("--muted","#b4b6c2")+";--aP:"+g("--pri","#c91515")+";--aI:"+g("--priT","#fff")+";--aQ:"+g("--tint2","#33333f")+";"};return annCol.v;
+}
+/* remplit un bandeau (R = shadow DOM). o = {s, m, x, name, id, left} ; ne redessine que les chiffres chaque seconde */
+function annFill(R,o,cls,play){
+  var T=o.s==="soon"?annParts(o.left):[],k=[o.s,o.m,o.x,o.id,cls,T.length].join("|");
+  if(R.__k!==k){R.__k=k;
+    var out=o.s==="out",my=o.m==="myst"&&!out,sm=/\bs\b/.test(cls);
+    R.innerHTML='<style>'+ANN_CSS+'</style><div class="b '+cls+'">'+(sm?'':'<span class="i" aria-hidden="true">'+(my||(o.m==="txt"&&!out)?"?":gMiniArt(o.id))+'</span>')
+      +'<span class="n">'+(out?esc(o.name)+' est disponible':my?'Nouveau jeu':o.m==="txt"?esc(o.x||""):esc(o.name))+'</span>'
+      +(out?(sm||!play?'':'<button type="button">Jouer</button>'):'<span class="d">'+(o.m==="nom"?'sort dans':'dans')+'</span><span class="t">'+T.map(function(x){return '<span class="c"><b></b><small>'+x[1]+'</small></span>'}).join("")+'</span>')+'</div>';
+    var b=R.querySelector("button");if(b)b.onclick=function(){play(o.id)};
+  }
+  var N=R.querySelectorAll(".c b");T.forEach(function(x,i){if(N[i]&&N[i].textContent!==x[0])N[i].textContent=x[0]});
+}
+function annObj(p){return {s:p.s,m:p.a.m,x:p.a.x,id:p.id,name:gameName(p.id),left:p.a.at-lkNow()}}
+function annMake(D,click){
+  var e=D.createElement("div");e.id="melecAnn";e.setAttribute("role","region");e.setAttribute("aria-label","Annonce");if(e.showPopover)e.setAttribute("popover","manual");
+  e.__css="display:block!important;position:fixed!important;inset:0 0 auto 0!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;background:none!important;box-shadow:none!important;overflow:visible!important;transform:none!important;opacity:1!important;visibility:visible!important;z-index:2147483640!important;pointer-events:"+(click?"auto":"none")+"!important;";
+  e.attachShadow({mode:"open"});return e;
+}
+function annPaint(e){var c=e.__css+annColors();if(e.__c!==c){e.__c=c;e.style.cssText=c}}
+function annUp(e){if(!e.showPopover)return;try{if(e.matches(":popover-open"))e.hidePopover();e.showPopover()}catch(x){}}
+/* ---- sur le site (accueil, fenêtres, petits jeux et jeux en ligne) ---- */
+/* une fenêtre ouverte bloque les clics en dehors d'elle : le bandeau est donc rangé dans la fenêtre du dessus */
+function annHost(){annDl=annDl.filter(function(d){try{return d.isConnected&&d.matches(":modal")}catch(e){return false}});return annDl[annDl.length-1]||document.body}
+function annPlace(force){
+  if(!annEl)return;var h=annHost();
+  if(annEl.parentNode!==h){h.appendChild(annEl);force=true}
+  if(force)annUp(annEl);
+}
+new MutationObserver(function(L){
+  var ch=false;L.forEach(function(r){var d=r.target;if(d.nodeName!=="DIALOG")return;ch=true;annDl=annDl.filter(function(x){return x!==d});if(d.open)annDl.push(d)});
+  if(ch&&annEl)annPlace(true);
+}).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["open"]});
+document.addEventListener("fullscreenchange",function(){annPlace(true)});
+function annPlay(id){
+  annDl.slice().reverse().forEach(function(d){try{d.close()}catch(e){}});gPlay(id);
+}
+function annDraw(){
+  var n=lkNow(),H=document.documentElement,inG=!!(curGame||window.__onl),p=sessDead||!$("banBox").hidden?null:annPick(curGame?curGame.id:window.__onl||""),h=0,on=false;
+  if(p){if(!inG){h=innerWidth<=620?40:44;on=true}else if(annFix(p,n)){h=24;on=true}else on=n%6e5<8000}
+  var hs=h+"px";if(H.classList.contains("annOn")!==h>0)H.classList.toggle("annOn",h>0);if(H.style.getPropertyValue("--annH")!==(h?hs:"")){if(h)H.style.setProperty("--annH",hs);else H.style.removeProperty("--annH")}
+  if(!on){if(annEl){annEl.remove();annEl=null}}
+  else{
+    var nw=!annEl;if(nw)annEl=annMake(document,true);
+    annEl.__css=annEl.__css.replace(/pointer-events:\w+/,"pointer-events:"+(inG?"none":"auto"));annPaint(annEl);
+    annFill(annEl.shadowRoot,annObj(p),inG?"s":"",annPlay);annPlace(nw);
+  }
+  /* un jeu vient de sortir, ou une annonce a changé : cartes, compteur et panel à jour (pas pendant une partie) */
+  var sg=Object.keys(ANN).map(function(id){return id+annLive(id)+annHide(id)}).join();
+  if(sg!==annSig){annSig=sg;annLate=true}
+  if(annLate&&!menuBusy()){annLate=false;renderGames();try{gQuick();schHome();gDeco()}catch(e){}}
+  annExtAll();annClean(n);
+}
+/* ---- dans les jeux ouverts à part (nouvel onglet) ---- */
+function annGid(W){
+  try{var s=window.MELEC_EXT&&MELEC_EXT.cur();if(s&&s.w===W)return s.g.id}catch(e){}
+  var m=/\/(vale|fps|course|cassette7)\//.exec(W.location.pathname);return m?{vale:"unsungvale",fps:"ironline",course:"melecracing",cassette7:"cassette7"}[m[1]]:"";
+}
+function annShift(W,h){
+  var f=W.document.getElementById("jeu");if(!f||f.nodeName!=="IFRAME")return false;
+  var t=h+"px";if((f.style.top||"0px")!==t){f.style.top=t;f.style.height=h?"calc(100% - "+t+")":"100%"}return true;
+}
+function annExt(W){
+  var D=W.document,e=D.getElementById("melecAnn"),n=lkNow(),p=sessDead?null:annPick(annGid(W)),fix=!!(p&&annFix(p,n)),on=!!p&&(fix||n%6e5<8000);
+  var full=!!D.fullscreenElement,fr=annShift(W,fix&&!full?24:0),tab=full||(fix&&!fr);
+  if(!on){
+    if(e&&!e.__x){e.__x=1;var b=e.shadowRoot&&e.shadowRoot.querySelector(".b");if(b)b.classList.add("x");W.setTimeout(function(){e.remove()},320)}
+    return;
+  }
+  if(e&&(e.__x||!e.shadowRoot)){e.remove();e=null}
+  var nw=!e;if(nw){e=annMake(D,false);D.body.appendChild(e)}
+  annPaint(e);annFill(e.shadowRoot,annObj(p),tab?"s k":"s",null);
+  if(nw||e.__f!==full){e.__f=full;annUp(e)}
+}
+/* le compte à rebours suit l'horloge de l'onglet du jeu : celle du site est ralentie quand il est caché */
+function annExtAll(){
+  var L=[];try{L=aiWins()}catch(e){}
+  annW=annW.filter(function(o){try{return !o.w.closed&&o.d===o.w.document&&L.indexOf(o.w)>=0}catch(e){return false}});
+  L.forEach(function(W){
+    if(annW.some(function(o){return o.w===W}))return;
+    function go(){try{annExt(W)}catch(e){}}
+    try{annW.push({w:W,d:W.document,t:W.setInterval(go,1000)});W.document.addEventListener("fullscreenchange",go);go()}catch(e){}
+  });
+}
+/* site fermé ou rechargé : plus personne ne fait avancer le bandeau des autres onglets, on l'enlève */
+window.addEventListener("pagehide",function(){annW.forEach(function(o){try{o.w.clearInterval(o.t);var e=o.d.getElementById("melecAnn");if(e)e.remove();annShift(o.w,0)}catch(e){}});annW=[]});
+setInterval(annDraw,1000);
+
+/* ---- côté admin ---- */
+/* un admin connecté efface les annonces finies */
+function annClean(n){
+  if(!adm.on||!db||n<(annClean.t||0))return;annClean.t=n+6e4;
+  Object.keys(ANN).forEach(function(id){var a=ANN[id];if(a&&a.at+ANN_OUT+36e5<n)db.ref("gameAnn/"+id).remove().catch(function(){})});
+}
+function annRow(a){var o={at:a.at,from:Math.min(a.from,a.at),m:a.m,by:adm.uid,ts:firebase.database.ServerValue.TIMESTAMP};if(a.m==="txt")o.x=a.x;return o}
+/* le blocage change (à appeler avant l'écriture) : l'annonce suit la nouvelle date ; at=0 : plus de date, plus d'annonce */
+function annMove(up,id,at){
+  var a=ANN[id],n=lkNow();if(!a||n>=a.at)return;
+  if(!at||!lkActive(id)||!annMatch(id)){up["gameAnn/"+id]=null;return}
+  up["gameAnn/"+id]=annRow({at:at,from:a.from<=n?a.from:a.from+at-a.at,m:a.m,x:a.x});
+}
+function annChip(id){
+  var s=annLive(id),a=ANN[id];if(!s)return "";
+  return '<span class="lkChip ev">📣 '+(s==="out"?"Bandeau « disponible » jusqu’au "+esc(parisFmt(a.at+ANN_OUT,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})):(a.m==="myst"?"Mystère":a.m==="nom"?"Nom du jeu":"« "+esc(a.x||"")+" »")+(s==="wait"?" · dès le "+esc(parisFmt(a.from,{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})):" · affiché"))+'</span>';
+}
+var AF={id:"",m:"myst",lead:"0"};
+function annOpen(id){
+  var l=lkActive(id),a=annLive(id)&&lkNow()<ANN[id].at?ANN[id]:null,t=l&&lkU(l)?lkU(l):Math.ceil((lkNow()+36e5)/36e5)*36e5,p=parisP(t),ld=a?Math.round((a.at-a.from)/36e5):0;
+  AF={id:id,m:a?a.m:"myst",lead:a&&a.from-(+a.ts||0)>5000&&[24,12,2,1].indexOf(ld)>=0?""+ld:"0"};
+  $("anT").textContent="Programmer la sortie de "+gameName(id);$("anI").innerHTML=gMiniArt(id);
+  $("anS").textContent=l?"Le jeu reste bloqué, puis s’ouvre tout seul à l’heure choisie.":"Le jeu est bloqué dès maintenant, puis s’ouvre tout seul à l’heure choisie.";
+  $("anD").value=dayYmd(parisDay(t));$("anH").value=("0"+p.hour).slice(-2)+":"+("0"+p.minute).slice(-2);$("anX").value=a&&a.x||"";annMsg("");$("anGo").disabled=false;annForm();
+  try{$("annDlg").showModal()}catch(e){$("annDlg").setAttribute("open","")}
+}
+function annMsg(t,bad){$("anMsg").textContent=t;$("anMsg").className="admMsg"+(bad?" bad":"")}
+function annAt(){var d=/^(\d{4})-(\d\d)-(\d\d)$/.exec($("anD").value),h=/^(\d\d):(\d\d)/.exec($("anH").value);return d&&h?parisTs(+d[1],+d[2],+d[3],+h[1],+h[2]):0}
+function annForm(){
+  [].forEach.call($("annDlg").querySelectorAll(".aSeg"),function(s){var v=AF[s.dataset.k];[].forEach.call(s.children,function(b){b.classList.toggle("on",b.dataset.v===v);b.setAttribute("aria-pressed",b.dataset.v===v)})});
+  $("anXW").hidden=AF.m!=="txt";$("anSh").hidden=!AF.m;
+  var n=lkNow(),at=annAt(),o={s:"soon",m:AF.m||"myst",x:$("anX").value.trim()||"Ton texte",id:AF.id,name:gameName(AF.id),left:at>n?at-n:0};
+  [["anP1",""],["anP2","s"]].forEach(function(P){var e=$(P[0]);if(!e.shadowRoot)e.attachShadow({mode:"open"});e.style.cssText=annColors();annFill(e.shadowRoot,o,P[1],null)});
+  var fr=AF.lead==="0"?0:at-AF.lead*36e5;
+  $("anN").textContent=!at?"Choisis une date et une heure.":at<=n?"Cette date est déjà passée à Paris (il est "+parisHM(n)+").":"Sortie "+parisFmt(at)+". "+(!AF.m?"Aucune annonce pour les joueurs.":(fr>n?"Le bandeau apparaît "+parisFmt(fr)+".":"Le bandeau apparaît tout de suite.")+(AF.m==="myst"?" La carte du jeu est cachée aux joueurs jusqu’à la sortie.":""));
+}
+function annSave(){
+  var id=AF.id,at=annAt(),n=lkNow(),x=$("anX").value.replace(/\s+/g," ").trim().slice(0,30),up={};if(!adm.on||!db)return;
+  if(!at){annMsg("Choisis une date et une heure.",true);return}if(at<=n+5000){annMsg("Cette date est déjà passée.",true);return}
+  if(AF.m==="txt"&&!x){annMsg("Écris le texte du bandeau.",true);return}
+  up["locks/"+id+"/until"]=at;up["locks/"+id+"/by"]=adm.uid;up["locks/"+id+"/ts"]=firebase.database.ServerValue.TIMESTAMP;
+  schLinks(id).forEach(function(k){schSetAt(up,k,at)});
+  if(AF.m)up["gameAnn/"+id]=annRow({at:at,from:Math.floor(AF.lead==="0"?n:Math.max(n,at-AF.lead*36e5)),m:AF.m,x:x});else if(ANN[id])up["gameAnn/"+id]=null;
+  $("anGo").disabled=true;
+  db.ref().update(up).then(function(){$("annDlg").close();lkMsg(gameName(id)+" sort "+parisFmt(at)+(AF.m?", avec un bandeau.":", sans bandeau."));toast("📅 Sortie programmée")},function(e){
+    annMsg(/permission/i.test(e&&(e.code||e.message)||"")?"Refusé par Firebase : publie d’abord la règle « gameAnn » (fichier firebase-regles-annonce.txt).":"Échec : "+(e&&e.message||e),true);
+  }).then(function(){$("anGo").disabled=false});
+}
+$("annDlg").addEventListener("click",function(e){var b=e.target.closest(".aSeg button");if(!b)return;AF[b.parentNode.dataset.k]=b.dataset.v;annMsg("");annForm();if(AF.m==="txt"&&b.dataset.v==="txt")$("anX").focus()});
+["input","change"].forEach(function(n){$("annDlg").addEventListener(n,function(){annMsg("");annForm()})});
+$("anNo").onclick=function(){$("annDlg").close()};$("anGo").onclick=annSave;
+setInterval(function(){if($("annDlg").open)annForm()},1000);
 
 /* ============================================================================================
    NOUVEAUTÉS (déc. 2026) : favoris, reprendre, badge NOUVEAU, joueurs en direct, mute, votes,
@@ -8226,7 +8469,7 @@ function inFr(ms){var t=Math.max(0,Math.ceil(ms/1000)),d=Math.floor(t/86400),h=M
 /* ---- Nombre total de jeux : le même chiffre partout (accueil, compteur, panel admin) ---- */
 var PAGE_GAMES=["melecracing","unsungvale","cassette7","ironline"],ONLINE_ONLY=["race","among","roulette","cartes"];
 function gameIds(){var o={};GAMES.forEach(function(g){o[g.id]=1});PAGE_GAMES.concat(ONLINE_ONLY).forEach(function(k){o[k]=1});return Object.keys(o)}
-function gameTotal(){return gameIds().length}
+function gameTotal(){return gameIds().filter(function(k){return !annHide(k)}).length}
 
 /* ---- Badge NOUVEAU : 3 jours à partir du premier déblocage du jeu ----
    POUR AJOUTER UN JEU : mets son id ici avec sa date d'ajout. Tant qu'il est bloqué, pas de badge ; le badge
@@ -8282,7 +8525,7 @@ function gMiniArt(id){return artIcon(id)||artIcon("on_"+id)||"🎮"}
 /* bande « Reprendre » au-dessus de la liste des jeux : le dernier jeu joué en grand, les deux d'avant à côté */
 function gQuick(){
   var q=$("gQuick");if(!q)return;
-  var l=me?PREF.last:[];q.hidden=!l.length;
+  var l=me?PREF.last.filter(function(k){return !annHide(k)}):[];q.hidden=!l.length;
   setH(q,l.map(function(id,i){var n=esc(gameName(id));return '<button type="button" class="gqB'+(i?'':' big')+'" data-q="'+id+'" title="Reprendre '+n+'" aria-label="Reprendre '+n+'"><span class="gqI" aria-hidden="true">'+gMiniArt(id)+'</span><span class="gqT"><span class="gqL">Reprendre</span><span class="gqN">'+esc(xpbShort({id:id}).replace(/ (LE|LA|DE|DU|EN|À)(?= )/g,function(m){return m.toLowerCase()}))+'</span></span><span class="gqP" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M2 1.2v11.6L12.4 7z" fill="currentColor"/></svg></span></button>'}).join(""));
 }
 function gCardOf(id){return document.querySelector('#games .game[data-gid="'+id+'"]')||document.querySelector('#games .game[data-gid="on-'+id+'"]')}
@@ -8647,7 +8890,7 @@ function schHome(){
   var el=$("schHome");if(!el)return;var now=srvNow(),b=null;
   if(me)Object.keys(SCHED).forEach(function(id){var ev=SCHED[id];if(!ev||!ev.tease)return;var o=schNext(ev,now);if(o&&o.s-now<7*864e5&&(!b||o.s<b.s))b={s:o.s,ev:ev}});
   schNextC=b||{s:0};el.hidden=!b;
-  setH(el,b?'<span class="scI">'+(b.ev.t==="xp"?"⚡":"🏷️")+'</span><span class="scT"><b>'+esc(schWhat(b.ev))+(b.ev.title?' · '+esc(b.ev.title):'')+'</b><small>'+esc(parisFmt(b.s))+(b.ev.rep==="open"?' · au déblocage de '+esc(gameName(b.ev.gate)):'')+(b.ev.games?' · '+esc(xpbGamesTxt(b.ev.games)):'')+'</small></span><span class="scC"><small>Commence dans</small><b id="scCd"></b></span>':"");
+  setH(el,b?'<span class="scI">'+(b.ev.t==="xp"?"⚡":"🏷️")+'</span><span class="scT"><b>'+esc(schWhat(b.ev))+(b.ev.title?' · '+esc(b.ev.title):'')+'</b><small>'+esc(parisFmt(b.s))+(b.ev.rep==="open"?' · au déblocage de '+(annHide(b.ev.gate)?'la surprise':esc(gameName(b.ev.gate))):'')+(b.ev.games&&!Object.keys(b.ev.games).some(annHide)?' · '+esc(xpbGamesTxt(b.ev.games)):'')+'</small></span><span class="scC"><small>Commence dans</small><b id="scCd"></b></span>':"");
   if(b)schHomeClock(now);
 }
 function schHomeClock(now){
@@ -9751,7 +9994,7 @@ window.SFX=SFXC;
 
   /* ---- écran principal : code + jeux ---- */
   function renderGrid(){
-    $("fgrid").innerHTML=FG.map(function(g){
+    $("fgrid").innerHTML=FG.filter(function(g){return !annHide(g.id)}).map(function(g){
       var n=g.on?rooms(g.id).length:0,lk=g.on&&locked(g.id);
       return '<div class="fcard'+(g.on?' on':'')+'"'+(g.on?' data-open="'+g.id+'" role="button" tabindex="0"':'')+'><span class="ico">'+onIco(g)+'</span><h3>'+esc(g.name)+'</h3><span class="ftag">'+esc(g.tag)+'</span><p>'+esc(g.desc)+'</p>'
         +(g.on?'<button class="btn primary" data-open="'+g.id+'" type="button"'+(lk?" disabled":"")+'>'+(lk?"🔒 Bloqué":"🌍 Voir les salons"+(n?' <span class="fcnt">'+n+'</span>':''))+'</button>':'<button class="btn" disabled type="button">Bientôt</button>')+'</div>';

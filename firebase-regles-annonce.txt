@@ -1,0 +1,36 @@
+RÈGLES FIREBASE — BANDEAU D'ANNONCE D'UN JEU PROGRAMMÉ (29/12/2026)
+À ajouter à la racine de "rules", à côté de "locks" (console Firebase > Realtime Database > Règles, puis « Publier »).
+Rien n'est retiré ni modifié : c'est un seul nouveau bloc. Sans lui, le site marche comme avant, mais sans bandeau.
+Garde la virgule à la fin si un autre bloc suit.
+
+"gameAnn": {
+  ".read": true,
+  "$gid": {
+    ".write": "auth != null && root.child('admin').child(auth.uid).val() === true",
+    ".validate": "$gid.matches(/^[a-z0-9]{2,20}$/) && newData.hasChildren(['at','from','m','by','ts'])",
+    "at": {
+      ".validate": "newData.isNumber() && newData.val() > 0"
+    },
+    "from": {
+      ".validate": "newData.isNumber() && newData.val() <= newData.parent().child('at').val()"
+    },
+    "m": {
+      ".validate": "newData.isString() && newData.val().matches(/^(myst|nom|txt)$/)"
+    },
+    "x": {
+      ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30"
+    },
+    "by": {
+      ".validate": "newData.isString() && newData.val() === auth.uid"
+    },
+    "ts": {
+      ".validate": "newData.val() === now"
+    },
+    "$other": {
+      ".validate": "false"
+    }
+  }
+},
+
+at = heure de sortie, from = début du bandeau, m = mystère / nom du jeu / texte perso, x = le texte perso.
+La lecture est ouverte à tous pour que le bandeau s'affiche aussi avant la connexion ; seuls les admins peuvent écrire.
