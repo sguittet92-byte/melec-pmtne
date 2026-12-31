@@ -16,6 +16,12 @@ document.addEventListener("DOMContentLoaded",function(){document.documentElement
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MELEC-MTNE</title>
+<!-- présentation du lien quand on le partage (Discord, WhatsApp…) et dans les moteurs de recherche -->
+<meta name="description" content="Des mini-jeux gratuits à jouer dans le navigateur, seul ou en ligne avec tes potes : jeux 3D, classements, icônes et pass de combat. Par Stephen et Sacha.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MELEC-MTNE"><meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="MELEC-MTNE : le site de mini-jeux"><meta property="og:description" content="Des mini-jeux gratuits à jouer dans le navigateur, seul ou en ligne avec tes potes : jeux 3D, classements, icônes et pass de combat. Par Stephen et Sacha.">
+<meta property="og:url" content="https://sguittet92-byte.github.io/melec-pmtne/"><meta property="og:image" content="https://sguittet92-byte.github.io/melec-pmtne/apercu.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Le logo de MELEC-MTNE et des jeux du site">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KPGRlZnM+CjxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSIuNSIgY3k9Ii4zIiByPSIuODUiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzNhMGExNCIvPjxzdG9wIG9mZnNldD0iLjU1IiBzdG9wLWNvbG9yPSIjMTQwNzBkIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwNTBiIi8+PC9yYWRpYWxHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJtIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY4YThhIi8+PHN0b3Agb2Zmc2V0PSIuNDUiIHN0b3AtY29sb3I9IiNmZjFlMWUiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4YjAwMDAiLz48L2xpbmVhckdyYWRpZW50Pgo8ZmlsdGVyIGlkPSJnbCIgeD0iLTMwJSIgeT0iLTMwJSIgd2lkdGg9IjE2MCUiIGhlaWdodD0iMTYwJSI+PGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiIHJlc3VsdD0iYiIvPjxmZU1lcmdlPjxmZU1lcmdlTm9kZSBpbj0iYiIvPjxmZU1lcmdlTm9kZSBpbj0iU291cmNlR3JhcGhpYyIvPjwvZmVNZXJnZT48L2ZpbHRlcj4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0idXJsKCNiZykiLz4KPGcgb3BhY2l0eT0iLjE4IiBzdHJva2U9IiNmZjFlMWUiIHN0cm9rZS13aWR0aD0iMiI+PHBhdGggZD0iTTAgMTI4SDUxMk0wIDI1Nkg1MTJNMCAzODRINTEyTTEyOCAwVjUxMk0yNTYgMFY1MTJNMzg0IDBWNTEyIi8+PC9nPgo8ZyBmaWx0ZXI9InVybCgjZ2wpIj4KPHBhdGggZD0iTTEyMCAzNjBWMTYwbDcwIDAgNjYgOTIgNjYtOTJoNzB2MjAwaC02NFYyNjJsLTcyIDk2LTcyLTk2djk4WiIgZmlsbD0idXJsKCNtKSIgc3Ryb2tlPSIjMmEwMDA4IiBzdHJva2Utd2lkdGg9IjEwIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjwvZz4KPHBhdGggZD0iTTE0MCAxNzhoNDBsNjYgOTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLW9wYWNpdHk9Ii40NSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjU2IDQxMikiPjxyZWN0IHg9Ii03NCIgeT0iLTIyIiB3aWR0aD0iMTQ4IiBoZWlnaHQ9IjQ0IiByeD0iMjIiIGZpbGw9IiNmZjFlMWUiIHN0cm9rZT0iIzJhMDAwOCIgc3Ryb2tlLXdpZHRoPSI2Ii8+PHBhdGggZD0iTS00NiAwaDIyTS0zNS0xMXYyMiIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iLTYiIHI9IjciIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSI0NiIgY3k9IjYiIHI9IjciIGZpbGw9IiNmZmYiLz48L2c+Cjwvc3ZnPgo=">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2417,21 +2423,27 @@ html.v3.sk-newyear.lite #nyCv{display:none}
 (function(){
   var H=document.documentElement,KEY="melec_skin";
   var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900",pirate:"family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;500;700;800",newyear:"family=Limelight&family=Jost:wght@400;500;600;700;800"};
-  var SK="none";try{SK=localStorage.getItem(KEY)||"none"}catch(e){}
-  if(!FONTS[SK])SK="none";
+  /* Le thème Nouvel An s'arrête tout seul : visible du 1er décembre au 7 janvier inclus, même s'il reste choisi dans l'admin */
+  function saison(){var d=new Date(),m=d.getMonth();return m===11||m===0&&d.getDate()<8}
+  function bon(v){return FONTS[v]&&(v!=="newyear"||saison())?v:"none"}
+  var SK="none",VOULU="none";try{SK=localStorage.getItem(KEY)||"none"}catch(e){}
+  VOULU=SK;SK=bon(SK);
   function fonts(s){var l=document.getElementById("skinFont");
     if(!FONTS[s]){if(l)l.remove();return}
     if(!l){l=document.createElement("link");l.id="skinFont";l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};(document.head||H).appendChild(l)}
     var u="https://fonts.googleapis.com/css2?"+FONTS[s]+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}
   function paint(){H.classList.remove("sk-retro","sk-sunset","sk-pirate","sk-newyear","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");fonts(SK)}
   window.SKIN={
-    set:function(v){v=FONTS[v]?v:"none";var ch=v!==SK;SK=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();
+    saison:saison,
+    set:function(v){VOULU=v;v=bon(v);var ch=v!==SK;SK=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();
       if(ch&&window.XMAS)XMAS.setMode(XMAS.mode);
       if(window.SKIN&&SKIN.cb){try{SKIN.cb()}catch(e){}}},
     get mode(){return SK},
     get active(){return SK!=="none"}
   };
   paint();
+  /* page restée ouverte au moment du changement de date */
+  setInterval(function(){if(bon(VOULU)!==SK)SKIN.set(VOULU)},60000);
   var sub=false;setInterval(function(){if(sub||!window.db)return;sub=true;try{db.ref("theme/skin").on("value",function(s){SKIN.set(s.val())},function(){})}catch(e){sub=false}},1200);
 })();
 </script>
@@ -7418,7 +7430,7 @@ function skAdmRender(){var m=thCur();
   [].forEach.call($("skSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});
   var st=$("skSt");st.textContent=m==="none"?"Aucun thème":TH_NAMES[m]+" actif";st.className="admSt"+(m!=="none"?" prLive":" off")}
 function thAdmOpen(){skAdmRender()}
-$("skSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v"),x=v==="xmas"?"on":"off",k=v==="xmas"?"none":v;$("skMsg").textContent="Enregistrement…";$("skMsg").className="admMsg";
+$("skSeg").addEventListener("click",function(e){var b=e.target.closest("button[data-v]");if(!b||!adm.on)return;var v=b.getAttribute("data-v"),x=v==="xmas"?"on":"off",k=v==="xmas"?"none":v;if(v==="newyear"&&window.SKIN&&!SKIN.saison()){$("skMsg").textContent="Le thème Nouvel An s’affiche seulement du 1er décembre au 7 janvier.";$("skMsg").className="admMsg bad";return}$("skMsg").textContent="Enregistrement…";$("skMsg").className="admMsg";
   db.ref("theme").update({skin:k,xmas:x,by:me.uid,ts:firebase.database.ServerValue.TIMESTAMP}).then(function(){if(window.XMAS)XMAS.setMode(x);if(window.SKIN)SKIN.set(k);skAdmRender();$("skMsg").textContent=v==="none"?"Thème par défaut rétabli pour tout le monde.":"Thème "+TH_NAMES[v]+" activé pour tout le monde."})
   .catch(function(err){$("skMsg").textContent="Refusé par Firebase : il faut mettre à jour les règles, nœud « theme » ("+(err&&err.code||err)+").";$("skMsg").className="admMsg bad"})});
 if(window.SKIN)SKIN.cb=function(){if($("skSeg"))skAdmRender()};
