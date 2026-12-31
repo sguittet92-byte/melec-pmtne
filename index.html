@@ -4871,7 +4871,7 @@ function bpInit(){
     return db.ref("users/"+iu+"/xp").once("value").then(function(x){return db.ref("bp/"+iu).set({s:BP.id,x0:+x.val()||0})});
   }).catch(function(){if(!me||me.uid!==iu)return;bpErr="init";bpRefresh();setTimeout(function(){if(bpErr==="init")bpRetry()},3000)});
 }
-function bpUser(){bpInit();bpTierCheck();bpRefresh()}
+function bpUser(){bpInit();bpTierCheck();bpRefresh();try{bpPremWatch()}catch(e){}}
 /* nouveau palier atteint pendant que la page est ouverte : grosse notification */
 function bpTierCheck(){
   if(!bpActive()||!meData)return;var t=bpTier();
@@ -5367,7 +5367,7 @@ function renderShop(){
     var btn=eq?'<button class="btn" disabled>Équipée</button>'
       :h?'<button class="btn primary" data-act="equip" data-id="'+a.id+'">Équiper</button>'
       :a.bp?'<button class="btn" disabled>🔒 Pass de combat</button>':'<button class="btn" data-act="buy" data-id="'+a.id+'"'+(free<pf.price?' disabled':'')+'>Acheter</button>';
-    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+(sl?' sl':'')+'">'+(sl?'<span class="sRib'+(pf.src==="code"?' code':'')+'">'+(pf.src==="code"?'🎟️':'🔥')+' −'+pf.pct+' %</span>':'')+'<span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.bp?'<span class="pass">🎟️ Pass S'+BP.num+'</span>':a.code?'<span class="pass">🎟️ Code promo</span>':!a.price?'Gratuite':sl?'<s>'+a.price+'</s><em>'+pf.price+' XP</em>':a.price+' XP')+'</span>'+btn+'</div>';
+    return '<div class="si r-'+r[0]+(eq?' eq':'')+(h?' own':'')+(sl?' sl':'')+'">'+(sl?'<span class="sRib'+(pf.src==="code"?' code':'')+'">'+(pf.src==="code"?'🎟️':'🔥')+' −'+pf.pct+' %</span>':'')+'<span class="rar">'+r[1]+'</span>'+(avNew(a)&&!h?'<span class="nw2">NOUVEAU</span>':'')+'<span class="sav">'+avatarSvg(a.id,80)+'</span><b>'+esc(a.name)+'</b><span class="pr">'+(a.bp?'<span class="pass">🎟️ Pass '+a.bp.toUpperCase()+'</span>':a.code?'<span class="pass">🎟️ Code promo</span>':!a.price?'Gratuite':sl?'<s>'+a.price+'</s><em>'+pf.price+' XP</em>':a.price+' XP')+'</span>'+btn+'</div>';
   }).join("");
   saleUi();promoUi();
 }
@@ -12086,6 +12086,9 @@ function lsKey(){return "melec_bpprem_"+me.uid+"_"+BP.id}
 window.bpPremWatch=function(){
   if(typeof me==="undefined"||!me||!bpLoaded||bpErr==="read")return;
   var now=bpPrem()?"1":"0",prev=null;
+  /* première visite de la saison déjà Premium : offert par un admin si le joueur est encore au palier 1 (sinon : acheté sur un autre appareil, pas d'animation).
+     Il faut connaître son XP pour le savoir : bpUser() rappelle cette fonction dès qu'il arrive */
+  try{if(now==="1"&&localStorage.getItem(lsKey())===null){if(!meData||meData.xp==null)return;if(bpOn()&&bpTier()===1)localStorage.setItem(lsKey(),"0")}}catch(e){}
   try{prev=localStorage.getItem(lsKey());localStorage.setItem(lsKey(),now)}catch(e){}
   if(now==="1"&&prev==="0"){pend=true;tryPlay()}
 };
