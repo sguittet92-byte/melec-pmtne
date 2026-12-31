@@ -140,6 +140,9 @@ Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entra
 - **🎟️ Pass de combat** : à chaque saison, des récompenses à débloquer en jouant (icônes, tags, couleurs de pseudo). Le **Pass Premium** débloque les récompenses exclusives.
   - **Saison 1 « Néon Givré »** : jusqu'au 1er janvier 2027 à 00h00.
   - **Saison 2 « Minuit Pile »** : du 1er au 15 janvier 2027 à 00h00, 25 paliers, Pass Premium à 2500 XP. Tous les pass suivants dureront aussi 14 jours.
+  - **Saison 3 « Jungle Perdue »** : du 15 au 29 janvier 2027 à 00h00.
+  - **Saison 4 « Grande Foire »** : du 29 janvier au 12 février 2027 à 00h00.
+  - **Saison 5 « Tokyo Express »** : du 12 au 26 février 2027 à 00h00.
   - **🎡 Tours de roue bonus** (gagnés dans le pass) : ouvre la Roue de la Fortune et clique sur « Tour bonus ». Ton tour gratuit du jour n'est pas utilisé.
   - **⚡ Boost XP ×2** (gagné dans le pass) : ouvre le pass, onglet « Ma collection », puis « Activer » deux fois. Il double ton XP dans tous les jeux pendant 10 minutes, même si tu ne joues pas : lance-le juste avant de jouer.
 - **⚡ Événements** : boosts d'XP et soldes dans la boutique, lancés par les admins ou **programmés à l'heure de Paris**. Un compte à rebours s'affiche parfois sur l'accueil… et parfois c'est une surprise.
