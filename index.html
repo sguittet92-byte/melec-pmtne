@@ -754,7 +754,7 @@ html.lite .nc-feux::before,html.lite .nc-feux::after{display:none}
 @media (max-width:860px){:is([data-bps=jungle],[data-bps=foire],[data-bps=tokyo]) #bpDlg .bpShowV{height:140px}:is([data-bps=jungle],[data-bps=foire],[data-bps=tokyo]) #bpDlg .bpShowV .bpVI svg{width:128px;height:128px;max-width:none;max-height:none}}
 @media (max-width:560px){:is([data-bps=jungle],[data-bps=foire],[data-bps=tokyo]) #bpDlg .bpCard .bpVI svg{width:68px;height:68px}}
 .ut-javent{background:linear-gradient(180deg,#f6e2b0,#d9b272);color:#4a2a10;text-shadow:none;border:1.5px dashed #8a5a2a}
-.ut-jban{background:radial-gradient(circle at 7% 66%,#8a5a14 0 1.500px,transparent 2px),radial-gradient(circle at 94% 34%,#8a5a14 0 1.500px,transparent 2px),linear-gradient(180deg,#fff07a,#ffc81e);color:#4a2c00;text-shadow:none;border-color:#fff6b0;border-radius:20px!important}
+.ut-jban{background:linear-gradient(90deg,#6a4210 0 4px,transparent 4.5px calc(100% - 4.5px),#6a4210 calc(100% - 4px)),linear-gradient(180deg,#fff07a,#ffc81e);color:#4a2c00;text-shadow:none;border-color:#fff6b0;border-radius:20px!important;padding-left:11px!important;padding-right:10px!important}
 .ut-jcamo{background:radial-gradient(circle at 18% 20%,#1f3d1c 0 22%,transparent 23%),radial-gradient(circle at 48% 95%,#1f3d1c 0 26%,transparent 27%),radial-gradient(circle at 80% 10%,#8a7a3a 0 20%,transparent 21%),radial-gradient(circle at 96% 90%,#1f3d1c 0 22%,transparent 23%),#4f7a32;color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;border-color:#a8c86a}
 .ut-jsauv{background:linear-gradient(90deg,transparent 4%,rgba(28,16,8,.62) 16% 84%,transparent 96%),repeating-linear-gradient(112deg,#ff9a1e 0 7px,#1c1008 7px 9.500px,#ffb84a 9.500px 15px,#1c1008 15px 17px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 1px 2px #000;border-color:#ffd08a}
 .ut-jchamp{background:linear-gradient(90deg,#0f5a3a,#1c8a55 50%,#0f5a3a);border:1.5px solid #ffd24d;color:#fff6c8;border-radius:14px 3px 14px 3px!important;box-shadow:0 0 9px rgba(79,224,160,.6)}
@@ -772,7 +772,8 @@ html.lite .nc-feux::before,html.lite .nc-feux::after{display:none}
 .nc-guir{background:repeating-linear-gradient(90deg,#ffd24d 0 .7em,#ff7aa8 .7em 1.400em,#5fe8e0 1.400em 2.100em,#fff 2.100em 2.800em);background-size:2.800em 100%;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;animation:ncGui 1.600s steps(4) infinite}
 .nc-enseigne{color:#fff0f4!important;text-shadow:0 0 2px #ff5a7a,0 0 7px #ff2a5c,0 0 14px #ff2a5c;animation:ncEns 4s linear infinite}
 @keyframes ncGui{to{background-position:2.800em 0}}@keyframes ncEns{0%,90%,94%,100%{opacity:1}92%,96%{opacity:.55}}
-:root[data-theme="light"] .nc-lianes{background-image:linear-gradient(90deg,#0f7a4a,#5a8a00,#a86a00,#0f7a4a)}:root[data-theme="light"] .nc-guir{background-image:repeating-linear-gradient(90deg,#b87a00 0 .7em,#d0286a .7em 1.4em,#0a8a94 1.4em 2.1em,#6a4ad0 2.1em 2.8em)}:root[data-theme="light"] .nc-enseigne{color:#c0103e!important;text-shadow:0 0 6px rgba(255,42,92,.45)}
+html.lite .nc-enseigne{color:#ff7c98!important}
+:root[data-theme="light"] .nc-lianes{background-image:linear-gradient(90deg,#0f7a4a,#5a8a00,#a86a00,#0f7a4a)}:root[data-theme="light"] .nc-guir{background-image:repeating-linear-gradient(90deg,#b87a00 0 .7em,#d0286a .7em 1.4em,#0a8a94 1.4em 2.1em,#6a4ad0 2.1em 2.8em)}:root[data-theme="light"] .nc-enseigne,html.lite[data-theme="light"] .nc-enseigne{color:#c0103e!important;text-shadow:0 0 6px rgba(255,42,92,.45)}
 /* boutons du pass : le texte ne passe jamais à la ligne (il était coupé) */
 #bpDlg .bpAll,#bpDlg .bpBuyB,#bpDlg .bpAct,#bpDlg .bpB,.bpHGo{white-space:nowrap;flex-shrink:0}
 /* bonus à utiliser (tours de roue, boost XP ×2 personnel) */
@@ -2840,7 +2841,8 @@ html.v3.d2.annOn header:not(.aHead),html.d2.annOn #d2dr{top:var(--annH)}
 html.d2.annOn #d2sk .n{top:calc(86px + var(--annH))}
 html.v3.d2.annOn .cpop{max-height:calc(100vh - 32px - var(--annH))}
 html.annOn #lmBox{top:calc(12px + var(--annH))}html.annOn #saveBar{top:calc(14px + var(--annH))}html.annOn .nwc{top:calc(72px + var(--annH))}html.annOn #melecIg.t{top:calc(14px + var(--annH))!important}html.annOn #melecIg.t.home{top:calc(70px + var(--annH))!important}
-html.annOn dialog:modal:not(.pfx,.afx,.melecGift,#melecAi,#scrDlg,#tomDlg,#aiDlg){top:var(--annH)!important;max-height:calc(100dvh - var(--annH) - 12px)!important}
+html.annOn dialog:modal:not(.pfx,.afx,.tfx,.melecGift,#melecAi,#scrDlg,#tomDlg,#aiDlg){top:var(--annH)!important;max-height:calc(100dvh - var(--annH) - 12px)!important}
+html.annOn .afx.hero .aHe{transform:translateY(calc(-49vh + var(--annH))) scale(.45)!important}html.annOn .tfx.hero .tH{transform:translateY(calc(-48.5vh + var(--annH))) scale(.45)!important}html.annOn .afx .aX,html.annOn .tfx .tX{top:calc(14px + var(--annH))!important}html.annOn .tfx .ec{top:calc(16px + var(--annH))!important}
 html.annOn :is(#scrDlg,#tomDlg,#aiDlg):modal{top:var(--annH)!important;height:calc(100dvh - var(--annH))!important}
 /* fenêtre « Programmer la sortie » (panel admin) */
 .annD{width:min(660px,95vw)!important}
@@ -12210,7 +12212,7 @@ function sound(W){
   try{if(window.SFX&&typeof SFX.on==="function"&&!SFX.on())return null}catch(e){}
   var AC=W.AudioContext||W.webkitAudioContext;if(!AC)return null;
   var ac;try{ac=new AC()}catch(e){return null}
-  try{if(ac.state==="suspended")ac.resume()}catch(e){}
+  try{if(ac.state==="suspended")ac.resume().catch(function(){})}catch(e){}
   var M=ac.createGain();M.gain.value=.32;M.connect(ac.destination);var t0=ac.currentTime+.05;
   function noise(d){var b=ac.createBuffer(1,Math.floor(ac.sampleRate*d),ac.sampleRate),x=b.getChannelData(0);for(var i=0;i<x.length;i++)x[i]=Math.random()*2-1;var s=ac.createBufferSource();s.buffer=b;return s}
   function tone(type,f,t,d,v,f2){var o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(M);o.start(t);o.stop(t+d+.05)}
@@ -12430,7 +12432,7 @@ function frame(n){
 /* ---- son (synthétisé) ---- */
 var ac=null;
 function sound(){
-  var A=W.AudioContext||W.webkitAudioContext;if(!A||!o.sound)return;try{ac=new A();if(ac.state==="suspended")ac.resume()}catch(e){ac=null;return}
+  var A=W.AudioContext||W.webkitAudioContext;if(!A||!o.sound)return;try{ac=new A();if(ac.state==="suspended")ac.resume().catch(function(){})}catch(e){ac=null;return}
   var G=ac.createGain();G.gain.value=.34;var cp=ac.createDynamicsCompressor();G.connect(cp);cp.connect(ac.destination);var z=ac.currentTime+.04,i;
   function tone(ty,f,t,d,v,f2,at){var x=ac.createOscillator(),n=ac.createGain();x.type=ty;x.frequency.setValueAtTime(f,z+t);if(f2)x.frequency.exponentialRampToValueAtTime(f2,z+t+d);n.gain.setValueAtTime(.0001,z+t);n.gain.exponentialRampToValueAtTime(v,z+t+(at||.008));n.gain.exponentialRampToValueAtTime(.0001,z+t+d);x.connect(n);n.connect(G);x.start(z+t);x.stop(z+t+d+.05)}
   var nb=ac.createBuffer(1,ac.sampleRate*1.5,ac.sampleRate),nd=nb.getChannelData(0);for(i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -12666,7 +12668,7 @@ function frame(n){
 /* ---- sons (synthétisés) ---- */
 var ac=null;
 function sound(){
-  var A=W.AudioContext||W.webkitAudioContext;if(!A||!o.sound)return;try{ac=new A();if(ac.state==='suspended')ac.resume()}catch(e){ac=null;return}
+  var A=W.AudioContext||W.webkitAudioContext;if(!A||!o.sound)return;try{ac=new A();if(ac.state==='suspended')ac.resume().catch(function(){})}catch(e){ac=null;return}
   var G=ac.createGain();G.gain.value=.34;var cp=ac.createDynamicsCompressor();G.connect(cp);cp.connect(ac.destination);var z=ac.currentTime+.04,i,j;
   function tone(ty,f,t,d,v,f2,at){var x=ac.createOscillator(),n=ac.createGain();x.type=ty;x.frequency.setValueAtTime(f,z+t);if(f2)x.frequency.exponentialRampToValueAtTime(f2,z+t+d);n.gain.setValueAtTime(.0001,z+t);n.gain.exponentialRampToValueAtTime(v,z+t+(at||.008));n.gain.exponentialRampToValueAtTime(.0001,z+t+d);x.connect(n);n.connect(G);x.start(z+t);x.stop(z+t+d+.05)}
   var nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);for(i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
@@ -12677,14 +12679,14 @@ function sound(){
     for(i=0;i<20;i++)tam(.3+i*.25,[.5,.16,.3,.16,.42,.3,.16,.3][i%8]*(.6+i/34),i%4===0?96:i%2?170:140);for(i=0;i<40;i++)nz(.3+i*.125,.04,i%2?.03:.06,'highpass',6500);
     for(i=0;i<5;i++){tone('triangle',[392,440,523.3,587.3,784][i],1.7+i*.26,.8,.16);tone('sine',[392,440,523.3,587.3,784][i]*2,1.7+i*.26,.5,.07)}
     nz(3.15,1.5,.75,'lowpass',240,120,.2);tone('sawtooth',46,3.15,1.4,.13,38,.2);boum(4.5,.7);nz(4.35,1.3,.16,'bandpass',3800,7600,.4);nz(6.2,.9,.09,'bandpass',4200,7800,.3);
-    [261.6,392,523.3,659.3,784].forEach(function(f,n){tone('triangle',f,TI+n*.06,2,.14);tone('sine',f*2,TI+n*.06,1.4,.04)});tam(TI,1.1,90);tam(TI+.8,1,110);
+    [261.6,392,523.3,659.3,784].forEach(function(f,n){tone('triangle',f,TI+n*.06,2,.14);tone('sine',f*2,TI+n*.06,1.4,.04)});tam(TI,1.1,90);tam(TI+.8,1,110);for(i=0;i<8;i++){tam(TI+1.15+i*.25,[.45,.18,.3,.18][i%4]*(1+i/14),i%4?150:92);nz(TI+1.15+i*.25,.04,.06,'highpass',6500)}[392,440,523.3,440,587.3,523.3].forEach(function(f,n){tone('triangle',f,TI+1.2+n*.3,.5,.1);tone('sine',f*2,TI+1.2+n*.3,.4,.04)});
     for(i=0;i<6;i++){tam(KA+i*KS+.34,.75,80);nz(KA+i*KS+.34,.22,.32,'lowpass',500,120);tone('triangle',[523.3,587.3,659.3,784,880,1046.5][i],KA+i*KS+.62,.6,.17);tone('sine',[523.3,587.3,659.3,784,880,1046.5][i]*2,KA+i*KS+.62,.35,.08)}
     [523.3,659.3,784,1046.5].forEach(function(f,n){tone('triangle',f,NB+n*.12,2.6,.13)});for(i=0;i<14;i++)tam(NB+.1+i*.2,[.7,.25,.4,.25][i%4],i%4?150:92);nz(NB+.5,1.6,.1,'bandpass',4000,7800,.5)}
   else if(k==='foire'){
     for(i=0;i<56;i++){var tr=.15+i*.037;nz(tr,.05,.05+.2*i/56,'bandpass',1900)}nz(2.25,1.4,.42,'highpass',5200,3000);tone('sine',98,2.25,.5,.5,50);
     var ME=[[0,523.3],[.22,659.3],[.44,784],[.66,1046.5],[.88,784],[1.1,880],[1.32,698.5],[1.54,784]];ME.forEach(function(m){tone('square',m[1],2.45+m[0],.2,.045);tone('triangle',m[1]*2,2.45+m[0],.2,.05)});for(i=0;i<3;i++){tone('triangle',[130.8,174.6,196][i],2.45+i*.66,.2,.18);tone('triangle',[329.6,349.2,392][i],2.67+i*.66,.12,.07);tone('triangle',[329.6,349.2,392][i],2.89+i*.66,.12,.07)}
     nz(3.5,1.1,.13,'highpass',4200,8000,.3);boum(4.6,1.5);tone('sine',420,4.62,.85,.14,1500,.3);nz(TI,1.2,.4,'highpass',5000,3200);
-    [523.3,659.3,784,1046.5,1318.5].forEach(function(f,n){tone('triangle',f,TI+n*.05,1.8,.12);tone('square',f/2,TI+n*.05,.9,.025)});tone('square',784,TI+.8,.14,.05);tone('square',1046.5,TI+.93,.3,.05);
+    [523.3,659.3,784,1046.5,1318.5].forEach(function(f,n){tone('triangle',f,TI+n*.05,1.8,.12);tone('square',f/2,TI+n*.05,.9,.025)});tone('square',784,TI+.8,.14,.05);tone('square',1046.5,TI+.93,.3,.05);ME.concat([[1.76,1046.5]]).forEach(function(m){tone('square',m[1],TI+1.25+m[0],.2,.035);tone('triangle',m[1]*2,TI+1.25+m[0],.2,.045)});for(i=0;i<3;i++){tone('triangle',[130.8,174.6,196][i],TI+1.25+i*.66,.2,.15);tone('triangle',[329.6,349.2,392][i],TI+1.47+i*.66,.12,.06);tone('triangle',[329.6,349.2,392][i],TI+1.69+i*.66,.12,.06)}
     for(i=0;i<6;i++){boum(KA+i*KS-.02,.5);tone('sine',300,KA+i*KS,.5,.1,900+i*120,.2);tone('square',[523.3,587.3,659.3,698.5,784,1046.5][i],KA+i*KS+.62,.18,.05);tone('triangle',[523.3,587.3,659.3,698.5,784,1046.5][i]*2,KA+i*KS+.62,.4,.09)}
     ME.concat(ME.map(function(m){return[m[0]+1.76,m[1]*(m[0]>1.3?1.335:1)]})).forEach(function(m){tone('square',m[1],NB+m[0],.2,.04);tone('triangle',m[1]*2,NB+m[0],.2,.05)});boum(NB+.05,.8);boum(NB+.35,.6);nz(NB,1.4,.3,'highpass',5000,3000)}
   else{
@@ -12692,7 +12694,7 @@ function sound(){
     [784,659.3,784,1046.5].forEach(function(f,n){tone('sine',f,.25+n*.24,.9,.2);tone('sine',f*3,.25+n*.24,.3,.03)});
     nz(1.35,2.3,.62,'bandpass',300,1500,1);nz(1.5,1.9,.35,'lowpass',500,160,.7);tone('sawtooth',70,1.4,2.2,.1,130,.9);for(i=0;i<9;i++){tam(1.7+i*.19+i*i*.012,.32,70);tam(1.77+i*.19+i*i*.012,.22,62)}nz(3.35,.5,.07,'bandpass',5200,3600,.2);
     nz(3.95,.55,.3,'highpass',2600,5200,.03);tone('sine',1318.5,4.05,.4,.1);tone('sine',1046.5,4.3,.6,.1);
-    boum(TI,.7);KO.forEach(function(f,n){koto(f,TI+n*.07,.17)});tam(TI+.8,1.2,80);nz(TI+.8,.1,.3,'lowpass',1400);
+    boum(TI,.7);KO.forEach(function(f,n){koto(f,TI+n*.07,.17)});tam(TI+.8,1.2,80);nz(TI+.8,.1,.3,'lowpass',1400);[4,3,2,4,1,2,0].forEach(function(x,n){koto(KO[x],TI+1.2+n*.26,.14)});for(i=0;i<4;i++)tam(TI+1.2+i*.5,.35,70);
     for(i=0;i<6;i++){nz(KA+i*KS-.02,.4,.25,'bandpass',900,3200,.12);koto(KO[i],KA+i*KS+.42,.2);nz(KA+i*KS+.62,.05,.32,'highpass',2400)}
     for(i=0;i<16;i++)tam(NB+.05+i*.2,[1,.35,.55,.35][i%4],i%4?95:66);KO.slice().reverse().forEach(function(f,n){koto(f,NB+.1+n*.13,.15)});nz(NB+.1,2,.35,'bandpass',500,1700,.9);
     [1,1.48,2.1,2.7].forEach(function(m,n){tone('sine',98*m,CT,3.4-n*.5,.3/(n+1))})}
