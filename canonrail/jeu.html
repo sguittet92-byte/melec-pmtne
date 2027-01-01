@@ -91,7 +91,7 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
   <li>Vise la cible rouge à l’arrière des autres : un seul tir et ils s’envolent. De face ou sur le côté, c’est blindé.</li>
   <li>Face à face, les deux wagonnets se cognent et font demi-tour.</li>
   <li>Les haies et les murs arrêtent les boulets. Ils passent au-dessus des parterres bas.</li>
-  <li>Après 2 minutes, des éclairs apparaissent : tu vas beaucoup plus vite pendant 10 secondes.</li></ul>
+  <li>Après 30 secondes, des éclairs apparaissent : tu vas beaucoup plus vite pendant 10 secondes.</li></ul>
   <div class="lig"><span>Tourner (direction à l’écran)</span><span><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd><br>ou <kbd>Z</kbd> <kbd>Q</kbd> <kbd>S</kbd> <kbd>D</kbd></span></div>
   <div class="lig"><span>Tirer</span><span><kbd>Espace</kbd> ou clic</span></div>
   <div class="lig"><span>Pause</span><span><kbd>Échap</kbd> ou <kbd>P</kbd></span></div>
@@ -118,7 +118,7 @@ kbd{display:inline-block;min-width:34px;padding:3px 9px;text-align:center;border
    =================================================================== */
 const TAU=Math.PI*2,clamp=(v,a,b)=>v<a?a:v>b?b:v;
 function rng(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const RG={V:4.5,BOOST:1.6,T_BOOST:10,T_BONUS:120,R:1,CORPS:.66,CHOC:1.42,BALLE:14.5,RB:.2,RECH:1.15,TOUR:.45,MARGE:1.12};
+const RG={V:4.5,BOOST:1.6,T_BOOST:10,T_BONUS:30,R:1,CORPS:.66,CHOC:1.42,BALLE:14.5,RB:.2,RECH:1.15,TOUR:.45,MARGE:1.12};
 /* directions : 0 haut, 1 droite, 2 bas, 3 gauche */
 const DX=[0,1,0,-1],DZ=[-1,0,1,0],opp=d=>(d+2)%4;
 
@@ -233,7 +233,7 @@ function pas(G,dt,H){
   /* tirs */
   for(const b of G.B){if(b.fin)continue;const r=bouge(G,b,dt);if(!r){if(b.v>4)b.fin=true;continue}b.fin=true;G.ev.push({k:r.k,b,c:r.c});if(r.k==='dos'&&H.juge(C[b.i]))H.touche(b,C[r.c])}
   G.B=G.B.filter(b=>!b.fin);
-  /* bonus de vitesse, à partir de 2 minutes */
+  /* bonus de vitesse, à partir de 30 secondes */
   if(H.hote&&G.t>=G.tK){if(G.K.length<3){const k=nouveauBonus(G);if(k){G.K.push(k);G.ev.push({k:'bonus',b:k})}}G.tK=G.t+4+G.R()*4}
   for(const c of C){if(!c.vivant||!H.juge(c))continue;const p=lieu(M,c,_a);for(const k of G.K)if(!k.pris&&Math.hypot(k.x-p.x,k.z-p.z)<1){k.pris=true;c.boost=RG.T_BOOST;G.ev.push({k:'prend',c:c.i,b:k});H.prend&&H.prend(c,k)}}
   G.K=G.K.filter(k=>!k.pris)}
@@ -241,40 +241,85 @@ function nouveauBonus(G){for(let e=0;e<30;e++){const n=Math.floor(G.R()*G.M.N.le
     if(G.K.some(k=>Math.hypot(k.x-x,k.z-z)<5)||G.C.some(c=>{if(!c.vivant)return false;const p=lieu(G.M,c,_a);return Math.hypot(p.x-x,p.z-z)<3.5}))continue;return{id:G.idK++,x:Math.round(x*100)/100,z:Math.round(z*100)/100}}return null}
 
 /* ---------- les bots ----------
-   Ils ne voient que ce qu'un joueur voit. Niveau : temps de réaction, portée, erreurs. */
-const NIVEAUX=[{nom:'Facile',reac:.6,port:7,bruit:12,peur:.3,rate:.35,malin:.1,pense:.9},{nom:'Normal',reac:.3,port:11,bruit:7,peur:.6,rate:.12,malin:.6,pense:.5},{nom:'Difficile',reac:.12,port:15,bruit:3.5,peur:.9,rate:.02,malin:.97,pense:.28}];
-function bot(niv,R){return{niv,N:NIVEAUX[niv],R,vise:0,tp:R()*.5,dec:-1}}
+   Ils ne voient que ce qu'un joueur voit : jamais la direction qu'un autre a prévu de prendre.
+   Pour choisir leur route, ils imaginent plusieurs avenirs possibles de chaque adversaire, essaient leurs propres
+   trajets et gardent celui qui offre un dos à viser sans montrer le leur. Ils tendent donc des embuscades aux carrefours
+   au lieu de suivre quelqu'un à la trace : une poursuite qui ne donne rien est abandonnée, et ils évitent de s'acharner
+   à plusieurs sur le même joueur.
+   Niveau : n = avenirs imaginés, loin = pas de temps prévus, prof = carrefours prévus, reac = réaction, port = portée,
+   sur = certitude voulue avant de tirer, peur = attention à son dos, bruit = erreurs de jugement, rate = tirs oubliés. */
+const NIVEAUX=[
+  {nom:'Facile',n:4,loin:7,prof:2,pense:.9,reac:.75,port:6.5,sur:.93,peur:.3,bruit:.55,rate:.42},
+  {nom:'Normal',n:5,loin:11,prof:3,pense:.6,reac:.62,port:7.5,sur:.9,peur:.55,bruit:.32,rate:.3},
+  {nom:'Difficile',n:8,loin:19,prof:4,pense:.32,reac:.42,port:10,sur:.82,peur:1,bruit:.1,rate:.15}];
+const PT=.28,PF=.07,COLLE=2.4,LACHE=5;
+function bot(niv,R){return{niv,N:NIVEAUX[niv],R,vise:0,tp:R()*.3,tv:R()*.1,dec:-1,cible:-1,suit:{},boude:{}}}
+/* après une minute, ils tirent plus vite, de plus loin et avec moins de certitude : une partie ne traîne jamais */
+const audace=G=>clamp((G.t-60)/90,0,1);
 const etat=c=>c.p?c.n*4+c.o:c.n*4+c.d;
+const copie=c=>({p:c.p,n:c.n,d:c.d,o:c.o,s:c.s,want:-1,tenu:true,stun:c.stun,boost:c.boost});
+function roule(M,c,dt,entre){ /* avance une copie ; entre(c) est appelé avant chaque carrefour possible */
+  if(c.stun>0){const u=Math.min(c.stun,dt);c.stun-=u;dt-=u}
+  let r=dt*RG.V*(c.boost>0?RG.BOOST:1);c.boost-=dt;while(r>1e-6){const q=Math.min(r,1.1),p=c.p,n=c.n;r-=q;avance(M,c,q);if(c.p&&(!p||c.n!==n))entre(c)}}
+/* un avenir possible : il prend une direction au hasard à chaque carrefour */
+function avenir(M,e,R,pasT,n){
+  const c=copie(e),T=new Float32Array(n*4),q={},tire=c=>{c.want=Math.floor(R()*4)};tire(c);
+  for(let k=0;k<n;k++){lieu(M,c,q);T[k*4]=q.x;T[k*4+1]=q.z;T[k*4+2]=q.hx;T[k*4+3]=q.hz;roule(M,c,pasT,tire)}return T}
+/* au pas k, A a-t-il le dos de B en ligne de mire, et B sera-t-il encore là quand le boulet arrivera ? (0 = non, 1 = parfait) */
+function dosEnVue(G,A,B,k,n,port){
+  const a=k*4,hx=A[a+2],hz=A[a+3],dx=B[a]-A[a],dz=B[a+1]-A[a+1],f=dx*hx+dz*hz;if(f<.9||f>port||Math.abs(dx*hz-dz*hx)>.75||hx*B[a+2]+hz*B[a+3]<.6||Math.abs(hx)<.9&&Math.abs(hz)<.9)return 0;
+  const j=Math.min(n-1,k+Math.round(f/(RG.BALLE-RG.V)/PT))*4,ex=B[j]-A[a],ez=B[j+1]-A[a+1];if(Math.abs(ex*hz-ez*hx)>.8||hx*B[j+2]+hz*B[j+3]<.5)return 0;
+  return libre(G,A[a],A[a+1],B[a],B[a+1])?1-f*.03:0}
 function pense(G,c,dt){
   const b=c.bot,N=b.N,M=G.M;if(!c.vivant)return;
-  b.tp-=dt;if(c.p===0&&(b.tp<=0||b.dec!==c.n*4+c.d)){b.tp=N.pense*(.7+b.R()*.6);b.dec=c.n*4+c.d;choisit(G,c)}
+  /* depuis combien de temps je colle chacun ? au bout d'un moment, je le lâche */
+  for(const e of G.C){if(e===c)continue;if(b.boude[e.i]>0)b.boude[e.i]-=dt;if(!e.vivant)continue;
+    const d=M.D[etat(c)][etat(e)]+(e.p?-RG.R+e.s:RG.R+e.s)-(c.p?-RG.R+c.s:RG.R+c.s);let v=b.suit[e.i]||0;v=d>.3&&d<11?v+dt:Math.max(0,v-dt*.7);if(v>COLLE){v=0;b.boude[e.i]=LACHE;b.tp=0}b.suit[e.i]=v}
+  b.tp-=dt;const ici=etat(c);if((b.tp<=0||b.dec!==ici)&&(c.p===0||c.s>.5)){b.tp=N.pense*(.8+b.R()*.4);b.dec=ici;choisit(G,c)}
   if(c.rech>0||c.stun>0){b.vise=0;return}
-  /* un arrière dans la ligne de mire ? */
-  const p=lieu(M,c,{});let vu=false,leurre=false;
-  for(const e of G.C){if(e===c||!e.vivant)continue;const q=lieu(M,e,{}),dx=q.x-p.x,dz=q.z-p.z,f=dx*p.hx+dz*p.hz,l=Math.abs(dx*p.hz-dz*p.hx);if(f<.6||f>N.port||l>.7||!libre(G,p.x,p.z,q.x,q.z))continue;if(p.hx*q.hx+p.hz*q.hz>.6){
-      /* il aura tourné avant que le boulet arrive ? un bon joueur attend */
-      const L=(e.p?longueur(M,e)-e.s+(e.o===e.d?M.N[e.n].l[e.o]-RG.R:0):longueur(M,e)-e.s),ve=vitesse(G,e);if(L<f/(RG.BALLE-ve)*ve&&b.sur!==e.i+'_'+etat(e)){b.sur=e.i+'_'+etat(e);b.tente=b.R()>N.malin}
-      if(L>=f/(RG.BALLE-ve)*ve||b.tente)vu=true}else leurre=true}
-  if(vu){b.vise+=dt;if(b.vise>N.reac){b.vise=0;if(b.R()<N.rate)c.rech=.5;else return tirer(G,c)}}
-  else{b.vise=Math.max(0,b.vise-dt);if(leurre&&b.R()<dt*N.rate*1.5)return tirer(G,c)}}
+  b.tv-=dt;if(b.tv<=0){b.tv+=.09;if(b.tv<0)b.tv=.09;b.ok=chance(G,c)>=N.sur*(1-.45*audace(G))}
+  if(!b.ok){b.vise=0;return}
+  b.vise+=dt;const u=audace(G);if(b.vise<N.reac*(1-.65*u))return;b.vise=0;b.ok=false;if(b.R()<N.rate*(1-.8*u)){c.rech=.5;return}return tirer(G,c)}
+/* si je tirais maintenant : part des avenirs où le boulet finit dans un dos */
+function chance(G,c){
+  const M=G.M,b=c.bot,N=b.N,port=N.port+5*audace(G),p=lieu(M,c,{});let hx=p.hx,hz=p.hz;if(Math.abs(hx)>.9){hx=Math.sign(hx);hz=0}else if(Math.abs(hz)>.9){hz=Math.sign(hz);hx=0}else return 0;
+  const L=G.C.filter(e=>{if(e===c||!e.vivant)return false;const q=lieu(M,e,_b),f=(q.x-p.x)*hx+(q.z-p.z)*hz;return f>-2&&f<port+2&&Math.abs((q.x-p.x)*hz-(q.z-p.z)*hx)<5});if(!L.length)return 0;
+  let n=Math.ceil(port/(RG.BALLE*PF));for(let k=1;k<=n;k++)if(dansMur(G,p.x+hx*(.75+k*RG.BALLE*PF),p.z+hz*(.75+k*RG.BALLE*PF))){n=k;break}
+  let mieux=0;const R2=(RG.CORPS+RG.RB)**2;
+  for(const e of L){let ok=0;for(let s=0;s<N.n;s++){const T=avenir(M,e,b.R,PF,n+1);
+      for(let k=0;k<=n;k++){const u=.75+k*RG.BALLE*PF,dx=T[k*4]-p.x,dz=T[k*4+1]-p.z,f=clamp(dx*hx+dz*hz,u-RG.BALLE*PF,u),x=dx-hx*f,z=dz-hz*f;if(x*x+z*z<R2){if(hx*T[k*4+2]+hz*T[k*4+3]>.5)ok++;break}}}
+    mieux=Math.max(mieux,ok/N.n)}
+  return mieux}
+/* tous les trajets possibles sur les prochains carrefours */
+function trajets(M,c,prof){
+  const L=[],va=(n,d,r)=>{if(r.length>=prof){L.push(r);return}const m=M.N[n].v[d],v=M.N[m].v;for(let o=0;o<4;o++)if(o!==opp(d)&&v[o]>=0)va(m,o,r.concat(o))};va(c.n,c.p?c.o:c.d,[]);return L}
 function choisit(G,c){
-  const M=G.M,b=c.bot,N=b.N,m=M.N[c.n].v[c.d],v=M.N[m].v,moi=lieu(M,c,{});let best=-1e9,w=-1;
-  /* plus la partie dure, plus ils prennent de risques ; à deux, ils se cherchent vraiment */
-  const aud=clamp(G.t/110,0,1)+(vivants(G).length<3?.45:0),peur=N.peur*Math.max(.12,1-aud*.75),bruit=N.bruit+aud*5+(b.R()<.12+aud*.1?14:0);
-  const reste=longueur(M,c)-c.s+2*RG.R;
-  for(let o=0;o<4;o++){if(o===opp(c.d)||v[o]<0)continue;const s=m*4+o;let n=b.R()*bruit,att=1e9;
-    for(const e of G.C){if(e===c||!e.vivant)continue;const q=lieu(M,e,{}),es=etat(e),L=M.N[es>>2].l[es&3],fait=e.p?0:e.s+RG.R;
-      att=Math.min(att,M.D[s][es]+(M.D[s][es]<1?Math.max(0,3-fait):0));
-      /* quelqu'un arrive derrière moi si je vais là */
-      const der=M.D[es][s]-fait-reste;if(der>-3&&der<13)n-=(13-der)*peur;
-      /* en face */
-      if((es>>2)===v[o]&&(es&3)===opp(o))n-=4*peur;
-      /* il me vise déjà : quitter sa ligne de tir */
-      if(o===c.d){const dx=moi.x-q.x,dz=moi.z-q.z,f=dx*q.hx+dz*q.hz;if(f>0&&Math.abs(dx*q.hz-dz*q.hx)<1&&q.hx*moi.hx+q.hz*moi.hz>.6&&libre(G,q.x,q.z,moi.x,moi.z))n-=12*peur}}
-    n-=Math.min(att,40)*.75;
-    for(const k of G.K){const d=Math.hypot(k.x-(M.N[m].x+DX[o]*3),k.z-(M.N[m].z+DZ[o]*3));if(d<7)n+=(7-d)*1.3}
-    if(n>best){best=n;w=o}}
-  c.want=w}
+  const M=G.M,b=c.bot,N=b.N,n=N.loin,port=N.port+5*audace(G),E=G.C.filter(e=>e!==c&&e.vivant);if(!E.length)return;
+  const F=E.map(e=>{const L=[];for(let s=0;s<N.n;s++)L.push(avenir(M,e,b.R,PT,n));return L});
+  /* intérêt de chaque cible : moindre si un autre bot s'en occupe déjà, nul si je viens de la lâcher */
+  const prix=E.map(e=>b.boude[e.i]>0?0:(1-.5*(b.suit[e.i]||0)/COLLE)/(1+.9*(E.length>1?G.C.filter(x=>x!==c&&x.vivant&&x.bot&&x.bot.cible===e.i).length:0)));
+  /* plus la partie dure, plus ils osent */
+  const peur=N.peur*(1-.55*clamp(G.t/100,0,1)),av=[0,0,0,0].map(()=>b.R()*N.bruit),q={};let best=-1e9,w=-1,cib=-1;
+  for(const r of trajets(M,c,N.prof)){
+    const m=copie(c),T=new Float32Array(n*4);let i=0;m.want=r[0];const suite=m=>{i++;m.want=i<r.length?r[i]:-1;if(i>=r.length)m.want=m.o};
+    let sc=av[r[0]]+(r[0]===b.w?.04:0),pris=null;
+    for(let k=0;k<n;k++){lieu(M,m,q);T[k*4]=q.x;T[k*4+1]=q.z;T[k*4+2]=q.hx;T[k*4+3]=q.hz;
+      if(!pris)for(const o of G.K)if(Math.hypot(o.x-q.x,o.z-q.z)<1.25){pris=o;sc+=(c.boost>3?.25:.75)*Math.exp(-k*PT/4)}
+      /* un boulet déjà parti va me rattraper par derrière */
+      for(const o of G.B){if(o.i===c.i||k>6)continue;const u=RG.BALLE*k*PT,bx=o.x+o.hx*u,bz=o.z+o.hz*u,f=(q.x-bx)*o.hx+(q.z-bz)*o.hz;if(f>-1&&f<RG.BALLE*PT&&Math.abs((q.x-bx)*o.hz-(q.z-bz)*o.hx)<.9&&o.hx*q.hx+o.hz*q.hz>.5&&libre(G,o.x,o.z,q.x,q.z)){sc-=1.5*Math.min(1,N.peur);break}}
+      roule(M,m,PT,suite)}
+    let top=0,tc=-1;
+    for(let j=0;j<E.length;j++){const e=E[j];let att=0,dan=0,col=0;
+      for(const A of F[j]){let x=0,y=0,z=0;
+        for(let k=0;k<n;k++){const t=Math.exp(-k*PT/3.2);
+          if(t>x&&k*PT>=c.rech&&prix[j]>0){const v=dosEnVue(G,T,A,k,n,port)*t;if(v>x)x=v}
+          if(t>y&&k*PT>=e.rech){const v=dosEnVue(G,A,T,k,n,16)*t;if(v>y)y=v}
+          /* je l'ai lâché : ne pas reprendre sa roue */
+          if(b.boude[e.i]>0){const a=k*4,dx=A[a]-T[a],dz=A[a+1]-T[a+1],f=dx*T[a+2]+dz*T[a+3];if(f>0&&f<12&&Math.abs(dx*T[a+3]-dz*T[a+2])<1.2&&T[a+2]*A[a+2]+T[a+3]*A[a+3]>.6)z+=t/n}}
+        att+=x;dan+=y;col+=z}
+      att*=prix[j]/N.n;sc+=att-peur*dan/N.n-1.6*col/N.n;if(att>top){top=att;tc=e.i}}
+    if(sc>best){best=sc;w=r[0];cib=top>.12?tc:-1}}
+  b.w=w;b.cible=cib;c.want=w}
 
 /* ===================================================================
    CANON RAIL · 2. FORMES ET MATIÈRES CARTOON (les mêmes que dans OBBYTE)
