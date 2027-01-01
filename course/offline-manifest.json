@@ -1,9 +1,12 @@
 {
- "build": "7634a14d8bd9",
- "bytes": 17184006,
+ "build": "52f248de4707",
+ "bytes": 17183451,
  "files": [
   "/",
   "/play",
+  "/_next/static/D2yCT2hpqM7ZO2oPgMQlM/_buildManifest.js",
+  "/_next/static/D2yCT2hpqM7ZO2oPgMQlM/_clientMiddlewareManifest.js",
+  "/_next/static/D2yCT2hpqM7ZO2oPgMQlM/_ssgManifest.js",
   "/_next/static/chunks/005m92xr49wso.js",
   "/_next/static/chunks/01knrx_t9i03p.js",
   "/_next/static/chunks/02ivpnwzt93xc.js",
@@ -24,7 +27,6 @@
   "/_next/static/chunks/0cz1d0mv5g_q7.js",
   "/_next/static/chunks/0czznt6hxtd_-.js",
   "/_next/static/chunks/0dmpnkms976ot.js",
-  "/_next/static/chunks/0f494470nlzvt.js",
   "/_next/static/chunks/0fx_8ym2srg4x.css",
   "/_next/static/chunks/0gxb1r1kx3fjq.js",
   "/_next/static/chunks/0gybtpthit6cw.js",
@@ -33,7 +35,6 @@
   "/_next/static/chunks/0meoihpa-uh85.js",
   "/_next/static/chunks/0msnuky95cjaq.js",
   "/_next/static/chunks/0ne499a5r3nqc.js",
-  "/_next/static/chunks/0o6u4ibxcpxm4.css",
   "/_next/static/chunks/0ofednd7ll9y_.js",
   "/_next/static/chunks/0ofph4_l4nnp1.js",
   "/_next/static/chunks/0ou63x3_vxvbw.js",
@@ -86,7 +87,6 @@
   "/_next/static/chunks/1sjsw73k-gsx-.js",
   "/_next/static/chunks/1udz2e8pwlf7f.js",
   "/_next/static/chunks/1v3i7o8mjlbxw.js",
-  "/_next/static/chunks/1wrhtm12r8r1s.js",
   "/_next/static/chunks/1x92zng8md-q4.js",
   "/_next/static/chunks/1yqcljy0fr-z5.js",
   "/_next/static/chunks/2-n6o3x857m6z.js",
@@ -98,6 +98,7 @@
   "/_next/static/chunks/25x8btduhxlux.js",
   "/_next/static/chunks/26rlq_ndf06cq.js",
   "/_next/static/chunks/27b611irzf_v8.js",
+  "/_next/static/chunks/27dpkn2l3z0ii.js",
   "/_next/static/chunks/282g99y6rp1x_.js",
   "/_next/static/chunks/28szne74zmk7_.js",
   "/_next/static/chunks/297_up4xhysn1.js",
@@ -118,6 +119,7 @@
   "/_next/static/chunks/2r_n_8-bgkbh-.js",
   "/_next/static/chunks/2tsgtgelz1g17.js",
   "/_next/static/chunks/2tv96ycn0ax_6.js",
+  "/_next/static/chunks/2vasxsgs7gnne.js",
   "/_next/static/chunks/2vmm4o1ftc8nh.js",
   "/_next/static/chunks/2w2my5j-v1php.js",
   "/_next/static/chunks/2xmpbmh2jjct9.js",
@@ -130,6 +132,7 @@
   "/_next/static/chunks/3-eyfavs0z569.js",
   "/_next/static/chunks/326z9m6-wmbo0.js",
   "/_next/static/chunks/32818efdgysgt.js",
+  "/_next/static/chunks/35o-0mneupe-5.css",
   "/_next/static/chunks/36howf_4hqn2y.js",
   "/_next/static/chunks/3_-ldwkqysqvi.js",
   "/_next/static/chunks/3a9_oheu8bxti.js",
@@ -189,9 +192,6 @@
   "/_next/static/media/geist-more-variable.3q1npbx02ej0w.woff2",
   "/_next/static/media/geist-vietnamese-variable.0nt7ek_nfk5a4.woff2",
   "/_next/static/media/geist_mono_variable-s.p.3bllj9rtup7dq.woff2",
-  "/_next/static/media/geist_variable-s.p.424k_iqqjhoh9.woff2",
-  "/_next/static/qx_fn7Q2qOvjmGFKuqi13/_buildManifest.js",
-  "/_next/static/qx_fn7Q2qOvjmGFKuqi13/_clientMiddlewareManifest.js",
-  "/_next/static/qx_fn7Q2qOvjmGFKuqi13/_ssgManifest.js"
+  "/_next/static/media/geist_variable-s.p.424k_iqqjhoh9.woff2"
  ]
 }

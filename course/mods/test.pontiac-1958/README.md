@@ -19,3 +19,9 @@ Run the headless verification suite without any hosted files:
 ```bash
 npx tsx scripts/verify/verify-test-car.ts
 ```
+
+## Changes made for MELEC Racing (1 January 2027)
+
+`cars/bonneville-58/physics.json` was changed to make the car easier to drive: about twice the original tyre grip, a
+lower centre of gravity, firmer springs and dampers, a rear anti-roll bar, stronger brakes and quicker keyboard
+steering. The braking guide follows the new grip. It is no longer the real car's handling.

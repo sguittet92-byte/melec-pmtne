@@ -6,8 +6,8 @@
         "totalMassKg": 1856,
         "inertia": {
           "pitch": 4784.23,
-          "roll": 907.739,
-          "yaw": 5076.98
+          "roll": 726.191,
+          "yaw": 4061.58
         },
         "wheelbase": 3.0988,
         "frontWeightFraction": 0.55,
@@ -15,7 +15,7 @@
         "trackWidthRear": 1.5088,
         "unsprungMassFront": 55,
         "unsprungMassRear": 200,
-        "cgHeight": 0.562109,
+        "cgHeight": 0.42,
         "fuelTank": {
           "y": -0.15,
           "z": -1.95
@@ -158,8 +158,8 @@
         }
       },
       "brakes": {
-        "maxTorqueNm": 3840,
-        "front_bias": 0.72,
+        "maxTorqueNm": 7680.0,
+        "front_bias": 0.66,
         "handbrakeTorqueNm": 1500,
         "padMuCurve": [
           [
@@ -189,10 +189,10 @@
         "front": {
           "staticCamber": 0.25,
           "springs": {
-            "wheel_rate": 15700
+            "wheel_rate": 20410.0
           },
           "rockerProgressivityPerM": 0,
-          "arb": 14000,
+          "arb": 8000.0,
           "bumpStop": {
             "range": 0.113715,
             "rate": 60000,
@@ -250,20 +250,20 @@
         "dampers_controller": {
           "front": {
             "base": {
-              "slow_bump": 1711,
-              "fast_bump": 1027,
-              "slow_rebound": 2781,
-              "fast_rebound": 1669
+              "slow_bump": 2138.75,
+              "fast_bump": 1283.75,
+              "slow_rebound": 3476.25,
+              "fast_rebound": 2086.25
             },
             "fastThresholdMs": 0.15,
             "fastReboundThresholdMs": 0.2
           },
           "rear": {
             "base": {
-              "slow_bump": 1585,
-              "fast_bump": 951,
-              "slow_rebound": 2575,
-              "fast_rebound": 1545
+              "slow_bump": 1981.25,
+              "fast_bump": 1188.75,
+              "slow_rebound": 3218.75,
+              "fast_rebound": 1931.25
             },
             "fastThresholdMs": 0.15,
             "fastReboundThresholdMs": 0.2
@@ -272,9 +272,9 @@
         "rear": {
           "staticCamber": 0,
           "springs": {
-            "wheel_rate": 19300
+            "wheel_rate": 25090.0
           },
-          "arb": 0,
+          "arb": 12000.0,
           "bumpStop": {
             "range": 0.0770643,
             "rate": 60000,
@@ -311,145 +311,145 @@
             "radius": 0.332,
             "rimRadius": 0.2032,
             "verticalRateScale": 1,
-            "radiusGrowthPerRadS": 0.00001
+            "radiusGrowthPerRadS": 1e-05
           },
           "rear": {
             "width": 0.2032,
             "radius": 0.332,
             "rimRadius": 0.2032,
             "verticalRateScale": 1,
-            "radiusGrowthPerRadS": 0.00001
+            "radiusGrowthPerRadS": 1e-05
           },
           "modelData": {
             "curve": "brush",
-            "friction_limit_angle": 11.5,
+            "friction_limit_angle": 9.5,
             "dyCurve": [
               [
                 500,
-                1.55382
+                4.3507
               ],
               [
                 1000,
-                1.35268
+                3.7875
               ],
               [
                 2000,
-                1.17757
+                3.2972
               ],
               [
                 2505,
-                1.12572
+                3.15202
               ],
               [
                 3000,
-                1.08585
+                3.04038
               ],
               [
                 4000,
-                1.02514
+                2.87039
               ],
               [
                 5000,
-                0.980392
+                2.7451
               ],
               [
                 5010,
-                0.98
+                2.744
               ],
               [
                 6000,
-                0.945286
+                2.6468
               ],
               [
                 8000,
-                0.892433
+                2.49881
               ],
               [
                 10000,
-                0.853481
+                2.38975
               ],
               [
                 10020,
-                0.85314
+                2.38879
               ],
               [
                 12000,
-                0.82292
+                2.30418
               ],
               [
                 15000,
-                0.787001
+                2.2036
               ],
               [
                 20000,
-                0.742998
+                2.08039
               ]
             ],
-            "Dy0": 0.98,
+            "Dy0": 2.744,
             "lsExpY": 0.8,
             "dxCurve": [
               [
                 500,
-                1.55953
+                3.11906
               ],
               [
                 1000,
-                1.3766
+                2.7532
               ],
               [
                 2000,
-                1.21513
+                2.43026
               ],
               [
                 2505,
-                1.16687
+                2.33374
               ],
               [
                 3000,
-                1.1296
+                2.2592
               ],
               [
                 4000,
-                1.0726
+                2.1452
               ],
               [
                 5000,
-                1.03037
+                2.06074
               ],
               [
                 5010,
-                1.03
+                2.06
               ],
               [
                 6000,
-                0.997105
+                1.99421
               ],
               [
                 8000,
-                0.946786
+                1.89357
               ],
               [
                 10000,
-                0.909511
+                1.81902
               ],
               [
                 10020,
-                0.909184
+                1.81837
               ],
               [
                 12000,
-                0.880147
+                1.76029
               ],
               [
                 15000,
-                0.845496
+                1.69099
               ],
               [
                 20000,
-                0.802828
+                1.60566
               ]
             ],
-            "Dx0": 1.03,
+            "Dx0": 2.06,
             "lsExpX": 0.82,
             "Fz0": 5010,
             "peakSlipLoadGain": 0.05,
@@ -457,7 +457,7 @@
             "combinedExponent": 2,
             "longStiffnessMult": 1,
             "use_slip_falloff": true,
-            "falloff_level": 0.86,
+            "falloff_level": 0.94,
             "falloff_slope": 2,
             "slip_ratio_limit": 0.255418,
             "brakeDxMod": 0,
@@ -465,147 +465,147 @@
             "relaxationLengthX": 0.12,
             "relaxationLengthY": 0.12,
             "rollingResistance": 0.018,
-            "rollingResistanceSpeedSq": 8e-7,
+            "rollingResistanceSpeedSq": 8e-07,
             "rollingResistanceSlipGain": 4,
             "verticalDamping": 450
           },
           "rearOverride": {
             "modelData": {
-              "friction_limit_angle": 11.5,
+              "friction_limit_angle": 9.5,
               "dyCurve": [
                 [
                   500,
-                  1.49276
+                  4.03045
                 ],
                 [
                   1000,
-                  1.29952
+                  3.5087
                 ],
                 [
                   2000,
-                  1.1313
+                  3.05451
                 ],
                 [
                   2050,
-                  1.12572
+                  3.03944
                 ],
                 [
                   3000,
-                  1.04318
+                  2.81659
                 ],
                 [
                   4000,
-                  0.984852
+                  2.6591
                 ],
                 [
                   4100,
-                  0.98
+                  2.646
                 ],
                 [
                   5000,
-                  0.941865
+                  2.54304
                 ],
                 [
                   6000,
-                  0.90814
+                  2.45198
                 ],
                 [
                   8000,
-                  0.857363
+                  2.31488
                 ],
                 [
                   8200,
-                  0.85314
+                  2.30348
                 ],
                 [
                   10000,
-                  0.819941
+                  2.21384
                 ],
                 [
                   12000,
-                  0.790581
+                  2.13457
                 ],
                 [
                   15000,
-                  0.756075
+                  2.0414
                 ],
                 [
                   20000,
-                  0.713801
+                  1.92726
                 ]
               ],
-              "Dy0": 0.98,
+              "Dy0": 2.646,
               "lsExpY": 0.8,
               "dxCurve": [
                 [
                   500,
-                  1.50426
+                  3.00852
                 ],
                 [
                   1000,
-                  1.32782
+                  2.65564
                 ],
                 [
                   2000,
-                  1.17207
+                  2.34414
                 ],
                 [
                   2050,
-                  1.16687
+                  2.33374
                 ],
                 [
                   3000,
-                  1.08957
+                  2.17914
                 ],
                 [
                   4000,
-                  1.03459
+                  2.06918
                 ],
                 [
                   4100,
-                  1.03
+                  2.06
                 ],
                 [
                   5000,
-                  0.993857
+                  1.98771
                 ],
                 [
                   6000,
-                  0.96177
+                  1.92354
                 ],
                 [
                   8000,
-                  0.913234
+                  1.82647
                 ],
                 [
                   8200,
-                  0.909184
+                  1.81837
                 ],
                 [
                   10000,
-                  0.87728
+                  1.75456
                 ],
                 [
                   12000,
-                  0.848957
+                  1.69791
                 ],
                 [
                   15000,
-                  0.815534
+                  1.63107
                 ],
                 [
                   20000,
-                  0.774378
+                  1.54876
                 ]
               ],
-              "Dx0": 1.03,
+              "Dx0": 2.06,
               "lsExpX": 0.82,
               "Fz0": 4100,
               "peakSlipLoadGain": 0.05,
               "peakSlipPressureGain": 0.6,
               "combinedExponent": 2,
               "longStiffnessMult": 1,
-              "falloff_level": 0.86,
+              "falloff_level": 0.94,
               "falloff_slope": 2,
               "slip_ratio_limit": 0.255418,
               "brakeDxMod": 0,
@@ -613,7 +613,7 @@
               "relaxationLengthX": 0.12,
               "relaxationLengthY": 0.12,
               "rollingResistance": 0.018,
-              "rollingResistanceSpeedSq": 8e-7,
+              "rollingResistanceSpeedSq": 8e-07,
               "rollingResistanceSlipGain": 4,
               "verticalDamping": 450
             },
@@ -771,16 +771,21 @@
       "dragCoef": 0.689063,
       "rearDownforceShare": 0.5,
       "rearWeightFraction": 0.45,
-      "maxBrakeForceN": 23132.5,
+      "maxBrakeForceN": 46265.0,
       "maxDrivePowerW": 161805,
       "vMaxMs": 54.8952,
-      "muLat": 0.760984,
-      "muLong": 0.886735
+      "muLat": 1.05,
+      "muLong": 0.95
     },
-    "padLateralMu": 0.760984,
+    "padLateralMu": 1.05,
     "braking": {
-      "lowG": 0.785799,
+      "lowG": 0.9025,
       "aeroG": 0
+    },
+    "keyboardSteer": {
+      "lowSpeedRate": 1.8,
+      "highSpeedRate": 1.6,
+      "returnRate": 1.4
     }
   }
 }
