@@ -610,7 +610,7 @@ OPT.niv=clamp(OPT.niv|0,0,2);OPT.pil=clamp(OPT.pil|0,0,PILOTES.length-1);
 const garderOpt=()=>ecrire('options',OPT);let LG=null;
 /* ---------- moteur 3D ---------- */
 const cv=$('jeu');let R3;
-const NIV0=(function(){const n=lire('niveau',null);if(n!=null)return clamp(+n||0,-1,2);let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=String(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER));const l=c.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
+const NIV0=(function(){const n=lire('niv',null);if(n!=null)return clamp(+n||0,-1,2);let g='';try{const c=document.createElement('canvas').getContext('webgl'),e=c.getExtension('WEBGL_debug_renderer_info');g=String(c.getParameter(e?e.UNMASKED_RENDERER_WEBGL:c.RENDERER));const l=c.getExtension('WEBGL_lose_context');l&&l.loseContext()}catch(e){}
   if(/CrOS/.test(navigator.userAgent)||/Mali|PowerVR|Adreno|Videocore|SwiftShader|llvmpipe|Basic Render/i.test(g))return 0;
   return /Intel|UHD|HD Graphics|Iris|Radeon\(TM\) Graphics|Vega/i.test(g)||(navigator.hardwareConcurrency||8)<=4?1:2})();
 try{R3=new THREE.WebGLRenderer({canvas:cv,antialias:OPT.gfx==='haut'||OPT.gfx!=='bas'&&NIV0>=1,powerPreference:'high-performance'})}catch(e){$('charge').remove();$('panne').hidden=false;throw e}
@@ -791,11 +791,13 @@ let avP={};function manettes(){let L=[];try{L=[...navigator.getGamepads()].filte
     const B={};p.buttons.forEach((q,i)=>B[i]=q.pressed);avP[p.index]={d,b:B}}}
 
 /* ---------- qualité automatique ---------- */
-let ips=[],ipsT=0,lent=0;
+let ips=[],ipsT=0,lent=0,essai=null,fige=false;
 traits=g=>{const q=niveau();g.traverse(o=>{if(o.material===MAT.toon||o.material===MAT.leger)o.material=MAT.base;if(o.userData.trait)o.visible=true})};
 function qualiteTraits(){const q=niveau();if(AR)AR.g.traverse(o=>{if(o.userData.trait){let d=false;for(let p=o;p;p=p.parent)if(p.userData.decor)d=true;o.visible=d?q>0:true}})}
 function qualite(){const q=niveau();MAT.base=q===2?MAT.toon:MAT.leger;scene.traverse(o=>{if(o.material===MAT.toon||o.material===MAT.leger)if(!o.parent||!o.parent.userData.decor)o.material=MAT.base});R3.setPixelRatio(Math.min(devicePixelRatio||1,q===2?1.75:q===1?1.25:q===0?.8:.6));document.body.classList.toggle('leger',q<1);qualiteTraits();cadrer()}
-function mesure(dt){if(OPT.gfx!=='auto'||document.hidden)return;ips.push(dt);ipsT+=dt;if(ipsT<2)return;ips.sort((a,b)=>a-b);const m=ips[ips.length*.6|0];ips=[];ipsT=0;if(m>.026)lent++;else lent=0;if(lent>1&&qual>-1){qual--;lent=0;ecrire('niveau',qual);qualite()}}
+function mesure(dt){if(OPT.gfx!=='auto'||document.hidden)return;ips.push(dt);ipsT+=dt;if(ipsT<2)return;ips.sort((a,b)=>a-b);const m=ips[ips.length*.6|0];ips=[];ipsT=0;/* baisser les graphismes n'a rien changé (économiseur de batterie, écran bridé…) : on remet comme avant et on n'y touche plus */
+  if(essai){const e=essai;essai=null;lent=0;if(m>e.m*.88){qual=e.q;fige=true;qualite()}ecrire('niv',qual);return}
+  if(m>.026)lent++;else lent=0;if(lent>1&&qual>-1&&!fige){essai={q:qual,m};qual--;lent=0;qualite()}}
 
 /* ---------- lien avec le site (rien de tout ça quand le jeu est ouvert seul) ---------- */
 window.__quit=()=>({score:REC.best,played:REC.joues>joues0});const joues0=REC.joues;window.__flushSave=()=>{garderOpt();ecrire('record',REC)};addEventListener('pagehide',window.__flushSave);
