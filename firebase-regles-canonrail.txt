@@ -1,0 +1,15 @@
+RÈGLES FIREBASE — CANON RAIL (solo et en ligne, 2 à 4) — 01/01/2027
+Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
+
+Le nom « canonrail » est ajouté aux listes de jeux autorisés, juste après « obbyte » :
+   - users/$uid/games/$gid   (parties jouées / gagnées / perdues / minutes)
+   - users/$uid/best/$g      (records ; plafond 1 000 000, un record ne baisse jamais)
+   - locks/$gid              (bouton « Bloquer » du panel admin)
+   - xpBoost/games/$g        (boost d'XP par jeu)
+"best/canonrail" est ajouté, juste après "best/obbyte", à :
+   - users/.indexOn          (pour le classement)
+et « canonrail » est ajouté juste après « obbyte » dans les 4 règles des salons en ligne :
+   - jeuxRooms/$code/g, jeuxList/$code/g, jeuxAdmin/$code/g et jeuxSaves/$jeu/$groupe
+     (voir firebase-regles-salons.txt)
+
+Record de CANON RAIL : la plus longue série de victoires d'affilée contre les bots (Normal ou Difficile).

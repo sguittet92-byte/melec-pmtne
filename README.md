@@ -1,6 +1,6 @@
 # 🎮 MELEC-MTNE
 
-**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **43 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
+**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **44 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
 
 👉 **Jouer maintenant : https://sguittet92-byte.github.io/melec-pmtne/**
 
@@ -99,6 +99,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **RENDEZ LE CANAPÉ !** | Bêtises 3D | Momo et Gigi ont cambriolé la mauvaise maison : celle de leur mamie. Remets les meubles à leur place avant son retour et bricole des faux au scotch quand il en manque. Sept chapitres, un mode sans fin et un duel. Clavier ou manette. |
 | **ZONE ROUGE** | Survie FPS 3D | Des vagues de soldats zombies dans une nuit de brume : 5 armes à améliorer, boutique, défenses à poser, voitures, barils explosifs et Le Colonel toutes les 5 vagues. Clavier et souris. |
 | **OBBYTE** | Obby 3D | Le grand parcours d’obstacles cartoon : 20 étapes dans 5 mondes (école géante, bonbons, volcan, nuages, espace). Checkpoints et vies infinies ; le double saut se débloque après l’étape 15, pour 5 étapes hardcore. Classement **speedrun** au millième : il faut finir les 20 étapes d’une traite. 12 émotes avec la touche T. Clavier et souris, ou **manette** (Xbox, PlayStation, Switch, USB sans marque ; menus et salons compris, boutons à régler dans Options, puis Manette). |
+| **CANON RAIL** | Arène 3D | Ton wagonnet-canon avance tout seul sur des rails : choisis ta direction aux carrefours et tire dans la cible à l’arrière des autres. Un tir et ils s’envolent ; face à face, on se cogne et on fait demi-tour. 10 tracés et 5 décors tirés au hasard, des éclairs de vitesse après 2 minutes, 6 pilotes et 3 niveaux de bots. Record : la plus longue série de victoires. Clavier, souris, manette ou tactile. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -120,10 +121,11 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **PROF EN PÉTARD** | 2 (coop) | Deux cancres dans la même classe. Celui qui se fait prendre part en colle 25 secondes, l’autre continue. Les deux en colle : perdu. |
 | **ZONE ROUGE** | 2 à 4 (coop) | En équipe contre les zombies, avec une cagnotte commune. À terre ? Un ami a 30 secondes pour te relever, sinon tu reviens à la vague suivante sans tes armes. Si toute l'équipe tombe, on recommence à la vague 1. |
 | **OBBYTE** | 2 à 4 | Le même parcours, tous ensemble : on se voit, on se traverse, on se fait des émotes. L’hôte choisit « chacun à son rythme » ou « course ». Chacun a son chrono et le temps compte pour le classement speedrun. On peut rejoindre en cours de partie. |
+| **CANON RAIL** | 2 à 4 | Chacun son wagonnet sur les mêmes rails, le dernier debout gagne. L’hôte choisit si des bots prennent les places libres, et leur niveau. Si quelqu’un quitte la partie, un bot prend le volant. |
 
 Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
 
-**Sauvegarde de groupe (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE ; dans OBBYTE, seules les victoires en course sont gardées) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
+**Sauvegarde de groupe (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE ; dans OBBYTE et CANON RAIL, seules les victoires sont gardées) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
 
 ---
 
@@ -251,12 +253,13 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
-| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE et OBBYTE. |
+| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE, OBBYTE et CANON RAIL. |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `zonerouge/` | ZONE ROUGE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, textures et sons). Mode en ligne : `enligne.js`. |
 | `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages et mode en ligne). `version.js` : version du parcours (nombre d’étapes), doit être égale à `VER` dans `jeu.html` ; quand elle change, le classement des temps repart de zéro. « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
-| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `obbyte/`). |
+| `canonrail/` | CANON RAIL : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages, bots et mode en ligne). |
+| `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `canonrail/`). |
 | `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
 | `sw.js`, `manifest.webmanifest`, `icon-*.png` | Installation comme appli et icônes. |
