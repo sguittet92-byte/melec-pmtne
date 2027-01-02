@@ -2861,7 +2861,7 @@ html.v3.d2.skD.skinOn #d2dr{background:var(--pop)}html.v3.d2.skD.skinOn #siteFoo
 html.v3.d2.skD.skinOn .shead .gtabs{background:var(--head)}
 html.v3.d2.skD.skinOn :is(.nav #bpBtn .bpN,.nav .dmBadge,.gnew){color:var(--priT)}
 html.v3.d2.skD.skinOn .game{--bd:0;overflow:visible}
-html.v3.d2.skD.skinOn .game .lkov{left:7px;right:7px;top:7px}
+html.v3.d2.skD.skinOn .game .lkov{left:7px;right:7px;top:7px}html.v3.d2.skD.skinOn .game .art .lkov{inset:0;aspect-ratio:auto;border-radius:0}html.v3.d2.skD.skinOn .game .lkt{white-space:nowrap;font-size:clamp(17px,1.75vw,27px);letter-spacing:0}
 html.v3.d2.skD.skinOn .game:hover{border-color:transparent;transform:translateY(-3px)}
 html.v3.d2.skD.skinOn.lite .game:hover{transform:none}
 html.v3.d2.skD.skinOn :is(.d2h,.shead h2){font-weight:400;letter-spacing:0;text-transform:none;line-height:1.15}
@@ -2933,7 +2933,7 @@ html.v3.d2.skD.sk-foire .game:after{content:"";position:absolute;left:-6px;right
 html.v3.d2.skD.sk-foire .art{border-radius:0 0 8px 8px}
 html.v3.d2.skD.sk-foire .gbody{padding:9px 4px 13px;text-align:center}html.v3.d2.skD.sk-foire .gbody .cardbtns{top:36px;left:8px;right:8px}
 html.v3.d2.skD.sk-foire .gbody h3{font:400 17px/1.25 var(--disp)}html.v3.d2.skD.sk-foire .gbody .gtag{font-weight:600}
-html.v3.d2.skD.sk-foire .game .lkov{top:36px;left:8px;right:8px}html.v3.d2.skD.sk-foire .game>.ribbon{top:42px!important}html.v3.d2.skD.sk-foire .game>.ribbon:not(.rtour)~.ribbon.rtour{top:74px!important}
+html.v3.d2.skD.sk-foire .game>.lkov{top:36px;left:8px;right:8px}html.v3.d2.skD.sk-foire .game>.ribbon{top:42px!important}html.v3.d2.skD.sk-foire .game>.ribbon:not(.rtour)~.ribbon.rtour{top:74px!important}
 
 /* ---------- 🗼 TOKYO (pass « Tokyo Express ») ---------- */
 html.v3.d2.skD.sk-tokyo,html.v3.d2.skD.sk-tokyo[data-theme="light"]{--sc:url(themes/tokyo.svg);--fx:url(themes/tokyo-petales.svg);--fd:24s;
@@ -2975,7 +2975,8 @@ html.v3.d2.skD.sk-tokyo .gbody h3{font-weight:800;font-size:15.500px}html.v3.d2.
 @media(min-width:901px) and (max-width:1240px){html.v3.d2.skD.sk-tokyo header:not(.aHead){--hr:70px}}
 @media(min-width:901px) and (max-height:800px){html.v3.d2.skD.sk-tokyo header:not(.aHead){--hr:60px}html.v3.d2.skD.sk-tokyo :is(.nav .ni,.nav .btn:hover .ni,#gearBtn .d2gi){width:31px!important;height:31px!important}html.v3.d2.skD.sk-tokyo .nav{background-position:12px 18px;background-size:6px calc(100% - 36px)}}
 
-html.v3.d2.skD.sk-tokyo .game.locked .gbody :is(h3,.gtag){color:#fff;opacity:.8}
+html.v3.d2.skD.sk-tokyo .game .lkt{font-size:clamp(15px,1.5vw,22px)}
+html.v3.d2.skD.sk-tokyo .game.locked .gbody{filter:none;opacity:.85}
 
 /* ---------- 🧊 BANQUISE ---------- */
 html.v3.d2.skD.sk-banquise,html.v3.d2.skD.sk-banquise[data-theme="light"]{--sc:url(themes/banquise.webp);--fx:url(themes/banquise-neige.svg);--fd:20s;
@@ -3003,6 +3004,7 @@ html.v3.d2.skD.sk-banquise .game:hover{box-shadow:0 0 0 3px #3dffb0}
 html.v3.d2.skD.sk-banquise .art{border-radius:18px 2px 2px 2px;corner-shape:bevel}
 html.v3.d2.skD.sk-banquise .gbody{padding:10px 20px 14px 6px}html.v3.d2.skD.sk-banquise .gbody h3{font-weight:700}
 html.v3.d2.skD.sk-banquise dialog h2{font-weight:800}
+@media(max-width:900px){html.v3.d2.skD.skinOn .game .lkov{padding:4px;gap:2px}html.v3.d2.skD.skinOn .game .lkov .lki{font-size:22px}}
 /* menu caché sur téléphone : rien ne doit dépasser */
 @media(max-width:900px){html.v3.d2.skD.sk-jungle:not(.d2open) header:not(.aHead):after{display:none}html.v3.d2.skD.sk-tokyo .gbody{height:69px;padding-top:14px}html.v3.d2.skD.skinOn .gbody h3{font-size:14.500px}}
 @media(max-width:560px){html.v3.d2.skD.sk-foire .gbody h3{font-size:14.500px}}
