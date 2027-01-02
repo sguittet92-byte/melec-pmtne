@@ -2451,15 +2451,18 @@ html.v3.sk-newyear.lite #nyCv{display:none}
 </style>
 <script id="skinJs">
 /* =====================================================================
-   🎨 THÈMES VISUELS : Rétro / Coucher de soleil / Piraté / Nouvel An
-   Réglage de l'admin (Firebase theme/skin) : "none" | "retro" | "sunset" | "pirate" | "newyear".
+   🎨 THÈMES VISUELS : Rétro / Coucher de soleil / Piraté / Nouvel An / Jungle / Fête foraine / Tokyo / Banquise
+   Réglage de l'admin (Firebase theme/skin) : "none" | "retro" | "sunset" | "pirate" | "newyear" | "jungle" | "foire" | "tokyo" | "banquise".
    Purement visuel : on pose juste une classe sur <html> (+ la police du thème).
    Gardé en cache (localStorage) pour éviter un flash au chargement.
    Un thème Rétro / Soleil remplace les décorations de Noël tant qu'il est actif.
    ===================================================================== */
 (function(){
   var H=document.documentElement,KEY="melec_skin";
-  var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900",pirate:"family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;500;700;800",newyear:"family=Limelight&family=Jost:wght@400;500;600;700;800"};
+  var FONTS={retro:"family=Pixelify+Sans:wght@400;600;700&family=Space+Grotesk:wght@400;500;700",sunset:"family=Inter:ital,wght@0,400;0,600;0,700;0,800;1,800;1,900",pirate:"family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;500;700;800",newyear:"family=Limelight&family=Jost:wght@400;500;600;700;800",
+    jungle:"family=Luckiest+Guy&family=Nunito:wght@500;600;700;800;900",foire:"family=Shrikhand&family=Jost:wght@400;500;600;700;800",tokyo:"family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@500;700;800",banquise:"family=Oxanium:wght@400;500;600;700;800"};
+  /* thèmes avec un décor dessiné en haut de page (dossier themes/) : classe skD en plus */
+  var DECOR={jungle:1,foire:1,tokyo:1,banquise:1};
   /* Le thème Nouvel An s'arrête tout seul : visible du 1er décembre au 7 janvier inclus, même s'il reste choisi dans l'admin */
   function saison(){var d=new Date(),m=d.getMonth();return m===11||m===0&&d.getDate()<8}
   function bon(v){return FONTS[v]&&(v!=="newyear"||saison())?v:"none"}
@@ -2469,7 +2472,7 @@ html.v3.sk-newyear.lite #nyCv{display:none}
     if(!FONTS[s]){if(l)l.remove();return}
     if(!l){l=document.createElement("link");l.id="skinFont";l.rel="stylesheet";l.media="print";l.onload=function(){l.media="all"};(document.head||H).appendChild(l)}
     var u="https://fonts.googleapis.com/css2?"+FONTS[s]+"&display=swap";if(l.getAttribute("href")!==u)l.setAttribute("href",u)}
-  function paint(){H.classList.remove("sk-retro","sk-sunset","sk-pirate","sk-newyear","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");fonts(SK)}
+  function paint(){H.classList.remove("sk-retro","sk-sunset","sk-pirate","sk-newyear","sk-jungle","sk-foire","sk-tokyo","sk-banquise","skD","skinOn");if(SK!=="none")H.classList.add("sk-"+SK,"skinOn");if(DECOR[SK])H.classList.add("skD");fonts(SK)}
   window.SKIN={
     saison:saison,
     set:function(v){VOULU=v;v=bon(v);var ch=v!==SK;SK=v;try{localStorage.setItem(KEY,v)}catch(e){}paint();
@@ -2832,6 +2835,178 @@ html.d2wait #d2sk{display:block}
 @media(min-width:901px) and (max-width:1240px){#d2sk .c{left:220px;padding:22px 26px}#d2sk .n{left:12px;top:82px;width:196px}#d2sk .g{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:900px){#d2sk .n{display:none}#d2sk .c{left:0;padding:14px 16px}#d2sk .t{flex-wrap:wrap;gap:8px;margin-bottom:28px}#d2sk .t i{width:46px}#d2sk .t i:first-child{flex:0 0 46px}#d2sk .t i:last-child{flex:1 0 100%}#d2sk .g{grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px 12px}}
 </style><!--/DESIGN2-STYLE-->
+<!--THEMES-DECOR--><style id="themes2css">
+/* =====================================================================
+   🌴 JUNGLE  🎡 FÊTE FORAINE  🗼 TOKYO  🧊 BANQUISE  (Admin → Thème)
+   Classe commune : skD (pose le décor en haut de page), puis sk-jungle / sk-foire / sk-tokyo / sk-banquise.
+   Les dessins sont dans le dossier themes/ : ils ne se chargent que si le thème est actif.
+   --vs = hauteur de décor laissée libre sous la barre du haut ; --sc = décor ; --fx = ce qui flotte devant.
+   ===================================================================== */
+html.v3.d2.skD,html.v3.d2.skD[data-theme="light"]{color-scheme:dark;--blur:none;--sw:248px;--vs:clamp(120px,17vw,380px);--sh:calc(var(--vs) + 250px)}
+html.v3.skD body{background:transparent}
+html.v3.d2.skD.skinOn #v3bg{position:absolute;background:none}
+html.v3.d2.skD.skinOn #v3bg :is(.grid,.spot,canvas,.o3){display:none}
+html.v3.d2.skD.skinOn #v3bg .o1{display:block;left:var(--sw);right:0;top:0;bottom:auto;width:auto;height:var(--sh);border-radius:0;opacity:1;animation:none;transform:none;will-change:auto;background:linear-gradient(180deg,transparent 46%,color-mix(in srgb,var(--bg) 62%,transparent) 70%,var(--bg) 99%),var(--sc) var(--sp,center bottom)/cover no-repeat}
+html.v3.d2.skD.skinOn #v3bg .o2{display:block;left:var(--sw);right:0;top:-520px;bottom:0;width:auto;height:auto;border-radius:0;opacity:1;background:var(--fx) 0 0/520px 520px;animation:skChute var(--fd,28s) linear infinite}
+@keyframes skChute{to{transform:translate3d(0,520px,0)}}
+html.lite.v3.d2.skD.skinOn #v3bg .o2{display:none}
+html.playing.v3.d2.skD.skinOn #v3bg .o2{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){html.v3.d2.skD.skinOn #v3bg .o2{animation:none}}
+html.v3.d2.skD.skinOn #d2top{margin-bottom:var(--vs)}
+html.d2.skD #d2sk .t{margin-bottom:calc(var(--vs) + 6px)}
+html.v3.d2.skD.skinOn header:not(.aHead){border-right-width:0}
+html.v3.d2.skD.skinOn .nav{gap:5px}
+html.v3.d2.skD.skinOn .d2sep{opacity:.8}
+html.v3.d2.skD.skinOn #d2dr{background:var(--pop)}html.v3.d2.skD.skinOn #siteFoot{background:var(--panel)}
+html.v3.d2.skD.skinOn .shead .gtabs{background:var(--head)}
+html.v3.d2.skD.skinOn :is(.nav #bpBtn .bpN,.nav .dmBadge,.gnew){color:var(--priT)}
+html.v3.d2.skD.skinOn .game{--bd:0;overflow:visible}
+html.v3.d2.skD.skinOn .game .lkov{left:7px;right:7px;top:7px}
+html.v3.d2.skD.skinOn .game:hover{border-color:transparent;transform:translateY(-3px)}
+html.v3.d2.skD.skinOn.lite .game:hover{transform:none}
+html.v3.d2.skD.skinOn :is(.d2h,.shead h2){font-weight:400;letter-spacing:0;text-transform:none;line-height:1.15}
+html.v3.d2.skD.skinOn .shead{margin-bottom:22px}
+html.v3.d2.skD.skinOn dialog{border:2px solid var(--line2)}
+html.v3.d2.skD.skinOn dialog h2{font-family:var(--disp);font-weight:400;letter-spacing:0}
+html.v3.d2.skD.skinOn .btn.primary{text-shadow:none}
+/* ces thèmes ont des couleurs vives claires : texte foncé dessus */
+html.v3.d2.skD.skinOn :is(#admTabs button.on,.tabs button.on,.seg button.on,.aSeg button.on,#lbTabs button.on,#shopCats button.on,#sgChips button,.hacts .friendsBtn,.rkr.me){color:var(--priT)}
+html.v3.d2.skD.skinOn #account .btn[data-a="out"]{box-shadow:none}
+@media(min-width:901px) and (max-width:1240px){html.v3.d2.skD,html.v3.d2.skD[data-theme="light"]{--sw:220px}}
+@media(max-width:900px){html.v3.d2.skD,html.v3.d2.skD[data-theme="light"]{--sw:0px;--vs:clamp(120px,30vw,230px);--sh:calc(var(--vs) + 220px)}html.v3.d2.skD.skinOn .shead .gtabs{margin:0;padding:4px;width:100%}}
+
+/* ---------- 🌴 JUNGLE (pass « Jungle Perdue ») ---------- */
+html.v3.d2.skD.sk-jungle,html.v3.d2.skD.sk-jungle[data-theme="light"]{--sc:url(themes/jungle.svg);--fx:url(themes/jungle-lucioles.svg);--fd:46s;
+ --bg:#07211a;--bg2:#0b2a20;--panel:#12392c;--panel2:#174536;--solid:#12392c;--line:rgba(200,240,122,.16);--line2:#3f6a52;--text:#f2ffe9;--muted:#b6d6c0;--inset:rgba(3,18,13,.6);--inset2:rgba(3,18,13,.42);--pop:#0e3226;--head:#0b2a20;--tint:rgba(200,255,200,.08);--tint2:rgba(200,255,200,.17);--backdrop:rgba(3,16,12,.8);--gold:#ffd24d;--gold2:#ff8a3d;--ok:#4fe0a0;
+ --mono:'Nunito','Outfit',system-ui,sans-serif;--disp:'Luckiest Guy','Outfit',system-ui,sans-serif;
+ --g1:#ffd24d!important;--g2:#b8741a!important;--g-rgb:255 210 77!important;--acc2:#ff8a3d;--grad:linear-gradient(90deg,#ffd24d,#ff8a3d);
+ --pri:#ffd24d;--priT:#2a1604;--navc:#eefbe4;--navw:700;--rd:15px;--rb:12px;--rb2:13px;--side:#3c5245;--sel:#4fe0a0;--selT:#06281c;--card:#8a9d86}
+html.v3.d2.skD.sk-jungle header:not(.aHead){background:#3c5245 url(themes/jungle-mur.svg) 0 0/248px 336px repeat}
+html.v3.d2.skD.sk-jungle header:not(.aHead):after{content:"";position:absolute;top:0;bottom:0;right:-26px;width:46px;background:url(themes/jungle-liane.svg) 0 0/46px 420px repeat-y;pointer-events:none}
+html.v3.d2.skD.sk-jungle .brand .logo{box-shadow:0 0 0 2px #ffd24d}
+html.v3.d2.skD.sk-jungle h1{font:400 18px/1 var(--disp);color:#ffd24d;-webkit-text-fill-color:#ffd24d;text-shadow:0 2px 0 #0b2a20}
+html.v3.d2.skD.sk-jungle h1 span{color:#ff9a52;-webkit-text-fill-color:#ff9a52}html.v3.d2.skD.sk-jungle h1 small{color:#eefbe4;-webkit-text-fill-color:#eefbe4;font-weight:700;text-shadow:none}
+html.v3.d2.skD.sk-jungle :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig){background:rgba(8,34,26,.74);color:#eefbe4;font-weight:700;border-radius:12px 4px}
+html.v3.d2.skD.sk-jungle :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig):hover{background:#0b2a20;color:#ffd24d}
+html.v3.d2.skD.sk-jungle .nav :is(.ni,.d2gi),html.v3.d2.skD.sk-jungle #gearBtn .d2gi{color:#8affc0}
+html.v3.d2.skD.sk-jungle :is(.nav .btn,#_).d2on,html.v3.d2.skD.sk-jungle :is(.nav .btn,#_).d2on:hover{background:#ffd24d;color:#2a1604;box-shadow:0 3px 0 #b8741a}
+html.v3.d2.skD.sk-jungle .d2on .ni{color:#2a1604}
+html.v3.d2.skD.sk-jungle :is(.d2h,.shead h2){font-size:clamp(27px,2.7vw,40px);color:#ffd24d;-webkit-text-fill-color:#ffd24d;text-shadow:0 2px 0 #a8481a,0 4px 0 #4a1e0a,0 8px 16px rgba(0,0,0,.55);padding-top:6px}
+html.v3.d2.skD.sk-jungle .shead .chip{color:#c8f07a;font-weight:700}
+html.v3.d2.skD.sk-jungle :is(.d2b,#d2q){border:2px solid #3f6a52;background:#0b2a20;border-radius:14px 5px!important;font-weight:700!important}
+html.v3.d2.skD.sk-jungle .shead .gtabs{background:#0b2a20}
+html.v3.d2.skD.sk-jungle .game,html.v3.d2.skD.sk-jungle .game:hover{--text:#14261d;--muted:#22392c;padding:7px 7px 0;border-radius:18px 7px;box-shadow:0 5px 0 #3e5246,inset 0 3px 0 #b3c4a8,inset 0 -4px 0 #6b7f6a}
+html.v3.d2.skD.sk-jungle .game:hover{box-shadow:0 5px 0 #3e5246,inset 0 3px 0 #b3c4a8,inset 0 -4px 0 #6b7f6a,0 0 0 3px #ffd24d}
+html.v3.d2.skD.sk-jungle .art{border-radius:12px 4px;box-shadow:0 0 0 2px #2b3d33}
+html.v3.d2.skD.sk-jungle .gbody{padding:10px 30px 14px 6px}html.v3.d2.skD.sk-jungle .gbody h3{font-weight:800}html.v3.d2.skD.sk-jungle .gbody .gtag{font-weight:700}
+html.v3.d2.skD.sk-jungle .game:after{content:"";position:absolute;right:13px;bottom:17px;width:19px;height:19px;background:#14705a;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);pointer-events:none}
+html.v3.d2.skD.sk-jungle .game:nth-child(4n+2):after{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 30%,30% 30%,30% 70%,70% 70%,70% 30%,0 30%)}
+html.v3.d2.skD.sk-jungle .game:nth-child(4n+3):after{clip-path:polygon(50% 0,100% 100%,0 100%)}
+html.v3.d2.skD.sk-jungle .game:nth-child(4n):after{clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}
+
+/* ---------- 🎡 FÊTE FORAINE (pass « Grande Foire ») ---------- */
+html.v3.d2.skD.sk-foire,html.v3.d2.skD.sk-foire[data-theme="light"]{--sc:url(themes/foire.svg);--fx:url(themes/foire-confettis.svg);--fd:34s;
+ --bg:#062833;--bg2:#0a3644;--panel:#0f4a5a;--panel2:#14596b;--solid:#0f4a5a;--line:rgba(160,245,238,.16);--line2:#2f8a98;--text:#fff8ea;--muted:#b4e2e4;--inset:rgba(3,24,32,.6);--inset2:rgba(3,24,32,.42);--pop:#0b3c4a;--head:#0a3644;--tint:rgba(190,250,246,.09);--tint2:rgba(190,250,246,.18);--backdrop:rgba(2,20,28,.8);--gold:#ffe08a;--gold2:#ff9a4d;--ok:#5fe8b0;
+ --mono:'Jost','Outfit',system-ui,sans-serif;--disp:'Shrikhand','Outfit',system-ui,sans-serif;
+ --g1:#ff6f9c!important;--g2:#a8204e!important;--g-rgb:255 111 156!important;--acc2:#ffc23d;--grad:linear-gradient(90deg,#ff6f9c,#ffc23d);
+ --pri:#ffc23d;--priT:#3a0a20;--navc:#3a0a20;--navw:600;--rd:15px;--rb:12px;--rb2:999px;--side:#8a1238;--sel:#ff6f9c;--selT:#3a0a20;--card:#fff6e6}
+html.v3.d2.skD.sk-foire header:not(.aHead){--text:#3a0a20;--muted:#6e2c44;--panel:#fff6e6;--line2:#ffc23d;--tint:rgba(138,18,56,.1);--tint2:rgba(138,18,56,.2);background:radial-gradient(circle at 50% 50%,#fff3c8 4px,transparent 4.500px) 100% 0/12px 34px repeat-y,linear-gradient(#ffc23d,#ffc23d) 100% 0/12px 100% no-repeat,repeating-linear-gradient(90deg,#8a1238 0 20px,#a81c48 20px 40px)}
+html.v3.d2.skD.sk-foire .brand{padding-right:12px}html.v3.d2.skD.sk-foire .nav{padding-right:10px}html.v3.d2.skD.sk-foire #account{margin-right:10px;border:3px solid #ffc23d}
+html.v3.d2.skD.sk-foire .brand .logo{border-radius:50%;box-shadow:0 0 0 3px #ffe08a}
+html.v3.d2.skD.sk-foire h1{font:400 17px/1.05 var(--disp);color:#fff6e6;-webkit-text-fill-color:#fff6e6}
+html.v3.d2.skD.sk-foire h1 span{color:#ffd76a;-webkit-text-fill-color:#ffd76a}html.v3.d2.skD.sk-foire h1 small{color:#ffe9c2;-webkit-text-fill-color:#ffe9c2}
+html.v3.d2.skD.sk-foire :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig){background:#ffe9c2;color:#3a0a20;font-weight:600;padding:0 17px;gap:12px;border-radius:7px;-webkit-mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle 7px at 0 50%,#0000 97%,#000) 0 0/51% 100% no-repeat,radial-gradient(circle 7px at 100% 50%,#0000 97%,#000) 100% 0/51% 100% no-repeat}
+html.v3.d2.skD.sk-foire :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig):hover{background:#fff6e6;color:#a8163f}
+html.v3.d2.skD.sk-foire .nav .ni,html.v3.d2.skD.sk-foire #gearBtn .d2gi{color:#b81a48}
+html.v3.d2.skD.sk-foire :is(.nav .btn,#_).d2on,html.v3.d2.skD.sk-foire :is(.nav .btn,#_).d2on:hover{background:#ffc23d;color:#3a0a20}
+html.v3.d2.skD.sk-foire .d2sep{background:#ffe08a}
+html.v3.d2.skD.sk-foire :is(.d2h,.shead h2){font-size:clamp(27px,2.8vw,42px);color:#ffe08a;-webkit-text-fill-color:#ffe08a;text-shadow:2px 0 0 #6a0c34,-2px 0 0 #6a0c34,0 -2px 0 #6a0c34,0 3px 0 #d0305a,0 5px 0 #6a0c34,0 10px 18px rgba(0,0,0,.45)}
+html.v3.d2.skD.sk-foire .shead .chip{padding:4px 12px;border-radius:99px;background:#5fe8e0;color:#06303a;font-weight:600}
+html.v3.d2.skD.sk-foire :is(.d2b,#d2q){--text:#3a0a20;--muted:#6e3c4c;border:0;background:#fff6e6;color:#3a0a20;box-shadow:0 3px 0 #d8406a}
+html.v3.d2.skD.sk-foire #d2top .d2s .ic{color:#a8163f}html.v3.d2.skD.sk-foire .d2b:hover{background:#ffe9c2}html.v3.d2.skD.sk-foire .d2dot{background:#12a150}
+html.v3.d2.skD.sk-foire .shead .gtabs{border-radius:99px;background:#0a3644}html.v3.d2.skD.sk-foire .gtab{border-radius:99px}
+html.v3.d2.skD.sk-foire .games{row-gap:30px}
+html.v3.d2.skD.sk-foire .game,html.v3.d2.skD.sk-foire .game:hover{--st:url(themes/foire-store1.svg);--text:#a8163f;--muted:#5a2a3a;padding:36px 8px 0;border-radius:8px 8px 15px 15px;box-shadow:0 6px 0 #c8902e}
+html.v3.d2.skD.sk-foire .game:hover{box-shadow:0 6px 0 #c8902e,0 0 0 3px #ffe08a}
+html.v3.d2.skD.sk-foire .game:nth-child(4n+2){--st:url(themes/foire-store2.svg)}html.v3.d2.skD.sk-foire .game:nth-child(4n+3){--st:url(themes/foire-store3.svg)}html.v3.d2.skD.sk-foire .game:nth-child(4n){--st:url(themes/foire-store4.svg)}
+html.v3.d2.skD.sk-foire .game:after{content:"";position:absolute;left:-6px;right:-6px;top:-4px;height:37px;background:var(--st) 0 0/60px 37px round;border-radius:6px 6px 0 0;pointer-events:none;z-index:2}
+html.v3.d2.skD.sk-foire .art{border-radius:0 0 8px 8px}
+html.v3.d2.skD.sk-foire .gbody{padding:9px 4px 13px;text-align:center}html.v3.d2.skD.sk-foire .gbody .cardbtns{top:36px;left:8px;right:8px}
+html.v3.d2.skD.sk-foire .gbody h3{font:400 17px/1.25 var(--disp)}html.v3.d2.skD.sk-foire .gbody .gtag{font-weight:600}
+html.v3.d2.skD.sk-foire .game .lkov{top:36px;left:8px;right:8px}html.v3.d2.skD.sk-foire .game>.ribbon{top:42px!important}html.v3.d2.skD.sk-foire .game>.ribbon:not(.rtour)~.ribbon.rtour{top:74px!important}
+
+/* ---------- 🗼 TOKYO (pass « Tokyo Express ») ---------- */
+html.v3.d2.skD.sk-tokyo,html.v3.d2.skD.sk-tokyo[data-theme="light"]{--sc:url(themes/tokyo.svg);--fx:url(themes/tokyo-petales.svg);--fd:24s;
+ --bg:#2a0f22;--bg2:#351430;--panel:#431a38;--panel2:#522145;--solid:#431a38;--line:rgba(255,182,204,.17);--line2:#7a3a62;--text:#fff4f0;--muted:#eebfd2;--inset:rgba(18,5,14,.58);--inset2:rgba(18,5,14,.4);--pop:#37142d;--head:#1d1433;--tint:rgba(255,190,214,.09);--tint2:rgba(255,190,214,.18);--backdrop:rgba(18,5,14,.8);--gold:#ffd98a;--gold2:#ff7a66;--ok:#5fe0a0;
+ --mono:'M PLUS Rounded 1c','Outfit',system-ui,sans-serif;--disp:'Dela Gothic One','Outfit',system-ui,sans-serif;
+ --g1:#ff7a66!important;--g2:#a81e34!important;--g-rgb:255 122 102!important;--acc2:#ffb6cc;--grad:linear-gradient(90deg,#ff7a66,#ffb6cc);
+ --pri:#ffd98a;--priT:#1d1433;--navc:#1d1433;--navw:700;--rd:14px;--rb:10px;--rb2:10px;--side:#fff6e8;--sel:#ffd98a;--selT:#1d1433;--card:#fff}
+html.v3.d2.skD.sk-tokyo #v3bg .o1{--sh:calc(var(--vs) + 112px);background:var(--sc) center bottom/cover no-repeat}
+html.v3.d2.skD.sk-tokyo header:not(.aHead){--hr:76px;--text:#1d1433;--muted:#5a4a66;--panel:#fff;--line:rgba(29,20,51,.14);--line2:#1d1433;--tint:rgba(29,20,51,.08);--tint2:rgba(29,20,51,.16);border-right:6px solid #1d1433;background:linear-gradient(#d81e34 0 var(--hr),#fff6e8 var(--hr))}
+html.v3.d2.skD.sk-tokyo .brand .logo{border-radius:50%;box-shadow:0 0 0 3px #fff}
+html.v3.d2.skD.sk-tokyo h1{font:400 14px/1.1 var(--disp);color:#fff;-webkit-text-fill-color:#fff}
+html.v3.d2.skD.sk-tokyo h1 span{color:#ffe2a6;-webkit-text-fill-color:#ffe2a6}html.v3.d2.skD.sk-tokyo h1 small{color:#fff;-webkit-text-fill-color:#fff;font-weight:700}
+html.v3.d2.skD.sk-tokyo .nav{gap:3px;background:linear-gradient(#2f6ae0,#2f6ae0) 15px 22px/6px calc(100% - 44px) no-repeat}
+html.v3.d2.skD.sk-tokyo :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig){padding:0 6px 0 0;gap:11px;color:#1d1433;font-weight:700;background:none}
+html.v3.d2.skD.sk-tokyo :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig):hover{background:none;color:#c8102a}
+html.v3.d2.skD.sk-tokyo :is(.nav .ni,.nav .btn:hover .ni,#gearBtn .d2gi){display:grid;place-items:center;width:36px!important;height:36px!important;flex:none;border:3px solid #1d1433;border-radius:50%;background:#fff;color:#1d1433}
+html.v3.d2.skD.sk-tokyo .nav .ic,html.v3.d2.skD.sk-tokyo #gearBtn .ic{width:17px;height:17px}
+html.v3.d2.skD.sk-tokyo :is(.nav .btn,#_).d2on,html.v3.d2.skD.sk-tokyo :is(.nav .btn,#_).d2on:hover{background:none;color:#fff}
+html.v3.d2.skD.sk-tokyo .d2on .ni,html.v3.d2.skD.sk-tokyo .nav .btn.d2on:hover .ni{background:#ffd24d}
+html.v3.d2.skD.sk-tokyo .d2on .nl{padding:6px 16px;border-radius:9px;background:#d81e34;color:#fff}
+html.v3.d2.skD.sk-tokyo .nav :is(.bpN,.dmBadge){background:#d81e34!important;color:#fff!important}
+html.v3.d2.skD.sk-tokyo .d2sep{background:none;margin:4px 0}
+html.v3.d2.skD.sk-tokyo #account{border:3px solid #1d1433;border-radius:12px}
+html.v3.d2.skD.sk-tokyo #account .btn[data-a="in"]{background:#1d1433;color:#ffd98a}html.v3.d2.skD.sk-tokyo #d2lv i b{background:#d81e34}
+html.v3.d2.skD.sk-tokyo .shead h2,html.v3.d2.skD.sk-tokyo .d2h{width:fit-content;padding:8px 18px 12px;border-radius:10px;background:linear-gradient(#fff6e8 calc(100% - 6px),#2f6ae0 0);box-shadow:0 0 0 3px #1d1433;font-size:clamp(20px,1.9vw,28px);color:#1d1433;-webkit-text-fill-color:#1d1433;text-shadow:none}
+html.v3.d2.skD.sk-tokyo .shead .chip{padding:5px 11px;border-radius:8px;background:#1d1433;color:#fff}
+html.v3.d2.skD.sk-tokyo :is(.d2b,#d2q){border:2px solid #ffb6cc;background:#1d1433}html.v3.d2.skD.sk-tokyo #d2q::placeholder{color:#e6cfe0}
+html.v3.d2.skD.sk-tokyo .d2b:hover{background:#3a2a5a}
+html.v3.d2.skD.sk-tokyo .shead .gtabs{background:#1d1433}
+html.v3.d2.skD.sk-tokyo .games{column-gap:14px;row-gap:26px}
+html.v3.d2.skD.sk-tokyo .game,html.v3.d2.skD.sk-tokyo .game:hover{--lg:#2f6ae0;--lg2:#9fc2ff;--text:#fff;--muted:#fff;padding:9px 9px 0;border-radius:14px 14px 9px 9px;box-shadow:0 0 0 3px #1d1433,0 9px 0 -1px #150812;background:linear-gradient(#fff calc(100% - 66px),var(--lg2) 0 calc(100% - 60px),var(--lg) 0)}
+html.v3.d2.skD.sk-tokyo .game:hover{box-shadow:0 0 0 3px #ffd98a,0 9px 0 -1px #150812}
+html.v3.d2.skD.sk-tokyo .game:nth-child(even){--lg:#c81a30;--lg2:#ffb0a0}
+html.v3.d2.skD.sk-tokyo .game:after{content:"";position:absolute;left:100%;bottom:16px;width:14px;height:10px;background:#150812;pointer-events:none;z-index:-1}
+html.v3.d2.skD.sk-tokyo .games{position:relative;z-index:0;overflow:hidden;margin:-4px -4px 0;padding:4px 4px 12px}
+html.v3.d2.skD.sk-tokyo .art{border-radius:17px;box-shadow:0 0 0 4px #1d1433}
+html.v3.d2.skD.sk-tokyo .gbody{padding:16px 4px 8px;height:73px;gap:0}html.v3.d2.skD.sk-tokyo .gbody :is(h3,.gtag){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.v3.d2.skD.sk-tokyo .gbody h3{font-weight:800;font-size:15.500px}html.v3.d2.skD.sk-tokyo .gbody .gtag{font-weight:700;font-size:13px}
+@media(min-width:901px) and (max-width:1240px){html.v3.d2.skD.sk-tokyo header:not(.aHead){--hr:70px}}
+@media(min-width:901px) and (max-height:800px){html.v3.d2.skD.sk-tokyo header:not(.aHead){--hr:60px}html.v3.d2.skD.sk-tokyo :is(.nav .ni,.nav .btn:hover .ni,#gearBtn .d2gi){width:31px!important;height:31px!important}html.v3.d2.skD.sk-tokyo .nav{background-position:12px 18px;background-size:6px calc(100% - 36px)}}
+
+html.v3.d2.skD.sk-tokyo .game.locked .gbody :is(h3,.gtag){color:#fff;opacity:.8}
+
+/* ---------- 🧊 BANQUISE ---------- */
+html.v3.d2.skD.sk-banquise,html.v3.d2.skD.sk-banquise[data-theme="light"]{--sc:url(themes/banquise.webp);--fx:url(themes/banquise-neige.svg);--fd:20s;
+ --bg:#0a1c4c;--bg2:#0d2460;--panel:#12306f;--panel2:#183b82;--solid:#12306f;--line:rgba(159,240,255,.17);--line2:#3a69ac;--text:#f4fcff;--muted:#b9d8f2;--inset:rgba(4,12,44,.55);--inset2:rgba(4,12,44,.4);--pop:#0e2860;--head:#0d2460;--tint:rgba(170,230,255,.09);--tint2:rgba(170,230,255,.19);--backdrop:rgba(4,10,36,.8);--gold:#ffe08a;--gold2:#ffb04a;--ok:#3dffb0;
+ --mono:'Oxanium','Outfit',system-ui,sans-serif;--disp:'Oxanium','Outfit',system-ui,sans-serif;
+ --g1:#3dffb0!important;--g2:#0a7f6a!important;--g-rgb:61 255 176!important;--acc2:#9ff0ff;--grad:linear-gradient(90deg,#3dffb0,#9ff0ff);
+ --pri:#3dffb0;--priT:#05283a;--navc:#0b2a5c;--navw:600;--rd:13px;--rb:11px;--rb2:12px;--side:#cfe9f8;--sel:#3dffb0;--selT:#05283a;--card:#dff3fd}
+html.v3.d2.skD.sk-banquise :is(.game,.d2b,#d2q,.gqB,.nav .btn,.nav .friendsBtn,#gearBtn.gearBig,.gtab,.btn.primary,.shead .chip,#account){corner-shape:bevel}
+html.v3.d2.skD.sk-banquise header:not(.aHead){--text:#0b2a5c;--muted:#2c527f;--panel:rgba(255,255,255,.82);--line:rgba(11,42,92,.16);--line2:#9fcbe6;--tint:rgba(11,42,92,.08);--tint2:rgba(11,42,92,.18);background:#cfe9f8 url(themes/banquise-barre.webp) 0 0/268px 100% no-repeat}
+html.v3.d2.skD.sk-banquise .brand .logo{box-shadow:0 0 0 2px #0b2a5c}
+html.v3.d2.skD.sk-banquise h1{font:800 17px/1.1 var(--disp);color:#0b2a5c;-webkit-text-fill-color:#0b2a5c}
+html.v3.d2.skD.sk-banquise h1 span{color:#0a6a98;-webkit-text-fill-color:#0a6a98}html.v3.d2.skD.sk-banquise h1 small{color:#1f4a7c;-webkit-text-fill-color:#1f4a7c;font-weight:600}
+html.v3.d2.skD.sk-banquise :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig){background:rgba(255,255,255,.78);color:#0b2a5c;font-weight:600}
+html.v3.d2.skD.sk-banquise :is(.nav .btn,.nav .friendsBtn,#gearBtn.gearBig):hover{background:#fff;color:#0a5f8c}
+html.v3.d2.skD.sk-banquise .nav .ni,html.v3.d2.skD.sk-banquise #gearBtn .d2gi{color:#0a6a98}
+html.v3.d2.skD.sk-banquise :is(.nav .btn,#_).d2on,html.v3.d2.skD.sk-banquise :is(.nav .btn,#_).d2on:hover{background:linear-gradient(104deg,#123a7c 0 38%,#1a4f9c 38% 66%,#0f3270 66%);color:#fff}
+html.v3.d2.skD.sk-banquise .d2on .ni{color:#3dffb0}
+html.v3.d2.skD.sk-banquise .d2sep{background:rgba(11,42,92,.3)}html.v3.d2.skD.sk-banquise #d2lv i b{background:#0a7fb0}
+html.v3.d2.skD.sk-banquise :is(.d2h,.shead h2){font-weight:800;font-size:clamp(25px,2.4vw,36px);color:#fff;-webkit-text-fill-color:#fff;text-shadow:0 2px 0 #0b2a5c,0 5px 14px rgba(4,12,44,.85)}
+html.v3.d2.skD.sk-banquise .shead .chip{padding:5px 13px;border-radius:9px;background:#9ff0ff;color:#05283a;font-weight:600}
+html.v3.d2.skD.sk-banquise :is(.d2b,#d2q){border:0;background:#0d2460}html.v3.d2.skD.sk-banquise .d2b:hover{background:#1a4690}html.v3.d2.skD.sk-banquise #d2q::placeholder{color:#b9d8f2}
+html.v3.d2.skD.sk-banquise .d2dot{border-radius:0;transform:rotate(45deg);background:#3dffb0}
+html.v3.d2.skD.sk-banquise .game,html.v3.d2.skD.sk-banquise .game:hover{--text:#0b2a5c;--muted:#1f4f7e;padding:7px 7px 0;border-radius:22px 3px;background:linear-gradient(118deg,#fff 0 22%,#dff3fd 22% 47%,#f2fbff 47% 71%,#bfe4f6 71%);box-shadow:0 6px 16px rgba(3,10,40,.35)}
+html.v3.d2.skD.sk-banquise .game:hover{box-shadow:0 0 0 3px #3dffb0}
+html.v3.d2.skD.sk-banquise .art{border-radius:18px 2px 2px 2px;corner-shape:bevel}
+html.v3.d2.skD.sk-banquise .gbody{padding:10px 20px 14px 6px}html.v3.d2.skD.sk-banquise .gbody h3{font-weight:700}
+html.v3.d2.skD.sk-banquise dialog h2{font-weight:800}
+/* menu caché sur téléphone : rien ne doit dépasser */
+@media(max-width:900px){html.v3.d2.skD.sk-jungle:not(.d2open) header:not(.aHead):after{display:none}html.v3.d2.skD.sk-tokyo .gbody{height:69px;padding-top:14px}html.v3.d2.skD.skinOn .gbody h3{font-size:14.500px}}
+@media(max-width:560px){html.v3.d2.skD.sk-foire .gbody h3{font-size:14.500px}}
+</style><!--/THEMES-DECOR-->
 <style id="annCss">
 /* ============ Bandeau d'annonce d'un jeu programmé (voir « Bandeau d'annonce » dans le script) ============
    Le bandeau est posé tout en haut de l'écran, au-dessus des fenêtres. Toute la page descend de --annH (sa hauteur). */
@@ -3281,7 +3456,7 @@ html.annOn :is(#scrDlg,#tomDlg,#aiDlg):modal{top:var(--annH)!important;height:ca
     <section class="prSec">
       <div class="prh">🎨 Thème du site <span class="admSt off" id="skSt">…</span></div>
       <p class="muted prHelp">Change l’apparence de tout le site (couleurs, polices, fond, boutons), sans toucher au fonctionnement. Le changement s’applique en direct chez tous les joueurs connectés. <b>Rien n’est automatique</b> : le thème choisi reste jusqu’à ce que tu en cliques un autre.</p>
-      <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="xmas">🎄 Noël<small>neige, guirlande et bonnet</small></button><button type="button" data-v="newyear">🎆 Nouvel An<small>feux d’artifice et compte à rebours</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button><button type="button" data-v="pirate">☠️ Piraté<small>hack vert, pluie de code · pour les admin abuse</small></button></div>
+      <div class="thSeg" id="skSeg"><button type="button" data-v="none">✨ Par défaut<small>apparence normale</small></button><button type="button" data-v="xmas">🎄 Noël<small>neige, guirlande et bonnet</small></button><button type="button" data-v="newyear">🎆 Nouvel An<small>feux d’artifice et compte à rebours</small></button><button type="button" data-v="retro">🕹️ Rétro<small>arcade pixel et néons</small></button><button type="button" data-v="sunset">🌇 Coucher de soleil<small>dégradé synthwave</small></button><button type="button" data-v="pirate">☠️ Piraté<small>hack vert, pluie de code · pour les admin abuse</small></button><button type="button" data-v="jungle">🌴 Jungle<small>temple et serpent à plumes · pass Jungle Perdue</small></button><button type="button" data-v="foire">🎡 Fête foraine<small>grande roue et homme-canon · pass Grande Foire</small></button><button type="button" data-v="tokyo">🗼 Tokyo<small>pagode, train et cerisiers · pass Tokyo Express</small></button><button type="button" data-v="banquise">🧊 Banquise<small>aurores, baleine et neige</small></button></div>
       <div class="admMsg" id="skMsg"></div>
     </section>
   </div>
@@ -7549,7 +7724,7 @@ $("admVS").addEventListener("click",function(e){
 $("admDlg").addEventListener("close",admSrvStop);$("admDlg").addEventListener("close",function(){pollAdmStop()});
 /* ---- Onglet Thème : une seule liste, choix à la main (rien d'automatique) ----
    Firebase : theme/skin = thème visuel ; Noël = theme/xmas "on" avec theme/skin "none". */
-var TH_NAMES={none:"Par défaut",xmas:"Noël 🎄",newyear:"Nouvel An 🎆",retro:"Rétro 🕹️",sunset:"Coucher de soleil 🌇",pirate:"Piraté ☠️"};
+var TH_NAMES={none:"Par défaut",xmas:"Noël 🎄",newyear:"Nouvel An 🎆",retro:"Rétro 🕹️",sunset:"Coucher de soleil 🌇",pirate:"Piraté ☠️",jungle:"Jungle 🌴",foire:"Fête foraine 🎡",tokyo:"Tokyo 🗼",banquise:"Banquise 🧊"};
 function thCur(){var m=window.SKIN?SKIN.mode:"none";return m!=="none"?m:window.XMAS&&XMAS.mode==="on"?"xmas":"none"}
 function skAdmRender(){var m=thCur();
   [].forEach.call($("skSeg").children,function(b){b.classList.toggle("on",b.getAttribute("data-v")===m)});

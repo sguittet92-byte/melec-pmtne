@@ -1,0 +1,11 @@
+THÈMES JUNGLE, FÊTE FORAINE, TOKYO ET BANQUISE
+==============================================
+Publié le 2 janvier 2027 dans Firebase (Realtime Database > Règles).
+
+Dans le nœud « theme », la ligne de « skin » accepte 4 noms de plus :
+
+"skin": {
+  ".validate": "newData.isString() && newData.val().matches(/^(none|retro|sunset|pirate|newyear|jungle|foire|tokyo|banquise)$/)"
+},
+
+Rien d'autre ne change. Pour ajouter un thème plus tard : ajouter son nom dans cette liste.

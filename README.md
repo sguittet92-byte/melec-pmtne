@@ -253,6 +253,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `minichef/` | MINI CHEF : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
+| `themes/` | Les dessins des thèmes Jungle, Fête foraine, Tokyo et Banquise (Admin → Thème). Chargés seulement quand le thème est actif. |
 | `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE, OBBYTE et CANON RAIL. |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
