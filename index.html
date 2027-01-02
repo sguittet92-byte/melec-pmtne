@@ -2628,6 +2628,7 @@ html.d2 .game:hover .cardbtns>*,html.d2 .game:focus-within .cardbtns>*{pointer-e
 html.v3.d2 .cardbtns .btn{flex:none;width:auto;height:38px;padding:0 16px;border:0;border-radius:var(--rb);font:600 15px var(--mono);display:inline-flex;align-items:center;gap:8px}
 html.v3.d2 .cardbtns .btn:before{content:none}
 html.v3.d2 .cardbtns .lbgame{width:38px;padding:0;justify-content:center;background:rgba(14,14,19,.86);color:#fff}
+html.v3.d2 .cardbtns .onlsolo{background:rgba(14,14,19,.86);color:#fff}
 html.v3.d2 .game.locked{cursor:default}html.v3.d2 .game.locked .cardbtns{display:none}
 html.d2 .game .lkov{bottom:auto;aspect-ratio:16/10.4;border-radius:var(--rd);background:rgba(14,14,19,.72)}
 html.v3.d2 .ribbon,html.v3.d2 .ribbon.rtour{left:10px;right:auto;top:10px;z-index:3;padding:4px 10px;border-radius:7px;background:#fff;color:#15151b;font:600 12.5px/1.35 var(--mono);letter-spacing:0;box-shadow:none;animation:none}
@@ -4087,14 +4088,15 @@ function renderGames(){
   if(!annHide("ironline"))big+='<div class="game'+(ilL?' locked':'')+'" data-gid="ironline">'+(ilL?lkOverlay(ilL):'')+'<div class="art">'+artIcon("ironline")+lkAdmOv(ilA)+'</div><div class="gbody"><span class="gtag">FPS 3D · SOLO</span><h3>IRON<span>LINE</span></h3><p>Un FPS tactique en 3D : vise juste, avance prudemment et élimine les ennemis. Réglé pour tourner sur les petits PC.</p><div class="cardbtns">'+(ilL?'<button class="btn primary pgplay" disabled>Jouer</button>':'<a class="btn primary pgplay" href="fps/" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Jouer</a>')+'</div></div></div>';
   /* jeux en ligne (ouvrent la fenêtre « Jouer avec tes potes » sur le bon jeu) */
   var onl=OG.map(function(o){var lk=lkBlocks(o.id),lkA=adm.on?lkActive(o.id):null,s=artOn(o.id).replace(/(id="|url\(#|href="#)io/g,"$1ig");
-    return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+lkAdmOv(lkA)+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button></div></div></div>'}).join("");
+    return '<div class="game gon'+(lk?' locked':'')+'" data-gid="on-'+o.id+'">'+(lk?lkOverlay(lk):'')+'<div class="art">'+(s||'<span style="font-size:64px">'+o.ico+'</span>')+lkAdmOv(lkA)+'</div><div class="gbody"><span class="gtag">EN LIGNE · '+esc(o.tag||"")+'</span><h3>'+esc(o.name)+'</h3><p>'+esc(o.desc||"")+'</p><div class="cardbtns"><button class="btn primary onlbtn" data-og="'+o.id+'"'+(lk?' disabled':'')+'>🌍 Jouer en ligne</button>'+(o.solo?'<button class="btn onlsolo" data-os="'+o.id+'" title="Jouer seul"'+(lk?' disabled':'')+'>Solo</button>':'')+'</div></div></div>'}).join("");
   function head(t,ic,n,sub){return '<div class="gcat"><h2><span>'+ic+'</span>'+t+'</h2><b>'+n+'</b><small>'+sub+'</small></div>'}
   html=head("Gros jeux","🎮",nBig+PGN,"Jeux 3D, gestion, aventure")+big+head("Petits jeux","🕹️",nSm,"Parties rapides et records")+small+(OG.length?head("Jeux en ligne","🌍",OG.length,"À plusieurs, avec tes potes"):"")+onl;
   if(html!==GHTML){GHTML=html;$("games").innerHTML=html;gTag()}
   gTabs(OG.length,nSm);gDeco();
 }
 /* boutons de catégories : on n'affiche qu'une partie à la fois (gros jeux / petits jeux / jeux en ligne) */
-var GCAT=(function(){try{return localStorage.getItem("melec.gcat")}catch(e){return null}})()||"big",GTH="";
+/* « Jeux en ligne » n'est pas gardé d'une visite à l'autre : on croyait que les jeux ne se jouaient plus en solo */
+var GCAT=(function(){try{var c=localStorage.getItem("melec.gcat");return c==="on"?"big":c}catch(e){return null}})()||"big",GTH="";
 function gTag(){
   var c=$("games").children,keys=["big","small","on"],n=-1;
   for(var i=0;i<c.length;i++){if(c[i].classList.contains("gcat"))n++;c[i].setAttribute("data-cat",keys[Math.max(0,Math.min(2,n))])}
@@ -4113,6 +4115,7 @@ $("gtabs").addEventListener("click",function(e){
   gTabs(gTabs.on||0,gTabs.small||0);
 });
 $("games").addEventListener("click",function(e){
+  var s=e.target.closest(".onlsolo");if(s){if(!me){toast("Connecte-toi pour jouer.");openAuth("login");return}if(window.onlineSolo)onlineSolo(s.dataset.os);return}
   var o=e.target.closest(".onlbtn");if(o){if(window.openOnlineGame)openOnlineGame(o.dataset.og);return}
   var l=e.target.closest(".lbgame");if(l){openLeaderboard(l.dataset.id);return}
   var b=e.target.closest(".playbtn");if(!b)return;
@@ -10813,7 +10816,7 @@ window.SFX=SFXC;
     dlg.showModal();
   };
   /* utilisé par les Flash jeux : créer une partie et rejoindre un salon depuis l'annonce */
-  window.ONLINE_GAMES=FG.filter(function(g){return g.on}).map(function(g){return{id:g.id,ico:g.ico,name:g.name,desc:g.desc,tag:g.tag,max:g.max,sal:!!g.sal,fl:!g.ext||!!g.sal}});
+  window.ONLINE_GAMES=FG.filter(function(g){return g.on}).map(function(g){return{id:g.id,ico:g.ico,name:g.name,desc:g.desc,tag:g.tag,max:g.max,sal:!!g.sal,solo:!!g.solo,fl:!g.ext||!!g.sal}});
   window.onlineCreate=function(gid,pub,cb){window.openOnlineGame(gid);create(gid,pub,0,cb)};
   window.onlineJoin=function(code){$("friendsBtn").onclick();join(code)};
   window.openOnlineGame=function(gid){$("friendsBtn").onclick();if(gameOf(gid))openView(gid)};
@@ -10825,7 +10828,10 @@ window.SFX=SFXC;
   $("fBack").onclick=closeView;
   $("fgPub").onclick=function(){create(VIEW,true,0)};
   $("fgPriv").onclick=function(){create(VIEW,false,0)};
-  $("fgSolo").onclick=function(){if(locked(VIEW))return msg("🔒 Ce jeu est temporairement bloqué par un admin.");var g=VIEW;leaveLocal();var GG=gameOf(g);if(GG&&GG.ext){openIL(GG,{solo:1});return}launch("solo",g)};
+  function playSolo(g){leaveLocal();var GG=gameOf(g);if(GG&&GG.ext){openIL(GG,{solo:1});return}launch("solo",g)}
+  $("fgSolo").onclick=function(){if(locked(VIEW))return msg("🔒 Ce jeu est temporairement bloqué par un admin.");playSolo(VIEW)};
+  /* bouton « Solo » des cartes de jeux en ligne */
+  window.onlineSolo=function(gid){if(!gameOf(gid))return;if(locked(gid)){toast("Ce jeu est temporairement bloqué.");return}playSolo(gid)};
   $("fgList").onclick=function(e){var b=e.target.closest("[data-join]");if(b&&!b.disabled)join(b.dataset.join)};
   $("fJoin").onclick=function(){join()};
   $("fCode").addEventListener("keydown",function(e){if(e.key==="Enter")join()});
