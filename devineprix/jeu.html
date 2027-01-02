@@ -152,7 +152,7 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 <div id="charge">Chargement…</div>
 
 <script src="salon.js?v=3"></script>
-<script src="devineprix/objets.js?v=1"></script>
+<script src="devineprix/objets.js?v=2"></script>
 <script>
 /* DEVINE LE PRIX — MELEC-MTNE. En ligne de 2 à 4, avec les salons communs (salon.js).
    L'hôte arbitre : il choisit les objets, reçoit les prix, compte les points et publie l'état de la partie (X.monde).
@@ -160,7 +160,11 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 (function(){
 "use strict";
 var $=function(i){return document.getElementById(i)},X=window.SALON,OBJ=window.DP_OBJETS||[],PAR={};OBJ.forEach(function(o){PAR[o.id]=o});
-var IMG="https://upload.wikimedia.org/wikipedia/commons/thumb/";
+/* image d'un objet : adresse complète (https://…), photo de Wikimedia Commons (a/ab/…), ou simple nom de fichier rangé dans devineprix/images/ */
+function img(o){var i=String(o.i||"").trim();if(/^(https?:)?\/\/|^data:image\//i.test(i))return i.replace(/^http:/i,"https:");if(/^[0-9a-f]\/[0-9a-f]{2}\//.test(i))return"https://upload.wikimedia.org/wikipedia/commons/thumb/"+i;
+  return"devineprix/images/"+i.replace(/^\/?(devineprix\/)?(images\/)?/,"").split("/").map(function(x){try{x=decodeURIComponent(x)}catch(e){}return encodeURIComponent(x)}).join("/")}
+/* auteur et licence : facultatifs */
+function credit(o){return[o.a,o.l].filter(Boolean).join(", ")}
 var T_Q=30000,T_R=10500,GRACE=1300,T_SORTI=2000,MAXP=999999999;
 var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
 function fmt(p){var s=(Math.round(p*100)/100).toFixed(2).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+$)/g,"\u00a0");return s[0]+(s[1]==="00"?"":","+s[1])+"\u00a0€"}
@@ -204,10 +208,10 @@ function ecran(k){$("menu").hidden=k!=="menu";$("jeu").hidden=k!=="jeu"}
 function auMenu(){ecran("menu");$("bLigne").focus({preventScroll:true})}
 (function(){
   var d=$("droite"),L=[["trionda","C’est combien ?"],["r5","Et ça ?"],["nutella","Trop cher !"]];
-  d.innerHTML=L.map(function(l){var o=PAR[l[0]];return o?'<figure><img src="'+esc(IMG+o.i)+'" alt=""><b>'+l[1]+"</b></figure>":""}).join("");ticM=tic(d,"oui");
+  d.innerHTML=L.map(function(l){var o=PAR[l[0]];return o?'<figure><img src="'+esc(img(o))+'" alt=""><b>'+l[1]+"</b></figure>":""}).join("");ticM=tic(d,"oui");
   $("bLigne").onclick=function(){if(X)X.ouvrir()};
   $("bAide").onclick=function(){ouvre("aide")};
-  $("bCred").onclick=function(){var u=document.querySelector("#cred ul");if(!u.firstChild)u.innerHTML="<li>Prix relevés le 2 janvier 2027, en euros, neufs et taxes comprises. Les ventes aux enchères et les avions, payés en dollars, sont convertis au cours de l’époque et arrondis. Photos : Wikimedia Commons.</li>"+OBJ.map(function(o){return"<li><b>"+esc(o.n)+"</b> : "+esc(o.s.replace(/[\d,]+ M[€$]( hors taxes)?,? ?/,"")||"Prix annoncé par la marque")+". Photo <a target='_blank' rel='noopener' href='https://commons.wikimedia.org/wiki/File:"+esc(encodeURIComponent(o.f))+"'>"+esc(o.a)+"</a>, "+esc(o.l)+".</li>"}).join("");ouvre("cred")};
+  $("bCred").onclick=function(){var u=document.querySelector("#cred ul");if(!u.firstChild)u.innerHTML="<li>Prix relevés le 2 janvier 2027, en euros, neufs et taxes comprises. Les ventes aux enchères et les avions, payés en dollars, sont convertis au cours de l’époque et arrondis. La plupart des photos viennent de Wikimedia Commons.</li>"+OBJ.map(function(o){return"<li><b>"+esc(o.n)+"</b>"+(o.s?" : "+esc(o.s.replace(/[\d,]+ M[€$]( hors taxes)?,? ?/,"")||"Prix annoncé par la marque"):"")+"."+(credit(o)?" Photo "+(o.f?"<a target='_blank' rel='noopener' href='https://commons.wikimedia.org/wiki/File:"+esc(encodeURIComponent(o.f))+"'>"+esc(o.a||"Wikimedia Commons")+"</a>"+(o.l?", "+esc(o.l):""):esc(credit(o)))+".":"")+"</li>"}).join("");ouvre("cred")};
   var avant=null;
   function ouvre(i){avant=document.activeElement;$(i).hidden=false;$(i).querySelector("[data-ferme]").focus()}
   function ferme(p){p.hidden=true;avant&&avant.focus&&avant.focus()}
@@ -317,12 +321,12 @@ function puces(){
     return'<div class="j'+(u===moi?" moi":"")+(j.parti?" parti":"")+(q&&r===1?" pret":"")+(r===2?" nul":"")+(!q&&P.vu&&E.g.indexOf(u)>=0?" gagne":"")+'"><i style="background:'+esc(j.coul)+'">'+(q&&r===1?"✓":"")+"</i><b>"+esc(j.n)+"</b><span>"+((P.vu||q?E.sc[u]:P.sc0[u])|0)+"</span>"+(a?'<em title="Avertissements">'+a+" avert.</em>":"")+"</div>"}).join("");
 }
 function image(o){var i=$("cadre").querySelector("img"),p=$("cadre").querySelector("p");i.className="";p.textContent="La photo arrive…";
-  i.onload=function(){i.className="la";p.textContent=""};i.onerror=function(){p.textContent="La photo ne s’affiche pas chez toi. Fie-toi au nom !"};i.src=IMG+o.i;i.alt=o.n}
-function prechauffe(id){var o=PAR[id];if(o){var i=new Image();i.src=IMG+o.i;return i}}
+  i.onload=function(){i.className="la";p.textContent=""};i.onerror=function(){p.textContent="La photo ne s’affiche pas chez toi. Fie-toi au nom !"};i.src=img(o);i.alt=o.n}
+function prechauffe(id){var o=PAR[id];if(o){var i=new Image();i.src=img(o);return i}}
 function nouvelle(){
   var o=PAR[E.o];tReveal.forEach(clearTimeout);tReveal=[];P.vu=false;P.sc0=Object.assign({},E.sc);
   txt="";envoye=null;sorti=false;absence=0;dTic=0;jouees++;
-  image(o);var h=$("plaque");h.querySelector("h2").innerHTML=esc(o.n).split(" ").map(function(m){return"<span style='white-space:nowrap'>"+m+"</span>"}).join(" ");h.querySelector("p").textContent=o.d;$("type").textContent=TYPES[o.t];$("type").className=o.t;
+  image(o);var h=$("plaque");h.querySelector("h2").innerHTML=esc(o.n).split(" ").map(function(m){return"<span style='white-space:nowrap'>"+m+"</span>"}).join(" ");h.querySelector("p").textContent=o.d||"";$("type").textContent=TYPES[o.t]||TYPES.n;$("type").className=o.t;
   $("num").textContent=E.dep?"Objet bonus":"Objet "+(E.m+1)+" sur "+E.nb;
   $("caisse").hidden=false;$("resultat").hidden=true;$("chrono").style.visibility="";humeur("pense");ecrit();
   if(joue(moi))voile("");else voile("<b>Objet bonus !</b><p>"+esc(E.dep.map(function(u){return(J(u)||{n:"?"}).n}).join(" et "))+" se départagent. Regarde qui gagne.</p>");
@@ -357,7 +361,7 @@ function montre(){
   var o=PAR[E.o],p=o.p;voile("");ouverte=false;$("caisse").hidden=true;$("resultat").hidden=false;$("chrono").style.visibility="hidden";humeur("oh");
   prechauffe(E.sv);
   var B=$("prix"),cent=p%1!==0;$("vrai").textContent=o.t==="v"?"Il a été vendu":"Le vrai prix";B.className=fmt(p).length>12?"long":"";$("source").textContent="";$("verdict").textContent="";$("verdict").className="";$("sans").textContent="";
-  $("credit").textContent="Photo : "+o.a+", "+o.l+", via Wikimedia Commons";
+  $("credit").textContent=credit(o)?"Photo : "+credit(o)+(o.f?", via Wikimedia Commons":""):"";
   var T=P.joueurs.filter(function(j){return E.val[j.uid]!=null}).map(function(j){return{j:j,v:+E.val[j.uid],d:Math.abs(E.val[j.uid]-p)}}).sort(function(a,b){return b.d-a.d});
   /* échelle : logarithmique, car les réponses vont de 1 € à des millions */
   var all=T.map(function(r){return r.v}).concat(p),lo=Math.log(Math.max(.01,Math.min.apply(0,all))),hi=Math.log(Math.max.apply(0,all)),e=Math.max((hi-lo)*.06,.06),pos=function(v){return 4+92*(Math.log(Math.max(.01,v))-lo+e)/(hi-lo+2*e)};
@@ -368,7 +372,7 @@ function montre(){
   [].forEach.call(document.querySelectorAll(".etq"),function(q){q.style.marginLeft=(-q.offsetWidth*q.dataset.x/100)+"px"});
   var deb=performance.now(),DUR=2200;Son.joue("rideau");
   (function roule(){if(!P||vuPh!=="r")return;var k=Math.min(1,(performance.now()-deb)/DUR);if(k>=1)return;var f=Math.pow(k,2.4)*(1+.02*Math.sin(k*40)),v=p*f;B.textContent=fmt(cent?v:Math.round(v));requestAnimationFrame(roule)})();
-  plusTard(function(){B.textContent=fmt(p);B.classList.add("fin");$("source").textContent=(enMots(p)?enMots(p)+" d’euros · ":"")+TYPES[o.t]+" · "+o.s;$("juste").classList.add("la");Son.joue("boum")},DUR);
+  plusTard(function(){B.textContent=fmt(p);B.classList.add("fin");$("source").textContent=(enMots(p)?enMots(p)+" d’euros · ":"")+[TYPES[o.t]||TYPES.n,o.s].filter(Boolean).join(" · ");$("juste").classList.add("la");Son.joue("boum")},DUR);
   T.forEach(function(r,i){plusTard(function(){var R=document.querySelectorAll(".rep"),Q=document.querySelectorAll(".etq");R[i]&&R[i].classList.add("la");Q[i]&&Q[i].classList.add("la");Son.joue("rep")},DUR+500+i*380)});
   plusTard(function(){
     P.vu=true;puces();[].forEach.call(document.querySelectorAll('.etq[data-g="1"]'),function(q){q.classList.add("g")});

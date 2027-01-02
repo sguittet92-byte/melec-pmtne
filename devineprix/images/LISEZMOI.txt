@@ -1,0 +1,3 @@
+Dépose ici les images des objets de DEVINE LE PRIX (jpg, png ou webp, environ 1000 pixels de large, moins de 500 Ko).
+Puis, dans devineprix/objets.js, mets juste le nom du fichier : "i":"trottinette.jpg"
+Attention aux majuscules : Photo.JPG et photo.jpg sont deux fichiers différents.

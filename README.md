@@ -262,7 +262,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `zonerouge/` | ZONE ROUGE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, textures et sons). Mode en ligne : `enligne.js`. |
 | `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages et mode en ligne). `version.js` : version du parcours (nombre d’étapes), doit être égale à `VER` dans `jeu.html` ; quand elle change, le classement des temps repart de zéro. « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
 | `canonrail/` | CANON RAIL : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages, bots et mode en ligne). |
-| `devineprix/` | DEVINE LE PRIX : le jeu (`jeu.html`) et la liste des objets (`objets.js` : nom, prix, source du prix, photo, auteur et licence). Pour ajouter un objet ou corriger un prix, il suffit de modifier `objets.js` et de changer `objets.js?v=` dans `jeu.html`. |
+| `devineprix/` | DEVINE LE PRIX : le jeu (`jeu.html`) et la liste des objets (`objets.js` : nom, prix, source du prix, photo, auteur et licence). Les images peuvent être déposées dans `images/`. Pour ajouter un objet ou corriger un prix, il suffit de modifier `objets.js` et de changer `objets.js?v=` dans `jeu.html`. |
 | `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `canonrail/`). |
 | `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |

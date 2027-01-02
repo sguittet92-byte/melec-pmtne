@@ -1,9 +1,17 @@
 /* DEVINE LE PRIX — la liste des objets. Prix relevés le 2 janvier 2027 : neufs, TTC, en France (sauf ventes aux enchères et avions).
-   POUR AJOUTER UN OBJET : une ligne de plus, avec un id unique.
-     n nom · d précision · p prix en euros · c catégorie (t tech, c courses et maison, m mode et jouets, l luxe et véhicules)
-     t ce que veut dire le prix : n neuf, v vente aux enchères, c prix catalogue · s source du prix
-     i image (adresse sur upload.wikimedia.org/wikipedia/commons/thumb/) · f fichier sur Wikimedia Commons · a auteur · l licence
-   Les photos restent chez Wikimedia Commons (c'est autorisé) : l'auteur et la licence sont affichés dans le jeu. */
+   POUR AJOUTER UN OBJET : une ligne de plus, avec un id unique. Exemple le plus court :
+     {"id":"trottinette","n":"Trottinette","d":"Électrique","p":399.99,"c":"m","t":"n","s":"Decathlon","i":"trottinette.jpg"},
+   OBLIGATOIRE
+     id nom unique, sans espace ni accent · n nom affiché · p prix en euros, avec un point
+     c catégorie : t tech, c courses et maison, m mode et jouets, l luxe et véhicules
+     i image, au choix :
+       "trottinette.jpg"              un fichier déposé dans le dossier devineprix/images/
+       "https://site.fr/photo.jpg"    l'adresse complète d'une image sur internet
+       "a/ab/Nom.jpg/960px-Nom.jpg"   une photo de Wikimedia Commons (ce qui suit /commons/thumb/)
+   FACULTATIF
+     d précision sous le nom · t type de prix : n neuf, v vente aux enchères, c prix catalogue · s source du prix
+     a auteur de la photo · l licence · f nom du fichier sur Wikimedia Commons (fait le lien dans « Photos et prix »)
+   Les photos de Wikimedia demandent de citer l'auteur et la licence : garde a, l et f sur les lignes qui les ont déjà. */
 window.DP_OBJETS=[
 {"id":"ps5","n":"PlayStation 5","d":"Avec lecteur de disques","p":649.99,"c":"t","t":"n","s":"Prix conseillé Sony","i":"0/00/PlayStation_5_and_DualSense.jpg/960px-PlayStation_5_and_DualSense.jpg","f":"PlayStation_5_and_DualSense.jpg","a":"Osh33m","l":"CC BY-SA 4.0"},
 {"id":"ps5pro","n":"PlayStation 5 Pro","d":"2 To, sans lecteur","p":899.99,"c":"t","t":"n","s":"Prix conseillé Sony","i":"8/82/PlayStation_5_Pro_no_disc_drive.jpg/960px-PlayStation_5_Pro_no_disc_drive.jpg","f":"PlayStation_5_Pro_no_disc_drive.jpg","a":"BeatEmUps","l":"CC BY 3.0"},
