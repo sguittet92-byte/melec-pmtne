@@ -322,7 +322,7 @@ function prechauffe(id){var o=PAR[id];if(o){var i=new Image();i.src=IMG+o.i;retu
 function nouvelle(){
   var o=PAR[E.o];tReveal.forEach(clearTimeout);tReveal=[];P.vu=false;P.sc0=Object.assign({},E.sc);
   txt="";envoye=null;sorti=false;absence=0;dTic=0;jouees++;
-  image(o);var h=$("plaque");h.querySelector("h2").textContent=o.n;h.querySelector("p").textContent=o.d;$("type").textContent=TYPES[o.t];$("type").className=o.t;
+  image(o);var h=$("plaque");h.querySelector("h2").innerHTML=esc(o.n).split(" ").map(function(m){return"<span style='white-space:nowrap'>"+m+"</span>"}).join(" ");h.querySelector("p").textContent=o.d;$("type").textContent=TYPES[o.t];$("type").className=o.t;
   $("num").textContent=E.dep?"Objet bonus":"Objet "+(E.m+1)+" sur "+E.nb;
   $("caisse").hidden=false;$("resultat").hidden=true;$("chrono").style.visibility="";humeur("pense");ecrit();
   if(joue(moi))voile("");else voile("<b>Objet bonus !</b><p>"+esc(E.dep.map(function(u){return(J(u)||{n:"?"}).n}).join(" et "))+" se départagent. Regarde qui gagne.</p>");
