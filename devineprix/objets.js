@@ -10,7 +10,7 @@
        "a/ab/Nom.jpg/960px-Nom.jpg"   une photo de Wikimedia Commons (ce qui suit /commons/thumb/)
    FACULTATIF
      d précision sous le nom · t type de prix : n neuf, v vente aux enchères, c prix catalogue · s source du prix
-     a auteur de la photo · l licence · f nom du fichier sur Wikimedia Commons (fait le lien dans « Photos et prix »)
+     a auteur de la photo · l licence · f nom du fichier sur Wikimedia Commons (ajoute « via Wikimedia Commons »)
    Les photos de Wikimedia demandent de citer l'auteur et la licence : garde a, l et f sur les lignes qui les ont déjà. */
 window.DP_OBJETS=[
 {"id":"ps5","n":"PlayStation 5","d":"Avec lecteur de disques","p":649.99,"c":"t","t":"n","s":"Prix conseillé Sony","i":"0/00/PlayStation_5_and_DualSense.jpg/960px-PlayStation_5_and_DualSense.jpg","f":"PlayStation_5_and_DualSense.jpg","a":"Osh33m","l":"CC BY-SA 4.0"},

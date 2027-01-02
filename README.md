@@ -275,7 +275,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **MELEC RACING** est basé sur **LibreCorsa**, un simulateur de course open source. Powered by [LibreCorsa](https://librecorsa.org). Son code est sous licence **GNU AGPL v3.0 ou ultérieure** (avec des conditions en plus), et une partie plus ancienne est sous licence MIT. Les détails sont dans [`course/LICENSE`](course/LICENSE), [`course/ADDITIONAL-TERMS.md`](course/ADDITIONAL-TERMS.md), [`course/CREDITS.md`](course/CREDITS.md) et [`course/THIRD_PARTY_NOTICES.md`](course/THIRD_PARTY_NOTICES.md).
 - **three.js** : bibliothèque 3D sous licence MIT.
 - **Firebase** (Google) pour les comptes et la base de données.
-- **Photos de DEVINE LE PRIX** : [Wikimedia Commons](https://commons.wikimedia.org/), sous licences libres. L’auteur et la licence de chaque photo sont affichés dans le jeu (bouton « Photos et prix »). Les marques citées appartiennent à leurs propriétaires.
+- **Photos de DEVINE LE PRIX** : [Wikimedia Commons](https://commons.wikimedia.org/), sous licences libres. L’auteur et la licence de chaque photo sont affichés dans le jeu (sous le vrai prix, après chaque objet). Les marques citées appartiennent à leurs propriétaires.
 - Les personnages, décors et jeux MELEC sont des créations originales. Toute ressemblance avec des jeux existants est une inspiration, pas une copie.
 
 Merci à tous les joueurs qui testent, signalent les bugs et proposent des idées ! 💜

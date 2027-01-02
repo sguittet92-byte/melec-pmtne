@@ -81,7 +81,7 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 /* panneaux */
 .pan{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#1f2347a6;overflow:auto;z-index:30}.pan>div{width:min(620px,100%);max-height:calc(100vh - 40px);min-height:0;display:flex;flex-direction:column;padding:22px 24px;border:5px solid var(--encre);border-radius:26px;background:var(--creme);box-shadow:0 9px 0 var(--encre)}.pan h2{margin:0 0 12px;font:400 34px/1 "Lilita One",sans-serif}.pan ul{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:10px;overflow:auto}.pan button:focus-visible{outline-color:var(--corail)}
 #aide li{padding-left:15px;border-left:7px solid var(--jaune);border-radius:3px}#aide li:nth-child(2){border-color:var(--corail)}#aide li:nth-child(3){border-color:var(--mur)}#aide li:nth-child(4){border-color:var(--vert)}#aide li:nth-child(5){border-color:#a31f16}
-#cred li{font-size:14.5px;line-height:1.3}#cred ul{gap:7px;user-select:text;-webkit-user-select:text}#cred a{color:#0b6f66}
+#cases{display:grid;grid-template-columns:1fr 1fr;gap:10px}#cases div{padding:9px 8px 11px;border:4px solid var(--encre);border-radius:16px;background:#fff;text-align:center}#cases b{display:block;font:400 42px/1.05 "Lilita One",sans-serif;color:var(--corail)}#cases div:nth-child(2){background:var(--jaune)}#cases div:nth-child(2) b{color:var(--encre)}#coup{margin:14px 0 18px;text-align:center}#aideCred{margin:-6px 0 14px;font-size:12.5px;color:#5b6080}
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 #charge{position:fixed;inset:0;display:grid;place-items:center;background:var(--mur);color:#fff;font:400 32px "Lilita One",sans-serif;z-index:50}
 @media(max-height:700px),(max-width:820px){#echelle{height:212px;margin-top:6px}#axe{top:160px}.rep s{top:156px}#juste{top:176px}.etq{height:32px}#resultat{padding:10px 18px}#hud .j{min-height:38px}#chrono{width:56px;height:56px}#ecran{min-height:72px;padding-block:4px}#caisse{padding:10px 14px 13px}}
@@ -93,7 +93,7 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
   #caisse{padding:8px 11px 12px;border-radius:22px}#ecran{min-height:0}#touches button{height:clamp(36px,5.6vh,52px)}#resultat{padding:9px 12px}.etq{font-size:14px;padding:0 8px;gap:5px}.etq span{font-size:16px}.etq b{max-width:5em}#type{font-size:13px;left:8px;top:8px}
 }
 @media(max-height:520px) and (min-width:560px){#menu{grid-template-columns:1.2fr 1fr;padding-top:44px}#droite{height:58vh;width:100%}#titre{font-size:min(8vw,19vh)}#menu nav .pri{min-height:48px;font-size:22px}#menu nav button{min-height:42px;font-size:17px}#sous{display:none}
-  #scene{grid-template-columns:1fr 1.1fr;grid-template-rows:none;gap:14px}#touches button{height:10.5vh}#plaque p,#source,#credit{display:none}#hote{display:none}#mots{display:none}#ecran{min-height:0}#echelle{zoom:.72}#prix{font-size:32px!important}#verdict{font-size:20px;min-height:0}#resultat{padding:6px 12px}}
+  #scene{grid-template-columns:1fr 1.1fr;grid-template-rows:none;gap:14px}#touches button{height:10.5vh}#plaque p,#source{display:none}#hote{display:none}#mots{display:none}#ecran{min-height:0}#echelle{zoom:.72}#prix{font-size:32px!important}#verdict{font-size:20px;min-height:0}#resultat{padding:6px 12px}}
 @media(prefers-reduced-motion:reduce){.tic *,#chrono{animation:none!important}}
 </style>
 </head>
@@ -126,7 +126,7 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 <main id="menu">
   <div id="gauche"><h1 id="titre"><span>DEVINE</span><span>LE PRIX</span></h1>
   <p id="sous">Un objet, une photo, 30 secondes. Le plus proche du vrai prix gagne.</p>
-  <nav><button class="pri" id="bLigne">Jouer à 2, 3 ou 4</button><button id="bAide">Comment jouer</button><button id="bCred">Photos et prix</button></nav></div>
+  <nav><button class="pri" id="bLigne">Jouer à 2, 3 ou 4</button><button id="bAide">Comment jouer</button><button id="bStats">Mes stats</button></nav></div>
   <div id="droite" aria-hidden="true"></div>
 </main>
 
@@ -147,8 +147,8 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 <li><b>Prix exact : 3 points !</b> Il faut tomber à 1 € près. En dessous de 20 €, c’est à 10 centimes près. À partir de 1 000 €, c’est à 1 % près.</li>
 <li>L’hôte choisit 5, 10 ou 15 objets. Égalité à la fin ? Un objet bonus départage les premiers.</li>
 <li><b>Reste sur la page !</b> Si tu la quittes plus de 2 secondes pendant qu’on devine, ta réponse est annulée et tout le monde voit ton avertissement.</li>
-</ul><button class="pri" data-ferme>Compris</button></div></div>
-<div class="pan" id="cred" hidden><div role="dialog" aria-label="Photos et prix"><h2>Photos et prix</h2><ul></ul><button class="pri" data-ferme>Retour</button></div></div>
+</ul><p id="aideCred"></p><button class="pri" data-ferme>Compris</button></div></div>
+<div class="pan" id="stats" hidden><div role="dialog" aria-label="Mes stats"><h2>Mes stats</h2><div id="cases"></div><p id="coup"></p><button class="pri" data-ferme>Retour</button></div></div>
 <div id="charge">Chargement…</div>
 
 <script src="salon.js?v=3"></script>
@@ -203,6 +203,16 @@ var Conf=(function(){var c=$("conf"),x=c.getContext("2d"),P=[],raf=0,COUL=["#ff5
     raf=P.length?requestAnimationFrame(dessine):0}
   return function(n){for(var i=0;i<n;i++){var g=i%2;P.push({x:g?innerWidth+8:-8,y:innerHeight*(.35+Math.random()*.4),vx:(g?-1:1)*(3+Math.random()*9),vy:-4-Math.random()*8,a:Math.random()*6,r:(Math.random()-.5)*.3,t:9+Math.random()*9,c:COUL[Math.random()*6|0]})}if(!raf)raf=requestAnimationFrame(dessine)}})();
 
+/* ---------- mes stats : gardées dans ce navigateur, une fiche par compte ---------- */
+var Stats=(function(){
+  function cle(){var u="";try{u=window.parent.MELEC.user().uid}catch(e){}return"melec_dp_stats_"+u}
+  function lit(){var t={};try{t=JSON.parse(localStorage.getItem(cle()))||{}}catch(e){}["p","v","o","x"].forEach(function(k){t[k]=t[k]|0});if(!t.b||typeof t.b.e!=="number")t.b=null;return t}
+  function ecrit(f){var t=lit();f(t);try{localStorage.setItem(cle(),JSON.stringify(t))}catch(e){}}
+  return{lit:lit,
+    manche:function(o,v,ok,ex){if(v==null)return;var e=Math.abs(v-o.p),q=e/o.p;ecrit(function(t){if(ok){t.o++;if(ex)t.x++}if(!t.b||q<t.b.q)t.b={n:o.n,e:e,q:q}})},
+    partie:function(ok){ecrit(function(t){t.p++;if(ok)t.v++})}};
+})();
+
 /* ---------- accueil ---------- */
 function ecran(k){$("menu").hidden=k!=="menu";$("jeu").hidden=k!=="jeu"}
 function auMenu(){ecran("menu");$("bLigne").focus({preventScroll:true})}
@@ -211,7 +221,11 @@ function auMenu(){ecran("menu");$("bLigne").focus({preventScroll:true})}
   d.innerHTML=L.map(function(l){var o=PAR[l[0]];return o?'<figure><img src="'+esc(img(o))+'" alt=""><b>'+l[1]+"</b></figure>":""}).join("");ticM=tic(d,"oui");
   $("bLigne").onclick=function(){if(X)X.ouvrir()};
   $("bAide").onclick=function(){ouvre("aide")};
-  $("bCred").onclick=function(){var u=document.querySelector("#cred ul");if(!u.firstChild)u.innerHTML="<li>Prix relevés le 2 janvier 2027, en euros, neufs et taxes comprises. Les ventes aux enchères et les avions, payés en dollars, sont convertis au cours de l’époque et arrondis. La plupart des photos viennent de Wikimedia Commons.</li>"+OBJ.map(function(o){return"<li><b>"+esc(o.n)+"</b>"+(o.s?" : "+esc(o.s.replace(/[\d,]+ M[€$]( hors taxes)?,? ?/,"")||"Prix annoncé par la marque"):"")+"."+(credit(o)?" Photo "+(o.f?"<a target='_blank' rel='noopener' href='https://commons.wikimedia.org/wiki/File:"+esc(encodeURIComponent(o.f))+"'>"+esc(o.a||"Wikimedia Commons")+"</a>"+(o.l?", "+esc(o.l):""):esc(credit(o)))+".":"")+"</li>"}).join("");ouvre("cred")};
+  /* crédit des photos affichées sur l'accueil (les autres sont créditées pendant la partie) : surtout pas de liste d'objets, ça spoilait */
+  $("aideCred").textContent="Photos de l’accueil : "+L.map(function(l){var o=PAR[l[0]];return o?credit(o):""}).filter(Boolean).join(" ; ")+".";
+  $("bStats").onclick=function(){var t=Stats.lit(),pl=function(n,a,b){return[n,n>1?b:a]};
+    $("cases").innerHTML=[pl(t.p,"partie","parties"),pl(t.v,"victoire","victoires"),pl(t.o,"objet gagné","objets gagnés"),pl(t.x,"prix exact","prix exacts")].map(function(c){return"<div><b>"+c[0]+"</b>"+c[1]+"</div>"}).join("");
+    $("coup").innerHTML=t.b?"Ton meilleur coup : <b>"+esc(t.b.n)+"</b>, "+(t.b.e<.005?"pile au centime près !":"à "+esc(fmt(t.b.e))+" près."):"Joue ta première partie pour remplir tes stats !";ouvre("stats")};
   var avant=null;
   function ouvre(i){avant=document.activeElement;$(i).hidden=false;$(i).querySelector("[data-ferme]").focus()}
   function ferme(p){p.hidden=true;avant&&avant.focus&&avant.focus()}
@@ -358,7 +372,7 @@ document.addEventListener("visibilitychange",surveille);addEventListener("blur",
 /* ---------- révélation ---------- */
 function plusTard(f,ms){tReveal.push(setTimeout(f,ms))}
 function montre(){
-  var o=PAR[E.o],p=o.p;voile("");ouverte=false;$("caisse").hidden=true;$("resultat").hidden=false;$("chrono").style.visibility="hidden";humeur("oh");
+  var o=PAR[E.o],p=o.p;Stats.manche(o,E.val[moi],E.g.indexOf(moi)>=0,E.ex);voile("");ouverte=false;$("caisse").hidden=true;$("resultat").hidden=false;$("chrono").style.visibility="hidden";humeur("oh");
   prechauffe(E.sv);
   var B=$("prix"),cent=p%1!==0;$("vrai").textContent=o.t==="v"?"Il a été vendu":"Le vrai prix";B.className=fmt(p).length>12?"long":"";$("source").textContent="";$("verdict").textContent="";$("verdict").className="";$("sans").textContent="";
   $("credit").textContent=credit(o)?"Photo : "+credit(o)+(o.f?", via Wikimedia Commons":""):"";
@@ -414,7 +428,7 @@ function init(){
     recevoir:function(u,m){if(H&&P&&m&&(m.k==="rep"||m.k==="sort"))recoitRep(u,m)},position:function(){},
     mondeRecu:function(t){if(!P||H)return;var o;try{o=JSON.parse(t)}catch(e){return}if(!o||!(o.n>P.derN))return;P.derN=o.n;applique(o.e)},
     parti:function(u){if(!P)return;var j=J(u);if(j)j.parti=true;if(E)puces()},
-    fini:function(r){if(!P)return;P.fini=true;ouverte=false;tReveal.forEach(clearTimeout);tReveal=[];var ok=r.g===moi;Son.joue(ok?"gagne":"perdu");if(ok)Conf(170);X.xp(ok?15:Math.min(9,3+(E?E.sc[moi]|0:0)))},
+    fini:function(r){if(!P)return;P.fini=true;ouverte=false;tReveal.forEach(clearTimeout);tReveal=[];var ok=r.g===moi;Stats.partie(ok);Son.joue(ok?"gagne":"perdu");if(ok)Conf(170);X.xp(ok?15:Math.min(9,3+(E?E.sc[moi]|0:0)))},
     reprendre:function(){},pauseBoutons:function(){return[]},arreter:function(){tReveal.forEach(clearTimeout);tReveal=[];P=H=E=null;ouverte=false;auMenu()}});
   X.boucle(function(){pasHote();surveille()});
 }
