@@ -1,0 +1,12 @@
+RÈGLES FIREBASE — DEVINE LE PRIX (en ligne, 2 à 4) — 02/01/2027
+Console Firebase > Realtime Database > Règles. Ajouts seulement, le reste des règles est inchangé.
+
+Le nom « devineprix » est ajouté aux listes de jeux autorisés, juste après « canonrail » :
+   - users/$uid/games/$gid   (parties jouées / minutes)
+   - locks/$gid              (bouton « Bloquer » du panel admin)
+   - xpBoost/games/$g        (boost d'XP par jeu)
+et dans les 4 règles des salons en ligne :
+   - jeuxRooms/$code/g, jeuxList/$code/g, jeuxAdmin/$code/g et jeuxSaves/$jeu/$groupe
+     (voir firebase-regles-salons.txt)
+
+Pas de record ni de classement pour ce jeu : rien à ajouter dans users/$uid/best ni dans users/.indexOn.

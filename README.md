@@ -1,6 +1,6 @@
 # 🎮 MELEC-MTNE
 
-**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **44 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
+**MELEC-MTNE** est un site de jeux gratuit, fait par et pour les élèves. On y trouve **45 jeux** : des jeux d'arcade, de gros jeux en 3D et des jeux à plusieurs. Tu gagnes de l'XP en jouant, tu montes dans les classements, tu débloques des icônes et tu peux défier tes potes.
 
 👉 **Jouer maintenant : https://sguittet92-byte.github.io/melec-pmtne/**
 
@@ -100,6 +100,7 @@ Ce sont les jeux en 3D, plus lourds. Ils **s'ouvrent dans leur propre onglet** p
 | **ZONE ROUGE** | Survie FPS 3D | Des vagues de soldats zombies dans une nuit de brume : 5 armes à améliorer, boutique, défenses à poser, voitures, barils explosifs et Le Colonel toutes les 5 vagues. Clavier et souris. |
 | **OBBYTE** | Obby 3D | Le grand parcours d’obstacles cartoon : 20 étapes dans 5 mondes (école géante, bonbons, volcan, nuages, espace). Checkpoints et vies infinies ; le double saut se débloque après l’étape 15, pour 5 étapes hardcore. Classement **speedrun** au millième : il faut finir les 20 étapes d’une traite. 12 émotes avec la touche T. Clavier et souris, ou **manette** (Xbox, PlayStation, Switch, USB sans marque ; menus et salons compris, boutons à régler dans Options, puis Manette). |
 | **CANON RAIL** | Arène 3D | Ton wagonnet-canon avance tout seul sur des rails : choisis ta direction aux carrefours et tire dans la cible à l’arrière des autres. Un tir et ils s’envolent ; face à face, on se cogne et on fait demi-tour. 10 tracés et 5 décors tirés au hasard, des éclairs de vitesse après 30 secondes, 6 pilotes et 3 niveaux de bots. Record : la plus longue série de victoires. Clavier, souris, manette ou tactile. |
+| **DEVINE LE PRIX** | Jeu de prix (en ligne, 2 à 4) | Un objet, sa photo, son nom : devine son prix en 30 secondes, en secret. Le plus proche marque 1 point, un prix exact 3 points. 59 vrais objets aux vrais prix, du pot de Nutella à l’Airbus A380. |
 
 Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton compte** : tu les retrouves sur n'importe quel ordinateur.
 
@@ -122,10 +123,11 @@ Tes progrès dans PC Shop, Market et Unsung Vale sont **sauvegardés dans ton co
 | **ZONE ROUGE** | 2 à 4 (coop) | En équipe contre les zombies, avec une cagnotte commune. À terre ? Un ami a 30 secondes pour te relever, sinon tu reviens à la vague suivante sans tes armes. Si toute l'équipe tombe, on recommence à la vague 1. |
 | **OBBYTE** | 2 à 4 | Le même parcours, tous ensemble : on se voit, on se traverse, on se fait des émotes. L’hôte choisit « chacun à son rythme » ou « course ». Chacun a son chrono et le temps compte pour le classement speedrun. On peut rejoindre en cours de partie. |
 | **CANON RAIL** | 2 à 4 | Chacun son wagonnet sur les mêmes rails, le dernier debout gagne. L’hôte choisit si des bots prennent les places libres, et leur niveau. Si quelqu’un quitte la partie, un bot prend le volant. |
+| **DEVINE LE PRIX** | 2 à 4 | Tout le monde voit le même objet et tape son prix en secret, puis les réponses s’affichent sur une échelle. 5, 10 ou 15 objets. Quitter la page plus de 2 secondes pendant qu’on devine annule ta réponse et affiche un avertissement à tous. Égalité à la fin : un objet bonus départage. |
 
-Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner.
+Chaque jeu à plusieurs a aussi un **mode solo ou contre des bots** pour s'entraîner (sauf DEVINE LE PRIX, qui se joue à 2 minimum).
 
-**Sauvegarde de groupe (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE ; dans OBBYTE et CANON RAIL, seules les victoires sont gardées) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
+**Sauvegarde de groupe (DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD et ZONE ROUGE ; dans OBBYTE, CANON RAIL et DEVINE LE PRIX, seules les victoires sont gardées) :** chaque groupe de joueurs a sa propre sauvegarde, à part du solo. Si Léa joue avec Tom, puis avec Sami, ça fait deux sauvegardes. Un groupe retrouve la sienne quand exactement les mêmes joueurs sont tous dans le salon. Si quelqu’un quitte en pleine partie, les autres peuvent finir, mais cette partie-là n’est pas sauvegardée. Si l’hôte quitte, le salon ferme.
 
 ---
 
@@ -217,7 +219,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **Hébergement :** GitHub Pages sert les fichiers de ce dépôt.
 - **Comptes et données en direct :** Firebase (connexion et base de données en temps réel). Ça gère l'XP, les classements, le chat, les salons, les duels et les sauvegardes.
 - **Coop de CHAMBRE 115 :** l'hôte du salon fait tourner Julie et arbitre le monde (objets, portes, verrous). Les autres joueurs envoient leur position et leurs actions ; tout le monde part du même monde (même graine) puis suit le journal d'événements de l'hôte.
-- **Jeux cartoon en ligne (`salon.js`) :** un seul système de salons pour les 7 jeux (`jeuxRooms`, `jeuxList`, `jeuxAdmin` et `jeuxSaves` dans Firebase). Le panel admin voit tous ces salons, publics et privés (« Salons en ligne »), et peut lancer un « Flash jeux » dessus. Après une modification de `salon.js` ou d’un `enligne.js`, augmenter le numéro `?v=` dans les `jeu.html` pour que tout le monde reçoive la nouvelle version tout de suite. Dans les courses, chaque joueur fait tourner sa partie, les positions sont partagées et l’hôte juge l’arrivée. Dans les jeux en équipe, l’hôte fait vivre le monde ; l’invité calcule son personnage et demande ses actions à l’hôte. Le code en ligne de chaque jeu est dans son `enligne.js`.
+- **Jeux cartoon en ligne (`salon.js`) :** un seul système de salons pour les 9 jeux (`jeuxRooms`, `jeuxList`, `jeuxAdmin` et `jeuxSaves` dans Firebase). Le panel admin voit tous ces salons, publics et privés (« Salons en ligne »), et peut lancer un « Flash jeux » dessus. Après une modification de `salon.js` ou d’un `enligne.js`, augmenter le numéro `?v=` dans les `jeu.html` pour que tout le monde reçoive la nouvelle version tout de suite. Dans les courses, chaque joueur fait tourner sa partie, les positions sont partagées et l’hôte juge l’arrivée. Dans les jeux en équipe, l’hôte fait vivre le monde ; l’invité calcule son personnage et demande ses actions à l’hôte. Le code en ligne de chaque jeu est dans son `enligne.js`.
 - **3D :** [three.js](https://threejs.org/) pour Rail Rush et Market. Les autres gros jeux embarquent leur propre moteur.
 - **Hors ligne et appli :** un service worker (`sw.js`) et un manifeste (`manifest.webmanifest`) permettent d'installer le site comme une appli.
 - **Événements programmés :** l'admin choisit la date et l'heure de Paris. À l'heure dite, le premier joueur connecté allume le boost ou la promo, et les règles Firebase vérifient que tout correspond. Aucun admin n'a besoin d'être là. Un événement peut aussi partir **au déblocage d'un jeu** : si la date de déblocage change, il suit.
@@ -254,12 +256,13 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 | `fantome/` | FANTÔME À LOUER : le jeu (`jeu.html`, tout est intégré). |
 | `derniercolis/` | DERNIER COLIS : le jeu (`jeu.html`, tout est intégré). Mode en ligne : `enligne.js`. |
 | `themes/` | Les dessins des thèmes Jungle, Fête foraine, Tokyo et Banquise (Admin → Thème). Chargés seulement quand le thème est actif. |
-| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE, OBBYTE et CANON RAIL. |
+| `salon.js` | Les salons en ligne communs à DERNIER COLIS, HARD DELIVERY, MINI CHEF, RANIQUE, PROF EN PÉTARD, ZONE ROUGE, OBBYTE, CANON RAIL et DEVINE LE PRIX. |
 | `maire/` | CHUT, LE MAIRE DORT : le jeu (`jeu.html`, tout est intégré). |
 | `canape/` | RENDEZ LE CANAPÉ ! : le jeu (`jeu.html`, tout est intégré). |
 | `zonerouge/` | ZONE ROUGE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, textures et sons). Mode en ligne : `enligne.js`. |
 | `obbyte/` | OBBYTE : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages et mode en ligne). `version.js` : version du parcours (nombre d’étapes), doit être égale à `VER` dans `jeu.html` ; quand elle change, le classement des temps repart de zéro. « Mode créateur » (Options du jeu) : ouvre les 20 étapes à l’entraînement, visible seulement par les admins. |
 | `canonrail/` | CANON RAIL : le jeu (`jeu.html`, tout est fabriqué par le code : 3D, musiques, bruitages, bots et mode en ligne). |
+| `devineprix/` | DEVINE LE PRIX : le jeu (`jeu.html`) et la liste des objets (`objets.js` : nom, prix, source du prix, photo, auteur et licence). Pour ajouter un objet ou corriger un prix, il suffit de modifier `objets.js` et de changer `objets.js?v=` dans `jeu.html`. |
 | `jeu-cartoon.js` | Sauvegarde par compte et calcul du record pour les jeux cartoon ci-dessus (de `sauvequiglisse/` à `canonrail/`). |
 | `firebase-regles-*.txt` | Copies des règles de sécurité Firebase, ajout par ajout. La plus récente est `firebase-regles-salons.txt` (jeux cartoon en ligne). |
 | `three.min.js` | La bibliothèque 3D three.js, partagée par plusieurs jeux. |
@@ -272,6 +275,7 @@ Le site est entièrement **statique** : du HTML, du CSS et du JavaScript, sans s
 - **MELEC RACING** est basé sur **LibreCorsa**, un simulateur de course open source. Powered by [LibreCorsa](https://librecorsa.org). Son code est sous licence **GNU AGPL v3.0 ou ultérieure** (avec des conditions en plus), et une partie plus ancienne est sous licence MIT. Les détails sont dans [`course/LICENSE`](course/LICENSE), [`course/ADDITIONAL-TERMS.md`](course/ADDITIONAL-TERMS.md), [`course/CREDITS.md`](course/CREDITS.md) et [`course/THIRD_PARTY_NOTICES.md`](course/THIRD_PARTY_NOTICES.md).
 - **three.js** : bibliothèque 3D sous licence MIT.
 - **Firebase** (Google) pour les comptes et la base de données.
+- **Photos de DEVINE LE PRIX** : [Wikimedia Commons](https://commons.wikimedia.org/), sous licences libres. L’auteur et la licence de chaque photo sont affichés dans le jeu (bouton « Photos et prix »). Les marques citées appartiennent à leurs propriétaires.
 - Les personnages, décors et jeux MELEC sont des créations originales. Toute ressemblance avec des jeux existants est une inspiration, pas une copie.
 
 Merci à tous les joueurs qui testent, signalent les bugs et proposent des idées ! 💜
