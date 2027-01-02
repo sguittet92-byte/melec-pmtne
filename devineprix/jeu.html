@@ -85,6 +85,7 @@ button:disabled{cursor:default;opacity:.55}button:focus-visible{outline:4px soli
 #conf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}
 #charge{position:fixed;inset:0;display:grid;place-items:center;background:var(--mur);color:#fff;font:400 32px "Lilita One",sans-serif;z-index:50}
 @media(max-height:700px),(max-width:820px){#echelle{height:212px;margin-top:6px}#axe{top:160px}.rep s{top:156px}#juste{top:176px}.etq{height:32px}#resultat{padding:10px 18px}#hud .j{min-height:38px}#chrono{width:56px;height:56px}#ecran{min-height:72px;padding-block:4px}#caisse{padding:10px 14px 13px}}
+@media(min-width:821px) and (min-height:521px){#plaque{padding-right:clamp(96px,11.6vw,164px)}}
 @media(max-width:820px){
   #menu{grid-template-columns:1fr;align-content:center;justify-items:center;padding-inline:16px}#gauche{align-items:center;text-align:left}#droite{width:min(420px,100%);height:min(34vh,300px)}#droite figure{width:36%}#droite figure:nth-child(3){display:none}#droite .tic{width:36%;right:32%}#droite figure:nth-child(1){left:0}#titre{font-size:clamp(48px,15.5vw,92px)}#droite figure b{font-size:15px;white-space:nowrap}
   #scene{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:12px;justify-items:center}#vitrine{width:100%;max-width:520px}#plaque{padding:6px 12px 8px;box-shadow:0 5px 0 var(--encre)}#hote{display:none}
